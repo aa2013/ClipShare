@@ -89,6 +89,17 @@
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
 
+            <!--
+                关闭 Flutter 内建 deep link 路由：本应用的外部文件入口统一走
+                MethodChannel onFileOpened 与 share_handler，不需要把 intent.data
+                作为路由 location 推给 Flutter。开启时 content:// uri 会被
+                NavigationChannel.pushRouteInformation 送入 go_router 并触发
+                "no routes for location" 错误页。
+            -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false" />
+
             <!--share_handler-->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

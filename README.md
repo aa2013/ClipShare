@@ -144,12 +144,18 @@ lib/app/
 
 ## 国际化（i18n）说明
 
-项目 i18n 基于 `TranslationKey` 枚举统一管理翻译键，新增语言建议按以下步骤：
+项目 i18n 基于 Flutter gen-l10n：
 
-1. 在 `lib/app/data/enums/translation_key.dart` 增加键。
-2. 在 `lib/app/translations/` 下新增对应语言翻译文件。
-3. 在 `app_translations.dart` 注册语言映射。
-4. 在设置页语言选项中补充新语言。
+- 翻译文案位于 `lib/l10n/arb/`，`app_en.arb` 为模板，其余 `app_<locale>.arb` 为对应语言。
+- 生成类输出到 `lib/l10n/gen/`，业务代码统一从 `lib/l10n/l10n.dart` 导入后使用 `l10n.xxx`。
+- 无 context 的调用点使用全局 `l10n`；语言配置加载与切换时由 `appLocalizationsProvider` 重新赋值。
+
+新增语言建议按以下步骤：
+
+1. 在 `lib/l10n/arb/` 新增对应语言的 ARB 文件，键集合与 `app_en.arb` 对齐。
+2. 在 `lib/l10n/app_language.dart` 的 `AppLanguage` 增加枚举值、存储值与 Locale，并加入 `supportedValues`。
+3. 按需在 `l10n.yaml` 的 `preferred-supported-locales` 中登记该语言。
+4. 执行 `flutter gen-l10n` 重新生成 `lib/l10n/gen/`。
 
 这样可以保证所有语言的键空间一致，便于做缺失检查和维护。
 
