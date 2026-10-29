@@ -144,12 +144,18 @@ lib/app/
 
 ## Internationalization (i18n) Notes
 
-Project i18n uses the `TranslationKey` enum to centrally manage translation keys. To add a new language, the recommended steps are:
+Project i18n is built on Flutter gen-l10n:
 
-1. Add keys in `lib/app/data/enums/translation_key.dart`.
-2. Add the corresponding translation file under `lib/app/translations/`.
-3. Register the language mapping in `app_translations.dart`.
-4. Add the new language in the settings page language options.
+- Translation files live in `lib/l10n/arb/`; `app_en.arb` is the template and the other `app_<locale>.arb` files are the corresponding languages.
+- Generated classes are written to `lib/l10n/gen/`; application code imports `lib/l10n/l10n.dart` and uses `l10n.xxx`.
+- Call sites without a `BuildContext` use the global `l10n`, which is reassigned by `appLocalizationsProvider` when the language configuration is loaded or changed.
+
+To add a new language, the recommended steps are:
+
+1. Add the corresponding ARB file under `lib/l10n/arb/` with the same keys as `app_en.arb`.
+2. Add the enum value, storage value and locale to `AppLanguage` in `lib/l10n/app_language.dart`, and include it in `supportedValues`.
+3. Register the language in `preferred-supported-locales` in `l10n.yaml` if needed.
+4. Run `flutter gen-l10n` to regenerate `lib/l10n/gen/`.
 
 This ensures a consistent key space across all languages, making missing-key checks and maintenance easier.
 

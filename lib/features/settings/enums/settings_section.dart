@@ -1,0 +1,140 @@
+import 'package:clipshare/core/constants/platform_constants.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+
+enum SettingsSection {
+  language(icon: Icons.language_rounded),
+  preference(icon: Icons.tune),
+  notification(icon: Icons.notifications_active_outlined),
+  clipboard(icon: Icons.content_paste_search_rounded),
+  permission(icon: Icons.admin_panel_settings_outlined),
+  floatWindow(icon: Icons.picture_in_picture_alt_rounded),
+  discovery(icon: Icons.hub_rounded),
+  forward(icon: Icons.cloud_sync_outlined),
+  security(icon: Icons.security_rounded),
+  hotKey(icon: Icons.keyboard_alt_outlined),
+  sync(icon: Icons.sync_rounded),
+  // 清理数据独立成设置分区，顺序位于同步与备份恢复之间。
+  dataCleanup(icon: Icons.cleaning_services_outlined),
+  rules(
+    icon: Icons.rule_folder_outlined,
+    opensSecondaryPage: false,
+  ),
+  backup(icon: Icons.settings_backup_restore_rounded),
+  statistics(icon: Icons.bar_chart_rounded),
+  log(icon: Icons.bug_report_outlined),
+  aboutLog(icon: Icons.info_outline);
+
+  final IconData icon;
+  final bool opensSecondaryPage;
+
+  const SettingsSection({
+    required this.icon,
+    this.opensSecondaryPage = true,
+  });
+
+  /// 当前语言下的分区标题。
+  String get title => switch (this) {
+    .language => l10n.language,
+    .preference => l10n.preference,
+    .notification => l10n.notification,
+    .clipboard => l10n.clipboardSettingsGroupName,
+    .permission => l10n.permissionSettingsGroupName,
+    .floatWindow => l10n.floatWindow,
+    .discovery => l10n.discoveringSettingsGroupName,
+    .forward => l10n.forwardSettingsGroupName,
+    .security => l10n.securitySettingsGroupName,
+    .hotKey => l10n.hotKeySettingsGroupName,
+    .sync => l10n.syncSettingsGroupName,
+    .dataCleanup => l10n.dataCleanup,
+    .rules => l10n.rulesManagement,
+    .backup => l10n.backupRestore,
+    .statistics => l10n.statisticsSettingsGroupName,
+    .log => l10n.logSettingsGroupName,
+    .aboutLog => l10n.about,
+  };
+
+  /// 当前语言下的分区副标题；无副标题的分区返回空串。
+  String get subtitle => switch (this) {
+    .language => l10n.settingsSectionLanguageSubtitle,
+    .preference => l10n.settingsSectionPreferenceSubtitle,
+    .notification => l10n.settingsSectionNotificationSubtitle,
+    .clipboard => l10n.settingsSectionClipboardSubtitle,
+    .permission => l10n.settingsSectionPermissionSubtitle,
+    .floatWindow => l10n.settingsSectionFloatWindowSubtitle,
+    .discovery => l10n.settingsSectionDiscoverySubtitle,
+    .forward => l10n.settingsSectionForwardSubtitle,
+    .security => l10n.settingsSectionSecuritySubtitle,
+    .hotKey => l10n.settingsSectionHotKeySubtitle,
+    .sync => l10n.settingsSectionSyncSubtitle,
+    .dataCleanup => l10n.settingsSectionDataCleanupSubtitle,
+    .rules => l10n.settingsSectionRulesSubtitle,
+    .backup => l10n.settingsSectionBackupSubtitle,
+    .statistics => l10n.settingsSectionStatisticsSubtitle,
+    .log => '',
+    .aboutLog => l10n.settingsSectionAboutLogSubtitle,
+  };
+}
+class SettingsSearchItem {
+  final SettingsSection section;
+  final List<SettingsSearchKey> searchKeys;
+  final List<String> searchAliases;
+  final String searchId;
+
+  const SettingsSearchItem({
+    required this.section,
+    this.searchKeys = const [],
+    this.searchAliases = const [],
+    this.searchId = '',
+  });
+
+  String get title {
+    if (searchKeys.isNotEmpty) {
+      return searchKeys.first.text;
+    }
+    if (searchAliases.isNotEmpty) {
+      return searchAliases.first;
+    }
+    return section.title;
+  }
+
+  String get subtitle => section.title;
+
+  bool matches(String query) {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) {
+      return false;
+    }
+    return [
+      title,
+      subtitle,
+      section.subtitle,
+      ...searchKeys.skip(1).map((key) => key.text),
+      ...searchAliases,
+    ].any((text) => text.toLowerCase().contains(normalized));
+  }
+}
+
+bool isSettingsSectionListVisible(SettingsSection section, bool isSmallScreen) {
+  if (section == SettingsSection.language || section == SettingsSection.permission || section == SettingsSection.forward) {
+    return false;
+  }
+  return isSettingsSectionAvailable(section, isSmallScreen);
+}
+
+bool isSettingsSectionAvailable(SettingsSection section, bool isSmallScreen) {
+  if (section == SettingsSection.floatWindow) {
+    return isAndroid || isIOS;
+  }
+  if (section == SettingsSection.permission) {
+    return isAndroid || isIOS;
+  }
+  if (section == SettingsSection.hotKey) {
+    return isDesktop;
+  }
+  if (section == SettingsSection.rules) {
+    return isSmallScreen;
+  }
+  return true;
+}

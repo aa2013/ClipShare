@@ -20,21 +20,22 @@ version: 1.5.5+32
 
 environment:
   # At least Flutter 3.32.1
-  sdk: '>=3.8.0 <4.0.0'
+  sdk: '>=3.10.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  get: ^4.6.6
+  flutter_riverpod: ^3.2.1
+  riverpod_annotation: ^4.0.2
+  go_router: ^17.5.0
   # 数据库框架
-  floor: ^1.4.2
-  sqflite: any
-  # sqlite3 macos 0.5.40 以上需要更高的macos版本，暂时固定在 0.5.40
-  sqlite3_flutter_libs: 0.5.40
+  drift: ^2.31.0
+  drift_flutter: ^0.2.8
+  # 仅用于定位旧 sqflite 默认数据库目录，数据库读写由 Drift 承接。
+  sqflite: ^2.4.2
   # 托盘插件 linux上需要安裝：sudo apt-get install libayatana-appindicator3-dev
-#  tray_manager: ^0.5.2
   tray_manager:
     git:
       url: https://github.com/aa2013/tray_manager
@@ -62,10 +63,6 @@ dependencies:
   package_info_plus: ^8.0.2
   # 链接可点击
   flutter_linkify: ^6.0.0
-  # 右键菜单
-  flutter_context_menu: ^0.2.0
-  # snackbar
-  animated_snack_bar: ^0.4.0
   # 打开链接
   url_launcher: ^6.2.5
   # 多窗口
@@ -85,6 +82,8 @@ dependencies:
   screen_retriever: ^0.2.0
   # 提供一种平台无关的方式以一致的方式访问设备的文件位置系统
   path_provider: ^2.1.2
+  # 平台无关的路径拼接与归一化
+  path: ^1.9.1
   # 文件打开（解决 Android13 权限问题）
   open_file_plus:
     git: # 解决 flutter 3.29 PluginRegistry.Registrar 不支持的问题
@@ -106,7 +105,7 @@ dependencies:
   # material 图标库
   flutter_material_design_icons: ^3.0.0+7447
   # 品牌图标库，material图标库将在 v8 版本移除所有品牌图标
-  simple_icons: ^14.6.1
+  simple_icons: ^16.23.0
   # 本地身份认证
   local_auth: ^2.2.0
   # 接受其他应用的分享操作
@@ -123,7 +122,7 @@ dependencies:
   # 主题切换动画
   animated_theme_switcher: ^2.0.8
   # 大文本编辑器
-  re_editor: ^0.8.0
+  re_editor: ^0.10.0
   # http请求
   http: ^1.2.2
   stream_channel: ^2.1.4
@@ -159,7 +158,6 @@ dependencies:
     git: https://github.com/aa2013/no_screenshot.git
   # Android uri读取
   uri_file_reader: ^1.0.3
-#    path: ../uri_file_reader
   # 分词 (去除了分词文件减小压缩包体积，改为下载或导入)
   jieba_flutter:
     git:
@@ -171,11 +169,11 @@ dependencies:
   get_apps:
     git:
       url: https://github.com/aa2013/get_apps.git
-      ref: fix/on-demand-app-icon
   # 通知信息监听（仅 Android）
   notification_listener_service:
     git:
       url: https://github.com/aa2013/notification_listener_service
+      ref: 44a6dffb
   # zip
   zip_flutter:
     git:
@@ -184,11 +182,11 @@ dependencies:
     git:
       url: https://github.com/aa2013/webdav_plus.git
       ref: aa2013
-  dart_aliyun_oss: ^1.4.0
+  dart_aliyun_oss: ^1.4.3
   minio:
     git:
       url: https://github.com/aa2013/minio-dart
-      ref: custom-user-agent
+      ref: feat-cancelable
   # Android/IOS deviceId generator
   persistent_device_id: ^1.1.0
   # 滑动操作
@@ -213,15 +211,29 @@ dependencies:
       path: super_drag_and_drop
   # 文件拖拽
   desktop_drop: ^0.5.0
+  synchronized: ^3.4.0+1
+  collection: ^1.19.1
+  intl: ^0.20.3
+  pointycastle: ^3.9.1
+  clipshare_ui:
+    path: ../clipshare_ui
 
+  super_clipboard: any
+  local_auth_android: any
+  re_highlight: any
+  uni_platform: any
+  archive: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  floor_generator: ^1.4.2
-  build_runner: ^2.1.2
+  riverpod_generator: ^4.0.3
+  drift_dev: ^2.31.0
+  build_runner: ^2.15.1
   flutter_launcher_icons: ^0.13.1
-
   flutter_lints: ^3.0.2
+
+  fake_async: any
+  wakelock_plus_platform_interface: any
 flutter_launcher_icons:
   ios: true
   android: "launcher_icon"
@@ -235,6 +247,7 @@ flutter_launcher_icons:
     generate: true
     image_path: "assets/images/logo/logo.png"
 flutter:
+  generate: true # 启用 gen-l10n 国际化代码生成
   uses-material-design: true
   assets:
     - assets/images/

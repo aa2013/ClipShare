@@ -9,9 +9,16 @@
 - 保证代码、配置、文档、界面中的术语一致
 - 保证废弃翻译能及时清理，不形成长期库存
 
+## 0. 文件与访问方式
+
+- 翻译文案维护在 `lib/l10n/arb/`：`app_en.arb` 为模板，其余 `app_<locale>.arb` 为对应语言。
+- 生成类位于 `lib/l10n/gen/`，业务代码统一从 `lib/l10n/l10n.dart` 导入后使用 `l10n.xxx`。
+- 无 context 的调用点使用全局 `l10n`，由 `appLocalizationsProvider` 在语言加载与切换时赋值。
+- 修改 ARB 后执行 `flutter gen-l10n` 重新生成。
+
 ## 1. 总体原则
 
-- `TranslationKey` 表达的是“用途”，不是“翻译内容”
+- ARB 键名（以及生成后的 l10n getter）表达的是“用途”，不是“翻译内容”
 - 一个键只表达一个语义，不复用相近但不同的文案
 - 中文可以作为主开发语言，但命名和布局要默认英文更长
 - 长文案优先拆分，不把标题、说明、风险提示塞进同一个键
@@ -76,7 +83,7 @@
 - 平台名称大小写固定为 `Android`、`iOS`、`Linux`、`macOS`、`Windows`
 - 操作按钮使用短动作词，例如 `Start`、`Select`、`Configure`；避免 `Start Up` 这类不自然表达
 - 运行时默认展示名也要走翻译，例如本机、默认分组、统计图例等；避免英文界面混入中文兜底值
-- 初始化早于 GetX 翻译注册的服务、配置、实体对象，不要直接调用 `.tr`；保留稳定存储值，在 UI 展示层通过 `displayName` / formatter 统一本地化
+- 初始化早于 `appLocalizationsProvider` 赋值的服务、配置、实体对象，不要依赖全局 `l10n` 并持久化其文案；保留稳定存储值，在 UI 展示层通过 `displayName` / formatter 统一本地化
 
 ## 5. 文案长度规范
 

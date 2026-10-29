@@ -1,0 +1,35 @@
+import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('toast 入口按类型与时长写入控制器', (tester) async {
+    final controller = CToastController();
+    final manager = ToastManager(controller);
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (ctx) {
+              context = ctx;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ),
+    );
+
+    manager.success(context, 'ok');
+    manager.warn(context, 'warn');
+    manager.error(context, 'err');
+    manager.info(context, 'info');
+
+    expect(
+      controller.items.map((item) => item.type),
+      [CToastType.ok, CToastType.warn, CToastType.err, CToastType.info],
+    );
+    expect(controller.items.every((item) => item.seconds == 4), isTrue);
+  });
+}
