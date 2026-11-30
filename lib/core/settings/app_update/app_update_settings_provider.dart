@@ -10,6 +10,6 @@ part 'app_update_settings_provider.g.dart';
 Future<AppUpdateSettings> appUpdateSettings(Ref ref) async {
   final cfg = (await ref.read(appDbProvider.future)).configDao;
   return AppUpdateSettings(
-    ignoreUpdateVersion: await cfg.getConfigByKey(.ignoreUpdateVersion, null),
+    ignoreUpdateVersion: await cfg.getConfigByKey<String?>(.ignoreUpdateVersion, null),
   );
 }

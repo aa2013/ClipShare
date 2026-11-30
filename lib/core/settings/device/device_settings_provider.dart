@@ -10,13 +10,14 @@ part 'device_settings_provider.g.dart';
 @Riverpod(keepAlive: true)
 Future<DeviceSettings> deviceSettings(Ref ref) async {
   final db = await ref.watch(appDbProvider.future);
-  final pairedStatusFilter = await db.configDao.getConfigByKey(
+  final cfg = db.configDao;
+  final pairedStatusFilter = await cfg.getConfigByKey(
     ConfigKey.devicePairedStatusFilter,
     DevicePairedStatusFilter.all,
     convert: DevicePairedStatusFilter.parse,
   );
-  final dhKey = await db.configDao.getConfigByKey(ConfigKey.dhEncryptKey, null);
-  final customName = await db.configDao.getConfigByKey(ConfigKey.localName, null);
+  final dhKey = await cfg.getConfigByKey<String?>(ConfigKey.dhEncryptKey, null);
+  final customName = await cfg.getConfigByKey<String?>(ConfigKey.localName, null);
   return DeviceSettings(
     pairedStatusFilter: pairedStatusFilter,
     dhAesKey: dhKey,
