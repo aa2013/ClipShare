@@ -5,13 +5,14 @@ import 'package:clipshare/core/settings/device/device_settings_provider.dart';
 import 'package:clipshare/core/settings/security/security_settings_provider.dart';
 import 'package:clipshare/features/auth/providers/app_lock_provider.dart';
 import 'package:clipshare/features/auth/widgets/auth_password_input.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/utils/dh_key_validator.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
@@ -28,12 +29,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 重新验证时长可选项（分钟），0 表示切后台后立即重验
 List<RadioData<int>> get _authBackEndTimeSelections => [
-  RadioData(value: 0, label: TranslationKey.immediately.tr),
-  RadioData(value: 1, label: '1 ${TranslationKey.minute.tr}'),
-  RadioData(value: 2, label: '2 ${TranslationKey.minute.tr}'),
-  RadioData(value: 5, label: '5 ${TranslationKey.minute.tr}'),
-  RadioData(value: 10, label: '10 ${TranslationKey.minute.tr}'),
-  RadioData(value: 30, label: '30 ${TranslationKey.minute.tr}'),
+  RadioData(value: 0, label: l10n.immediately),
+  RadioData(value: 1, label: '1 ${l10n.minute}'),
+  RadioData(value: 2, label: '2 ${l10n.minute}'),
+  RadioData(value: 5, label: '5 ${l10n.minute}'),
+  RadioData(value: 10, label: '10 ${l10n.minute}'),
+  RadioData(value: 30, label: '30 ${l10n.minute}'),
 ];
 
 /// 打开设置应用密码页（二次输入确认），确认后以 MD5 值保存
@@ -74,7 +75,7 @@ void _changeAppPassword(BuildContext context, WidgetRef ref) {
   final appLock = ref.read(appLockProvider.notifier);
   appLock
       .authenticate(
-        localizedReason: TranslationKey.authenticationPageTitle.tr,
+        localizedReason: l10n.authenticationPageTitle,
         lock: false,
       )
       .then((result) {
@@ -95,7 +96,7 @@ class SettingsSecurityPage extends SettingsSectionView {
     return [
       SettingCardGroup(
         showHeader: showGroupHeader,
-        groupName: TranslationKey.securitySettingsGroupName.tr,
+        groupName: l10n.securitySettingsGroupName,
         icon: const Icon(Icons.fingerprint_outlined),
         cardList: buildSettingEntries(context, ref),
       ),
@@ -110,14 +111,14 @@ class SettingsSecurityPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          TranslationKey.securitySettingsEnableSecurityTitle,
-          TranslationKey.securitySettingsEnableSecurityDesc,
+          SettingsSearchKey.securitySettingsEnableSecurityTitle,
+          SettingsSearchKey.securitySettingsEnableSecurityDesc,
         ],
         title: Text(
-          TranslationKey.securitySettingsEnableSecurityTitle.tr,
+          l10n.securitySettingsEnableSecurityTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.securitySettingsEnableSecurityDesc.tr),
+        description: Text(l10n.securitySettingsEnableSecurityDesc),
         value: securitySettings.useAuthentication,
         action: (v) {
           return Switch(
@@ -127,11 +128,11 @@ class SettingsSecurityPage extends SettingsSectionView {
               if (appPassword == null && checked) {
                 dialogManager.tips(
                   context,
-                  text: TranslationKey.securitySettingsEnableSecurityAppPwdRequiredDialogContent.tr,
+                  text: l10n.securitySettingsEnableSecurityAppPwdRequiredDialogContent,
                   actions: DialogActions(
                     cancel: const DialogAction(),
                     confirm: DialogAction(
-                      text: TranslationKey.securitySettingsEnableSecurityAppPwdRequiredDialogOkText.tr,
+                      text: l10n.securitySettingsEnableSecurityAppPwdRequiredDialogOkText,
                       onPressed: () => _gotoSetPwd(context, ref),
                     ),
                   ),
@@ -147,15 +148,15 @@ class SettingsSecurityPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.securitySettingsEnableSecurityAppPwdModifyTitle,
-          TranslationKey.createAppPwd,
-          TranslationKey.changeAppPwd,
+          SettingsSearchKey.securitySettingsEnableSecurityAppPwdModifyTitle,
+          SettingsSearchKey.createAppPwd,
+          SettingsSearchKey.changeAppPwd,
         ],
         title: Text(
-          TranslationKey.securitySettingsEnableSecurityAppPwdModifyTitle.tr,
+          l10n.securitySettingsEnableSecurityAppPwdModifyTitle,
           maxLines: 1,
         ),
-        description: Text(appPassword == null ? TranslationKey.createAppPwd.tr : TranslationKey.changeAppPwd.tr),
+        description: Text(appPassword == null ? l10n.createAppPwd : l10n.changeAppPwd),
         value: appPassword,
         action: (v) {
           return TextButton(
@@ -166,21 +167,21 @@ class SettingsSecurityPage extends SettingsSectionView {
                 _changeAppPassword(context, ref);
               }
             },
-            child: Text(appPassword == null ? TranslationKey.create.tr : TranslationKey.change.tr),
+            child: Text(appPassword == null ? l10n.create : l10n.change),
           );
         },
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.securitySettingsReverificationTitle,
-          TranslationKey.securitySettingsReverificationDesc,
-          TranslationKey.securitySettingsReverificationValue,
+          SettingsSearchKey.securitySettingsReverificationTitle,
+          SettingsSearchKey.securitySettingsReverificationDesc,
+          SettingsSearchKey.securitySettingsReverificationValue,
         ],
         title: Text(
-          TranslationKey.securitySettingsReverificationTitle.tr,
+          l10n.securitySettingsReverificationTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.securitySettingsReverificationDesc.tr),
+        description: Text(l10n.securitySettingsReverificationDesc),
         value: securitySettings.appRevalidateDuration,
         onTap: () {
           DialogController? dialog;
@@ -197,30 +198,30 @@ class SettingsSecurityPage extends SettingsSectionView {
               );
             },
             selections: _authBackEndTimeSelections,
-            title: Text(TranslationKey.securitySettingsReverificationTitle.tr),
+            title: Text(l10n.securitySettingsReverificationTitle),
           );
         },
         action: (v) {
           var duration = securitySettings.appRevalidateDuration;
           return Text(
-            duration <= 0 ? TranslationKey.immediately.tr : TranslationKey.securitySettingsReverificationValue.trParams({'value': duration.toString()}),
+            duration <= 0 ? l10n.immediately : l10n.securitySettingsReverificationValue(duration.toString()),
           );
         },
       ),
       SettingCard<String>(
         searchKeys: const [
-          TranslationKey.dhKeySettingName,
-          TranslationKey.dhKeySettingDesc,
-          TranslationKey.dhKeySettingTips,
-          TranslationKey.encryptKey,
+          SettingsSearchKey.dhKeySettingName,
+          SettingsSearchKey.dhKeySettingDesc,
+          SettingsSearchKey.dhKeySettingTips,
+          SettingsSearchKey.encryptKey,
         ],
         title: Row(
           children: [
-            Text(TranslationKey.dhKeySettingName.tr, maxLines: 1),
+            Text(l10n.dhKeySettingName, maxLines: 1),
             const SizedBox(width: 5),
             GestureDetector(
               onTap: () {
-                dialogManager.tips(context, text: TranslationKey.dhKeySettingTips.tr);
+                dialogManager.tips(context, text: l10n.dhKeySettingTips);
               },
               child: const Icon(
                 Icons.info_outline,
@@ -230,20 +231,20 @@ class SettingsSecurityPage extends SettingsSectionView {
             ),
           ],
         ),
-        description: Text(TranslationKey.dhKeySettingDesc.tr),
+        description: Text(l10n.dhKeySettingDesc),
         value: securitySettings.dhEncryptKey,
         action: (v) {
           return TextButton(
-            child: Text(v.isNullOrEmpty ? TranslationKey.configure.tr : TranslationKey.change.tr),
+            child: Text(v.isNullOrEmpty ? l10n.configure : l10n.change),
             onPressed: () {
               if (appPassword == null) {
                 dialogManager.tips(
                   context,
-                  text: TranslationKey.securitySettingsEnableSecurityAppPwdRequiredDialogContent.tr,
+                  text: l10n.securitySettingsEnableSecurityAppPwdRequiredDialogContent,
                   actions: DialogActions(
                     cancel: const DialogAction(),
                     confirm: DialogAction(
-                      text: TranslationKey.securitySettingsEnableSecurityAppPwdRequiredDialogOkText.tr,
+                      text: l10n.securitySettingsEnableSecurityAppPwdRequiredDialogOkText,
                       onPressed: () => _gotoSetPwd(context, ref),
                     ),
                   ),
@@ -254,7 +255,7 @@ class SettingsSecurityPage extends SettingsSectionView {
               final appLock = ref.read(appLockProvider.notifier);
               appLock
                   .authenticate(
-                    localizedReason: TranslationKey.authenticationPageTitle.tr,
+                    localizedReason: l10n.authenticationPageTitle,
                     lock: false,
                   )
                   .then((result) {
@@ -262,25 +263,25 @@ class SettingsSecurityPage extends SettingsSectionView {
                       return;
                     }
                     if (result == null) {
-                      snackbar.warn(context, TranslationKey.authFailed.tr);
+                      snackbar.warn(context, l10n.authFailed);
                       return;
                     }
                     dialogManager.open(
                       context,
                       TextEditDialog(
-                        title: TranslationKey.encryptKey.tr,
-                        labelText: TranslationKey.pleaseInput.tr,
+                        title: l10n.encryptKey,
+                        labelText: l10n.pleaseInput,
                         initStr: securitySettings.dhEncryptKey.isEmpty ? '' : securitySettings.dhEncryptKey,
                         verify: (str) {
                           final dhAesKey = ref.read(deviceSettingsProvider).requireValue.dhAesKey;
                           return DhKeyValidator.verify(str, hasCurrentKey: (dhAesKey ?? '').isNotEmpty);
                         },
-                        errorText: TranslationKey.encryptKeyErrorTip.tr,
+                        errorText: l10n.encryptKeyErrorTip,
                         onOk: (str) async {
                           if (str.isEmpty) {
                             dialogManager.tips(
                               context,
-                              text: TranslationKey.confirmClearEncryptKey.tr,
+                              text: l10n.confirmClearEncryptKey,
                               actions: DialogActions(
                                 cancel: const DialogAction(),
                                 confirm: DialogAction(
@@ -289,7 +290,7 @@ class SettingsSecurityPage extends SettingsSectionView {
                                     if (!context.mounted) {
                                       return;
                                     }
-                                    snackbar.success(context, TranslationKey.clearSuccess.tr);
+                                    snackbar.success(context, l10n.clearSuccess);
                                   },
                                 ),
                               ),
@@ -299,7 +300,7 @@ class SettingsSecurityPage extends SettingsSectionView {
                             if (!context.mounted) {
                               return;
                             }
-                            snackbar.success(context, TranslationKey.saveSuccess.tr);
+                            snackbar.success(context, l10n.saveSuccess);
                           }
                         },
                       ),

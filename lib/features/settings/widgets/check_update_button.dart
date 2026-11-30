@@ -1,6 +1,6 @@
 import 'package:clipshare/core/runtime/app_update/app_update_provider.dart';
 import 'package:clipshare/core/runtime/app_update/enums/app_update_check_status.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/snackbar.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +22,7 @@ class _CheckUpdateButtonState extends ConsumerState<CheckUpdateButton> {
     return TextButton(
       onPressed: loading ? null : _checkUpdate,
       child: Visibility(
-        replacement: Text(TranslationKey.checkUpdate.tr),
+        replacement: Text(l10n.checkUpdate),
         visible: loading,
         child: const SizedBox(
           width: 20,
@@ -49,7 +49,7 @@ class _CheckUpdateButtonState extends ConsumerState<CheckUpdateButton> {
       if (result.status == .failed) {
         await dialogManager.tips(context, text: result.error.toString());
       } else if (result.status == .upToDate) {
-        snackbar.success(context, TranslationKey.alreadyNewestAppVersion.tr);
+        snackbar.success(context, l10n.alreadyNewestAppVersion);
       }
     } catch (err) {
       if (mounted) {

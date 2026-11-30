@@ -7,12 +7,13 @@ import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
 import 'package:clipshare/core/settings/discovery/discovery_settings_provider.dart';
 import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -34,7 +35,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
     return [
       SettingCardGroup(
         showHeader: showGroupHeader,
-        groupName: TranslationKey.discoveringSettingsGroupName.tr,
+        groupName: l10n.discoveringSettingsGroupName,
         icon: const Icon(Icons.wifi),
         cardList: buildSettingEntries(context, ref),
       ),
@@ -51,14 +52,14 @@ class SettingsDiscoveryPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          TranslationKey.discoveringSettingsLocalDeviceName,
-          TranslationKey.copyDeviceId,
-          TranslationKey.modifyDeviceName,
+          SettingsSearchKey.discoveringSettingsLocalDeviceName,
+          SettingsSearchKey.copyDeviceId,
+          SettingsSearchKey.modifyDeviceName,
         ],
         title: Row(
           children: [
             Text(
-              TranslationKey.discoveringSettingsLocalDeviceName.tr,
+              l10n.discoveringSettingsLocalDeviceName,
               maxLines: 1,
             ),
             const SizedBox(width: 5),
@@ -70,10 +71,10 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                 );
                 snackbar.success(
                   context,
-                  TranslationKey.discoveringSettingsDeviceNameCopyTip.tr,
+                  l10n.discoveringSettingsDeviceNameCopyTip,
                 );
               },
-              tooltip: TranslationKey.copyDeviceId.tr,
+              tooltip: l10n.copyDeviceId,
             ),
           ],
         ),
@@ -84,8 +85,8 @@ class SettingsDiscoveryPage extends SettingsSectionView {
           dialogManager.open(
             context,
             TextEditDialog(
-              title: TranslationKey.modifyDeviceName.tr,
-              labelText: TranslationKey.deviceName.tr,
+              title: l10n.modifyDeviceName,
+              labelText: l10n.deviceName,
               initStr: localName,
               onOk: (str) async {
                 await configDao.addOrUpdate(.localName, str);
@@ -93,7 +94,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                 if (context.mounted) {
                   snackbar.success(
                     context,
-                    TranslationKey.modifyDeviceNameCompletedTooltip.tr,
+                    l10n.modifyDeviceNameCompletedTooltip,
                   );
                 }
               },
@@ -103,20 +104,16 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.port,
-          TranslationKey.discoveringSettingsPortDesc,
-          TranslationKey.modifyPort,
+          SettingsSearchKey.port,
+          SettingsSearchKey.discoveringSettingsPortDesc,
+          SettingsSearchKey.modifyPort,
         ],
         title: Text(
-          TranslationKey.port.tr,
+          l10n.port,
           maxLines: 1,
         ),
         description: Text(
-          TranslationKey.discoveringSettingsPortDesc.trParams(
-            {
-              'port': net.port.toString(),
-            },
-          ),
+          l10n.discoveringSettingsPortDesc(net.port.toString()),
         ),
         value: discoverySettings.port,
         action: (v) => Text(v.toString()),
@@ -124,15 +121,15 @@ class SettingsDiscoveryPage extends SettingsSectionView {
           dialogManager.open(
             context,
             TextEditDialog(
-              title: TranslationKey.modifyPort.tr,
-              labelText: TranslationKey.port.tr,
+              title: l10n.modifyPort,
+              labelText: l10n.port,
               initStr: discoverySettings.port.toString(),
               verify: (str) {
                 var port = int.tryParse(str);
                 if (port == null) return false;
                 return port >= 0 && port <= 65535;
               },
-              errorText: TranslationKey.modifyPortErrorText.tr,
+              errorText: l10n.modifyPortErrorText,
               onOk: (str) async {
                 final _ = str.toInt();
                 await configDao.addOrUpdate(.port, str);
@@ -140,7 +137,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                 if (context.mounted) {
                   snackbar.success(
                     context,
-                    TranslationKey.discoveringSettingsModifyPortCompletedTooltip.tr,
+                    l10n.discoveringSettingsModifyPortCompletedTooltip,
                   );
                 }
               },
@@ -150,14 +147,14 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.allowDiscovering,
-          TranslationKey.discoveringSettingsAllowDiscoveringDesc,
+          SettingsSearchKey.allowDiscovering,
+          SettingsSearchKey.discoveringSettingsAllowDiscoveringDesc,
         ],
         title: Text(
-          TranslationKey.allowDiscovering.tr,
+          l10n.allowDiscovering,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.discoveringSettingsAllowDiscoveringDesc.tr),
+        description: Text(l10n.discoveringSettingsAllowDiscoveringDesc),
         value: discoverySettings.allowDiscovery,
         action: (v) => Switch(
           value: v,
@@ -172,14 +169,14 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.discoveringSettingsOnlyForwardDiscoveringTitle,
-          TranslationKey.discoveringSettingsOnlyForwardDiscoveringDesc,
+          SettingsSearchKey.discoveringSettingsOnlyForwardDiscoveringTitle,
+          SettingsSearchKey.discoveringSettingsOnlyForwardDiscoveringDesc,
         ],
         title: Text(
-          TranslationKey.discoveringSettingsOnlyForwardDiscoveringTitle.tr,
+          l10n.discoveringSettingsOnlyForwardDiscoveringTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.discoveringSettingsOnlyForwardDiscoveringDesc.tr),
+        description: Text(l10n.discoveringSettingsOnlyForwardDiscoveringDesc),
         value: discoverySettings.onlyForwardMode,
         action: (v) => Switch(
           value: v,
@@ -196,21 +193,21 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.discoveringSettingsHeartbeatIntervalTitle,
-          TranslationKey.discoveringSettingsHeartbeatIntervalDesc,
-          TranslationKey.discoveringSettingsHeartbeatIntervalTooltip,
+          SettingsSearchKey.discoveringSettingsHeartbeatIntervalTitle,
+          SettingsSearchKey.discoveringSettingsHeartbeatIntervalDesc,
+          SettingsSearchKey.discoveringSettingsHeartbeatIntervalTooltip,
         ],
         title: Row(
           children: [
             Text(
-              TranslationKey.discoveringSettingsHeartbeatIntervalTitle.tr,
+              l10n.discoveringSettingsHeartbeatIntervalTitle,
               maxLines: 1,
             ),
             const SizedBox(
               width: 5,
             ),
             Tooltip(
-              message: TranslationKey.discoveringSettingsHeartbeatIntervalTooltip.tr,
+              message: l10n.discoveringSettingsHeartbeatIntervalTooltip,
               child: GestureDetector(
                 child: const MouseRegion(
                   cursor: SystemMouseCursors.click,
@@ -223,28 +220,28 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                 onTap: () {
                   dialogManager.tips(
                     context,
-                    text: TranslationKey.discoveringSettingsHeartbeatIntervalDialogContent.tr,
+                    text: l10n.discoveringSettingsHeartbeatIntervalDialogContent,
                   );
                 },
               ),
             ),
           ],
         ),
-        description: Text(TranslationKey.discoveringSettingsHeartbeatIntervalDesc.tr),
+        description: Text(l10n.discoveringSettingsHeartbeatIntervalDesc),
         value: discoverySettings.heartbeatInterval,
-        action: (v) => Text(v <= 0 ? TranslationKey.dontDetect.tr : '${v}s'),
+        action: (v) => Text(v <= 0 ? l10n.dontDetect : '${v}s'),
         onTap: () {
           dialogManager.open(
             context,
             TextEditDialog(
-              title: TranslationKey.discoveringSettingsModifyHeartbeatDialogTitle.tr,
-              labelText: TranslationKey.discoveringSettingsModifyHeartbeatDialogInputLabel.tr,
+              title: l10n.discoveringSettingsModifyHeartbeatDialogTitle,
+              labelText: l10n.discoveringSettingsModifyHeartbeatDialogInputLabel,
               initStr: "${discoverySettings.heartbeatInterval <= 0 ? '' : discoverySettings.heartbeatInterval}",
               verify: (str) {
                 final value = int.tryParse(str);
                 return value != null;
               },
-              errorText: TranslationKey.discoveringSettingsModifyHeartbeatDialogInputErrorText.tr,
+              errorText: l10n.discoveringSettingsModifyHeartbeatDialogInputErrorText,
               onOk: (str) async {
                 final interval = str.toInt();
                 await configDao.addOrUpdate(.heartbeatInterval, interval.toString());
@@ -257,14 +254,14 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.syncAutoCloseSettingTitle,
-          TranslationKey.syncAutoCloseSettingDesc,
+          SettingsSearchKey.syncAutoCloseSettingTitle,
+          SettingsSearchKey.syncAutoCloseSettingDesc,
         ],
         title: Text(
-          TranslationKey.syncAutoCloseSettingTitle.tr,
+          l10n.syncAutoCloseSettingTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.syncAutoCloseSettingDesc.tr),
+        description: Text(l10n.syncAutoCloseSettingDesc),
         value: discoverySettings.autoCloseConnAfterScreenOff,
         show: (v) => Platform.isAndroid,
         action: (v) {
@@ -283,14 +280,14 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.enableAutoSyncOnScreenOpenedTitle,
-          TranslationKey.enableAutoSyncOnScreenOpenedDesc,
+          SettingsSearchKey.enableAutoSyncOnScreenOpenedTitle,
+          SettingsSearchKey.enableAutoSyncOnScreenOpenedDesc,
         ],
         title: Text(
-          TranslationKey.enableAutoSyncOnScreenOpenedTitle.tr,
+          l10n.enableAutoSyncOnScreenOpenedTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.enableAutoSyncOnScreenOpenedDesc.tr),
+        description: Text(l10n.enableAutoSyncOnScreenOpenedDesc),
         value: discoverySettings.enableAutoSyncOnScreenOpened,
         show: (v) => Platform.isAndroid,
         action: (v) {
@@ -306,14 +303,14 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.keepConnectionsOnNetworkSwitchTitle,
-          TranslationKey.keepConnectionsOnNetworkSwitchDesc,
+          SettingsSearchKey.keepConnectionsOnNetworkSwitchTitle,
+          SettingsSearchKey.keepConnectionsOnNetworkSwitchDesc,
         ],
         title: Text(
-          TranslationKey.keepConnectionsOnNetworkSwitchTitle.tr,
+          l10n.keepConnectionsOnNetworkSwitchTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.keepConnectionsOnNetworkSwitchDesc.tr),
+        description: Text(l10n.keepConnectionsOnNetworkSwitchDesc),
         value: discoverySettings.keepConnectionsOnNetworkSwitch,
         action: (v) {
           return Switch(
@@ -328,14 +325,14 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.onlyManualDiscoverySubNetSettingTitle,
-          TranslationKey.onlyManualDiscoverySubNetSettingDesc,
+          SettingsSearchKey.onlyManualDiscoverySubNetSettingTitle,
+          SettingsSearchKey.onlyManualDiscoverySubNetSettingDesc,
         ],
         title: Text(
-          TranslationKey.onlyManualDiscoverySubNetSettingTitle.tr,
+          l10n.onlyManualDiscoverySubNetSettingTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.onlyManualDiscoverySubNetSettingDesc.tr),
+        description: Text(l10n.onlyManualDiscoverySubNetSettingDesc),
         value: discoverySettings.onlyManualDiscoverySubNet,
         action: (v) {
           return Switch(
@@ -350,18 +347,18 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.noDiscoveryIfsSettingTitle,
-          TranslationKey.noDiscoveryIfsSettingDesc,
+          SettingsSearchKey.noDiscoveryIfsSettingTitle,
+          SettingsSearchKey.noDiscoveryIfsSettingDesc,
         ],
         title: Text(
-          TranslationKey.noDiscoveryIfsSettingTitle.tr,
+          l10n.noDiscoveryIfsSettingTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.noDiscoveryIfsSettingDesc.tr),
+        description: Text(l10n.noDiscoveryIfsSettingDesc),
         value: discoverySettings.noDiscoveryIfs,
         action: (v) {
           return TextButton(
-            child: Text(TranslationKey.configure.tr),
+            child: Text(l10n.configure),
             onPressed: () async {
               final interfaces = await NetworkUtil.listInterfaces();
               if (!context.mounted) {
@@ -372,7 +369,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                 dialog = dialogManager.open(
                   context,
                   AlertDialog(
-                    title: Text(TranslationKey.noDiscoveryIfsSettingTitle.tr),
+                    title: Text(l10n.noDiscoveryIfsSettingTitle),
                     content: const SizedBox(
                       width: 280,
                       height: 180,
@@ -385,7 +382,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                         onPressed: () {
                           dialog.close();
                         },
-                        child: Text(TranslationKey.dialogConfirmText.tr),
+                        child: Text(l10n.dialogConfirmText),
                       ),
                     ],
                   ),
@@ -412,7 +409,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                 minSelectedCnt: 0,
                 selections: selections,
                 textStyle: const TextStyle(fontSize: 13),
-                title: Text(TranslationKey.noDiscoveryIfsSettingTitle.tr),
+                title: Text(l10n.noDiscoveryIfsSettingTitle),
               );
             },
           );

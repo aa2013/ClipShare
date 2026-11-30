@@ -10,7 +10,7 @@ import 'package:clipshare/features/app_selection/app_selection_entry.dart';
 import 'package:clipshare/features/rules/widgets/lua_code_edit_view.dart';
 import 'package:clipshare/features/rules/widgets/script_edit_test_view.dart';
 import 'package:clipshare/features/rules/widgets/script_test_panel.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/enums/rule/rule_content_type.dart';
 import 'package:clipshare/shared/enums/rule/rule_script_language.dart';
@@ -237,7 +237,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             ),
             const SizedBox(width: 2),
             Text(
-              TranslationKey.ruleDetailNameLabel.tr,
+              l10n.ruleDetailNameLabel,
               style: const TextStyle(color: Colors.blueGrey),
             ),
           ],
@@ -246,7 +246,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
           controller: ruleNameTextController,
           decoration: context.noneBorderInputDecoration.copyWith(
             contentPadding: 12.insetAll,
-            hintText: TranslationKey.ruleDetailNameHint.tr,
+            hintText: l10n.ruleDetailNameHint,
           ),
         ),
 
@@ -262,7 +262,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             ),
             const SizedBox(width: 2),
             Text(
-              TranslationKey.ruleDetailPlatformLabel.tr,
+              l10n.ruleDetailPlatformLabel,
               style: const TextStyle(color: Colors.blueGrey),
             ),
           ],
@@ -311,7 +311,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             ),
             const SizedBox(width: 2),
             Text(
-              TranslationKey.filterBySource.tr,
+              l10n.filterBySource,
               style: const TextStyle(color: Colors.blueGrey),
             ),
           ],
@@ -342,7 +342,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
               ),
             RoundedChip(
               avatar: const Icon(Icons.add),
-              label: Text(TranslationKey.selection.tr),
+              label: Text(l10n.selection),
               onPressed: () {
                 final devState = ref.read(deviceProvider).requireValue;
                 showAppSelection(
@@ -385,14 +385,14 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             ),
             const SizedBox(width: 2),
             Text(
-              TranslationKey.ruleDetailTriggerLabel.tr,
+              l10n.ruleDetailTriggerLabel,
               style: const TextStyle(color: Colors.blueGrey),
             ),
           ],
         ),
 
         TinySegmentedControl.fromStrings(
-          options: RuleTrigger.values.map((e) => e.tr).toList(),
+          options: RuleTrigger.values.map((e) => e.label).toList(),
           selectedIndex: RuleTrigger.values.indexOf(selectedTrigger),
           selectedBackgroundColor: _segmentSelectedBackgroundColor,
           selectedColor: _segmentSelectedColor,
@@ -405,7 +405,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             if (trigger == RuleTrigger.onSms) {
               //切换短信触发时引导授权，保证短信监听可用
               rulesExecutor.requestSmsPermissionIfNeeded(
-                promptText: TranslationKey.syncSettingsSmsPermissionRequired.tr,
+                promptText: l10n.syncSettingsSmsPermissionRequired,
               );
             }
           },
@@ -431,7 +431,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             ),
             const SizedBox(width: 2),
             Text(
-              TranslationKey.ruleDetailRuleLabel.tr,
+              l10n.ruleDetailRuleLabel,
               style: const TextStyle(color: Colors.blueGrey),
             ),
           ],
@@ -442,8 +442,8 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             // 切换分段即同时切换规则类型与显示内容，二者合一
             TinySegmentedControl.fromStrings(
               options: [
-                TranslationKey.ruleDetailRegexTab.tr,
-                TranslationKey.ruleDetailScriptTab.tr,
+                l10n.ruleDetailRegexTab,
+                l10n.ruleDetailScriptTab,
               ],
               selectedIndex: tabIndex,
               backgroundColor: context.isDarkMode ? _segmentDarkBackgroundColor : _segmentLightBackgroundColor,
@@ -463,7 +463,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                     autoWrapText = !autoWrapText;
                   });
                 },
-                tooltip: TranslationKey.ruleDetailAutoWrapTooltip.tr,
+                tooltip: l10n.ruleDetailAutoWrapTooltip,
                 icon: Icon(
                   Icons.wrap_text,
                   size: 20,
@@ -479,7 +479,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                     isScriptFullScreen = true;
                   });
                 },
-                tooltip: TranslationKey.ruleDetailFullScreenTooltip.tr,
+                tooltip: l10n.ruleDetailFullScreenTooltip,
                 icon: const Icon(
                   Icons.fullscreen,
                   size: 20,
@@ -529,13 +529,13 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
       children: [
         Container(
           margin: 10.insetV,
-          child: Text(TranslationKey.ruleDetailRegexLabel.tr),
+          child: Text(l10n.ruleDetailRegexLabel),
         ),
         TextField(
           maxLines: regexTextFieldMaxLines,
           decoration: InputDecoration(
             border: const OutlineInputBorder(),
-            hint: Text(TranslationKey.ruleDetailRegexHint.tr),
+            hint: Text(l10n.ruleDetailRegexHint),
           ),
           controller: regexTextController,
         ),
@@ -548,12 +548,12 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(TranslationKey.ruleDetailExtractContent.tr),
+            Text(l10n.ruleDetailExtractContent),
             // 启用开关，带"启用"文案标签
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(TranslationKey.enable.tr),
+                Text(l10n.enable),
                 Checkbox(
                   value: isAllowExtractData,
                   onChanged: (checked) {
@@ -572,7 +572,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
           maxLines: regexTextFieldMaxLines,
           decoration: InputDecoration(
             border: const OutlineInputBorder(),
-            hint: Text(TranslationKey.ruleDetailRegexHint.tr),
+            hint: Text(l10n.ruleDetailRegexHint),
           ),
           controller: extractTextController,
         ),
@@ -604,13 +604,13 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             text: TextSpan(
               children: [
                 TextSpan(
-                  text: '${TranslationKey.tips.tr}: ',
+                  text: '${l10n.tips}: ',
                   style: TextStyle(
                     color: Colors.brown.withAlpha(200),
                   ),
                 ),
                 TextSpan(
-                  text: TranslationKey.ruleDetailRegexTip.tr,
+                  text: l10n.ruleDetailRegexTip,
                   style: const TextStyle(color: Colors.blueGrey),
                 ),
               ],
@@ -629,14 +629,14 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             ),
             const SizedBox(width: 2),
             Text(
-              TranslationKey.ruleDetailModeLabel.tr,
+              l10n.ruleDetailModeLabel,
               style: const TextStyle(color: Colors.blueGrey),
             ),
           ],
         ),
 
         TinySegmentedControl.fromStrings(
-          options: whiteBlackModeValues.map((mode) => mode.tr).toList(),
+          options: whiteBlackModeValues.map((mode) => mode.label).toList(),
           selectedIndex: whiteBlackModeValues.indexOf(currentMode),
           selectedBackgroundColor: _segmentSelectedBackgroundColor,
           selectedColor: _segmentSelectedColor,
@@ -660,7 +660,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             ),
             const SizedBox(width: 2),
             Text(
-              TranslationKey.ruleDetailActionLabel.tr,
+              l10n.ruleDetailActionLabel,
               style: const TextStyle(color: Colors.blueGrey),
             ),
           ],
@@ -677,20 +677,20 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                       });
                     },
             ),
-            Text(TranslationKey.ruleDetailAddTagLabel.tr),
+            Text(l10n.ruleDetailAddTagLabel),
             if (isAllowPostAddTags && !isBlacklistMode)
               RoundedChip(
                 avatar: const Icon(Icons.add),
-                label: Text(TranslationKey.add.tr),
+                label: Text(l10n.add),
                 onPressed: () {
                   dialogManager.open(
                     context,
                     TextEditDialog(
-                      title: TranslationKey.ruleDetailAddTagDialogTitle.tr,
-                      labelText: TranslationKey.pleaseInput.tr,
+                      title: l10n.ruleDetailAddTagDialogTitle,
+                      labelText: l10n.pleaseInput,
                       initStr: '',
                       verify: (str) => str.isNotEmpty,
-                      errorText: TranslationKey.cannotEmpty.tr,
+                      errorText: l10n.cannotEmpty,
                       onOk: (String str) {
                         setState(() {
                           postTags.add(str);
@@ -735,7 +735,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                       });
                     },
             ),
-            Text(TranslationKey.syncDisabled.tr),
+            Text(l10n.syncDisabled),
           ],
         ),
         Row(
@@ -750,7 +750,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                       });
                     },
             ),
-            Text(TranslationKey.ruleDetailFinalRule.tr),
+            Text(l10n.ruleDetailFinalRule),
           ],
         ),
 
@@ -763,7 +763,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
     if (!shouldSave) {
       snackbar.success(
         context,
-        TranslationKey.saveSuccess.tr,
+        l10n.saveSuccess,
       );
       return;
     }
@@ -824,13 +824,13 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
     if (!success) {
       snackbar.error(
         context,
-        TranslationKey.saveFailed.tr,
+        l10n.saveFailed,
       );
       return;
     }
     snackbar.success(
       context,
-      TranslationKey.saveSuccess.tr,
+      l10n.saveSuccess,
     );
     setState(() {
       originRule = newRule;
@@ -853,7 +853,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
   String? compile() {
     final rule = toRule() ?? originRule;
     if (rule == null) {
-      return TranslationKey.ruleCompileCodeNotFound.tr;
+      return l10n.ruleCompileCodeNotFound;
     }
     final (_, hash, errorMsg) = rulesExecutor.loadLuaUserFunc(
       '${rule.name}-temp',
@@ -934,7 +934,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                             }
                             saveData(newRule);
                           },
-                          tooltip: TranslationKey.save.tr,
+                          tooltip: l10n.save,
                           child: const Icon(Icons.save_outlined),
                         ),
                       ),
@@ -946,7 +946,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                             testResult = result;
                           });
                         },
-                        tooltip: TranslationKey.ruleDetailRunTestTooltip.tr,
+                        tooltip: l10n.ruleDetailRunTestTooltip,
                         child: const Icon(Icons.play_arrow),
                       ),
                     ].separateWith(const SizedBox(width: 10)),
@@ -961,7 +961,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
     if (context.isCompactScreen) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(TranslationKey.ruleDetailPageTitle.tr),
+          title: Text(l10n.ruleDetailPageTitle),
         ),
         body: PopScope(
           canPop: !shouldSave,
@@ -972,7 +972,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             }
             dialogManager.tips(
               context,
-              text: TranslationKey.unsavedTips.tr,
+              text: l10n.unsavedTips,
               actions: DialogActions(
                 cancel: const DialogAction(),
                 confirm: DialogAction(

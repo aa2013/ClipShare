@@ -6,7 +6,7 @@ import 'guide_step.dart';
 /// 全部由该状态派生，避免多处各自维护一份权限结果。
 class GuideState {
   /// 参与本次引导的步骤清单，顺序即页面展示顺序。
-  final List<GuideStepSpec> steps;
+  final List<GuideStep> steps;
 
   /// 当前步骤下标，始终落在 [steps] 范围内。
   final int currentIndex;
@@ -20,14 +20,11 @@ class GuideState {
     this.completed = const {},
   });
 
-  /// 当前步骤描述。
-  GuideStepSpec get currentStep => steps[currentIndex];
-
-  /// 当前步骤标识。
-  GuideStep get currentStepId => currentStep.step;
+  /// 当前步骤。
+  GuideStep get currentStep => steps[currentIndex];
 
   /// 当前步骤是否已授权/已选择。
-  bool get currentCompleted => completed[currentStep.step] ?? false;
+  bool get currentCompleted => completed[currentStep] ?? false;
 
   /// 是否为最后一步。
   bool get isLastStep => currentIndex == steps.length - 1;

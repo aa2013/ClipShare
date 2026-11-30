@@ -1,7 +1,7 @@
 import 'package:clipshare/core/settings/data_cleanup/data_cleanup_freq.dart';
 import 'package:clipshare/features/data_cleanup/enums/week_day.dart';
 import 'package:clipshare/features/data_cleanup/providers/data_cleanup_page_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -45,7 +45,7 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
     dialog = SingleSelectDialog.show<int>(
       context: context,
       selections: WeekDay.values.map((w) => RadioData(value: w.value, label: w.label)).toList(),
-      title: Text(TranslationKey.selectWeekDay.tr),
+      title: Text(l10n.selectWeekDay),
       defaultValue: state.selectedWeekDay?.value ?? WeekDay.monday.value,
       onSelected: (selected) {
         // 延迟关闭，保证单选 UI 先完成状态更新
@@ -89,7 +89,7 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
     final chipSide = BorderSide(color: colorScheme.outlineVariant);
     const chipLabelStyle = TextStyle(fontSize: 12);
     final freqs = [DataCleanupFreq.day, DataCleanupFreq.week, DataCleanupFreq.cron];
-    final labels = [TranslationKey.daily.tr, TranslationKey.weekly.tr, 'Cron'];
+    final labels = [l10n.daily, l10n.weekly, 'Cron'];
 
     return Card(
       color: theme.cardTheme.color,
@@ -110,7 +110,7 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
                     const Icon(Icons.timer, color: sectionColor, size: 20),
                     const SizedBox(width: 5),
                     Text(
-                      TranslationKey.autoCleanConfigTitle.tr,
+                      l10n.autoCleanConfigTitle,
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: sectionColor),
                     ),
                   ],
@@ -132,7 +132,7 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
               children: [
                 const Icon(Icons.equalizer_outlined, color: sectionColor, size: 16),
                 const SizedBox(width: 2),
-                Text(TranslationKey.autoCleanFrequency.tr, style: const TextStyle(color: sectionColor)),
+                Text(l10n.autoCleanFrequency, style: const TextStyle(color: sectionColor)),
               ],
             ),
             const SizedBox(height: 6),
@@ -156,7 +156,7 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
               children: [
                 const Icon(Icons.timer, color: sectionColor, size: 16),
                 const SizedBox(width: 2),
-                Text(TranslationKey.execTime.tr, style: const TextStyle(color: sectionColor)),
+                Text(l10n.execTime, style: const TextStyle(color: sectionColor)),
               ],
             ),
             Container(
@@ -199,7 +199,7 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
                 child: TextField(
                   controller: cronInputCtl,
                   decoration: InputDecoration(
-                    label: Text('${TranslationKey.pleaseInput.tr} UnixCron'),
+                    label: Text('${l10n.pleaseInput} UnixCron'),
                     border: const OutlineInputBorder(),
                     suffixIcon: const Icon(Icons.timer, color: sectionColor),
                   ),
@@ -219,7 +219,7 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
                     children: [
                       Expanded(
                         child: Text(
-                          TranslationKey.errorCronTips.tr,
+                          l10n.errorCronTips,
                           style: TextStyle(color: colorScheme.onErrorContainer),
                         ),
                       ),
@@ -234,7 +234,7 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
                   child: Row(
                     children: [
                       Text(
-                        TranslationKey.nextExecTime.tr,
+                        l10n.nextExecTime,
                         style: TextStyle(color: colorScheme.onPrimaryContainer),
                       ),
                       Text(
@@ -263,7 +263,7 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
                 children: [
                   const Icon(Icons.save, size: 16),
                   const SizedBox(width: 5),
-                  Text(TranslationKey.saveAutoCleanConfig.tr),
+                  Text(l10n.saveAutoCleanConfig),
                 ],
               ),
             ),

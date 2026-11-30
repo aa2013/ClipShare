@@ -16,7 +16,7 @@ import 'package:clipshare/core/settings/app_paths/app_paths.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
@@ -32,17 +32,17 @@ part 'clipboard_service_provider.g.dart';
 
 /// 插件通知文案配置。
 NotificationContentConfig get defaultNotificationContentConfig => NotificationContentConfig(
-  errorTitle: TranslationKey.defaultClipboardServerNotificationCfgErrorTitle.tr,
-  errorTextPrefix: TranslationKey.defaultClipboardServerNotificationCfgErrorTextPrefix.tr,
-  stopListeningTitle: TranslationKey.defaultClipboardServerNotificationCfgStopListeningTitle.tr,
-  stopListeningText: TranslationKey.defaultClipboardServerNotificationCfgStopListeningText.tr,
-  serviceRunningTitle: TranslationKey.defaultClipboardServerNotificationCfgRunningTitle.tr,
-  shizukuRunningText: TranslationKey.defaultClipboardServerNotificationCfgShizukuRunningText.tr,
-  rootRunningText: TranslationKey.defaultClipboardServerNotificationCfgRootRunningText.tr,
-  shizukuDisconnectedTitle: TranslationKey.defaultClipboardServerNotificationCfgShizukuDisconnectedTitle.tr,
-  shizukuDisconnectedText: TranslationKey.defaultClipboardServerNotificationCfgShizukuDisconnectedText.tr,
-  waitingRunningTitle: TranslationKey.defaultClipboardServerNotificationCfgWaitingRunningTitle.tr,
-  waitingRunningText: TranslationKey.defaultClipboardServerNotificationCfgWaitingRunningText.tr,
+  errorTitle: l10n.defaultClipboardServerNotificationCfgErrorTitle,
+  errorTextPrefix: l10n.defaultClipboardServerNotificationCfgErrorTextPrefix,
+  stopListeningTitle: l10n.defaultClipboardServerNotificationCfgStopListeningTitle,
+  stopListeningText: l10n.defaultClipboardServerNotificationCfgStopListeningText,
+  serviceRunningTitle: l10n.defaultClipboardServerNotificationCfgRunningTitle,
+  shizukuRunningText: l10n.defaultClipboardServerNotificationCfgShizukuRunningText,
+  rootRunningText: l10n.defaultClipboardServerNotificationCfgRootRunningText,
+  shizukuDisconnectedTitle: l10n.defaultClipboardServerNotificationCfgShizukuDisconnectedTitle,
+  shizukuDisconnectedText: l10n.defaultClipboardServerNotificationCfgShizukuDisconnectedText,
+  waitingRunningTitle: l10n.defaultClipboardServerNotificationCfgWaitingRunningTitle,
+  waitingRunningText: l10n.defaultClipboardServerNotificationCfgWaitingRunningText,
 );
 
 /// 剪贴板核心服务

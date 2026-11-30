@@ -10,7 +10,7 @@ import 'package:clipshare/core/services/history/history_recorder_provider.dart';
 import 'package:clipshare/core/services/notify/notify_provider.dart';
 import 'package:clipshare/core/settings/float/float_window_settings_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -75,12 +75,12 @@ class AndroidChannelNotifier extends _$AndroidChannelNotifier {
         'applyAlphaToWholeHandle': floatWindowSettings.historyFloatHandleApplyAlphaToWholeHandle,
         'themeMode': quickSettings.appTheme.name,
         'i18n': {
-          'title': TranslationKey.historyFloatTitle.tr,
-          'countTemplate': TranslationKey.historyFloatCountTemplate.tr,
-          'imageUnavailable': TranslationKey.historyFloatImageUnavailable.tr,
-          'textType': TranslationKey.text.tr,
-          'imageType': TranslationKey.image.tr,
-          'fileType': TranslationKey.file.tr,
+          'title': l10n.historyFloatTitle,
+          'countTemplate': l10n.historyFloatCountTemplate,
+          'imageUnavailable': l10n.historyFloatImageUnavailable,
+          'textType': l10n.text,
+          'imageType': l10n.image,
+          'fileType': l10n.file,
         },
       },
     );

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -32,7 +32,7 @@ class _QRCodeScannerPageState extends State<QRCodeScannerPage> {
     var scanArea = (context.media.size.width < 400 || context.media.size.height < 400) ? 150.0 : 300.0;
     return Scaffold(
       appBar: AppBar(
-        title: Text(TranslationKey.qrCodeScannerPageTitle.tr),
+        title: Text(l10n.qrCodeScannerPageTitle),
       ),
       body: SafeArea(
         child: QRView(
@@ -69,7 +69,7 @@ class _QRCodeScannerPageState extends State<QRCodeScannerPage> {
           dialogManager.tips(
             context,
             autoDismiss: false,
-            text: '${TranslationKey.qrCodeScanError.tr}: $err',
+            text: '${l10n.qrCodeScanError}: $err',
             actions: DialogActions(
               confirm: DialogAction(
                 onPressed: () {

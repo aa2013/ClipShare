@@ -29,7 +29,7 @@ import 'package:clipshare/features/settings/widgets/search/settings_search_resul
 import 'package:clipshare/features/settings/widgets/section/settings_section_tile.dart';
 import 'package:clipshare/features/settings/widgets/settings_overview_group.dart';
 import 'package:clipshare/features/settings/widgets/theme_mode_selector.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -276,7 +276,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
       children: [
         SettingsOverviewTile(
           icon: Icons.admin_panel_settings_outlined,
-          title: TranslationKey.permissionSettingsGroupName.tr,
+          title: l10n.permissionSettingsGroupName,
           subtitle: _permissionSummaryText(),
           tone: _permissionIssueCount() == 0 ? Colors.green : Colors.orange,
           trailing: const Icon(
@@ -290,7 +290,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
         // Keep relay status visible at the top while its detailed controls live in the relay page.
         SettingsOverviewTile(
           icon: Icons.cloud_sync_outlined,
-          title: TranslationKey.forwardSettingsGroupName.tr,
+          title: l10n.forwardSettingsGroupName,
           subtitle: forwardOverviewStatusText(
             way: forwardSettings.way,
             enabled: forwardSettings.enable,
@@ -334,7 +334,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
       children: [
         SettingsOverviewTile(
           icon: Icons.power_settings_new_rounded,
-          title: TranslationKey.commonSettingsRunAtStartup.tr,
+          title: l10n.commonSettingsRunAtStartup,
           subtitle: '',
           tone: Colors.blueGrey,
           trailing: Switch(
@@ -346,7 +346,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
         ),
         SettingsOverviewTile(
           icon: Icons.vertical_align_bottom_rounded,
-          title: TranslationKey.commonSettingsRunMinimize.tr,
+          title: l10n.commonSettingsRunMinimize,
           subtitle: '',
           tone: Colors.blueGrey,
           trailing: Switch(
@@ -362,7 +362,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
         ),
         SettingsOverviewTile(
           icon: _themeIcon(quickSettings.appTheme),
-          title: TranslationKey.commonSettingsTheme.tr,
+          title: l10n.commonSettingsTheme,
           subtitle: '',
           tone: Colors.blueGrey,
           trailing: ThemeModeSelector(
@@ -379,7 +379,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
         ),
         SettingsOverviewTile(
           icon: Icons.language_rounded,
-          title: TranslationKey.language.tr,
+          title: l10n.language,
           subtitle: '',
           tone: Colors.blueGrey,
           trailing: const Icon(
@@ -427,11 +427,9 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
   String _permissionSummaryText() {
     final count = _permissionIssueCount();
     if (count == 0) {
-      return isAndroid || isIOS ? TranslationKey.settingsOverviewPermissionNormal.tr : TranslationKey.none.tr;
+      return isAndroid || isIOS ? l10n.settingsOverviewPermissionNormal : l10n.none;
     }
-    return TranslationKey.settingsOverviewPermissionIssueCount.trParams({
-      'count': count.toString(),
-    });
+    return l10n.settingsOverviewPermissionIssueCount(count.toString());
   }
 
   Future<void> _toggleForward(BuildContext context, bool checked) async {
@@ -440,7 +438,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
     if (checked && useServer && _forwardSettings.serverConfig == null) {
       snackbar.error(
         context,
-        TranslationKey.forwardSettingsForwardEnableRequiredText.tr,
+        l10n.forwardSettingsForwardEnableRequiredText,
       );
       return;
     }
@@ -448,7 +446,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
     if (checked && useWebdav && _forwardSettings.webdavConfig == null) {
       snackbar.error(
         context,
-        TranslationKey.forwardSettingsForwardEnableRequiredWebDAVText.tr,
+        l10n.forwardSettingsForwardEnableRequiredWebDAVText,
       );
       return;
     }
@@ -456,7 +454,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
     if (checked && useS3 && _forwardSettings.s3Config == null) {
       snackbar.error(
         context,
-        TranslationKey.forwardSettingsForwardEnableRequiredS3Text.tr,
+        l10n.forwardSettingsForwardEnableRequiredS3Text,
       );
       return;
     }

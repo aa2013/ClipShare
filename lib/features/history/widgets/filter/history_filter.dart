@@ -3,7 +3,7 @@ import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/features/history/widgets/filter/filter_detail.dart';
 import 'package:clipshare/features/history/widgets/filter/filter_type_segmented.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:flutter/material.dart';
@@ -199,9 +199,9 @@ class _HistoryFilterSearchRowState extends State<HistoryFilterSearchRow> {
                 textAlignVertical: TextAlignVertical.center,
                 decoration: context.noneBorderInputDecoration.copyWith(
                   fillColor: widget.showFillColor ? null : Colors.transparent,
-                  hintText: TranslationKey.search.tr,
+                  hintText: l10n.search,
                   suffixIcon: Tooltip(
-                    message: TranslationKey.search.tr,
+                    message: l10n.search,
                     child: IconButton(
                       onPressed: () {
                         widget.onChanged(
@@ -230,7 +230,7 @@ class _HistoryFilterSearchRowState extends State<HistoryFilterSearchRow> {
             margin: const EdgeInsets.only(left: 5, right: 5),
             child: IconButton(
               onPressed: () => _openFilterDetail(context),
-              tooltip: TranslationKey.moreFilter.tr,
+              tooltip: l10n.moreFilter,
               icon: Icon(
                 _hasMoreCondition
                     ? Icons.playlist_add_check_outlined
@@ -244,7 +244,7 @@ class _HistoryFilterSearchRowState extends State<HistoryFilterSearchRow> {
               margin: const EdgeInsets.only(left: 5, right: 5),
               child: IconButton(
                 onPressed: widget.onExport,
-                tooltip: TranslationKey.export2Excel.tr,
+                tooltip: l10n.export2Excel,
                 icon: const Icon(
                   MdiIcons.export,
                   size: 20,

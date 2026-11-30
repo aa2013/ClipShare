@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/rule/rule_exec_result.dart';
@@ -66,9 +66,7 @@ class _ScriptEditTestViewState extends State<ScriptEditTestView> {
   void onCodeContentChanged() {
     if (widget.controller.text.trim().isEmpty) {
       setState(() {
-        compileInfo = TranslationKey.ruleCompileFailedPrefix.trParams({
-          'message': TranslationKey.ruleCompileCodeEmpty.tr,
-        });
+        compileInfo = l10n.ruleCompileFailedPrefix(l10n.ruleCompileCodeEmpty);
       });
       return;
     }
@@ -76,16 +74,12 @@ class _ScriptEditTestViewState extends State<ScriptEditTestView> {
     try {
       final result = widget.compile();
       if (result == null) {
-        compileResult = TranslationKey.ruleCompileSuccess.tr;
+        compileResult = l10n.ruleCompileSuccess;
       } else {
-        compileResult = TranslationKey.ruleCompileFailedPrefix.trParams({
-          'message': result,
-        });
+        compileResult = l10n.ruleCompileFailedPrefix(result);
       }
     } catch (err, stack) {
-      compileResult = TranslationKey.ruleCompileFailedPrefix.trParams({
-        'message': '$err\n$stack',
-      });
+      compileResult = l10n.ruleCompileFailedPrefix('$err\n$stack');
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -109,7 +103,7 @@ class _ScriptEditTestViewState extends State<ScriptEditTestView> {
               ),
               const SizedBox(width: 2),
               Text(
-                TranslationKey.ruleDetailNameLabel.tr,
+                l10n.ruleDetailNameLabel,
                 style: const TextStyle(color: Colors.blueGrey),
               ),
               const SizedBox(width: 5),
@@ -137,7 +131,7 @@ class _ScriptEditTestViewState extends State<ScriptEditTestView> {
                   widget.onSaveTriggered();
                 }
               : null,
-          tooltip: widget.showSaveButton ? TranslationKey.save.tr : TranslationKey.saved.tr,
+          tooltip: widget.showSaveButton ? l10n.save : l10n.saved,
           icon: Icon(
             Icons.save,
             size: 20,
@@ -154,7 +148,7 @@ class _ScriptEditTestViewState extends State<ScriptEditTestView> {
               area.size = 0;
             }
           },
-          tooltip: TranslationKey.scriptEditTestViewPanelTooltip.tr,
+          tooltip: l10n.scriptEditTestViewPanelTooltip,
           icon: const Icon(
             Icons.dashboard,
             size: 20,
@@ -169,7 +163,7 @@ class _ScriptEditTestViewState extends State<ScriptEditTestView> {
               runningResult = result;
             });
           },
-          tooltip: TranslationKey.scriptEditTestViewRunTooltip.tr,
+          tooltip: l10n.scriptEditTestViewRunTooltip,
           icon: const Icon(
             Icons.play_arrow,
             size: 20,
@@ -180,7 +174,7 @@ class _ScriptEditTestViewState extends State<ScriptEditTestView> {
         if (!context.isCompactScreen)
           IconButton(
             onPressed: widget.onExitFullScreen,
-            tooltip: TranslationKey.scriptEditTestViewExitFullScreenTooltip.tr,
+            tooltip: l10n.scriptEditTestViewExitFullScreenTooltip,
             icon: const Icon(
               Icons.fullscreen_exit,
               size: 20,

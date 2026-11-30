@@ -7,7 +7,7 @@ import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/features/rules/widgets/lua_code_edit_view.dart';
 import 'package:clipshare/features/rules/widgets/script_test_panel.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
@@ -79,25 +79,25 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
 
   Future<String?> validate(ScriptModule lib) async {
     if (!compileSuccess) {
-      return TranslationKey.ruleModulesDetailSyntaxError.tr;
+      return l10n.ruleModulesDetailSyntaxError;
     }
     if (lib.displayName.isNullOrEmpty) {
-      return TranslationKey.scriptModulesDetailDisplayNameRequired.tr;
+      return l10n.scriptModulesDetailDisplayNameRequired;
     }
     if (lib.moduleName.isNullOrEmpty) {
-      return TranslationKey.scriptModulesDetailModuleNameRequired.tr;
+      return l10n.scriptModulesDetailModuleNameRequired;
     }
     if(!lib.moduleName.isValidVariablePart){
-      return '${TranslationKey.scriptModuleDetailModuleNameLabel.tr} ${TranslationKey.scriptModuleDetailNameInvalid.tr}';
+      return '${l10n.scriptModuleDetailModuleNameLabel} ${l10n.scriptModuleDetailNameInvalid}';
     }
     if (lib.isNewData) {
       final dbLib = await scriptModuleDao.getByName(lib.moduleName);
       if (dbLib != null) {
-        return TranslationKey.scriptModulesDetailModuleNameDuplicated.tr;
+        return l10n.scriptModulesDetailModuleNameDuplicated;
       }
     }
     if (lib.source.trim().isNullOrEmpty) {
-      return TranslationKey.scriptModuleDetailContentRequired.tr;
+      return l10n.scriptModuleDetailContentRequired;
     }
     return null;
   }
@@ -128,9 +128,7 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
     if (code.isNullOrEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         setState(() {
-          compileInfo = TranslationKey.ruleCompileFailedPrefix.trParams({
-            'message': TranslationKey.ruleCompileCodeNotFound.tr,
-          });
+          compileInfo = l10n.ruleCompileFailedPrefix(l10n.ruleCompileCodeNotFound);
           compileSuccess = false;
           this.result = '';
         });
@@ -142,9 +140,7 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
     if (result.isNullOrEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         setState(() {
-          compileInfo = TranslationKey.ruleCompileFailedPrefix.trParams({
-            'message': TranslationKey.scriptModuleCompileReturnTableRequired.tr,
-          });
+          compileInfo = l10n.ruleCompileFailedPrefix(l10n.scriptModuleCompileReturnTableRequired);
           compileSuccess = false;
           this.result = '';
         });
@@ -152,9 +148,7 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
     } else if (!result.startsWithIgnoreCase('table:')) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         setState(() {
-          compileInfo = TranslationKey.ruleCompileFailedPrefix.trParams({
-            'message': result,
-          });
+          compileInfo = l10n.ruleCompileFailedPrefix(result);
           compileSuccess = false;
           this.result = '';
         });
@@ -162,7 +156,7 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         setState(() {
-          compileInfo = TranslationKey.ruleCompileSuccess.tr;
+          compileInfo = l10n.ruleCompileSuccess;
           compileSuccess = true;
           var runResult = result.replaceFirst('table:', '');
           try {
@@ -202,10 +196,10 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
       return;
     }
     if (!success) {
-      snackbar.error(context, TranslationKey.saveFailed.tr);
+      snackbar.error(context, l10n.saveFailed);
       return;
     }
-    snackbar.success(context, TranslationKey.saveSuccess.tr);
+    snackbar.success(context, l10n.saveSuccess);
   }
 
   @override
@@ -224,7 +218,7 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            TranslationKey.scriptModuleDetailDisplayNameLabel.tr,
+            l10n.scriptModuleDetailDisplayNameLabel,
             style: const TextStyle(color: Colors.blueGrey),
           ),
           const SizedBox(height: 5),
@@ -232,28 +226,28 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
             controller: displayNameEditor,
             decoration: context.noneBorderInputDecoration.copyWith(
               isDense: true,
-              hintText: TranslationKey.scriptModuleDetailDisplayNameHint.tr,
+              hintText: l10n.scriptModuleDetailDisplayNameHint,
             ),
             maxLines: 1,
           ),
           const SizedBox(height: 5),
           Text(
-            '${TranslationKey.scriptModuleDetailModuleNameLabel.tr}: ',
+            '${l10n.scriptModuleDetailModuleNameLabel}: ',
             style: const TextStyle(color: Colors.blueGrey),
           ),
           const SizedBox(height: 5),
           Tooltip(
             message: widget.module.isNewData
-                ? TranslationKey.scriptModuleDetailModuleNameImmutableTooltip.tr
-                : TranslationKey.readonly.tr,
+                ? l10n.scriptModuleDetailModuleNameImmutableTooltip
+                : l10n.readonly,
             child: TextField(
               controller: moduleNameEditor,
               decoration: context.noneBorderInputDecoration.copyWith(
                 isDense: true,
-                hintText: TranslationKey.scriptModuleDetailModuleNameHint.tr,
+                hintText: l10n.scriptModuleDetailModuleNameHint,
                 errorText: moduleNameEditor.text.isValidVariablePart
                     ? null
-                    : TranslationKey.scriptModuleDetailNameInvalid.tr,
+                    : l10n.scriptModuleDetailNameInvalid,
               ),
               readOnly: !widget.module.isNewData,
               maxLines: 1,
@@ -288,7 +282,7 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
               toolWidget: (context) {
                 return IconButton(
                   onPressed: shouldSave ? () => saveData(toNewModule()) : null,
-                  tooltip: TranslationKey.save.tr,
+                  tooltip: l10n.save,
                   visualDensity: VisualDensity.compact,
                   icon: Icon(
                     Icons.save,
@@ -307,7 +301,7 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
     if (context.isCompactScreen) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(TranslationKey.scriptModuleDetailPageTitle.tr),
+          title: Text(l10n.scriptModuleDetailPageTitle),
         ),
         body: PopScope(
           canPop: !shouldSave,
@@ -319,7 +313,7 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
             }
             dialogManager.tips(
               context,
-              text: TranslationKey.unsavedTips.tr,
+              text: l10n.unsavedTips,
               actions: DialogActions(
                 cancel: const DialogAction(),
                 confirm: DialogAction(

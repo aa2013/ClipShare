@@ -1,7 +1,7 @@
 import 'package:clipshare/features/data_cleanup/pages/data_cleanup_page.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
-import 'package:clipshare/l10n/translation_key.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,8 +22,8 @@ class SettingsDataCleanupPage extends SettingsSectionView {
     return [
       SettingsSearchItem(
         section: section,
-        searchKeys: const [TranslationKey.dataCleanup],
-        searchId: TranslationKey.dataCleanup.name,
+        searchKeys: const [SettingsSearchKey.dataCleanup],
+        searchId: SettingsSearchKey.dataCleanup.name,
       ),
     ];
   }

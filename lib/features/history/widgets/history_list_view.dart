@@ -26,7 +26,7 @@ import 'package:clipshare/features/history/widgets/history_multi_selection_fab.d
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/features/segment_words/pages/segment_words_page.dart';
 import 'package:clipshare/features/tags/tag_edit_entry.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -170,24 +170,24 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       actions: [
         HistoryMultiSelectionFabAction(
           onPressed: exitSelectionMode,
-          tooltip: '${TranslationKey.deselect.tr} ($selectionExitShortcutLabel)',
+          tooltip: '${l10n.deselect} ($selectionExitShortcutLabel)',
           child: const Icon(MdiIcons.cancel),
         ),
         HistoryMultiSelectionFabAction(
           onPressed: showSelectedDeleteDialog,
-          tooltip: '${TranslationKey.delete.tr} ($selectionDeleteShortcutLabel)',
+          tooltip: '${l10n.delete} ($selectionDeleteShortcutLabel)',
           child: const Icon(Icons.delete_forever),
         ),
         HistoryMultiSelectionFabAction(
           onPressed: _selectionController.canMergeCopy ? _copyMergedContent : null,
-          tooltip: TranslationKey.copyMergedContent.tr,
+          tooltip: l10n.copyMergedContent,
           child: const Icon(Icons.content_copy_rounded),
         ),
         HistoryMultiSelectionFabAction(
           onPressed: _selectionController.canMergeCopy && widget.onExport != null
                   ? _exportSelected
                   : null,
-          tooltip: TranslationKey.output.tr,
+          tooltip: l10n.output,
           child: const Icon(MdiIcons.export),
         ),
       ],
@@ -460,7 +460,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       return;
     }
     if (!opened) {
-      snackbar.warn(context, TranslationKey.openFailed.tr);
+      snackbar.warn(context, l10n.openFailed);
     }
   }
 
@@ -489,7 +489,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   }) async {
     final loadingDialog = dialogManager.loading(
       context,
-      loadingText: TranslationKey.deleting.tr,
+      loadingText: l10n.deleting,
     );
     late final bool deleteSuccess;
     try {
@@ -505,9 +505,9 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       return;
     }
     if (deleteSuccess) {
-      snackbar.success(context, TranslationKey.deleteSuccess.tr);
+      snackbar.success(context, l10n.deleteSuccess);
     } else {
-      snackbar.warn(context, TranslationKey.deletionFailed.tr);
+      snackbar.warn(context, l10n.deletionFailed);
     }
   }
 
@@ -517,8 +517,8 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     final canDeleteFile = history.isFile || history.isImage;
     await dialogManager.tips(
       context,
-      title: TranslationKey.deleteTips.tr,
-      text: TranslationKey.clipListDeleteRecordDialogContent.tr,
+      title: l10n.deleteTips,
+      text: l10n.clipListDeleteRecordDialogContent,
       actions: DialogActions(
         cancel: const DialogAction(),
         confirm: DialogAction(
@@ -526,7 +526,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
         ),
         neutral: canDeleteFile
             ? DialogAction(
-                text: TranslationKey.deleteWithFiles.tr,
+                text: l10n.deleteWithFiles,
                 onPressed: () => deleteItem(
                   history,
                   deleteFile: true,
@@ -552,7 +552,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     final hasFile = items.any((h) => h.isFile || h.isImage);
     await dialogManager.tips(
       context,
-      text: TranslationKey.multiDeleteAsk.trParams({'length': items.length.toString()}),
+      text: l10n.multiDeleteAsk(items.length.toString()),
       actions: DialogActions(
         cancel: const DialogAction(),
         confirm: DialogAction(
@@ -560,7 +560,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
         ),
         neutral: hasFile
             ? DialogAction(
-                text: TranslationKey.deleteWithFiles.tr,
+                text: l10n.deleteWithFiles,
                 onPressed: () => _deleteSelectedItems(items, true, onlyDeleteLocal.value),
               )
             : null,
@@ -581,7 +581,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     _isDeletingSelectedItems = true;
     final loadingDialog = dialogManager.loading(
       context,
-      loadingText: TranslationKey.deleting.tr,
+      loadingText: l10n.deleting,
     );
     var failedCount = 0;
     try {
@@ -600,15 +600,15 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       }
       // 全部成功才提示完成，否则保留多选模式，避免用户误以为已清除
       if (failedCount == 0) {
-        snackbar.success(context, TranslationKey.deleteCompleted.tr);
+        snackbar.success(context, l10n.deleteCompleted);
         exitSelectionMode();
       } else {
-        snackbar.warn(context, TranslationKey.deletionFailed.tr);
+        snackbar.warn(context, l10n.deletionFailed);
       }
     } catch (err, stack) {
       logger.error(tag, err, stack);
       if (mounted) {
-        snackbar.warn(context, TranslationKey.deletionFailed.tr);
+        snackbar.warn(context, l10n.deletionFailed);
       }
     } finally {
       await loadingDialog.close();
@@ -624,10 +624,10 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       return;
     }
     if (ok) {
-      snackbar.success(context, TranslationKey.copySuccess.tr);
+      snackbar.success(context, l10n.copySuccess);
       exitSelectionMode();
     } else {
-      snackbar.error(context, TranslationKey.copyFailed.tr);
+      snackbar.error(context, l10n.copyFailed);
     }
   }
 
@@ -657,7 +657,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     return ValueListenableBuilder<bool>(
       valueListenable: notifier,
       builder: (context, value, _) => CheckboxListTile(
-        title: Text(TranslationKey.onlyLocal.tr),
+        title: Text(l10n.onlyLocal),
         value: value,
         onChanged: (selected) => notifier.value = selected ?? false,
       ),

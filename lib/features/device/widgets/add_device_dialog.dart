@@ -5,7 +5,7 @@ import 'package:clipshare/core/services/permission/permission_helper.dart';
 import 'package:clipshare/core/services/transport/socket/direct/direct_provider.dart';
 import 'package:clipshare/core/services/transport/socket/forward/forward_server_provider.dart';
 import 'package:clipshare/features/device/models/qr_device_connection_info.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
@@ -30,9 +30,9 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
   final _ipEditor = TextEditingController();
   final _portEditor = TextEditingController()..text = port.toString();
   final _forwardIdEditor = TextEditingController();
-  final _ipErrTxt = TranslationKey.errorFormatIp.tr;
+  final _ipErrTxt = l10n.errorFormatIp;
   final _portErrTxt = '0-65535';
-  final _forwardIdErrTxt = TranslationKey.pleaseInput.tr;
+  final _forwardIdErrTxt = l10n.pleaseInput;
   var _showIpErr = false;
   var _showPortErr = false;
   var _showForwardIdErr = false;
@@ -46,7 +46,7 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
   void attemptConnect(QRDeviceConnectionInfo result) async {
     dialogManager.loading(
       context,
-      loadingText: TranslationKey.attemptingToConnect.tr,
+      loadingText: l10n.attemptingToConnect,
     );
     final interfaces = result.interfaces;
     for (var itf in interfaces) {
@@ -78,7 +78,7 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
       context.pop();
       await dialogManager.tips(
         context,
-        text: TranslationKey.connectFailed.tr,
+        text: l10n.connectFailed,
       );
     }
   }
@@ -89,7 +89,7 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(TranslationKey.addDeviceDialogTitle.tr),
+          Text(l10n.addDeviceDialogTitle),
           Visibility(
             visible: isMobile,
             child: TextButton(
@@ -102,7 +102,7 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
                     if (context.mounted) {
                       await dialogManager.tips(
                         context,
-                        text: TranslationKey.noCameraPermission.tr,
+                        text: l10n.noCameraPermission,
                         actions: const .new(confirm: DialogAction(onPressed: openAppSettings)),
                       );
                     }
@@ -119,7 +119,7 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
                     attemptConnect(result);
                   } else {
                     if (context.mounted) {
-                      await dialogManager.tips(context, text: TranslationKey.qrCodeScanError.tr);
+                      await dialogManager.tips(context, text: l10n.qrCodeScanError);
                     }
                     logger.warn(tag, 'scan result is null');
                   }
@@ -135,7 +135,7 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
                   const Icon(MdiIcons.qrcodeScan, size: 14),
                   const SizedBox(width: 5),
                   Text(
-                    TranslationKey.scan.tr,
+                    l10n.scan,
                     style: const TextStyle(fontSize: 15),
                   ),
                 ],
@@ -186,7 +186,7 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
                         enabled: !_connecting,
                         controller: _portEditor,
                         decoration: InputDecoration(
-                          labelText: TranslationKey.port.tr,
+                          labelText: l10n.port,
                           errorText: _showPortErr ? _portErrTxt : null,
                           border: const OutlineInputBorder(),
                         ),
@@ -209,7 +209,7 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
                     enabled: !_connecting,
                     controller: _forwardIdEditor,
                     decoration: InputDecoration(
-                      labelText: TranslationKey.deviceId.tr,
+                      labelText: l10n.deviceId,
                       border: const OutlineInputBorder(),
                       errorText: _showForwardIdErr ? _forwardIdErrTxt : null,
                     ),
@@ -225,10 +225,10 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
               ),
               CheckboxListTile(
                 value: forwardMode,
-                title: Text(TranslationKey.forwardMode.tr),
+                title: Text(l10n.forwardMode),
                 onChanged: (checked) {
                   if (!ref.read(forwardServerProvider.notifier).connected) {
-                    dialogManager.tips(context, text: TranslationKey.forwardServerNotConnected.tr);
+                    dialogManager.tips(context, text: l10n.forwardServerNotConnected);
                     return;
                   }
                   setState(() {
@@ -243,7 +243,7 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
       actionsAlignment: MainAxisAlignment.spaceBetween,
       actions: [
         Text(
-          _connectErr ? TranslationKey.connectFailed.tr : '',
+          _connectErr ? l10n.connectFailed : '',
           style: const TextStyle(color: Colors.red),
         ),
         IntrinsicWidth(
@@ -252,7 +252,7 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
               TextButton(
                 // 连接中禁用取消，等待超时或连接结果
                 onPressed: _connecting ? null : () => Navigator.pop(context),
-                child: Text(TranslationKey.dialogCancelText.tr),
+                child: Text(l10n.dialogCancelText),
               ),
               const SizedBox(
                 width: 10,
@@ -272,7 +272,7 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
                             return;
                           }
                           if (!ref.read(forwardServerProvider.notifier).connected) {
-                            dialogManager.tips(context, text: TranslationKey.forwardServerNotConnected.tr);
+                            dialogManager.tips(context, text: l10n.forwardServerNotConnected);
                             return;
                           }
                         } else {
@@ -333,7 +333,7 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
                           strokeWidth: 2.0,
                         ),
                       )
-                    : Text(TranslationKey.connect.tr),
+                    : Text(l10n.connect),
               ),
             ],
           ),

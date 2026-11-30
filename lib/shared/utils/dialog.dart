@@ -1,7 +1,7 @@
 
 import 'dart:ui';
 
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -186,13 +186,13 @@ class DialogManager {
       logger.warn(tag, 'cancel show tips dialog because of authenticating');
       return null;
     }
-    title = title ?? TranslationKey.tips.tr;
+    title = title ?? l10n.tips;
     final dlgCtl = DialogController(context);
 
     final feature = showGeneralDialog(
       context: context,
       barrierDismissible: autoDismiss,
-      barrierLabel: TranslationKey.tips.tr,
+      barrierLabel: l10n.tips,
       transitionBuilder: _dialogTransition,
       pageBuilder: (context, animation, secondaryAnimation) {
         return PopScope(
@@ -237,7 +237,7 @@ class DialogManager {
     final feature = showGeneralDialog(
       context: context,
       barrierDismissible: dismissible,
-      barrierLabel: TranslationKey.loading.tr,
+      barrierLabel: l10n.loading,
       transitionBuilder: _dialogTransition,
       pageBuilder: (context, animation, secondaryAnimation) {
         return PopScope(
@@ -269,7 +269,7 @@ class DialogManager {
                                 dlgCtl.close();
                                 onCancel?.call();
                               },
-                              child: Text(TranslationKey.dialogCancelText.tr),
+                              child: Text(l10n.dialogCancelText),
                             ),
                           ],
                         ),
@@ -301,7 +301,7 @@ class DialogManager {
     final feature = showGeneralDialog(
       context: context,
       barrierDismissible: false,
-      barrierLabel: TranslationKey.downloading.tr,
+      barrierLabel: l10n.downloading,
       transitionBuilder: _dialogTransition,
       pageBuilder: (context, animation, secondaryAnimation) {
         return PopScope(

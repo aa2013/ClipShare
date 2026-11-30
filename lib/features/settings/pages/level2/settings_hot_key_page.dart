@@ -5,12 +5,13 @@ import 'package:clipshare/core/platform/desktop/hotkey/hot_key_provider.dart';
 import 'package:clipshare/core/platform/desktop/hotkey/windows_win_v_takeover.dart';
 import 'package:clipshare/core/platform/desktop/tray/tray_provider.dart';
 import 'package:clipshare/core/settings/hotkey/hotkey_settings_provider.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/enums/hot_key_type.dart';
 import 'package:clipshare/shared/extensions/keyboard_key_extension.dart';
@@ -38,7 +39,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
       if (isWindows) const SizedBox(height: 12),
       SettingCardGroup(
         showHeader: showGroupHeader,
-        groupName: TranslationKey.hotKeySettingsGroupName.tr,
+        groupName: l10n.hotKeySettingsGroupName,
         icon: const Icon(Icons.keyboard_alt_outlined),
         cardList: buildHotKeyEntries(context, ref),
       ),
@@ -52,15 +53,15 @@ class SettingsHotKeyPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          TranslationKey.clipboardSettingsTakeOverWinVTitle,
-          TranslationKey.clipboardSettingsTakeOverWinVDesc,
-          TranslationKey.clipboardSettingsTakeOverWinVDialogContent,
+          SettingsSearchKey.clipboardSettingsTakeOverWinVTitle,
+          SettingsSearchKey.clipboardSettingsTakeOverWinVDesc,
+          SettingsSearchKey.clipboardSettingsTakeOverWinVDialogContent,
         ],
         title: Text(
-          TranslationKey.clipboardSettingsTakeOverWinVTitle.tr,
+          l10n.clipboardSettingsTakeOverWinVTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.clipboardSettingsTakeOverWinVDesc.tr),
+        description: Text(l10n.clipboardSettingsTakeOverWinVDesc),
         value: hotkeySettings.takeOverWinV,
         action: (v) {
           return Switch(
@@ -73,7 +74,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
               if (checked) {
                 await dialogManager.tips(
                   context,
-                  text: TranslationKey.clipboardSettingsTakeOverWinVDialogContent.tr,
+                  text: l10n.clipboardSettingsTakeOverWinVDialogContent,
                   actions: DialogActions(
                     cancel: const DialogAction(),
                     confirm: DialogAction(
@@ -93,14 +94,14 @@ class SettingsHotKeyPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.clipboardSettingsRestoreWinVOnExitTitle,
-          TranslationKey.clipboardSettingsRestoreWinVOnExitDesc,
+          SettingsSearchKey.clipboardSettingsRestoreWinVOnExitTitle,
+          SettingsSearchKey.clipboardSettingsRestoreWinVOnExitDesc,
         ],
         title: Text(
-          TranslationKey.clipboardSettingsRestoreWinVOnExitTitle.tr,
+          l10n.clipboardSettingsRestoreWinVOnExitTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.clipboardSettingsRestoreWinVOnExitDesc.tr),
+        description: Text(l10n.clipboardSettingsRestoreWinVOnExitDesc),
         value: hotkeySettings.restoreWinVOnExit,
         action: (v) {
           // 只有实际接管 Win+V 后才允许配置退出恢复
@@ -127,20 +128,20 @@ class SettingsHotKeyPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          TranslationKey.hotKeySettingsHistoryTitle,
-          TranslationKey.hotKeySettingsHistoryDesc,
-          TranslationKey.hotKeySettingsHistoryTakeOverWinVTooltip,
+          SettingsSearchKey.hotKeySettingsHistoryTitle,
+          SettingsSearchKey.hotKeySettingsHistoryDesc,
+          SettingsSearchKey.hotKeySettingsHistoryTakeOverWinVTooltip,
         ],
         title: Text(
-          TranslationKey.hotKeySettingsHistoryTitle.tr,
+          l10n.hotKeySettingsHistoryTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.hotKeySettingsHistoryDesc.tr),
+        description: Text(l10n.hotKeySettingsHistoryDesc),
         value: hotkeySettings.historyWindowHotKeys,
         action: (v) {
           if (hotkeySettings.takeOverWinV) {
             return Tooltip(
-              message: TranslationKey.hotKeySettingsHistoryTakeOverWinVTooltip.tr,
+              message: l10n.hotKeySettingsHistoryTakeOverWinVTooltip,
               child: const Text(
                 winVHotKeyLabel,
                 style: TextStyle(color: Colors.grey),
@@ -180,11 +181,11 @@ class SettingsHotKeyPage extends SettingsSectionView {
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
               },
-              child: Text(TranslationKey.create.tr),
+              child: Text(l10n.create),
             );
           }
           return Tooltip(
-            message: TranslationKey.modify.tr,
+            message: l10n.modify,
             child: TextButton(
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
@@ -197,14 +198,14 @@ class SettingsHotKeyPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.sendFile,
-          TranslationKey.hotKeySettingsFileDesc,
+          SettingsSearchKey.sendFile,
+          SettingsSearchKey.hotKeySettingsFileDesc,
         ],
         title: Text(
-          TranslationKey.sendFile.tr,
+          l10n.sendFile,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.hotKeySettingsFileDesc.tr),
+        description: Text(l10n.hotKeySettingsFileDesc),
         value: hotkeySettings.syncFileHotKeys,
         action: (v) {
           final hotKeyService = ref.read(hotKeyProvider.notifier);
@@ -240,11 +241,11 @@ class SettingsHotKeyPage extends SettingsSectionView {
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
               },
-              child: Text(TranslationKey.create.tr),
+              child: Text(l10n.create),
             );
           }
           return Tooltip(
-            message: TranslationKey.modify.tr,
+            message: l10n.modify,
             child: TextButton(
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
@@ -256,8 +257,8 @@ class SettingsHotKeyPage extends SettingsSectionView {
         show: (v) => isDesktop,
       ),
       SettingCard(
-        searchKeys: const [TranslationKey.showMainWindow],
-        title: Text(TranslationKey.showMainWindow.tr),
+        searchKeys: const [SettingsSearchKey.showMainWindow],
+        title: Text(l10n.showMainWindow),
         value: hotkeySettings.showMainWindows,
         action: (v) {
           final hotKeyService = ref.read(hotKeyProvider.notifier);
@@ -293,11 +294,11 @@ class SettingsHotKeyPage extends SettingsSectionView {
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
               },
-              child: Text(TranslationKey.create.tr),
+              child: Text(l10n.create),
             );
           }
           return Tooltip(
-            message: TranslationKey.modify.tr,
+            message: l10n.modify,
             child: TextButton(
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
@@ -309,8 +310,8 @@ class SettingsHotKeyPage extends SettingsSectionView {
         show: (v) => isDesktop,
       ),
       SettingCard(
-        searchKeys: const [TranslationKey.exitApp],
-        title: Text(TranslationKey.exitApp.tr),
+        searchKeys: const [SettingsSearchKey.exitApp],
+        title: Text(l10n.exitApp),
         value: hotkeySettings.exitAppHotKeys,
         action: (v) {
           final hotKeyService = ref.read(hotKeyProvider.notifier);
@@ -346,11 +347,11 @@ class SettingsHotKeyPage extends SettingsSectionView {
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
               },
-              child: Text(TranslationKey.create.tr),
+              child: Text(l10n.create),
             );
           }
           return Tooltip(
-            message: TranslationKey.modify.tr,
+            message: l10n.modify,
             child: TextButton(
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
@@ -399,7 +400,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
       }
       await dialogManager.tips(
         context,
-        text: TranslationKey.hotKeySettingsSaveKeysFailedText.trParams({'err': err.toString()}),
+        text: l10n.hotKeySettingsSaveKeysFailedText(err.toString()),
       );
     }
   }
@@ -419,7 +420,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
     final hotKeyService = ref.read(hotKeyProvider.notifier);
     await dialogManager.tips(
       context,
-      text: TranslationKey.clearHotKeyConfirm.tr,
+      text: l10n.clearHotKeyConfirm,
       actions: DialogActions(
         cancel: const DialogAction(),
         confirm: DialogAction(
@@ -440,7 +441,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
               }
               await dialogManager.tips(
                 context,
-                text: TranslationKey.hotKeySettingsSaveKeysFailedText.trParams({'err': err.toString()}),
+                text: l10n.hotKeySettingsSaveKeysFailedText(err.toString()),
               );
             }
           },
@@ -452,7 +453,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
   /// 开启 Win+V 接管后立即写入注册表，并注册固定的历史弹窗快捷键。
   Future<void> _enableWinVTakeover(BuildContext context, WidgetRef ref) async {
     final configDao = ref.read(appDbProvider).requireValue.configDao;
-    final dialog = dialogManager.loading(context, loadingText: TranslationKey.applyingSettings.tr);
+    final dialog = dialogManager.loading(context, loadingText: l10n.applyingSettings);
     try {
       final changed = await takeOverWinV();
       if (changed) {
@@ -470,7 +471,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
       }
       dialogManager.tips(
         context,
-        title: TranslationKey.errorDialogTitle.tr,
+        title: l10n.errorDialogTitle,
         text: err.toString(),
       );
     } finally {
@@ -481,7 +482,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
   /// 关闭 Win+V 接管后恢复注册表，并回到用户原本保存的历史弹窗快捷键。
   Future<void> _disableWinVTakeover(BuildContext context, WidgetRef ref) async {
     final configDao = ref.read(appDbProvider).requireValue.configDao;
-    final dialog = dialogManager.loading(context, loadingText: TranslationKey.applyingSettings.tr);
+    final dialog = dialogManager.loading(context, loadingText: l10n.applyingSettings);
     try {
       final changed = await restoreWinV();
       if (changed) {
@@ -504,7 +505,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
       }
       dialogManager.tips(
         context,
-        title: TranslationKey.errorDialogTitle.tr,
+        title: l10n.errorDialogTitle,
         text: err.toString(),
       );
     } finally {

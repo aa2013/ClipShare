@@ -1,4 +1,4 @@
-﻿import 'package:clipshare/l10n/translation_key.dart';
+﻿import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:flutter/widgets.dart';
 
 abstract interface class SettingEntry {
@@ -6,7 +6,7 @@ abstract interface class SettingEntry {
 
   String get searchId;
 
-  List<TranslationKey> get searchKeys;
+  List<SettingsSearchKey> get searchKeys;
 
   List<String> get searchAliases;
 

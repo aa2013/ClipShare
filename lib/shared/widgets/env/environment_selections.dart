@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -77,8 +77,8 @@ class _EnvironmentSelectionsState extends State<EnvironmentSelections> with Auto
         if (mounted) {
           await dialogManager.tips(
             context,
-            title: TranslationKey.requestFailed.tr,
-            text: TranslationKey.shizukuRequestFailedDialogText.tr,
+            title: l10n.requestFailed,
+            text: l10n.shizukuRequestFailedDialogText,
             actions: DialogActions(
               confirm: DialogAction(
                 onPressed: context.pop,
@@ -90,8 +90,8 @@ class _EnvironmentSelectionsState extends State<EnvironmentSelections> with Auto
         if (mounted) {
           await dialogManager.tips(
             context,
-            title: TranslationKey.requestFailed.tr,
-            text: TranslationKey.rootRequestFailedDialogText.tr,
+            title: l10n.requestFailed,
+            text: l10n.rootRequestFailedDialogText,
           );
         }
       }
@@ -117,7 +117,7 @@ class _EnvironmentSelectionsState extends State<EnvironmentSelections> with Auto
           tipContent: Row(
             children: [
               Text(
-                TranslationKey.shizukuMode.tr,
+                l10n.shizukuMode,
                 style: const TextStyle(
                   color: Colors.blueGrey,
                   fontWeight: FontWeight.bold,
@@ -136,14 +136,14 @@ class _EnvironmentSelectionsState extends State<EnvironmentSelections> with Auto
                 onTap: () {
                   dialogManager.tips(
                     context,
-                    text: TranslationKey.shizukuModeBatteryOptimiseTips.tr,
+                    text: l10n.shizukuModeBatteryOptimiseTips,
                   );
                 },
               ),
             ],
           ),
           tipDesc: Text(
-            TranslationKey.shizukuModeDesc.tr,
+            l10n.shizukuModeDesc,
             style: const TextStyle(fontSize: 12, color: Color(0xff6d6d70)),
           ),
           onTap: () {
@@ -151,7 +151,7 @@ class _EnvironmentSelectionsState extends State<EnvironmentSelections> with Auto
               requesting = true;
               requestingPerm = EnvironmentType.shizuku;
             });
-            loadingController = dialogManager.loading(context, loadingText: TranslationKey.waitingRequestResult.tr);
+            loadingController = dialogManager.loading(context, loadingText: l10n.waitingRequestResult);
             clipboardManager.requestPermission(EnvironmentType.shizuku);
           },
         ),
@@ -163,7 +163,7 @@ class _EnvironmentSelectionsState extends State<EnvironmentSelections> with Auto
             height: 48,
           ),
           tipContent: Text(
-            TranslationKey.rootMode.tr,
+            l10n.rootMode,
             style: const TextStyle(
               color: Colors.blueGrey,
               fontWeight: FontWeight.bold,
@@ -171,7 +171,7 @@ class _EnvironmentSelectionsState extends State<EnvironmentSelections> with Auto
             ),
           ),
           tipDesc: Text(
-            TranslationKey.rootModeDesc.tr,
+            l10n.rootModeDesc,
             style: const TextStyle(fontSize: 12, color: Color(0xff6d6d70)),
           ),
           onTap: () {
@@ -179,7 +179,7 @@ class _EnvironmentSelectionsState extends State<EnvironmentSelections> with Auto
               requesting = true;
               requestingPerm = EnvironmentType.root;
             });
-            loadingController = dialogManager.loading(context, loadingText: TranslationKey.waitingRequestResult.tr);
+            loadingController = dialogManager.loading(context, loadingText: l10n.waitingRequestResult);
             clipboardManager.requestPermission(EnvironmentType.root);
           },
         ),
@@ -199,7 +199,7 @@ class _EnvironmentSelectionsState extends State<EnvironmentSelections> with Auto
             color: Colors.blueGrey,
           ),
           tipContent: Text(
-            TranslationKey.ignoreMode.tr,
+            l10n.ignoreMode,
             style: const TextStyle(
               color: Colors.blueGrey,
               fontWeight: FontWeight.bold,
@@ -207,7 +207,7 @@ class _EnvironmentSelectionsState extends State<EnvironmentSelections> with Auto
             ),
           ),
           tipDesc: Text(
-            TranslationKey.ignoreModeDesc.tr,
+            l10n.ignoreModeDesc,
             style: const TextStyle(fontSize: 12, color: Color(0xff6d6d70)),
           ),
         ),

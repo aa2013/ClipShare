@@ -5,6 +5,7 @@ import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/features/licenses/pages/licenses_page.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
@@ -12,7 +13,7 @@ import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
 import 'package:clipshare/features/settings/widgets/check_update_button.dart';
 import 'package:clipshare/features/update_log/pages/update_log_page.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
@@ -148,24 +149,24 @@ List<SettingEntry> buildSettingsAboutSupportEntries({
       padding: const EdgeInsets.all(16),
       // Use the item label as the primary search title and let the section
       // subtitle cover broader "about" matches.
-      searchKeys: const [TranslationKey.aboutPageInstructionsItemName],
+      searchKeys: const [SettingsSearchKey.aboutPageInstructionsItemName],
       searchAliases: const [appName],
       searchId: aboutPageInstructionsSearchId,
       title: _buildAboutItemTitle(
         icon: Icons.help_outline_outlined,
-        text: TranslationKey.aboutPageInstructionsItemName.tr,
+        text: l10n.aboutPageInstructionsItemName,
       ),
       value: null,
       onTap: onOpenInstructions,
     ),
     SettingCard(
       padding: const EdgeInsets.all(16),
-      searchKeys: const [TranslationKey.faq],
+      searchKeys: const [SettingsSearchKey.faq],
       searchAliases: const ['FAQ'],
       searchId: aboutPageFaqSearchId,
       title: _buildAboutItemTitle(
         icon: Icons.quiz_outlined,
-        text: TranslationKey.faq.tr,
+        text: l10n.faq,
       ),
       value: null,
       onTap: onOpenFaq,
@@ -192,20 +193,20 @@ List<SettingEntry> buildSettingsAboutSupportEntries({
     ),
     SettingCard(
       padding: const EdgeInsets.all(16),
-      searchKeys: const [TranslationKey.aboutPageJoinQQGroupItemName],
+      searchKeys: const [SettingsSearchKey.aboutPageJoinQQGroupItemName],
       title: _buildAboutItemTitle(
         icon: SimpleIcons.qq,
-        text: TranslationKey.aboutPageJoinQQGroupItemName.tr,
+        text: l10n.aboutPageJoinQQGroupItemName,
       ),
       value: null,
       onTap: onOpenQqGroup,
     ),
     SettingCard(
       padding: const EdgeInsets.all(16),
-      searchKeys: const [TranslationKey.aboutPageWebsiteItemName],
+      searchKeys: const [SettingsSearchKey.aboutPageWebsiteItemName],
       title: _buildAboutItemTitle(
         icon: MdiIcons.web,
-        text: TranslationKey.aboutPageWebsiteItemName.tr,
+        text: l10n.aboutPageWebsiteItemName,
       ),
       value: null,
       onTap: onOpenWebsite,
@@ -223,20 +224,20 @@ List<SettingEntry> buildSettingsAboutDetailEntries({
   return [
     SettingCard(
       padding: const EdgeInsets.all(16),
-      searchKeys: const [TranslationKey.aboutPageLogsItemName],
+      searchKeys: const [SettingsSearchKey.aboutPageLogsItemName],
       title: _buildAboutItemTitle(
         icon: MdiIcons.update,
-        text: TranslationKey.aboutPageLogsItemName.tr,
+        text: l10n.aboutPageLogsItemName,
       ),
       value: null,
       onTap: onOpenUpdateLog,
     ),
     SettingCard(
       padding: const EdgeInsets.all(16),
-      searchKeys: const [TranslationKey.aboutPageVersionItemName],
+      searchKeys: const [SettingsSearchKey.aboutPageVersionItemName],
       title: _buildAboutDetailTitle(
         icon: Icons.info_outline,
-        title: TranslationKey.aboutPageVersionItemName.tr,
+        title: l10n.aboutPageVersionItemName,
         subtitle: appVersionText,
       ),
       value: null,
@@ -245,18 +246,18 @@ List<SettingEntry> buildSettingsAboutDetailEntries({
     SettingCard(
       padding: const EdgeInsets.all(16),
       searchKeys: const [
-        TranslationKey.aboutPageDatabaseVersionItemName,
-        TranslationKey.editDb,
+        SettingsSearchKey.aboutPageDatabaseVersionItemName,
+        SettingsSearchKey.editDb,
       ],
       title: _buildAboutDetailTitle(
         icon: MdiIcons.databaseOutline,
-        title: TranslationKey.aboutPageDatabaseVersionItemName.tr,
+        title: l10n.aboutPageDatabaseVersionItemName,
         subtitle: dbVersionText,
       ),
       value: null,
       action: (_) {
         return Tooltip(
-          message: TranslationKey.editDb.tr,
+          message: l10n.editDb,
           child: IconButton(
             onPressed: onOpenDbEditor,
             icon: const Icon(

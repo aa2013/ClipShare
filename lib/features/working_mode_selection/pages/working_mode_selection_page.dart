@@ -2,7 +2,7 @@ import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_service_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/widgets/env/environment_selections.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
@@ -59,7 +59,7 @@ class _WorkingModeSelectionPageState extends ConsumerState<WorkingModeSelectionP
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          TranslationKey.selectWorkMode.tr,
+          l10n.selectWorkMode,
           style: const TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 22,
@@ -103,7 +103,7 @@ class _WorkingModeSelectionPageState extends ConsumerState<WorkingModeSelectionP
           TextButton(
             onPressed: context.pop,
             child: Text(
-              TranslationKey.dialogCancelText.tr,
+              l10n.dialogCancelText,
               style: const TextStyle(color: Colors.blue),
             ),
           ),
@@ -111,7 +111,7 @@ class _WorkingModeSelectionPageState extends ConsumerState<WorkingModeSelectionP
           TextButton(
             onPressed: confirmable ? _confirm : null,
             child: Text(
-              TranslationKey.dialogConfirmText.tr,
+              l10n.dialogConfirmText,
               style: confirmable ? const TextStyle(color: Colors.blue) : null,
             ),
           ),

@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:flutter/material.dart';
 
@@ -79,7 +79,7 @@ class _AppSelectionSearchBarState extends State<AppSelectionSearchBar> {
     final placeholder = widget.placeholder;
     if (placeholder == null) {
       return IconButton(
-        tooltip: TranslationKey.search.tr,
+        tooltip: l10n.search,
         onPressed: _expand,
         icon: const Icon(Icons.search),
       );
@@ -109,13 +109,13 @@ class _AppSelectionSearchBarState extends State<AppSelectionSearchBar> {
           isDense: true,
           filled: true,
           fillColor: colorScheme.primary.withValues(alpha: 0.06),
-          hintText: TranslationKey.search.tr,
+          hintText: l10n.search,
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _textController.text.isEmpty
               ? null
               : IconButton(
                   icon: const Icon(Icons.clear),
-                  tooltip: TranslationKey.close.tr,
+                  tooltip: l10n.close,
                   onPressed: _clearOnly,
                 ),
           border: _pillBorder(),
@@ -136,12 +136,12 @@ class _AppSelectionSearchBarState extends State<AppSelectionSearchBar> {
       textAlignVertical: TextAlignVertical.center,
       decoration: InputDecoration(
         isDense: true,
-        hintText: TranslationKey.search.tr,
+        hintText: l10n.search,
         hintStyle: const TextStyle(fontSize: 13),
         border: InputBorder.none,
         suffixIcon: IconButton(
           onPressed: _collapseAndClear,
-          tooltip: TranslationKey.close.tr,
+          tooltip: l10n.close,
           icon: const Icon(Icons.clear),
         ),
       ),

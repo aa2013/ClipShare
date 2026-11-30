@@ -3,7 +3,7 @@ import 'package:clipshare/core/services/permission/permission_handler_facade.dar
 import 'package:clipshare/core/services/permission/permission_helper.dart';
 import 'package:clipshare/core/services/transport/client/storage/storage_client.dart';
 import 'package:clipshare/core/services/transport/extensions/storage_config_extension.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/enums/obj_storage_type.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -96,7 +96,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
   bool validateNameEditor() {
     bool isValid;
     if (nameEditor.text.isEmpty) {
-      nameErrText = TranslationKey.nameRequired.tr;
+      nameErrText = l10n.nameRequired;
       isValid = false;
     } else {
       nameErrText = null;
@@ -109,10 +109,10 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
   bool validateEndPointEditor() {
     bool isValid;
     if (endPointEditor.text.isEmpty) {
-      endPointErrText = TranslationKey.s3EndpointRequired.tr;
+      endPointErrText = l10n.s3EndpointRequired;
       isValid = false;
     } else if (!endPointEditor.text.matchRegExp(r'[a-zA-Z0-9][-a-zA-Z0-9]{0,62}(\.[a-zA-Z0-9][-a-zA-Z0-9]{0,62})+\.?')) {
-      endPointErrText = TranslationKey.pleaseInputCorrectDomain.tr;
+      endPointErrText = l10n.pleaseInputCorrectDomain;
       isValid = false;
     } else {
       endPointErrText = null;
@@ -125,7 +125,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
   bool validateAccessKeyEditor() {
     bool isValid;
     if (accessKeyEditor.text.isEmpty) {
-      accessKeyErrText = TranslationKey.accessKeyRequired.tr;
+      accessKeyErrText = l10n.accessKeyRequired;
       isValid = false;
     } else {
       accessKeyErrText = null;
@@ -138,7 +138,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
   bool validateSecretKeyEditor() {
     bool isValid;
     if (secretKeyEditor.text.isEmpty) {
-      secretKeyErrText = TranslationKey.secretKeyRequired.tr;
+      secretKeyErrText = l10n.secretKeyRequired;
       isValid = false;
     } else {
       secretKeyErrText = null;
@@ -151,7 +151,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
   bool validateBucketNameEditor() {
     bool isValid;
     if (bucketNameEditor.text.isEmpty) {
-      bucketNameErrText = TranslationKey.bucketNameRequired.tr;
+      bucketNameErrText = l10n.bucketNameRequired;
       isValid = false;
     } else {
       bucketNameErrText = null;
@@ -167,7 +167,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
     }
     bool isValid;
     if (regionEditor.text.isEmpty) {
-      regionErrText = TranslationKey.regionRequired.tr;
+      regionErrText = l10n.regionRequired;
       isValid = false;
     } else {
       regionErrText = null;
@@ -180,10 +180,10 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
   bool validateBaseDirEditor() {
     bool isValid;
     if (baseDirEditor.text.isEmpty) {
-      baseDirErrText = TranslationKey.baseDirectoryRequired.tr;
+      baseDirErrText = l10n.baseDirectoryRequired;
       isValid = false;
     } else if (!baseDirEditor.text.startsWith('/')) {
-      baseDirErrText = TranslationKey.baseDirectoryMustStartWithSlash.tr;
+      baseDirErrText = l10n.baseDirectoryMustStartWithSlash;
       isValid = false;
     } else {
       baseDirErrText = null;
@@ -230,9 +230,9 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
         return;
       }
       if (exception != null) {
-        await dialogManager.tips(context, text: '${exception.err}, ${exception.stackTrace}', title: TranslationKey.connectFailed.tr);
+        await dialogManager.tips(context, text: '${exception.err}, ${exception.stackTrace}', title: l10n.connectFailed);
       } else {
-        await dialogManager.tips( context, text: TranslationKey.connectSuccess.tr, title: TranslationKey.connectSuccess.tr);
+        await dialogManager.tips( context, text: l10n.connectSuccess, title: l10n.connectSuccess);
       }
     }
   }
@@ -249,10 +249,10 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(TranslationKey.configureS3Storage.tr),
+            Text(l10n.configureS3Storage),
             if (isMobile)
               Tooltip(
-                message: TranslationKey.scan.tr,
+                message: l10n.scan,
                 child: IconButton(
                   onPressed: testingConnection
                       ? null
@@ -267,7 +267,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                               }
                               await dialogManager.tips(
                                 context,
-                                text: TranslationKey.noCameraPermission.tr,
+                                text: l10n.noCameraPermission,
                                 actions: const DialogActions(
                                   confirm: DialogAction(
                                     onPressed: openAppSettings
@@ -291,7 +291,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                                 reset(result);
                               });
                             } else {
-                              dialogManager.tips( context, text: TranslationKey.qrCodeScanError.tr);
+                              dialogManager.tips( context, text: l10n.qrCodeScanError);
                               logger.warn(tag, 'scan result is null');
                             }
                           } catch (err, stack) {
@@ -299,7 +299,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                             if (!context.mounted) {
                               return;
                             }
-                            dialogManager.tips( context, text: TranslationKey.qrCodeScanError.tr);
+                            dialogManager.tips( context, text: l10n.qrCodeScanError);
                           }
                         },
                   icon: const Icon(
@@ -326,7 +326,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                         child: DropdownButtonFormField<ObjStorageType>(
                           initialValue: objectStorageType,
                           decoration: InputDecoration(
-                            labelText: TranslationKey.objectStorageType.tr,
+                            labelText: l10n.objectStorageType,
                             border: const OutlineInputBorder(),
                           ),
                           items: ObjStorageType.values.map((type) {
@@ -352,7 +352,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                       IconButton(
                         icon: const Icon(Icons.info_outline, color: Colors.blueGrey),
                         onPressed: () {
-                          dialogManager.tips( context, text: TranslationKey.s3TypeTips.tr);
+                          dialogManager.tips( context, text: l10n.s3TypeTips);
                         },
                       ),
                     ],
@@ -364,7 +364,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                     controller: nameEditor,
                     enabled: !testingConnection,
                     decoration: InputDecoration(
-                      labelText: TranslationKey.configName.tr,
+                      labelText: l10n.configName,
                       errorText: nameErrText,
                       border: const OutlineInputBorder(),
                     ),
@@ -379,7 +379,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                     controller: endPointEditor,
                     enabled: !testingConnection,
                     decoration: InputDecoration(
-                      labelText: TranslationKey.endpoint.tr,
+                      labelText: l10n.endpoint,
                       hintStyle: TextStyle(color: Colors.grey[400]),
                       errorText: endPointErrText,
                       border: const OutlineInputBorder(),
@@ -396,7 +396,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                     enabled: !testingConnection,
                     obscureText: _obscureAccessKey,
                     decoration: InputDecoration(
-                      labelText: TranslationKey.s3AccessKey.tr,
+                      labelText: l10n.s3AccessKey,
                       errorText: accessKeyErrText,
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
@@ -422,7 +422,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                     enabled: !testingConnection,
                     obscureText: _obscureSecretKey,
                     decoration: InputDecoration(
-                      labelText: TranslationKey.s3SecretKey.tr,
+                      labelText: l10n.s3SecretKey,
                       errorText: secretKeyErrText,
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
@@ -447,7 +447,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                     controller: bucketNameEditor,
                     enabled: !testingConnection,
                     decoration: InputDecoration(
-                      labelText: TranslationKey.bucketName.tr,
+                      labelText: l10n.bucketName,
                       errorText: bucketNameErrText,
                       border: const OutlineInputBorder(),
                     ),
@@ -462,7 +462,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                     controller: regionEditor,
                     enabled: !testingConnection,
                     decoration: InputDecoration(
-                      labelText: '${TranslationKey.region.tr}${objectStorageType == ObjStorageType.aliyunOss ? '' : ' (${TranslationKey.optional.tr})'}',
+                      labelText: '${l10n.region}${objectStorageType == ObjStorageType.aliyunOss ? '' : ' (${l10n.optional})'}',
                       hintStyle: TextStyle(color: Colors.grey[400]),
                       border: const OutlineInputBorder(),
                       errorText: regionErrText,
@@ -502,7 +502,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                       controller: uaEditor,
                       enabled: !testingConnection,
                       decoration: InputDecoration(
-                        labelText: 'User-Agent (${TranslationKey.optional.tr})',
+                        labelText: 'User-Agent (${l10n.optional})',
                         hintStyle: TextStyle(color: Colors.grey[400]),
                         border: const OutlineInputBorder(),
                       ),
@@ -515,13 +515,13 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                     children: [
                       Expanded(
                         child: Tooltip(
-                          message: TranslationKey.readonly.tr,
+                          message: l10n.readonly,
                           child: TextField(
                             controller: baseDirEditor,
                             readOnly: true,
                             decoration: InputDecoration(
-                              labelText: TranslationKey.storagePath.tr,
-                              hintText: TranslationKey.storagePathHint.tr,
+                              labelText: l10n.storagePath,
+                              hintText: l10n.storagePathHint,
                               hintStyle: TextStyle(color: Colors.grey[400]),
                               border: const OutlineInputBorder(),
                               errorText: baseDirErrText,
@@ -540,7 +540,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                                   context,
                                   SafeArea(
                                     child: AlertDialog(
-                                      title: Text(TranslationKey.selectStoragePath.tr),
+                                      title: Text(l10n.selectStoragePath),
                                       content: SizedBox(
                                         width: 350,
                                         child: FileBrowser(
@@ -564,7 +564,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                                       actions: [
                                         TextButton(
                                           onPressed: () => dialog?.close(),
-                                          child: Text(TranslationKey.dialogCancelText.tr),
+                                          child: Text(l10n.dialogCancelText),
                                         ),
                                         TextButton(
                                           onPressed: () {
@@ -572,21 +572,21 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                                             dialog?.close();
                                             validateFields();
                                           },
-                                          child: Text(TranslationKey.dialogConfirmText.tr),
+                                          child: Text(l10n.dialogConfirmText),
                                         ),
                                       ],
                                     ),
                                   ),
                                 );
                               },
-                        child: Text(TranslationKey.selection.tr),
+                        child: Text(l10n.selection),
                       ),
                     ],
                   ),
 
                   const SizedBox(height: 4),
                   Text(
-                    TranslationKey.storagePathTips.tr,
+                    l10n.storagePathTips,
                     style: textStyle,
                   ),
                 ],
@@ -601,7 +601,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                 visible: testingConnection,
                 replacement: TextButton(
                   onPressed: _testConnection,
-                  child: Text(TranslationKey.checkConnection.tr),
+                  child: Text(l10n.checkConnection),
                 ),
                 child: const Loading(),
               ),
@@ -619,7 +619,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                         }
                         Navigator.of(context).pop();
                       },
-                      child: Text(TranslationKey.dialogCancelText.tr),
+                      child: Text(l10n.dialogCancelText),
                     ),
                     TextButton(
                       onPressed: testingConnection
@@ -630,7 +630,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                                 Navigator.of(context).pop();
                               }
                             },
-                      child: Text(TranslationKey.save.tr),
+                      child: Text(l10n.save),
                     ),
                   ],
                 ),

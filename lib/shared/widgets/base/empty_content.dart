@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
 import 'package:flutter/material.dart';
 
@@ -34,7 +34,7 @@ class EmptyContent extends StatelessWidget {
         ),
         if (showText)
           Text(
-            description ?? TranslationKey.emptyData.tr,
+            description ?? l10n.emptyData,
             style: TextStyle(color: descriptionTextColor ?? Colors.grey),
           ),
       ],

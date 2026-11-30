@@ -8,7 +8,7 @@ import 'package:clipshare/core/platform/desktop/tray/tray_provider.dart';
 import 'package:clipshare/core/services/notify/notify_provider.dart';
 import 'package:clipshare/core/settings/hotkey/hotkey_settings.dart';
 import 'package:clipshare/core/settings/hotkey/hotkey_settings_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/hot_key_type.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/hotkey_util.dart';
@@ -156,7 +156,7 @@ class HotKeyNotifier extends _$HotKeyNotifier {
         //   }
         // }
         // //createWindow里面的参数必须传
-        // final title = TranslationKey.historyRecord.tr;
+        // final title = l10n.historyRecord;
         // final window = await DesktopMultiWindow.createWindow(
         //   DesktopMultiWindowArgs.init(
         //     title: title,
@@ -278,7 +278,7 @@ class HotKeyNotifier extends _$HotKeyNotifier {
         //   }
         // }
         // //createWindow里面的参数必须传
-        // final title = TranslationKey.syncFile.tr;
+        // final title = l10n.syncFile;
         // final window = await DesktopMultiWindow.createWindow(
         //   DesktopMultiWindowArgs.init(
         //     title: title,
@@ -324,7 +324,7 @@ class HotKeyNotifier extends _$HotKeyNotifier {
       key,
       keyDownHandler: (hotKey) async {
         logger.debug(tag, 'ExitApp HotKey Down');
-        final content = TranslationKey.exitAppViaHotKey.trParams({'appName': appName});
+        final content = l10n.exitAppViaHotKey(appName);
         final notifyId = await _notify.notify(content: content, key: exitAppNotifyKey);
         if (notifyId != null) {
           await Future.delayed(exitAppNotifyDuration);

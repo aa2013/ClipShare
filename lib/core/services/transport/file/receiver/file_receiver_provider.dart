@@ -24,7 +24,7 @@ import 'package:clipshare/core/services/transport/file/sender/file_send_channel.
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
@@ -351,7 +351,7 @@ class FileReceiverNotifier extends _$FileReceiverNotifier {
     if (_notificationSettings.notifyOnReceivedFile) {
       await _notify.notify(
         title: localPath.split(RegExp(r'[/\\]')).last,
-        content: TranslationKey.receivedFileNotifyContent.tr,
+        content: l10n.receivedFileNotifyContent,
         key: '$_receivedFileNotifyKeyPrefix-$fileId',
         payload: NotificationPayload(
           type: .openFile,

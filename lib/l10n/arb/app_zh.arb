@@ -145,10 +145,6 @@
   "@authenticationPageRequireAuthentication": {
     "description": "translated key: authenticationPageRequireAuthentication"
   },
-  "deviceAdditionFailedDialogText": "设备添加失败",
-  "@deviceAdditionFailedDialogText": {
-    "description": "translated key: deviceAdditionFailedDialogText"
-  },
   "rename": "重命名",
   "@rename": {
     "description": "translated key: rename"
@@ -933,10 +929,6 @@
   "@deleting": {
     "description": "translated key: deleting"
   },
-  "deletingSuccess": "删除成功",
-  "@deletingSuccess": {
-    "description": "translated key: deletingSuccess"
-  },
   "partialDeletionFailed": "部分删除失败",
   "@partialDeletionFailed": {
     "description": "translated key: partialDeletionFailed"
@@ -1019,91 +1011,17 @@
   "@updateLogPageAppBarTitle": {
     "description": "translated key: updateLogPageAppBarTitle"
   },
-  "failedToReadFile": "文件读取失败",
-  "@failedToReadFile": {
-    "description": "translated key: failedToReadFile"
-  },
-  "welcome": "欢迎使用 {appName}",
-  "@welcome": {
-    "description": "translated key: welcome",
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "welcomeContent": "在使用前我们还需要进行一些必要权限请求以及设置",
-  "@welcomeContent": {
-    "description": "translated key: welcomeContent"
-  },
-  "startNow": "现在开始",
-  "@startNow": {
-    "description": "translated key: startNow"
-  },
-  "name_": "名称",
-  "@name_": {
-    "description": "translated key: name_"
-  },
-  "ruleContent": "规则",
-  "@ruleContent": {
-    "description": "translated key: ruleContent"
-  },
   "deleteSuccess": "删除成功",
   "@deleteSuccess": {
     "description": "translated key: deleteSuccess"
-  },
-  "revoke": "撤销",
-  "@revoke": {
-    "description": "translated key: revoke"
-  },
-  "importRules": "导入规则",
-  "@importRules": {
-    "description": "translated key: importRules"
-  },
-  "importRulesSuccess": "成功导入{length}条",
-  "@importRulesSuccess": {
-    "description": "translated key: importRulesSuccess",
-    "placeholders": {
-      "length": {
-        "type": "String"
-      }
-    }
-  },
-  "importFromNet": "从网络导入",
-  "@importFromNet": {
-    "description": "translated key: importFromNet"
-  },
-  "importFromLocal": "从本地导入",
-  "@importFromLocal": {
-    "description": "translated key: importFromLocal"
-  },
-  "urlFormatErrorText": "请输入正确的URL",
-  "@urlFormatErrorText": {
-    "description": "translated key: urlFormatErrorText"
-  },
-  "fetch": "获取",
-  "@fetch": {
-    "description": "translated key: fetch"
-  },
-  "fetchingData": "正在获取数据...",
-  "@fetchingData": {
-    "description": "translated key: fetchingData"
   },
   "failedToLoad": "加载失败",
   "@failedToLoad": {
     "description": "translated key: failedToLoad"
   },
-  "noSuchFile": "选择的文件路径不存在!",
-  "@noSuchFile": {
-    "description": "translated key: noSuchFile"
-  },
   "addRule": "添加规则",
   "@addRule": {
     "description": "translated key: addRule"
-  },
-  "importRule": "导入规则",
-  "@importRule": {
-    "description": "translated key: importRule"
   },
   "import": "导入",
   "@import": {
@@ -1120,10 +1038,6 @@
   "output": "导出",
   "@output": {
     "description": "translated key: output"
-  },
-  "outputRule": "导出规则",
-  "@outputRule": {
-    "description": "translated key: outputRule"
   },
   "outputSuccess": "导出成功！",
   "@outputSuccess": {
@@ -1144,10 +1058,6 @@
   "cancelSelectAll": "取消全选",
   "@cancelSelectAll": {
     "description": "translated key: cancelSelectAll"
-  },
-  "multipleChoiceOperationAppBarTitle": "多选操作",
-  "@multipleChoiceOperationAppBarTitle": {
-    "description": "translated key: multipleChoiceOperationAppBarTitle"
   },
   "forwardServerNotAllowedSendFile": "连接的中转服务器不允许文件同步",
   "@forwardServerNotAllowedSendFile": {
@@ -1374,10 +1284,6 @@
   "@clipboardContent": {
     "description": "translated key: clipboardContent"
   },
-  "deleteRecord": "删除记录",
-  "@deleteRecord": {
-    "description": "translated key: deleteRecord"
-  },
   "multiDeleteAsk": "是否删除选中的 {length} 项？",
   "@multiDeleteAsk": {
     "description": "translated key: multiDeleteAsk",
@@ -1402,10 +1308,6 @@
   "clipListDeleteRecordDialogContent": "确定删除该记录？",
   "@clipListDeleteRecordDialogContent": {
     "description": "translated key: clipListDeleteRecordDialogContent"
-  },
-  "backToTop": "返回顶部",
-  "@backToTop": {
-    "description": "translated key: backToTop"
   },
   "fold": "收起",
   "@fold": {
@@ -1529,15 +1431,6 @@
   "@ignoreModeDesc": {
     "description": "translated key: ignoreModeDesc"
   },
-  "multiChoiceModeSelectedText": "已选择 {text} 项",
-  "@multiChoiceModeSelectedText": {
-    "description": "translated key: multiChoiceModeSelectedText",
-    "placeholders": {
-      "text": {
-        "type": "String"
-      }
-    }
-  },
   "goAuthorize": "去授权",
   "@goAuthorize": {
     "description": "translated key: goAuthorize"
@@ -1545,26 +1438,6 @@
   "cannotEmpty": "不能为空",
   "@cannotEmpty": {
     "description": "translated key: cannotEmpty"
-  },
-  "ruleCannotEmpty": "规则不能为空",
-  "@ruleCannotEmpty": {
-    "description": "translated key: ruleCannotEmpty"
-  },
-  "ruleAddDialogLabel": "规则",
-  "@ruleAddDialogLabel": {
-    "description": "translated key: ruleAddDialogLabel"
-  },
-  "ruleAddDialogHint": "请输入正则表达式",
-  "@ruleAddDialogHint": {
-    "description": "translated key: ruleAddDialogHint"
-  },
-  "validationTesting": "验证测试",
-  "@validationTesting": {
-    "description": "translated key: validationTesting"
-  },
-  "validationFailed": "验证失败",
-  "@validationFailed": {
-    "description": "translated key: validationFailed"
   },
   "verify": "验证",
   "@verify": {
@@ -2177,10 +2050,6 @@
   "@unsavedTips": {
     "description": "translated key: unsavedTips"
   },
-  "modifyContentConfirmExitAndNoSave": "退出且不保存",
-  "@modifyContentConfirmExitAndNoSave": {
-    "description": "translated key: modifyContentConfirmExitAndNoSave"
-  },
   "done": "完成",
   "@done": {
     "description": "translated key: done"
@@ -2332,10 +2201,6 @@
   "@clearFailedTransfers": {
     "description": "translated key: clearFailedTransfers"
   },
-  "selectFolder": "选择文件夹",
-  "@selectFolder": {
-    "description": "translated key: selectFolder"
-  },
   "notification": "通知",
   "@notification": {
     "description": "translated key: notification"
@@ -2448,10 +2313,6 @@
   "permissionSettingsNotificationRecordDesc": "该权限用于记录通知历史。在某些设备上，授予此权限可能导致应用进程无法完全终止。如需停止应用，可点击此处取消授权后再进行操作。",
   "@permissionSettingsNotificationRecordDesc": {
     "description": "translated key: permissionSettingsNotificationRecordDesc"
-  },
-  "noNotificationRecordPermTips": "无通知历史访问权限，无法记录通知历史",
-  "@noNotificationRecordPermTips": {
-    "description": "translated key: noNotificationRecordPermTips"
   },
   "recordNotification": "记录通知历史",
   "@recordNotification": {
@@ -2768,10 +2629,6 @@
   "createFailed": "创建失败",
   "@createFailed": {
     "description": "translated key: createFailed"
-  },
-  "notAllowRootPath": "不可使用根路径",
-  "@notAllowRootPath": {
-    "description": "translated key: notAllowRootPath"
   },
   "rootPathCannotEnableForward": "存储路径不能为根路径",
   "@rootPathCannotEnableForward": {

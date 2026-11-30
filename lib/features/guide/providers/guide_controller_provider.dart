@@ -55,7 +55,7 @@ class GuideController extends _$GuideController {
     if (state.steps.isEmpty) {
       return;
     }
-    final id = state.currentStepId;
+    final id = state.currentStep;
     final handler = await ref.read(guideStepHandlerProvider(id).future);
     if (handler == null) {
       return;
@@ -68,7 +68,7 @@ class GuideController extends _$GuideController {
       return;
     }
     // 查询期间用户可能已经切换步骤，过期结果不再回写。
-    if (state.currentStepId != id || state.isCompleted(id) == completed) {
+    if (state.currentStep != id || state.isCompleted(id) == completed) {
       return;
     }
     state = state.copyWith(

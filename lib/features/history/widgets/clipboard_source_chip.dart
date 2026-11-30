@@ -11,7 +11,7 @@ import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/features/app_selection/app_selection_entry.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -45,7 +45,7 @@ class ClipboardSourceChip extends ConsumerWidget {
         },
         avatar: const Icon(Icons.add),
         label: Text(
-          TranslationKey.source.tr,
+          l10n.source,
           style: const TextStyle(fontSize: 12),
         ),
       );
@@ -66,7 +66,7 @@ class ClipboardSourceChip extends ConsumerWidget {
       context,
       AppSelectionRouteArgs(
         limit: 1,
-        loadDeviceName: (devId) => deviceState?.getStoredName(devId) ?? TranslationKey.unknown.tr,
+        loadDeviceName: (devId) => deviceState?.getStoredName(devId) ?? l10n.unknown,
         loadAppInfos: () async {
           final sourceState = ref.read(clipboardSourceProvider).value;
           final list = (sourceState?.appInfos ?? <AppInfo>[]).where((item) => item.devId == selfId).map((item) => LocalAppInfo.fromAppInfo(item, false)).toList();
@@ -100,10 +100,10 @@ class ClipboardSourceChip extends ConsumerWidget {
                     operation: OpMethod.update,
                   ),
                 );
-            snackbar.success(context, TranslationKey.updateSuccess.tr);
+            snackbar.success(context, l10n.updateSuccess);
             onAdded(appInfo);
           } else {
-            snackbar.warn(context, TranslationKey.updateFailed.tr);
+            snackbar.warn(context, l10n.updateFailed);
           }
         },
       ),
@@ -117,7 +117,7 @@ class ClipboardSourceChip extends ConsumerWidget {
   ) async {
     await dialogManager.tips(
       context,
-      text: TranslationKey.clearSourceConfirmText.tr,
+      text: l10n.clearSourceConfirmText,
       actions: DialogActions(
         cancel: const DialogAction(),
         confirm: DialogAction(
@@ -154,12 +154,12 @@ class ClipboardSourceChip extends ConsumerWidget {
       final clipboardSource = ref.read(clipboardSourceProvider.notifier);
       await clipboardSource.removeNotUsed();
       if (context.mounted) {
-        snackbar.success(context, TranslationKey.clearSuccess.tr);
+        snackbar.success(context, l10n.clearSuccess);
       }
       onDeleted();
     } else {
       if (context.mounted) {
-        snackbar.warn(context, TranslationKey.clearFailed.tr);
+        snackbar.warn(context, l10n.clearFailed);
       }
     }
   }

@@ -19,7 +19,7 @@ const _minAndroidVersionForGuide = 10.0;
 /// 引导流程的初始上下文。
 class GuideBootstrap {
   /// 参与本次引导的步骤，按页面展示顺序排列。
-  final List<GuideStepSpec> steps;
+  final List<GuideStep> steps;
 
   /// 各步骤的初始完成状态。
   final Map<GuideStep, bool> completed;
@@ -57,35 +57,35 @@ class GuideBootstrapNotifier extends _$GuideBootstrapNotifier {
   ///
   /// 权限声明体系只覆盖 Android / iOS，桌面端无需引导；
   /// Android 10 以下系统跳过悬浮窗与工作模式选择两步。
-  List<GuideStepSpec> _buildSteps(double androidOsVersion) {
+  List<GuideStep> _buildSteps(double androidOsVersion) {
     if (!isAndroid) {
       return const [];
     }
     final needsWorkMode = androidOsVersion >= _minAndroidVersionForGuide;
     return [
-      if (needsWorkMode) guideStepSpecOf(GuideStep.floatPermission),
-      guideStepSpecOf(GuideStep.storagePermission),
-      if (needsWorkMode) guideStepSpecOf(GuideStep.workingMode),
-      guideStepSpecOf(GuideStep.notificationPermission),
-      guideStepSpecOf(GuideStep.batteryOptimization),
-      guideStepSpecOf(GuideStep.finish),
+      if (needsWorkMode) GuideStep.floatPermission,
+      GuideStep.storagePermission,
+      if (needsWorkMode) GuideStep.workingMode,
+      GuideStep.notificationPermission,
+      GuideStep.batteryOptimization,
+      GuideStep.finish,
     ];
   }
 
   /// 查询各步骤完成状态；没有权限诉求的步骤恒为已完成。
   Future<Map<GuideStep, bool>> _resolveCompleted(
-    List<GuideStepSpec> steps,
+    List<GuideStep> steps,
   ) async {
     final results = await Future.wait(steps.map(_isCompleted));
     return {
       for (var i = 0; i < steps.length; i++)
-        steps[i].step: results[i],
+        steps[i]: results[i],
     };
   }
 
   /// 查询单个步骤是否已完成，查询异常按未完成处理并记录日志。
-  Future<bool> _isCompleted(GuideStepSpec step) async {
-    final handler = await ref.read(guideStepHandlerProvider(step.step).future);
+  Future<bool> _isCompleted(GuideStep step) async {
+    final handler = await ref.read(guideStepHandlerProvider(step).future);
     if (handler == null) {
       return true;
     }

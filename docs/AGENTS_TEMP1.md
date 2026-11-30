@@ -236,7 +236,7 @@ final value = widget.someFunction().requireValue.field;
 - drift 迁移必须幂等：使用 `hasColumn` / `addColumnIfNotExists` / `IF NOT EXISTS`，兼容从任意旧版本直接升级；修改表结构需递增 `dbSchemaVersion`。
 - 新增需 JSON 序列化的枚举时，在 `AppDriftValueSerializer` 登记序列化方式。
 - UI：禁止 `DefaultTextStyle` / `AnimatedDefaultTextStyle` 直接传入原始 `TextStyle`（会丢失主题字体），改用 `DefaultTextStyle.merge` 或从 `Theme.textTheme` 派生（`default_text_style_font` 规则报 ERROR）。
-- 文案不得硬编码：统一走 `TranslationKey.xxx.tr`，新增键需同步 `l10n/arb`（`app_en.arb`、`app_zh.arb`）。
+- 文案不得硬编码：统一走 `l10n.xxx`，新增键需同步 `l10n/arb`（`app_en.arb`、`app_zh.arb`）并执行 `flutter gen-l10n`。
 - 路由不得使用魔法字符串：使用 `AppRoutes` 枚举 + 命名跳转。
 - 平台相关代码归 `core/platform/`；`android/`、`windows/` 等原生工程仅在需要原生混合开发时改动。
 

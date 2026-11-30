@@ -21,7 +21,7 @@ import 'package:clipshare/features/home/providers/home_page_index_provider.dart'
 import 'package:clipshare/features/home/providers/navigation_provider.dart';
 import 'package:clipshare/features/rules/pages/rules_page.dart';
 import 'package:clipshare/features/settings/pages/settings.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -187,7 +187,7 @@ class _HomeState extends ConsumerState<HomePage> {
                         child: Container(
                           margin: const EdgeInsets.only(right: 10),
                           child: FloatingActionButton(
-                            tooltip: TranslationKey.sendFiles.tr,
+                            tooltip: l10n.sendFiles,
                             onPressed: _sendPendingFiles,
                             child: Transform.rotate(
                               angle: -45 * (pi / 180),
@@ -198,8 +198,8 @@ class _HomeState extends ConsumerState<HomePage> {
                       ),
                       FloatingActionButton(
                         tooltip: compose.overlayVisible
-                            ? '${TranslationKey.close.tr}${context.isCompactScreen ? '' : '(ESC)'}'
-                            : TranslationKey.viewPendingFiles.tr,
+                            ? '${l10n.close}${context.isCompactScreen ? '' : '(ESC)'}'
+                            : l10n.viewPendingFiles,
                         onPressed: () {
                           if (compose.overlayVisible) {
                             composeNotifier.closeOverlay();
@@ -246,7 +246,7 @@ class _HomeState extends ConsumerState<HomePage> {
       return;
     }
     if (result.failedCount > 0) {
-      snackbar.warn(context, TranslationKey.failedToLoad.tr);
+      snackbar.warn(context, l10n.failedToLoad);
     }
     if (result.files.isEmpty) {
       return;
@@ -267,7 +267,7 @@ class _HomeState extends ConsumerState<HomePage> {
       return;
     }
     if (result.failedCount > 0) {
-      snackbar.warn(context, TranslationKey.failedToLoad.tr);
+      snackbar.warn(context, l10n.failedToLoad);
     }
     final compose = ref.read(sendComposeProvider.notifier);
     compose.addFiles(result.files);
@@ -281,7 +281,7 @@ class _HomeState extends ConsumerState<HomePage> {
       return;
     }
     if (composeState.selectedDevIds.isEmpty) {
-      await dialogManager.tips(context, text: TranslationKey.pleaseSelectDevices.tr);
+      await dialogManager.tips(context, text: l10n.pleaseSelectDevices);
       return;
     }
     final deviceState = ref.read(deviceProvider).requireValue;
@@ -297,7 +297,7 @@ class _HomeState extends ConsumerState<HomePage> {
     if (!mounted) {
       return;
     }
-    snackbar.success(context, TranslationKey.startSendFileToast.tr);
+    snackbar.success(context, l10n.startSendFileToast);
     final compose = ref.read(sendComposeProvider.notifier);
     compose.clearFiles();
     compose.clearDevices();

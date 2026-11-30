@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 
 /// 备份文件存储位置
 enum BackupSource {
@@ -7,16 +7,16 @@ enum BackupSource {
   s3,
   webdav;
 
-  String get tr {
+  String get label {
     switch (this) {
       case BackupSource.local:
-        return TranslationKey.local.tr;
+        return l10n.local;
       case BackupSource.s3:
-        return TranslationKey.s3.tr;
+        return l10n.s3;
       case BackupSource.webdav:
         return 'WebDAV';
       case BackupSource.unknown:
-        return TranslationKey.unknown.tr;
+        return l10n.unknown;
     }
   }
 }

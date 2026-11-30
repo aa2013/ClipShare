@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:flutter/material.dart';
@@ -34,11 +34,11 @@ void showAuthorizeDialog({
     text: content,
     actions: DialogActions(
       cancel: DialogAction(
-        text: cancelText ?? TranslationKey.dialogCancelText.tr,
+        text: cancelText ?? l10n.dialogCancelText,
         onPressed: () => onCancel?.call(context),
       ),
       confirm: DialogAction(
-        text: confirmText ?? TranslationKey.dialogAuthorizationButtonText.tr,
+        text: confirmText ?? l10n.dialogAuthorizationButtonText,
         onPressed: () => onConfirm(context),
       ),
     ),

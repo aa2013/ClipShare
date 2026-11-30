@@ -1,6 +1,6 @@
 import 'package:clipshare/features/tags/providers/tag_edit_controller.dart';
 import 'package:clipshare/features/tags/widgets/tag_edit_form.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -28,7 +28,7 @@ class TagEditPage extends ConsumerWidget {
     final saving = ref.watch(tagEditControllerProvider(hisId)).value?.saving ?? false;
     return Scaffold(
       appBar: AppBar(
-        title: Text(TranslationKey.tagEditPageAppBarTitle.tr),
+        title: Text(l10n.tagEditPageAppBarTitle),
       ),
       body: SafeArea(
         child: Column(
@@ -52,7 +52,7 @@ class TagEditPage extends ConsumerWidget {
         children: [
           TextButton(
             onPressed: saving ? null : () => context.pop(),
-            child: Text(TranslationKey.dialogCancelText.tr),
+            child: Text(l10n.dialogCancelText),
           ),
           const SizedBox(width: 8),
           TextButton(
@@ -63,7 +63,7 @@ class TagEditPage extends ConsumerWidget {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(TranslationKey.save.tr),
+                : Text(l10n.save),
           ),
         ],
       ),

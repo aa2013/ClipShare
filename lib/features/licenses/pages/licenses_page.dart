@@ -1,7 +1,7 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/features/licenses/constants/licenses.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:flutter/material.dart';
@@ -58,7 +58,7 @@ class LicensesPage extends StatelessWidget {
     if (showAppBar) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(TranslationKey.about.tr),
+          title: Text(l10n.about),
         ),
         body: SafeArea(child: content),
       );

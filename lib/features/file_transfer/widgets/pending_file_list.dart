@@ -1,5 +1,5 @@
 import 'package:clipshare/core/services/transport/file/models/pending_transfer_file.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:flutter/material.dart';
@@ -36,12 +36,12 @@ class PendingFileList extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      TranslationKey.pendingFiles.tr,
+                      l10n.pendingFiles,
                       style: const TextStyle(fontSize: 17),
                     ),
                     const SizedBox(width: 5),
                     Tooltip(
-                      message: TranslationKey.clearPendingFiles.tr,
+                      message: l10n.clearPendingFiles,
                       child: IconButton(
                         onPressed: onClearAll,
                         icon: const Icon(Icons.clear_all_outlined),
@@ -51,7 +51,7 @@ class PendingFileList extends StatelessWidget {
                   ],
                 ),
               ),
-              Text(TranslationKey.pendingFileLen.trParams({'len': files.length.toString()})),
+              Text(l10n.pendingFileLen(files.length.toString())),
             ],
           ),
         ),
@@ -64,7 +64,7 @@ class PendingFileList extends StatelessWidget {
                 size: 50,
                 color: Colors.blueGrey,
               ),
-              description: TranslationKey.dragFileToSend.tr,
+              description: l10n.dragFileToSend,
               descriptionTextColor: Colors.blueGrey,
             ),
             child: ListView.builder(
@@ -84,7 +84,7 @@ class PendingFileList extends StatelessWidget {
           children: [
             IconButton(
               onPressed: onAddFiles,
-              tooltip: TranslationKey.addFilesFromSystem.tr,
+              tooltip: l10n.addFilesFromSystem,
               icon: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -92,7 +92,7 @@ class PendingFileList extends StatelessWidget {
                     Icons.add,
                     color: Colors.blueGrey,
                   ),
-                  Text(TranslationKey.add.tr),
+                  Text(l10n.add),
                 ],
               ),
             ),
@@ -142,7 +142,7 @@ class _PendingFileListItem extends StatelessWidget {
                     ),
                     Text(
                       //文件夹条目展示类型文案，文件展示大小
-                      file.isDirectory ? TranslationKey.folder.tr : file.size.sizeStr,
+                      file.isDirectory ? l10n.folder : file.size.sizeStr,
                       style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w100),
                     ),
                   ],
@@ -150,7 +150,7 @@ class _PendingFileListItem extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Tooltip(
-                message: TranslationKey.removeFromPendingList.tr,
+                message: l10n.removeFromPendingList,
                 child: IconButton(
                   onPressed: onRemove,
                   icon: const Icon(Icons.delete),

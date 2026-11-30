@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/shared/widgets/base/radio_group.dart';
 import 'package:flutter/material.dart';
 
@@ -41,7 +41,7 @@ enum AppLanguage {
   String get label {
     switch (this) {
       case AppLanguage.auto:
-        return TranslationKey.auto.tr;
+        return l10n.auto;
       case AppLanguage.zhCN:
         return _zhCnLabel;
       case AppLanguage.enUS:

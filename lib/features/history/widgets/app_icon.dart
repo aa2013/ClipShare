@@ -1,6 +1,6 @@
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:clipshare/shared/widgets/memory_image_with_not_found.dart';
 import 'package:flutter/material.dart';
@@ -38,9 +38,7 @@ class _AppIconState extends ConsumerState<AppIcon> {
 
   Widget get notFoundIcon {
     return Tooltip(
-      message: TranslationKey.appIconLoadError.trParams({
-        'appName': appInfo?.name ?? widget.appId,
-      }),
+      message: l10n.appIconLoadError(appInfo?.name ?? widget.appId),
       child: Icon(
         Icons.error_outline,
         color: Colors.orange,
@@ -68,7 +66,7 @@ class _AppIconState extends ConsumerState<AppIcon> {
     );
     if (widget.onDeleteClicked != null) {
       return RoundedChip(
-        label: Text(TranslationKey.source.tr),
+        label: Text(l10n.source),
         avatar: image,
         deleteIcon: const Icon(Icons.clear),
         onDeleted: widget.onDeleteClicked,

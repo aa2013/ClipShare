@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_linkify/flutter_linkify.dart';
@@ -166,7 +166,7 @@ extension StringExt on String {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        TranslationKey.openLink.tr,
+                        l10n.openLink,
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -177,7 +177,7 @@ extension StringExt on String {
                           openUrl();
                           Navigator.pop(context);
                         },
-                        child: Text(TranslationKey.open.tr),
+                        child: Text(l10n.open),
                       ),
                     ],
                   ),

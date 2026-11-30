@@ -1,6 +1,6 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/runtime/app_update/utils/app_update_installer.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/snackbar.dart';
@@ -43,7 +43,7 @@ class _AppUpdateDownloadDialogState extends State<AppUpdateDownloadDialog> {
       final opened = await AppUpdateInstaller.install(widget.path,
         openFolder: openFolder, installerType: widget.installerType);
       if (!opened && host.mounted) {
-        snackbar.warn(host, TranslationKey.openFailed.tr);
+        snackbar.warn(host, l10n.openFailed);
       }
     } catch (error, stack) {
       await _showError(error, stack);
@@ -76,7 +76,7 @@ class _AppUpdateDownloadDialogState extends State<AppUpdateDownloadDialog> {
             const SizedBox(height: 5),
             CheckboxListTile(
               value: value,
-              title: Text(TranslationKey.openPathAfterDownload.tr),
+              title: Text(l10n.openPathAfterDownload),
               onChanged: (value) => _openFolder.value = value ?? false,
             ),
           ],

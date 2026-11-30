@@ -6,7 +6,7 @@ import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/features/app_selection/app_selection_entry.dart';
 import 'package:clipshare/features/app_selection/widgets/app_info_groups_view.dart';
 import 'package:clipshare/features/data_cleanup/providers/data_cleanup_page_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
@@ -51,7 +51,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
   /// 加载设备显示名，未存储时回退为“未知”
   String _getDevNameById(String devId) {
     final deviceState = ref.read(deviceProvider).requireValue;
-    return deviceState.getStoredName(devId) ?? TranslationKey.unknown.tr;
+    return deviceState.getStoredName(devId) ?? l10n.unknown;
   }
 
   /// 打开来源（应用）选择入口
@@ -83,12 +83,12 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
       return;
     }
     if (cnt == 0) {
-      snackbar.success(context, TranslationKey.noDataFromFilter.tr);
+      snackbar.success(context, l10n.noDataFromFilter);
       return;
     }
     dialogManager.tips(
       context,
-      text: TranslationKey.filterCleaningConfirmation.trParams({'cnt': cnt.toString()}),
+      text: l10n.filterCleaningConfirmation(cnt.toString()),
       actions: DialogActions(
         cancel: const DialogAction(),
         confirm: DialogAction(
@@ -132,13 +132,13 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                 const Icon(Icons.filter_alt_rounded, color: sectionColor, size: 20),
                 const SizedBox(width: 5),
                 Text(
-                  TranslationKey.filter.tr,
+                  l10n.filter,
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: sectionColor),
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   onPressed: () {
-                    dialogManager.tips(context, text: TranslationKey.filterTips.tr);
+                    dialogManager.tips(context, text: l10n.filterTips);
                   },
                   icon: const Icon(Icons.info_outline, color: sectionColor, size: 18),
                 ),
@@ -152,7 +152,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
               children: [
                 const Icon(Icons.tag, color: sectionColor, size: 16),
                 const SizedBox(width: 2),
-                Text(TranslationKey.filterByTag.tr, style: const TextStyle(color: sectionColor)),
+                Text(l10n.filterByTag, style: const TextStyle(color: sectionColor)),
               ],
             ),
             const SizedBox(height: 4),
@@ -190,7 +190,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
               children: [
                 const Icon(Icons.devices_outlined, color: sectionColor, size: 16),
                 const SizedBox(width: 2),
-                Text(TranslationKey.filterByDevice.tr, style: const TextStyle(color: sectionColor)),
+                Text(l10n.filterByDevice, style: const TextStyle(color: sectionColor)),
               ],
             ),
             const SizedBox(height: 4),
@@ -224,14 +224,14 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                     children: [
                       const Icon(MdiIcons.listBoxOutline, color: sectionColor, size: 16),
                       const SizedBox(width: 2),
-                      Text(TranslationKey.filterBySource.tr, style: const TextStyle(color: sectionColor)),
+                      Text(l10n.filterBySource, style: const TextStyle(color: sectionColor)),
                     ],
                   ),
                 ),
                 RoundedChip(
                   avatar: const Icon(Icons.add, color: sectionColor),
                   labelStyle: chipLabelStyle,
-                  label: Text(TranslationKey.selection.tr),
+                  label: Text(l10n.selection),
                   onPressed: _openAppSelection,
                 ),
               ],
@@ -255,13 +255,13 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                     children: [
                       const Icon(Icons.date_range, color: sectionColor, size: 16),
                       const SizedBox(width: 2),
-                      Text(TranslationKey.filterByDate.tr, style: const TextStyle(color: sectionColor)),
+                      Text(l10n.filterByDate, style: const TextStyle(color: sectionColor)),
                     ],
                   ),
                 ),
                 RoundedChip(
                   labelStyle: chipLabelStyle,
-                  label: Text(TranslationKey.retainDays.tr),
+                  label: Text(l10n.retainDays),
                   selectedColor: filterChipSelectedColor,
                   checkmarkColor: filterChipCheckmarkColor,
                   onSelected: (selected) {
@@ -281,7 +281,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                     RoundedChip(
                       onPressed: () => _showDateRangeSelectDialog(),
                       label: Text(
-                        state.startDate ?? TranslationKey.startDate.tr,
+                        state.startDate ?? l10n.startDate,
                         style: const TextStyle(color: sectionColor),
                       ),
                       avatar: const Icon(Icons.date_range_outlined, color: sectionColor),
@@ -291,7 +291,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                         replacement: const Icon(Icons.close, size: 17, color: Colors.blue),
                         child: const Icon(Icons.location_on, size: 17, color: Colors.blue),
                       ),
-                      deleteButtonTooltipMessage: state.startDate == null ? TranslationKey.toToday.tr : TranslationKey.clear.tr,
+                      deleteButtonTooltipMessage: state.startDate == null ? l10n.toToday : l10n.clear,
                       onDeleted: () {
                         if (state.startDate == null) {
                           notifier.setStartDate(DateTime.now().format('yyyy-MM-dd'));
@@ -307,7 +307,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                     RoundedChip(
                       onPressed: () => _showDateRangeSelectDialog(),
                       label: Text(
-                        state.endDate ?? TranslationKey.endDate.tr,
+                        state.endDate ?? l10n.endDate,
                         style: const TextStyle(color: sectionColor),
                       ),
                       avatar: const Icon(Icons.date_range_outlined, color: sectionColor),
@@ -317,7 +317,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                         replacement: const Icon(Icons.close, size: 17, color: Colors.blue),
                         child: const Icon(Icons.location_on, size: 17, color: Colors.blue),
                       ),
-                      deleteButtonTooltipMessage: state.endDate == null ? TranslationKey.toToday.tr : TranslationKey.clear.tr,
+                      deleteButtonTooltipMessage: state.endDate == null ? l10n.toToday : l10n.clear,
                       onDeleted: () {
                         if (state.endDate == null) {
                           notifier.setEndDate(DateTime.now().format('yyyy-MM-dd'));
@@ -333,9 +333,9 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                 controller: saveDaysController,
                 decoration: InputDecoration(
                   border: const OutlineInputBorder(),
-                  labelText: TranslationKey.retainDays.tr,
+                  labelText: l10n.retainDays,
                   isDense: true,
-                  suffixText: TranslationKey.day.tr,
+                  suffixText: l10n.day,
                 ),
                 autofocus: true,
                 onChanged: (dayStr) {
@@ -356,7 +356,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
               children: [
                 const Icon(Icons.category, color: sectionColor, size: 16),
                 const SizedBox(width: 2),
-                Text(TranslationKey.filterByContentType.tr, style: const TextStyle(color: sectionColor)),
+                Text(l10n.filterByContentType, style: const TextStyle(color: sectionColor)),
               ],
             ),
             const SizedBox(height: 4),
@@ -395,7 +395,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(TranslationKey.saveTopData.tr, style: const TextStyle(fontSize: 16)),
+                Text(l10n.saveTopData, style: const TextStyle(fontSize: 16)),
                 Switch(
                   value: state.saveTopData,
                   onChanged: (checked) {
@@ -408,7 +408,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(TranslationKey.removeLocalFiles.tr, style: const TextStyle(fontSize: 16)),
+                Text(l10n.removeLocalFiles, style: const TextStyle(fontSize: 16)),
                 Switch(
                   value: state.removeFiles,
                   onChanged: (checked) {
@@ -434,7 +434,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                       children: [
                         const Icon(Icons.save, size: 16),
                         const SizedBox(width: 5),
-                        Text(TranslationKey.saveFilterConfig.tr),
+                        Text(l10n.saveFilterConfig),
                       ],
                     ),
                   ),
@@ -447,7 +447,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                       children: [
                         const Icon(Icons.clear_all_outlined),
                         const SizedBox(width: 5),
-                        Text(TranslationKey.dataCleanup.tr),
+                        Text(l10n.dataCleanup),
                       ],
                     ),
                   ),
@@ -458,7 +458,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
               onPressed: () {
                 dialogManager.tips(
                   context,
-                  text: TranslationKey.syncRecordsCleaningConfirmation.tr,
+                  text: l10n.syncRecordsCleaningConfirmation,
                   actions: DialogActions(
                     cancel: const DialogAction(),
                     confirm: DialogAction(onPressed: () => notifier.cleanDeviceSyncRecords(context)),
@@ -471,7 +471,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                   const Icon(Icons.notification_important_outlined, size: 16, color: Colors.deepOrange),
                   const SizedBox(width: 5),
                   Text(
-                    TranslationKey.syncRecordsCleanBtn.tr,
+                    l10n.syncRecordsCleanBtn,
                     style: const TextStyle(color: Colors.deepOrange),
                   ),
                 ],
@@ -481,7 +481,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
               onPressed: () {
                 dialogManager.tips(
                   context,
-                  text: TranslationKey.optionRecordsCleaningConfirmation.tr,
+                  text: l10n.optionRecordsCleaningConfirmation,
                   actions: DialogActions(
                     cancel: const DialogAction(),
                     confirm: DialogAction(onPressed: () => notifier.cleanDeviceOperationRecords(context)),
@@ -494,7 +494,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                   const Icon(Icons.notification_important_outlined, size: 16, color: Colors.deepOrange),
                   const SizedBox(width: 5),
                   Text(
-                    TranslationKey.optionRecordsCleanBtn.tr,
+                    l10n.optionRecordsCleanBtn,
                     style: const TextStyle(color: Colors.deepOrange),
                   ),
                 ],

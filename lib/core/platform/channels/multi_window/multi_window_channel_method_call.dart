@@ -188,7 +188,7 @@ Future<void> _doCopyAndPaste(Ref ref, dynamic id) async {
     var result = await clipboardManager.pasteToPreviousWindow();
     if (result != PasteResult.success) {
       final notifier = ref.read(notifyProvider.notifier);
-      await notifier.notify(content: result.tr, key: 'paste2Window');
+      await notifier.notify(content: result.label, key: 'paste2Window');
     }
   }
 }

@@ -1,7 +1,7 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/services/permission/permission_helper.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import 'abstract_permission_handler.dart';
@@ -21,8 +21,8 @@ class NotifyPermissionHandler extends AbstractPermissionHandler {
     if (isAndroid) {
       showAuthorizeDialog(
         context: context,
-        title: TranslationKey.notificationPermRequestDialogTitle.tr,
-        content: TranslationKey.notificationPermRequestDialogContent.tr,
+        title: l10n.notificationPermRequestDialogTitle,
+        content: l10n.notificationPermRequestDialogContent,
         onConfirm: (_) => _androidChannel.grantNotification(),
       );
       return;

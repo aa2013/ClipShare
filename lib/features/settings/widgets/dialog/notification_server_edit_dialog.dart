@@ -1,5 +1,5 @@
 import 'package:clipshare/core/services/transport/utils/notification_server_util.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/exception_info.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
@@ -92,9 +92,9 @@ class _NotificationServerEditDialogState extends State<NotificationServerEditDia
         }
       });
       if (exception != null) {
-        dialogManager.tips( context, text: '${exception.err}, ${exception.stackTrace}', title: TranslationKey.connectFailed.tr);
+        dialogManager.tips( context, text: '${exception.err}, ${exception.stackTrace}', title: l10n.connectFailed);
       } else {
-        dialogManager.tips( context, text: TranslationKey.connectSuccess.tr, title: TranslationKey.connectSuccess.tr);
+        dialogManager.tips( context, text: l10n.connectSuccess, title: l10n.connectSuccess);
       }
     }
   }
@@ -125,7 +125,7 @@ class _NotificationServerEditDialogState extends State<NotificationServerEditDia
             const SizedBox(height: 5),
             Visibility(
               visible: version.isNotEmpty,
-              child: Text('${TranslationKey.version.tr}: $version'),
+              child: Text('${l10n.version}: $version'),
             ),
           ],
         ),
@@ -137,7 +137,7 @@ class _NotificationServerEditDialogState extends State<NotificationServerEditDia
               visible: testingConnection,
               replacement: TextButton(
                 onPressed: _testConnection,
-                child: Text(TranslationKey.checkConnection.tr),
+                child: Text(l10n.checkConnection),
               ),
               child: const Loading(),
             ),
@@ -149,7 +149,7 @@ class _NotificationServerEditDialogState extends State<NotificationServerEditDia
                     onPressed: () {
                       Navigator.of(context).pop();
                     },
-                    child: Text(TranslationKey.dialogCancelText.tr),
+                    child: Text(l10n.dialogCancelText),
                   ),
                   TextButton(
                     onPressed: testingConnection
@@ -161,7 +161,7 @@ class _NotificationServerEditDialogState extends State<NotificationServerEditDia
                             Navigator.of(context).pop();
                             widget.onOk.call(_editor.text);
                           },
-                    child: Text(widget.okText ?? TranslationKey.dialogConfirmText.tr),
+                    child: Text(widget.okText ?? l10n.dialogConfirmText),
                   ),
                 ],
               ),

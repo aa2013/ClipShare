@@ -1,16 +1,16 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:flutter/material.dart';
 
 extension ClipboardListeningWayExt on ClipboardListeningWay {
-  String get tr {
+  String get label {
     switch (this) {
       case ClipboardListeningWay.logs:
-        return TranslationKey.clipboardListeningWithSystemLogs.tr;
+        return l10n.clipboardListeningWithSystemLogs;
       case ClipboardListeningWay.hiddenApi:
-        return TranslationKey.clipboardListeningWithSystemHiddenApi.tr;
+        return l10n.clipboardListeningWithSystemHiddenApi;
       default:
-        return TranslationKey.unknown.tr;
+        return l10n.unknown;
     }
   }
 

@@ -15,7 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// 与其余步骤共用同一份判定来源。
 class WorkingModeGuideBody extends ConsumerWidget {
   /// 步骤描述。
-  final GuideStepSpec step;
+  final GuideStep step;
 
   const WorkingModeGuideBody({
     super.key,

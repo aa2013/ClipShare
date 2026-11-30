@@ -8,12 +8,13 @@ import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/log/log_settings_provider.dart';
 import 'package:clipshare/features/logs/providers/log_provider.dart';
 import 'package:clipshare/features/logs/widgets/log_list_view.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
@@ -61,7 +62,7 @@ class SettingsLogPage extends SettingsSectionView {
   Widget _buildLogSettingsGroup(BuildContext context, WidgetRef ref) {
     return SettingCardGroup(
       showHeader: showGroupHeader,
-      groupName: TranslationKey.logSettingsGroupName.tr,
+      groupName: l10n.logSettingsGroupName,
       icon: const Icon(Icons.bug_report_outlined),
       cardList: buildSettingEntries(context, ref),
     );
@@ -74,19 +75,19 @@ class SettingsLogPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          TranslationKey.logSettingsEnableTitle,
-          TranslationKey.logSettingsEnableDesc,
-          TranslationKey.openFolder,
+          SettingsSearchKey.logSettingsEnableTitle,
+          SettingsSearchKey.logSettingsEnableDesc,
+          SettingsSearchKey.openFolder,
         ],
         title: Row(
           children: [
             Text(
-              TranslationKey.logSettingsEnableTitle.tr,
+              l10n.logSettingsEnableTitle,
               maxLines: 1,
             ),
             const SizedBox(width: 5),
             Tooltip(
-              message: TranslationKey.openFolder.tr,
+              message: l10n.openFolder,
               child: GestureDetector(
                 child: const MouseRegion(
                   cursor: SystemMouseCursors.click,
@@ -114,9 +115,7 @@ class SettingsLogPage extends SettingsSectionView {
             ref.watch(logsProvider);
             final size = FileUtil.getDirectorySize(appPaths.logsDirPath);
             return Text(
-              TranslationKey.logSettingsEnableDesc.trParams({
-                'size': size.sizeStr,
-              }),
+              l10n.logSettingsEnableDesc(size.sizeStr),
             );
           },
         ),
@@ -131,20 +130,20 @@ class SettingsLogPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.logSettingsAutoUploadCrashLogTitle,
-          TranslationKey.logSettingsAutoUploadCrashLogDesc,
-          TranslationKey.logSettingsAutoUploadCrashLogTips,
+          SettingsSearchKey.logSettingsAutoUploadCrashLogTitle,
+          SettingsSearchKey.logSettingsAutoUploadCrashLogDesc,
+          SettingsSearchKey.logSettingsAutoUploadCrashLogTips,
         ],
         title: Row(
           children: [
             Text(
-              TranslationKey.logSettingsAutoUploadCrashLogTitle.tr,
+              l10n.logSettingsAutoUploadCrashLogTitle,
               maxLines: 1,
             ),
             const SizedBox(width: 5),
             GestureDetector(
               onTap: () {
-                dialogManager.tips(context, text: TranslationKey.logSettingsAutoUploadCrashLogTips.tr);
+                dialogManager.tips(context, text: l10n.logSettingsAutoUploadCrashLogTips);
               },
               child: const Icon(
                 Icons.info_outline,
@@ -154,7 +153,7 @@ class SettingsLogPage extends SettingsSectionView {
             ),
           ],
         ),
-        description: Text(TranslationKey.logSettingsAutoUploadCrashLogDesc.tr),
+        description: Text(l10n.logSettingsAutoUploadCrashLogDesc),
         value: logSettings.enableAutoUploadCrashLogs,
         onTap: () => _toggleAutoUploadCrashLogs(ref, !logSettings.enableAutoUploadCrashLogs),
         action: (v) {

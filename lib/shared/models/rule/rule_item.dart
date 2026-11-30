@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/rule/rule_content_type.dart';
 import 'package:clipshare/shared/enums/rule/rule_trigger.dart';
 import 'package:clipshare/shared/enums/support_platform.dart';
@@ -102,21 +102,21 @@ class RuleItem implements Comparable<RuleItem> {
 
   String? validate() {
     if (platforms.isEmpty) {
-      return TranslationKey.ruleItemPlatformRequired.tr;
+      return l10n.ruleItemPlatformRequired;
     }
     if (type == RuleContentType.regex) {
       if (regex.mainRegex.isNullOrEmpty) {
-        return TranslationKey.ruleItemContentRequired.tr;
+        return l10n.ruleItemContentRequired;
       }
       if (regex.allowExtractData && regex.extractRegex.isNullOrEmpty) {
-        return TranslationKey.ruleItemExtractRuleRequired.tr;
+        return l10n.ruleItemExtractRuleRequired;
       }
     } else if (type == RuleContentType.script) {
       if (script.content.trim().isNullOrEmpty) {
-        return TranslationKey.ruleItemScriptContentRequired.tr;
+        return l10n.ruleItemScriptContentRequired;
       }
     } else {
-      return TranslationKey.ruleItemUnsupportedOperation.tr;
+      return l10n.ruleItemUnsupportedOperation;
     }
     return null;
   }

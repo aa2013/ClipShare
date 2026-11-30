@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -111,7 +111,7 @@ class _FileBrowserState extends State<FileBrowser> {
           children: [
             Expanded(
               child: Text(
-                '${TranslationKey.current.tr}: $_currentPath',
+                '${l10n.current}: $_currentPath',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
@@ -121,8 +121,8 @@ class _FileBrowserState extends State<FileBrowser> {
                   dialogManager.open(
                     context,
                     TextEditDialog(
-                      title: TranslationKey.createFolder.tr,
-                      labelText: TranslationKey.folder.tr,
+                      title: l10n.createFolder,
+                      labelText: l10n.folder,
                       initStr: '',
                       verify: (s) {
                         // 验证文件夹名称是否为空
@@ -139,8 +139,8 @@ class _FileBrowserState extends State<FileBrowser> {
                         }
                         return true;
                       },
-                      errorText: TranslationKey.invalidFolderName.tr,
-                      okText: TranslationKey.create.tr,
+                      errorText: l10n.invalidFolderName,
+                      okText: l10n.create,
                       onOk: (v) async {
                         try {
                           setState(() {
@@ -151,7 +151,7 @@ class _FileBrowserState extends State<FileBrowser> {
                             return;
                           }
                           if (!result) {
-                            await dialogManager.tips(context, text: TranslationKey.createFailed.tr);
+                            await dialogManager.tips(context, text: l10n.createFailed);
                             return;
                           } else {
                             await _loadFiles();
@@ -176,7 +176,7 @@ class _FileBrowserState extends State<FileBrowser> {
                       color: Colors.blueGrey,
                     ),
                     const SizedBox(width: 5),
-                    Text(TranslationKey.create.tr),
+                    Text(l10n.create),
                   ],
                 ),
               ),

@@ -1,114 +1,84 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 enum SettingsSection {
-  language(
-    titleKey: TranslationKey.language,
-    subtitleKey: TranslationKey.settingsSectionLanguageSubtitle,
-    icon: Icons.language_rounded,
-  ),
-  preference(
-    titleKey: TranslationKey.preference,
-    subtitleKey: TranslationKey.settingsSectionPreferenceSubtitle,
-    icon: Icons.tune,
-  ),
-  notification(
-    titleKey: TranslationKey.notification,
-    subtitleKey: TranslationKey.settingsSectionNotificationSubtitle,
-    icon: Icons.notifications_active_outlined,
-  ),
-  clipboard(
-    titleKey: TranslationKey.clipboardSettingsGroupName,
-    subtitleKey: TranslationKey.settingsSectionClipboardSubtitle,
-    icon: Icons.content_paste_search_rounded,
-  ),
-  permission(
-    titleKey: TranslationKey.permissionSettingsGroupName,
-    subtitleKey: TranslationKey.settingsSectionPermissionSubtitle,
-    icon: Icons.admin_panel_settings_outlined,
-  ),
-  floatWindow(
-    titleKey: TranslationKey.floatWindow,
-    subtitleKey: TranslationKey.settingsSectionFloatWindowSubtitle,
-    icon: Icons.picture_in_picture_alt_rounded,
-  ),
-  discovery(
-    titleKey: TranslationKey.discoveringSettingsGroupName,
-    subtitleKey: TranslationKey.settingsSectionDiscoverySubtitle,
-    icon: Icons.hub_rounded,
-  ),
-  forward(
-    titleKey: TranslationKey.forwardSettingsGroupName,
-    subtitleKey: TranslationKey.settingsSectionForwardSubtitle,
-    icon: Icons.cloud_sync_outlined,
-  ),
-  security(
-    titleKey: TranslationKey.securitySettingsGroupName,
-    subtitleKey: TranslationKey.settingsSectionSecuritySubtitle,
-    icon: Icons.security_rounded,
-  ),
-  hotKey(
-    titleKey: TranslationKey.hotKeySettingsGroupName,
-    subtitleKey: TranslationKey.settingsSectionHotKeySubtitle,
-    icon: Icons.keyboard_alt_outlined,
-  ),
-  sync(
-    titleKey: TranslationKey.syncSettingsGroupName,
-    subtitleKey: TranslationKey.settingsSectionSyncSubtitle,
-    icon: Icons.sync_rounded,
-  ),
+  language(icon: Icons.language_rounded),
+  preference(icon: Icons.tune),
+  notification(icon: Icons.notifications_active_outlined),
+  clipboard(icon: Icons.content_paste_search_rounded),
+  permission(icon: Icons.admin_panel_settings_outlined),
+  floatWindow(icon: Icons.picture_in_picture_alt_rounded),
+  discovery(icon: Icons.hub_rounded),
+  forward(icon: Icons.cloud_sync_outlined),
+  security(icon: Icons.security_rounded),
+  hotKey(icon: Icons.keyboard_alt_outlined),
+  sync(icon: Icons.sync_rounded),
   // 清理数据独立成设置分区，顺序位于同步与备份恢复之间。
-  dataCleanup(
-    titleKey: TranslationKey.dataCleanup,
-    subtitleKey: TranslationKey.settingsSectionDataCleanupSubtitle,
-    icon: Icons.cleaning_services_outlined,
-  ),
+  dataCleanup(icon: Icons.cleaning_services_outlined),
   rules(
-    titleKey: TranslationKey.rulesManagement,
-    subtitleKey: TranslationKey.settingsSectionRulesSubtitle,
     icon: Icons.rule_folder_outlined,
     opensSecondaryPage: false,
   ),
-  backup(
-    titleKey: TranslationKey.backupRestore,
-    subtitleKey: TranslationKey.settingsSectionBackupSubtitle,
-    icon: Icons.settings_backup_restore_rounded,
-  ),
-  statistics(
-    titleKey: TranslationKey.statisticsSettingsGroupName,
-    subtitleKey: TranslationKey.settingsSectionStatisticsSubtitle,
-    icon: Icons.bar_chart_rounded,
-  ),
-  log(
-    titleKey: TranslationKey.logSettingsGroupName,
-    icon: Icons.bug_report_outlined,
-  ),
-  aboutLog(
-    titleKey: TranslationKey.about,
-    subtitleKey: TranslationKey.settingsSectionAboutLogSubtitle,
-    icon: Icons.info_outline,
-  );
+  backup(icon: Icons.settings_backup_restore_rounded),
+  statistics(icon: Icons.bar_chart_rounded),
+  log(icon: Icons.bug_report_outlined),
+  aboutLog(icon: Icons.info_outline);
 
-  final TranslationKey titleKey;
-  final TranslationKey? subtitleKey;
   final IconData icon;
   final bool opensSecondaryPage;
 
   const SettingsSection({
-    required this.titleKey,
-    this.subtitleKey,
     required this.icon,
     this.opensSecondaryPage = true,
   });
 
-  String get title => titleKey.tr;
+  /// 当前语言下的分区标题。
+  String get title => switch (this) {
+    .language => l10n.language,
+    .preference => l10n.preference,
+    .notification => l10n.notification,
+    .clipboard => l10n.clipboardSettingsGroupName,
+    .permission => l10n.permissionSettingsGroupName,
+    .floatWindow => l10n.floatWindow,
+    .discovery => l10n.discoveringSettingsGroupName,
+    .forward => l10n.forwardSettingsGroupName,
+    .security => l10n.securitySettingsGroupName,
+    .hotKey => l10n.hotKeySettingsGroupName,
+    .sync => l10n.syncSettingsGroupName,
+    .dataCleanup => l10n.dataCleanup,
+    .rules => l10n.rulesManagement,
+    .backup => l10n.backupRestore,
+    .statistics => l10n.statisticsSettingsGroupName,
+    .log => l10n.logSettingsGroupName,
+    .aboutLog => l10n.about,
+  };
 
-  String get subtitle => subtitleKey?.tr ?? '';
+  /// 当前语言下的分区副标题；无副标题的分区返回空串。
+  String get subtitle => switch (this) {
+    .language => l10n.settingsSectionLanguageSubtitle,
+    .preference => l10n.settingsSectionPreferenceSubtitle,
+    .notification => l10n.settingsSectionNotificationSubtitle,
+    .clipboard => l10n.settingsSectionClipboardSubtitle,
+    .permission => l10n.settingsSectionPermissionSubtitle,
+    .floatWindow => l10n.settingsSectionFloatWindowSubtitle,
+    .discovery => l10n.settingsSectionDiscoverySubtitle,
+    .forward => l10n.settingsSectionForwardSubtitle,
+    .security => l10n.settingsSectionSecuritySubtitle,
+    .hotKey => l10n.settingsSectionHotKeySubtitle,
+    .sync => l10n.settingsSectionSyncSubtitle,
+    .dataCleanup => l10n.settingsSectionDataCleanupSubtitle,
+    .rules => l10n.settingsSectionRulesSubtitle,
+    .backup => l10n.settingsSectionBackupSubtitle,
+    .statistics => l10n.settingsSectionStatisticsSubtitle,
+    .log => '',
+    .aboutLog => l10n.settingsSectionAboutLogSubtitle,
+  };
 }
 class SettingsSearchItem {
   final SettingsSection section;
-  final List<TranslationKey> searchKeys;
+  final List<SettingsSearchKey> searchKeys;
   final List<String> searchAliases;
   final String searchId;
 
@@ -121,7 +91,7 @@ class SettingsSearchItem {
 
   String get title {
     if (searchKeys.isNotEmpty) {
-      return searchKeys.first.tr;
+      return searchKeys.first.text;
     }
     if (searchAliases.isNotEmpty) {
       return searchAliases.first;
@@ -140,7 +110,7 @@ class SettingsSearchItem {
       title,
       subtitle,
       section.subtitle,
-      ...searchKeys.skip(1).map((key) => key.tr),
+      ...searchKeys.skip(1).map((key) => key.text),
       ...searchAliases,
     ].any((text) => text.toLowerCase().contains(normalized));
   }

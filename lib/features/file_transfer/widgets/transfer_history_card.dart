@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_progress_bar.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
@@ -92,7 +92,7 @@ class TransferHistoryCard extends StatelessWidget {
                     )
                   else
                     Tooltip(
-                      message: TranslationKey.openFolder.tr,
+                      message: l10n.openFolder,
                       child: IconButton(
                         onPressed: () => _openFolder(file),
                         icon: const Icon(
@@ -121,10 +121,10 @@ class TransferHistoryCard extends StatelessWidget {
   /// 打开本地文件，不存在时提示
   Future<void> _openFile(BuildContext context, File file) async {
     if (!file.existsSync()) {
-      snackbar.warn(context, TranslationKey.fileNotFound.tr);
+      snackbar.warn(context, l10n.fileNotFound);
       return;
     }
-    snackbar.success(context, TranslationKey.openingFile.tr);
+    snackbar.success(context, l10n.openingFile);
     await OpenFile.open(file.normalizePath);
   }
 

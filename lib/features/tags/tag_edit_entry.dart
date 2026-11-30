@@ -1,7 +1,7 @@
 import 'package:clipshare/features/tags/pages/tag_edit_page.dart';
 import 'package:clipshare/features/tags/providers/tag_edit_controller.dart';
 import 'package:clipshare/features/tags/widgets/tag_edit_form.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
@@ -25,7 +25,7 @@ Future<void> showTagEdit(BuildContext context, WidgetRef ref, int hisId) async {
   dialog = dialogManager.frame(
     context,
     icon: Icons.tag,
-    title: TranslationKey.tagEditPageAppBarTitle.tr,
+    title: l10n.tagEditPageAppBarTitle,
     // 表单自带滚动，避免弹窗再包一层滚动视图
     scrollable: false,
     dismissible: true,
@@ -35,7 +35,7 @@ Future<void> showTagEdit(BuildContext context, WidgetRef ref, int hisId) async {
     actions: DialogActions(
       cancel: DialogAction(onPressed: () => dialog.close()),
       confirm: DialogAction(
-        text: TranslationKey.save.tr,
+        text: l10n.save,
         onPressed: () async {
           final saved = await ref.read(tagEditControllerProvider(hisId).notifier).save();
           if (saved) {

@@ -12,7 +12,7 @@ import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/permission/permission_helper.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -177,7 +177,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
       );
     }
     return EmptyContent(
-      description: TranslationKey.previewPageNoSuchFile.tr,
+      description: l10n.previewPageNoSuchFile,
     );
   }
 
@@ -213,7 +213,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                         );
                         snackbar.success(
                           context,
-                          TranslationKey.copyPathSuccess.tr,
+                          l10n.copyPathSuccess,
                         );
                       },
                       child: Text(
@@ -267,7 +267,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                 onPressed: () {
                   Share.shareXFiles(
                     [XFile(_currentImage.content)],
-                    text: TranslationKey.shareFile.tr,
+                    text: l10n.shareFile,
                   );
                 },
                 hoverColor: Colors.white12,
@@ -457,7 +457,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
       entries: [
         if (isAndroidDataPath || (isIOS && !save2Pictures))
           MyMenuItem(
-            label: TranslationKey.saveToAlbum.tr,
+            label: l10n.saveToAlbum,
             icon: Icons.save_alt,
             onSelected: () async {
               if (Platform.isAndroid) {
@@ -484,7 +484,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                   if (mounted) {
                     snackbar.success(
                       context,
-                      TranslationKey.saveSuccess.tr,
+                      l10n.saveSuccess,
                     );
                   }
                   final androidChannel = ref.read(androidChannelProvider.notifier);
@@ -494,7 +494,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                   if (!mounted) {
                     return;
                   }
-                  snackbar.warn(context, TranslationKey.saveFailed.tr);
+                  snackbar.warn(context, l10n.saveFailed);
                 }
               } else {
                 if (await PermissionHelper.checkIOSPhotoPermission()) {
@@ -502,7 +502,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                     if(mounted) {
                       unawaited(dialogManager.tips(
                         context,
-                        text: TranslationKey.noPhotoPermission.tr,
+                        text: l10n.noPhotoPermission,
                       ));
                     }
                     return;
@@ -514,12 +514,12 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                   if (!mounted) {
                     return;
                   }
-                  snackbar.success(context, TranslationKey.saveSuccess.tr);
+                  snackbar.success(context, l10n.saveSuccess);
                 } else {
                   if(mounted) {
                     unawaited(dialogManager.tips(
                       context,
-                      text: TranslationKey.noPhotoPermission.tr,
+                      text: l10n.noPhotoPermission,
                     ));
                   }
                 }
@@ -528,14 +528,14 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
           ),
         if (isDesktop)
           MyMenuItem(
-            label: TranslationKey.openWithOtherApplications.tr,
+            label: l10n.openWithOtherApplications,
             icon: Icons.open_in_new,
             onSelected: () {
               OpenFile.open(imgPath);
             },
           ),
         MyMenuItem(
-          label: TranslationKey.openFilePos.tr,
+          label: l10n.openFilePos,
           icon: Icons.folder_outlined,
           onSelected: () async {
             final opened = await File(imgPath).openPath();
@@ -543,13 +543,13 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
               return;
             }
             if (!opened) {
-              snackbar.warn(context, TranslationKey.openFailed.tr);
+              snackbar.warn(context, l10n.openFailed);
             }
           },
         ),
         if (isDesktop)
           MyMenuItem(
-            label: TranslationKey.close.tr,
+            label: l10n.close,
             icon: Icons.close,
             onSelected: () {
               context.pop();

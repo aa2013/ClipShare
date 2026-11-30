@@ -1,5 +1,5 @@
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
 import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -37,25 +37,25 @@ List<HomeNavigationItemData> _buildHomeNavigationItems() {
   final items = [
     HomeNavigationItemData(
       icon: Icons.history,
-      label: TranslationKey.historyRecord.tr,
+      label: l10n.historyRecord,
     ),
     HomeNavigationItemData(
       icon: Icons.devices_rounded,
-      label: TranslationKey.myDevice.tr,
+      label: l10n.myDevice,
     ),
     HomeNavigationItemData(
       icon: Icons.sync_alt_outlined,
-      label: TranslationKey.fileTransfer.tr,
+      label: l10n.fileTransfer,
     ),
     HomeNavigationItemData(
       key: _rulesNavItemKey,
       icon: Icons.code_outlined,
-      label: TranslationKey.rulesManagement.tr,
+      label: l10n.rulesManagement,
       showInCompact: false,
     ),
     HomeNavigationItemData(
       icon: Icons.settings,
-      label: TranslationKey.appSettings.tr,
+      label: l10n.appSettings,
     ),
   ];
   assert(() {

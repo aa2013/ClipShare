@@ -1,8 +1,9 @@
 import 'dart:math';
 
+import 'package:clipshare/features/rules/enums/script_test_panel_tab.dart';
 import 'package:clipshare/features/rules/widgets/rule_result_highlight.dart';
 import 'package:clipshare/features/rules/widgets/script_compile_info_highlight.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/list_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -48,18 +49,18 @@ class ScriptTestPanel extends StatefulWidget {
 class _ScriptTestPanelState extends State<ScriptTestPanel> {
   var panelIndex = 1;
 
-  Map<TranslationKey, bool> badgeShowFlags = {
-    TranslationKey.scriptTestPanelParamsTab: false,
-    TranslationKey.scriptTestPanelCompileInfoTab: false,
-    TranslationKey.scriptTestPanelOutputTab: false,
-    TranslationKey.scriptTestPanelRunResultTab: false,
+  Map<ScriptTestPanelTab, bool> badgeShowFlags = {
+    ScriptTestPanelTab.params: false,
+    ScriptTestPanelTab.compileInfo: false,
+    ScriptTestPanelTab.output: false,
+    ScriptTestPanelTab.runResult: false,
   };
 
-  List<TranslationKey> get tabs => [
-    if (widget.paramsController != null) TranslationKey.scriptTestPanelParamsTab,
-    if (widget.showCompileInfo) TranslationKey.scriptTestPanelCompileInfoTab,
-    if (widget.showOutputsInfo) TranslationKey.scriptTestPanelOutputTab,
-    TranslationKey.scriptTestPanelRunResultTab,
+  List<ScriptTestPanelTab> get tabs => [
+    if (widget.paramsController != null) ScriptTestPanelTab.params,
+    if (widget.showCompileInfo) ScriptTestPanelTab.compileInfo,
+    if (widget.showOutputsInfo) ScriptTestPanelTab.output,
+    ScriptTestPanelTab.runResult,
   ];
 
   @override
@@ -72,13 +73,13 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
   void didUpdateWidget(covariant ScriptTestPanel oldWidget) {
     panelIndex = min(panelIndex, tabs.length - 1);
     if (oldWidget.compileInfo != widget.compileInfo) {
-      const tab = TranslationKey.scriptTestPanelCompileInfoTab;
+      const tab = ScriptTestPanelTab.compileInfo;
       if (tabs.length > panelIndex) {
         badgeShowFlags[tab] = tabs[panelIndex] != tab;
       }
     }
     if (oldWidget.runningResult != widget.runningResult) {
-      const tab = TranslationKey.scriptTestPanelRunResultTab;
+      const tab = ScriptTestPanelTab.runResult;
       if (tabs.length > panelIndex) {
         badgeShowFlags[tab] = tabs[panelIndex] != tab;
       }
@@ -87,7 +88,7 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
       final newOutputs = widget.runningResult?.outputs;
       final outputsEquals = oldOutputs?.equalsAll(newOutputs ?? []) ?? false;
       if (!outputsEquals) {
-        const tab = TranslationKey.scriptTestPanelOutputTab;
+        const tab = ScriptTestPanelTab.output;
         if (tabs.length > panelIndex) {
           badgeShowFlags[tab] = tabs[panelIndex] != tab;
         }
@@ -102,7 +103,7 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
       maxLines: 4,
       decoration: InputDecoration(
         border: const OutlineInputBorder(),
-        hintText: TranslationKey.pleaseInput.tr,
+        hintText: l10n.pleaseInput,
       ),
     );
   }
@@ -170,11 +171,11 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
           children: [
             TinySegmentedControl(
               options: tabs.map((tab) {
-                const paramsTab = TranslationKey.scriptTestPanelParamsTab;
+                const paramsTab = ScriptTestPanelTab.params;
                 final showBadge = tab != paramsTab && (badgeShowFlags[tab] ?? false);
                 return Row(
                   children: [
-                    Text(tab.tr),
+                    Text(tab.title),
                     if (showBadge)
                       Container(
                         margin: 4.insetL,
@@ -203,7 +204,7 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
                   if (widget.showUnfoldButton)
                     IconButton(
                       onPressed: widget.onUnfoldButtonClicked,
-                      tooltip: TranslationKey.scriptTestPanelCollapseTooltip.tr,
+                      tooltip: l10n.scriptTestPanelCollapseTooltip,
                       icon: const Icon(
                         Icons.keyboard_arrow_down,
                         size: 20,

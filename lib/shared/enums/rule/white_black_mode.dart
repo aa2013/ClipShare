@@ -1,18 +1,18 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 
 enum WhiteBlackMode {
   white,
   black,
   defaultMode;
 
-  String get tr {
+  String get label {
     switch (this) {
       case WhiteBlackMode.white:
-        return TranslationKey.ruleDetailModeWhitelist.tr;
+        return l10n.ruleDetailModeWhitelist;
       case WhiteBlackMode.black:
-        return TranslationKey.ruleDetailModeBlacklist.tr;
+        return l10n.ruleDetailModeBlacklist;
       case WhiteBlackMode.defaultMode:
-        return TranslationKey.ruleDetailModeDefault.tr;
+        return l10n.ruleDetailModeDefault;
     }
   }
 }

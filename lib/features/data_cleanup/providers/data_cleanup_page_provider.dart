@@ -11,7 +11,7 @@ import 'package:clipshare/core/settings/data_cleanup/data_cleanup_freq.dart';
 import 'package:clipshare/features/data_cleanup/enums/week_day.dart';
 import 'package:clipshare/features/data_cleanup/utils/data_cleanup_schedule.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -332,14 +332,14 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
       if (!context.mounted) {
         return;
       }
-      snackbar.success(context, '${TranslationKey.deleteSuccess.tr}: $cnt ${TranslationKey.deleteItemsUnit.tr}');
+      snackbar.success(context, '${l10n.deleteSuccess}: $cnt ${l10n.deleteItemsUnit}');
     } catch (err, stack) {
       logger.error(tag, err, stack);
       unawaited(dialog.close());
       if (!context.mounted) {
         return;
       }
-      snackbar.warn(context, TranslationKey.deletionFailed.tr);
+      snackbar.warn(context, l10n.deletionFailed);
     }
   }
 
@@ -347,7 +347,7 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
   Future<void> cleanDeviceSyncRecords(BuildContext context) async {
     final devIds = state.selectedDevs.toList();
     if (devIds.isEmpty) {
-      dialogManager.tips(context, text: TranslationKey.pleaseSelectDevices.tr);
+      dialogManager.tips(context, text: l10n.pleaseSelectDevices);
       return;
     }
     final dialog = dialogManager.loading(context);
@@ -358,9 +358,9 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
         return;
       }
       if (cnt == null) {
-        snackbar.warn(context, TranslationKey.deletionFailed.tr);
+        snackbar.warn(context, l10n.deletionFailed);
       } else {
-        snackbar.success(context, '${TranslationKey.deleteSuccess.tr}: $cnt ${TranslationKey.deleteItemsUnit.tr}');
+        snackbar.success(context, '${l10n.deleteSuccess}: $cnt ${l10n.deleteItemsUnit}');
         await _histories.refresh();
       }
     } catch (err, stack) {
@@ -369,7 +369,7 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
       if (!context.mounted) {
         return;
       }
-      snackbar.warn(context, TranslationKey.deletionFailed.tr);
+      snackbar.warn(context, l10n.deletionFailed);
     }
   }
 
@@ -377,7 +377,7 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
   Future<void> cleanDeviceOperationRecords(BuildContext context) async {
     final devIds = state.selectedDevs.toList();
     if (devIds.isEmpty) {
-      dialogManager.tips(context, text: TranslationKey.pleaseSelectDevices.tr);
+      dialogManager.tips(context, text: l10n.pleaseSelectDevices);
       return;
     }
     final dialog = dialogManager.loading(context);
@@ -388,9 +388,9 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
         return;
       }
       if (cnt == null) {
-        snackbar.warn(context, TranslationKey.deletionFailed.tr);
+        snackbar.warn(context, l10n.deletionFailed);
       } else {
-        snackbar.success(context, '${TranslationKey.deleteSuccess.tr}: $cnt 条');
+        snackbar.success(context, '${l10n.deleteSuccess}: $cnt 条');
         await _histories.refresh();
       }
     } catch (err, stack) {
@@ -399,7 +399,7 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
       if (!context.mounted) {
         return;
       }
-      snackbar.warn(context, TranslationKey.deletionFailed.tr);
+      snackbar.warn(context, l10n.deletionFailed);
     }
   }
 
@@ -419,12 +419,12 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
       if (!context.mounted) {
         return;
       }
-      dialogManager.tips(context, text: TranslationKey.saveSuccess.tr);
+      dialogManager.tips(context, text: l10n.saveSuccess);
     } catch (err, stack) {
       if (!context.mounted) {
         return;
       }
-      dialogManager.tips(context, text: '${TranslationKey.saveFailed.tr}\n$err\n$stack');
+      dialogManager.tips(context, text: '${l10n.saveFailed}\n$err\n$stack');
     }
   }
 
@@ -432,12 +432,12 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
   Future<void> saveAutoCleanConfig(BuildContext context) async {
     final nextTime = state.nextExecTime;
     if (nextTime == null) {
-      await dialogManager.tips(context, text: TranslationKey.errorCronTips.tr);
+      await dialogManager.tips(context, text: l10n.errorCronTips);
       return;
     }
     final cfg = _config;
     if (cfg == null) {
-      await dialogManager.tips(context, text: TranslationKey.pleaseSaveFilterConfig.tr);
+      await dialogManager.tips(context, text: l10n.pleaseSaveFilterConfig);
       return;
     }
     final cron = _buildCron();
@@ -452,13 +452,13 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
       if (!context.mounted) {
         return;
       }
-      await dialogManager.tips(context, text: TranslationKey.saveSuccess.tr);
+      await dialogManager.tips(context, text: l10n.saveSuccess);
       await _dataCleanup.configureAutoClean();
     } catch (err, stack) {
       if (!context.mounted) {
         return;
       }
-      await dialogManager.tips(context, text: '${TranslationKey.saveFailed.tr}\n$err\n$stack');
+      await dialogManager.tips(context, text: '${l10n.saveFailed}\n$err\n$stack');
     }
   }
 

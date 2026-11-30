@@ -2,7 +2,7 @@ import 'package:clipshare/core/services/clipboard/android_environment_status_pro
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/features/settings/utils/settings_text_styles.dart';
 import 'package:clipshare/features/settings/widgets/environment_status_card.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
@@ -95,13 +95,13 @@ class AndroidEnvironmentStatusCard extends ConsumerWidget {
     final theme = context.currentTheme;
     if (status == null) {
       return Text(
-        TranslationKey.envStatusLoadingText.tr,
+        l10n.envStatusLoadingText,
         style: theme.textTheme.titleMedium,
       );
     }
     final emphasized = status.health == AndroidEnvironmentHealth.normal && status.workingMode == EnvironmentType.shizuku;
     return Text(
-      _modeTitleKey(status).tr,
+      _modeTitle(status),
       style: emphasized
           ? theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w700,
@@ -112,12 +112,12 @@ class AndroidEnvironmentStatusCard extends ConsumerWidget {
   }
 
   /// 按工作模式取状态标题
-  TranslationKey _modeTitleKey(AndroidEnvironmentStatus status) {
+  String _modeTitle(AndroidEnvironmentStatus status) {
     return switch (status.workingMode) {
-      EnvironmentType.shizuku => TranslationKey.shizukuModeStatusTitle,
-      EnvironmentType.root => TranslationKey.rootModeStatusTitle,
-      EnvironmentType.androidPre10 => TranslationKey.noSpecialPermissionRequired,
-      EnvironmentType.none => TranslationKey.envPermissionIgnored,
+      EnvironmentType.shizuku => l10n.shizukuModeStatusTitle,
+      EnvironmentType.root => l10n.rootModeStatusTitle,
+      EnvironmentType.androidPre10 => l10n.noSpecialPermissionRequired,
+      EnvironmentType.none => l10n.envPermissionIgnored,
     };
   }
 
@@ -132,8 +132,8 @@ class AndroidEnvironmentStatusCard extends ConsumerWidget {
     }
     final desc = switch (status.health) {
       AndroidEnvironmentHealth.normal => _normalDescText(status, androidOsVersion),
-      AndroidEnvironmentHealth.warning => TranslationKey.serverNotRunningDesc.tr,
-      AndroidEnvironmentHealth.ignored => TranslationKey.envPermissionIgnoredDesc.tr,
+      AndroidEnvironmentHealth.warning => l10n.serverNotRunningDesc,
+      AndroidEnvironmentHealth.ignored => l10n.envPermissionIgnoredDesc,
     };
     return Text(
       desc,
@@ -144,12 +144,10 @@ class AndroidEnvironmentStatusCard extends ConsumerWidget {
   /// 就绪态描述文案
   String _normalDescText(AndroidEnvironmentStatus status, double? androidOsVersion) {
     return switch (status.workingMode) {
-      EnvironmentType.shizuku => TranslationKey.shizukuModeRunningDesc.trParams({
-        'version': status.shizukuVersion?.toString() ?? '',
-      }),
-      EnvironmentType.root => TranslationKey.rootModeRunningDesc.tr,
+      EnvironmentType.shizuku => l10n.shizukuModeRunningDesc(status.shizukuVersion?.toString() ?? ''),
+      EnvironmentType.root => l10n.rootModeRunningDesc,
       EnvironmentType.androidPre10 => 'Android ${androidOsVersion ?? ''}',
-      EnvironmentType.none => TranslationKey.envPermissionIgnoredDesc.tr,
+      EnvironmentType.none => l10n.envPermissionIgnoredDesc,
     };
   }
 
@@ -157,7 +155,7 @@ class AndroidEnvironmentStatusCard extends ConsumerWidget {
   Widget _buildAction(BuildContext context) {
     return IconButton(
       icon: const Icon(Icons.more_horiz_outlined),
-      tooltip: TranslationKey.switchWorkingMode.tr,
+      tooltip: l10n.switchWorkingMode,
       onPressed: () => context.pushNamed(AppRoutes.workingModeSelection.name),
     );
   }

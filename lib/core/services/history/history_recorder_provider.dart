@@ -25,7 +25,7 @@ import 'package:clipshare/core/settings/clipboard/clipboard_settings.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/module.dart';
@@ -221,8 +221,8 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
     switch (type) {
       case HistoryContentType.notification:
         content = jsonEncode({
-          'title': ruleResult?.title ?? TranslationKey.unknown.tr,
-          'content': ruleResult?.content ?? TranslationKey.unknown.tr,
+          'title': ruleResult?.title ?? l10n.unknown,
+          'content': ruleResult?.content ?? l10n.unknown,
         });
         break;
       default:
@@ -319,10 +319,10 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
     tags.addAll(applyResult?.tags ?? {});
     switch (contentType) {
       case HistoryContentType.sms:
-        tags.add(TranslationKey.sms.tr);
+        tags.add(l10n.sms);
         break;
       case HistoryContentType.notification:
-        tags.add(TranslationKey.notification.tr);
+        tags.add(l10n.notification);
         break;
       default:
     }

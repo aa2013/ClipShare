@@ -1,7 +1,7 @@
 import 'package:clipshare/features/settings/extensions/clipboard_env_type_extension.dart';
 import 'package:clipshare/features/settings/widgets/card/clipboard_listening_way_setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_header.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/clipboard_listener_way_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -49,7 +49,7 @@ class ClipboardListeningWayToggle extends StatelessWidget {
               Icons.developer_mode,
               size: 17,
             ),
-            title: TranslationKey.clipboardListeningWay.tr,
+            title: l10n.clipboardListeningWay,
             tips: _buildTips(context),
             padding: const EdgeInsets.only(bottom: 8, left: 8),
           ),
@@ -72,7 +72,7 @@ class ClipboardListeningWayToggle extends StatelessWidget {
           right: index == displayOrder.length - 1 ? 0 : cardSpacing,
         ),
         icon: way.icon,
-        name: way.tr,
+        name: way.label,
         selected: way == listeningWay,
         onTap: () => _confirmSwitch(context, way),
       ),
@@ -86,7 +86,7 @@ class ClipboardListeningWayToggle extends StatelessWidget {
     }
     dialogManager.tips(
       context,
-      text: TranslationKey.clipboardListeningWayToggleConfirmContent.trParams({'way': way.tr}),
+      text: l10n.clipboardListeningWayToggleConfirmContent(way.label),
       actions: DialogActions(
         cancel: const DialogAction(),
         confirm: DialogAction(onPressed: () => onSelected(way)),
@@ -97,11 +97,11 @@ class ClipboardListeningWayToggle extends StatelessWidget {
   /// 说明入口：桌面端悬停预览，移动端点击查看完整说明
   Widget _buildTips(BuildContext context) {
     return Tooltip(
-      message: TranslationKey.clipboardListeningWayTips.tr,
+      message: l10n.clipboardListeningWayTips,
       child: GestureDetector(
         onTap: () => dialogManager.tips(
           context,
-          text: TranslationKey.clipboardListeningWayTipsDetail.tr,
+          text: l10n.clipboardListeningWayTipsDetail,
         ),
         child: const MouseRegion(
           cursor: SystemMouseCursors.click,

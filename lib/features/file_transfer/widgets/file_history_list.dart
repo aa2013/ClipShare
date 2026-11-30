@@ -3,7 +3,7 @@ import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/features/file_transfer/providers/file_history_provider.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_history_card.dart';
 import 'package:clipshare/features/history/providers/history_delete_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -62,7 +62,7 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
             child: histories.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (err, stack) => Center(
-                child: EmptyContent(description: TranslationKey.failed.tr),
+                child: EmptyContent(description: l10n.failed),
               ),
               data: (list) => Visibility(
                 visible: list.isNotEmpty,
@@ -121,7 +121,7 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
                   ),
                   //取消选择
                   Tooltip(
-                    message: TranslationKey.deselect.tr,
+                    message: l10n.deselect,
                     child: Container(
                       margin: const EdgeInsets.only(right: 10),
                       child: FloatingActionButton(
@@ -132,7 +132,7 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
                   ),
                   //全选/取消全选
                   Tooltip(
-                    message: _allSelected ? TranslationKey.cancelSelectAll.tr : TranslationKey.selectAll.tr,
+                    message: _allSelected ? l10n.cancelSelectAll : l10n.selectAll,
                     child: Container(
                       margin: const EdgeInsets.only(right: 10),
                       child: FloatingActionButton(
@@ -144,7 +144,7 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
                   //删除
                   if (_selected.isNotEmpty)
                     Tooltip(
-                      message: TranslationKey.delete.tr,
+                      message: l10n.delete,
                       child: FloatingActionButton(
                         onPressed: _showDeleteDialog,
                         child: const Icon(Icons.delete_forever),
@@ -212,15 +212,15 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
   Future<void> _showDeleteDialog() async {
     await dialogManager.tips(
       context,
-      text: TranslationKey.syncingFilePageDeleteSelectedDialogContent.trParams({'length': _selected.length.toString()}),
+      text: l10n.syncingFilePageDeleteSelectedDialogContent(_selected.length.toString()),
       actions: DialogActions(
         cancel: const DialogAction(),
         confirm: DialogAction(
-          text: TranslationKey.onlyDeleteRecordsText.tr,
+          text: l10n.onlyDeleteRecordsText,
           onPressed: () => _deleteSelected(false),
         ),
         neutral: DialogAction(
-          text: TranslationKey.deleteWithFiles.tr,
+          text: l10n.deleteWithFiles,
           onPressed: () => _deleteSelected(true),
         ),
       ),
@@ -234,7 +234,7 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
     final items = _selected.values.toList();
     final loadingDialog = dialogManager.loading(
       context,
-      loadingText: TranslationKey.deleting.tr,
+      loadingText: l10n.deleting,
     );
     final deleteNotifier = ref.read(historyDeleteProvider.notifier);
     var hasError = false;
@@ -252,9 +252,9 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
       return;
     }
     if (hasError) {
-      snackbar.warn(context, TranslationKey.partialDeletionFailed.tr);
+      snackbar.warn(context, l10n.partialDeletionFailed);
     } else {
-      snackbar.success(context, TranslationKey.deleteCompleted.tr);
+      snackbar.success(context, l10n.deleteCompleted);
     }
     exitSelectionMode();
   }

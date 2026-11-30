@@ -4,7 +4,7 @@ import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/features/logs/pages/log_detail_page.dart';
 import 'package:clipshare/features/logs/providers/log_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -57,7 +57,7 @@ class LogListView extends ConsumerWidget {
                     children: [
                       const Icon(Icons.article, color: Colors.blueGrey),
                       const SizedBox(width: 5),
-                      Text(TranslationKey.generateTodayAndroidLog.tr),
+                      Text(l10n.generateTodayAndroidLog),
                     ],
                   ),
                 ),
@@ -144,7 +144,7 @@ class LogListView extends ConsumerWidget {
 
   /// 生成当天的 Android 系统日志并刷新列表。
   Future<void> _generateAndroidLog(BuildContext context, WidgetRef ref) async {
-    final dialog = dialogManager.loading(context, loadingText: TranslationKey.pleaseWait.tr);
+    final dialog = dialogManager.loading(context, loadingText: l10n.pleaseWait);
     var success = false;
     try {
       await Future.delayed(500.ms);
@@ -161,9 +161,9 @@ class LogListView extends ConsumerWidget {
       return;
     }
     if (success) {
-      snackbar.success(context, TranslationKey.done.tr);
+      snackbar.success(context, l10n.done);
     } else {
-      snackbar.error(context, TranslationKey.failed.tr);
+      snackbar.error(context, l10n.failed);
     }
   }
 }
@@ -176,7 +176,7 @@ class _LogListHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(TranslationKey.logPageAppBarTitle.tr),
+        Text(l10n.logPageAppBarTitle),
         const LogClearButton(),
       ],
     );
@@ -194,14 +194,14 @@ class LogClearButton extends ConsumerWidget {
         dialog = dialogManager.open(
           context,
           AlertDialog(
-            title: Text(TranslationKey.tips.tr),
-            content: Text(TranslationKey.logSettingsDeleteLogFilesDialogContent.tr),
+            title: Text(l10n.tips),
+            content: Text(l10n.logSettingsDeleteLogFilesDialogContent),
             actions: [
               TextButton(
                 onPressed: () {
                   dialog.close();
                 },
-                child: Text(TranslationKey.dialogCancelText.tr),
+                child: Text(l10n.dialogCancelText),
               ),
               TextButton(
                 onPressed: () async {
@@ -209,13 +209,13 @@ class LogClearButton extends ConsumerWidget {
                   await logs.clear();
                   await dialog.close();
                 },
-                child: Text(TranslationKey.dialogConfirmText.tr),
+                child: Text(l10n.dialogConfirmText),
               ),
             ],
           ),
         );
       },
-      tooltip: TranslationKey.clear.tr,
+      tooltip: l10n.clear,
       icon: const Icon(
         Icons.cleaning_services_rounded,
         color: Colors.blueGrey,

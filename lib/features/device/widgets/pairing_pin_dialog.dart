@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/services/device/events/device_lifecycle_event.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:pinput/pinput.dart';
@@ -99,7 +99,7 @@ class _PairingPinDialogState extends State<PairingPinDialog> {
     });
     _pinController.clear();
     _focusNode.requestFocus();
-    snackbar.error(context, TranslationKey.devicePagePairingErrorText.tr);
+    snackbar.error(context, l10n.devicePagePairingErrorText);
   }
 
   /// 配对取消
@@ -135,7 +135,7 @@ class _PairingPinDialogState extends State<PairingPinDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(TranslationKey.devicePagePairingDialogTitle.tr),
+      title: Text(l10n.devicePagePairingDialogTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -152,7 +152,7 @@ class _PairingPinDialogState extends State<PairingPinDialog> {
           ),
           if (_showTimeout)
             Text(
-              TranslationKey.devicePagePairingTimeoutText.tr,
+              l10n.devicePagePairingTimeoutText,
               style: const TextStyle(color: Colors.redAccent),
             ),
         ],
@@ -165,13 +165,13 @@ class _PairingPinDialogState extends State<PairingPinDialog> {
                   widget.onCancel();
                   widget.onClose();
                 },
-          child: Text(TranslationKey.dialogCancelText.tr),
+          child: Text(l10n.dialogCancelText),
         ),
         TextButton(
           onPressed: _pinController.text.length == 6 && !_submitting ? _submit : null,
           child: _submitting
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(TranslationKey.devicePagePairingDialogConfirmText.tr),
+              : Text(l10n.devicePagePairingDialogConfirmText),
         ),
       ],
     );

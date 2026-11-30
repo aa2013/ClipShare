@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/log.dart';
 
 enum HistoryContentType {
@@ -22,21 +22,21 @@ enum HistoryContentType {
   String get label {
     switch (this) {
       case HistoryContentType.unknown:
-        return TranslationKey.unknownHistoryContentType.tr;
+        return l10n.unknownHistoryContentType;
       case HistoryContentType.all:
-        return TranslationKey.allHistoryContentType.tr;
+        return l10n.allHistoryContentType;
       case HistoryContentType.text:
-        return TranslationKey.textHistoryContentType.tr;
+        return l10n.textHistoryContentType;
       case HistoryContentType.image:
-        return TranslationKey.imageHistoryContentType.tr;
+        return l10n.imageHistoryContentType;
       case HistoryContentType.richText:
-        return TranslationKey.richTextHistoryContentType.tr;
+        return l10n.richTextHistoryContentType;
       case HistoryContentType.sms:
-        return TranslationKey.smsHistoryContentType.tr;
+        return l10n.smsHistoryContentType;
       case HistoryContentType.file:
-        return TranslationKey.fileHistoryContentType.tr;
+        return l10n.fileHistoryContentType;
       case HistoryContentType.notification:
-        return TranslationKey.notification.tr;
+        return l10n.notification;
     }
   }
 

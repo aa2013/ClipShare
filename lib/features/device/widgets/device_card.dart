@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:clipshare/core/database/tables/device.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
@@ -186,17 +186,17 @@ class _DeviceCardState extends State<DeviceCard> {
 
   String getStatusLabel() {
     if (isEmpty || !widget.isConnected) {
-      return TranslationKey.disconnected.tr;
+      return l10n.disconnected;
     }
     switch (widget.protocol) {
       case TransportProtocol.server:
-        return TranslationKey.forward.tr;
+        return l10n.forward;
       case TransportProtocol.webdav:
         return TransportProtocol.webdav.name.toUpperCase();
       case TransportProtocol.s3:
         return TransportProtocol.s3.name.toUpperCase();
       case TransportProtocol.direct:
-        return TranslationKey.directConnect.tr;
+        return l10n.directConnect;
     }
   }
 
@@ -283,14 +283,14 @@ class _DeviceCardState extends State<DeviceCard> {
         if (widget.isReconnecting)
           _SpinningBadge(
             colorScheme: colorScheme,
-            label: TranslationKey.devicePageReconnecting.tr,
+            label: l10n.devicePageReconnecting,
           )
         else if (widget.isConnecting)
           _SpinningBadge(
             colorScheme: colorScheme,
-            label: TranslationKey.connecting.tr,
+            label: l10n.connecting,
           ),
-      // if (widget.isSelf) buildTagChip(TranslationKey.selfDeviceName.tr, colorScheme),
+      // if (widget.isSelf) buildTagChip(l10n.selfDeviceName, colorScheme),
       if (!widget.isVersionCompatible)
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -299,12 +299,7 @@ class _DeviceCardState extends State<DeviceCard> {
               onTap: () {
                 dialogManager.tips(
                   context,
-                  text: TranslationKey.notCompatibleDialogText.trParams({
-                    'minName': minVersion.name,
-                    'minCode': minVersion.code,
-                    'selfName': widget.selfVersion.name,
-                    'selfCode': widget.selfVersion.code,
-                  }),
+                  text: l10n.notCompatibleDialogText(minVersion.name, minVersion.code, widget.selfVersion.name, widget.selfVersion.code),
                 );
               },
               child: const Icon(
@@ -314,7 +309,7 @@ class _DeviceCardState extends State<DeviceCard> {
               ),
             ),
             Text(
-              TranslationKey.notCompatible.tr,
+              l10n.notCompatible,
               style: const TextStyle(
                 color: Colors.orange,
                 fontSize: 11,
@@ -360,7 +355,7 @@ class _DeviceCardState extends State<DeviceCard> {
                   Icons.edit_note,
                   size: 18,
                 ),
-                tooltip: TranslationKey.rename.tr,
+                tooltip: l10n.rename,
                 visualDensity: VisualDensity.compact,
                 constraints: const BoxConstraints(
                   minWidth: 28,

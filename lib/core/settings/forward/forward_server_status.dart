@@ -1,5 +1,5 @@
 
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// 中转能力的对外展示状态。
@@ -19,16 +19,16 @@ extension ForwardServerStatusExt on ForwardServerStatus {
     }
   }
 
-  String get tr {
+  String get label {
     switch (this) {
       case ForwardServerStatus.initializing:
-        return TranslationKey.initializing.tr;
+        return l10n.initializing;
       case ForwardServerStatus.connecting:
-        return TranslationKey.connecting.tr;
+        return l10n.connecting;
       case ForwardServerStatus.connected:
-        return TranslationKey.connected.tr;
+        return l10n.connected;
       case ForwardServerStatus.disconnected:
-        return TranslationKey.disconnected.tr;
+        return l10n.disconnected;
     }
   }
 }

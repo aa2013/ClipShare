@@ -1,5 +1,5 @@
 
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 
 enum ObjStorageType {
   aliyunOss,
@@ -8,9 +8,9 @@ enum ObjStorageType {
   String get displayName {
     switch (this) {
       case ObjStorageType.aliyunOss:
-        return TranslationKey.aliyunOss.tr;
+        return l10n.aliyunOss;
       case ObjStorageType.s3:
-        return TranslationKey.standardS3Protocol.tr;
+        return l10n.standardS3Protocol;
     }
   }
 }

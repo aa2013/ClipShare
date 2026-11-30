@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:clipshare/core/services/clipboard/local_app_info.dart';
 import 'package:clipshare/features/app_selection/pages/app_selection_page.dart';
 import 'package:clipshare/features/app_selection/widgets/app_selection_form.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
@@ -63,7 +63,7 @@ Future<void> showAppSelection(BuildContext context, AppSelectionRouteArgs args) 
   dialog = dialogManager.frame(
     context,
     icon: MdiIcons.listBoxOutline,
-    title: TranslationKey.selectApplication.tr,
+    title: l10n.selectApplication,
     // 表单自带滚动，避免弹窗再包一层滚动视图
     scrollable: false,
     // 确认后才由回调主动关闭，而非点击关闭按钮即关
@@ -83,7 +83,7 @@ Future<void> showAppSelection(BuildContext context, AppSelectionRouteArgs args) 
         onPressed: () => dialog.close(),
       ),
       confirm: DialogAction(
-        text: TranslationKey.confirm.tr,
+        text: l10n.confirm,
         enabled: canConfirm,
         onPressed: () {
           final result = formKey.currentState?.buildResult() ?? const <LocalAppInfo>[];

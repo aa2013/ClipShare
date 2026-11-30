@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 /// 权限步骤、工作模式步骤与完成页共用该版式，新增步骤只需提供描述与底部操作。
 class GuideStepScaffold extends StatelessWidget {
   /// 步骤描述，提供标题、说明与图标。
-  final GuideStepSpec step;
+  final GuideStep step;
 
   /// 底部操作区，例如授权按钮或跳转按钮；为空时不渲染。
   final Widget? footer;
@@ -34,7 +34,6 @@ class GuideStepScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = step.icon;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -44,12 +43,11 @@ class GuideStepScaffold extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: _titleIconGap),
-        if (icon != null)
-          Icon(
-            icon,
-            size: _iconSize,
-            color: Colors.blueAccent,
-          ),
+        Icon(
+          step.icon,
+          size: _iconSize,
+          color: Colors.blueAccent,
+        ),
         const SizedBox(height: _iconDescGap),
         Padding(
           padding: const EdgeInsets.symmetric(

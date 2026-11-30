@@ -6,7 +6,7 @@ import 'package:clipshare/core/runtime/app_update/utils/app_update_installer.dar
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/features/app_update/widgets/app_update_download_dialog.dart';
 import 'package:clipshare/features/app_update/widgets/app_update_installer_selector.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -100,7 +100,7 @@ class _AppUpdateDialogState extends ConsumerState<AppUpdateDialog> {
   Widget build(BuildContext context) {
     final content = widget.result.logs.map((log) => '🏷️${log.version}\n${log.desc}\n').join('\n');
     return AlertDialog(
-      title: Text(TranslationKey.newVersionDialogTitle.tr),
+      title: Text(l10n.newVersionDialogTitle),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 300),
         child: Column(
@@ -113,9 +113,9 @@ class _AppUpdateDialogState extends ConsumerState<AppUpdateDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: _busy ? null : _ignoreVersion, child: Text(TranslationKey.newVersionDialogSkipText.tr)),
-        TextButton(onPressed: _busy ? null : widget.onClose, child: Text(TranslationKey.dialogCancelText.tr)),
-        TextButton(onPressed: _busy ? null : _download, child: Text(TranslationKey.newVersionDialogOkText.tr)),
+        TextButton(onPressed: _busy ? null : _ignoreVersion, child: Text(l10n.newVersionDialogSkipText)),
+        TextButton(onPressed: _busy ? null : widget.onClose, child: Text(l10n.dialogCancelText)),
+        TextButton(onPressed: _busy ? null : _download, child: Text(l10n.newVersionDialogOkText)),
       ],
     );
   }

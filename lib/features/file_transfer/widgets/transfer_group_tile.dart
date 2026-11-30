@@ -1,7 +1,7 @@
 import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_progress_bar.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_task_card.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:flutter/material.dart';
 
@@ -114,7 +114,7 @@ class _TransferGroupTileState extends State<TransferGroupTile> {
                   ),
                   if (cancellable && widget.onCancelGroup != null)
                     Tooltip(
-                      message: TranslationKey.stop.tr,
+                      message: l10n.stop,
                       child: IconButton(
                         onPressed: widget.onCancelGroup,
                         icon: const Icon(
@@ -254,7 +254,7 @@ class _SubFolderTileState extends State<_SubFolderTile> {
                     ),
                     if (cancellable && widget.onTaskCancel != null)
                       Tooltip(
-                        message: TranslationKey.stop.tr,
+                        message: l10n.stop,
                         child: IconButton(
                           visualDensity: VisualDensity.compact,
                           onPressed: () {

@@ -4,7 +4,7 @@ import 'package:clipshare/core/runtime/app_update/enums/app_update_check_status.
 import 'package:clipshare/core/runtime/app_update/models/app_update_check_result.dart';
 import 'package:clipshare/core/services/notify/notify_provider.dart';
 import 'package:clipshare/features/app_update/widgets/app_update_dialog.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:flutter/material.dart';
@@ -100,7 +100,7 @@ Future<void> _closeCurrentDialog() async {
 Future<void> _notifyUpdate(NotifyNotifier notifier, AppUpdateCheckResult result) async {
   try {
     final id = await notifier.notify(
-      content: '${TranslationKey.newVersionAvailable.tr} ${result.logs.first.version}',
+      content: '${l10n.newVersionAvailable} ${result.logs.first.version}',
       key: _notificationKey,
     );
     if (id != null) {

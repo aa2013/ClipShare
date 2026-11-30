@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
@@ -36,7 +36,7 @@ class NetworkAddressDialog extends ConsumerWidget {
     if (displayInterfaces.isEmpty) {
       return AlertDialog(
         backgroundColor: dialogBackground,
-        title: Text(TranslationKey.localIpAddress.tr),
+        title: Text(l10n.localIpAddress),
         content: const SizedBox(
           width: 280,
           height: 180,
@@ -52,7 +52,7 @@ class NetworkAddressDialog extends ConsumerWidget {
                 onPressed: () {
                   context.pop();
                 },
-                child: Text(TranslationKey.dialogConfirmText.tr),
+                child: Text(l10n.dialogConfirmText),
               ),
             ],
           ),
@@ -77,7 +77,7 @@ class NetworkAddressDialog extends ConsumerWidget {
     }
     return AlertDialog(
       backgroundColor: dialogBackground,
-      title: Text(TranslationKey.localIpAddress.tr),
+      title: Text(l10n.localIpAddress),
       content: SingleChildScrollView(
         child: Column(
           children: [
@@ -107,7 +107,7 @@ class NetworkAddressDialog extends ConsumerWidget {
               onPressed: () {
                 context.pop();
               },
-              child: Text(TranslationKey.dialogConfirmText.tr),
+              child: Text(l10n.dialogConfirmText),
             ),
           ],
         ),

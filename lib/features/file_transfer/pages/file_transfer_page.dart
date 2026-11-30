@@ -7,7 +7,7 @@ import 'package:clipshare/features/file_transfer/utils/pending_file_resolver.dar
 import 'package:clipshare/features/file_transfer/widgets/file_history_list.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_group_tile.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_task_card.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/snackbar.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
@@ -91,9 +91,9 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> with Single
               controller: _tabController,
               dividerHeight: 0,
               tabs: [
-                _buildTab(TranslationKey.syncingFilePageHistoryTabText.tr, Icons.history),
-                _buildTab(TranslationKey.syncingFilePageReceiveTabText.tr, Icons.file_download),
-                _buildTab(TranslationKey.syncingFilePageSendTabText.tr, Icons.upload),
+                _buildTab(l10n.syncingFilePageHistoryTabText, Icons.history),
+                _buildTab(l10n.syncingFilePageReceiveTabText, Icons.file_download),
+                _buildTab(l10n.syncingFilePageSendTabText, Icons.upload),
               ],
             ),
             Expanded(
@@ -124,7 +124,7 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> with Single
                   margin: const EdgeInsets.only(right: 5),
                   child: FloatingActionButton(
                     onPressed: () => board.clearFailed(currentDirection),
-                    tooltip: TranslationKey.clearFailedTransfers.tr,
+                    tooltip: l10n.clearFailedTransfers,
                     child: const Icon(Icons.clear_all_outlined),
                   ),
                 ),
@@ -132,7 +132,7 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> with Single
                 visible: showAddFab,
                 child: FloatingActionButton(
                   onPressed: _pickFiles,
-                  tooltip: TranslationKey.addFilesFromSystem.tr,
+                  tooltip: l10n.addFilesFromSystem,
                   child: const Icon(Icons.add),
                 ),
               ),
@@ -152,7 +152,7 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> with Single
       return;
     }
     if (result.failedCount > 0) {
-      snackbar.warn(context, TranslationKey.failedToLoad.tr);
+      snackbar.warn(context, l10n.failedToLoad);
     }
     if (result.files.isEmpty) {
       return;

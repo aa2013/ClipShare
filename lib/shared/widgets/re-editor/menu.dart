@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_menu/flutter_context_menu.dart';
@@ -37,14 +37,14 @@ class ContextMenuControllerImpl implements SelectionToolbarController {
       entries: [
         if (selection.extentOffset != selection.baseOffset)
           MenuItem(
-            label: TranslationKey.copyContent.tr,
+            label: l10n.copyContent,
             icon: Icons.copy,
             onSelected: () async {
               await controller.copy();
             },
           ),
         MenuItem(
-          label: TranslationKey.selectAll.tr,
+          label: l10n.selectAll,
           icon: Icons.select_all,
           onSelected: () async {
             controller.selectAll();

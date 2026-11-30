@@ -98,7 +98,7 @@ Future<void> _requestPairingDevice(SessionNotifier self, MessageData msg) async 
   self._deviceParingCodeNotifier.addCode(dev.guid, CryptoUtil.toMD5(code));
   //发送通知
   final notifyId = await self._notifyNotifier.notify(
-    content: '${TranslationKey.devicePairingRequestNotificationContent.tr}: $code',
+    content: '${l10n.devicePairingRequestNotificationContent}: $code',
     key: 'dev-pairing-${dev.guid}',
   );
   if (!context.mounted) {
@@ -115,12 +115,12 @@ Future<void> _showPairingRequestDialog(SessionNotifier self, BuildContext contex
   final dlgCtl = dialogManager.open(
     context,
     AlertDialog(
-      title: Text(TranslationKey.devicePairingRequestDialogTitle.tr),
+      title: Text(l10n.devicePairingRequestDialogTitle),
       content: IntrinsicHeight(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(TranslationKey.pairingCodeDialogContent.trParams({'devName': dev.name})),
+            Text(l10n.pairingCodeDialogContent(dev.name)),
             const SizedBox(
               height: 10,
             ),
@@ -136,7 +136,7 @@ Future<void> _showPairingRequestDialog(SessionNotifier self, BuildContext contex
           onPressed: () {
             unawaited(self.cancelPairing(dev));
           },
-          child: Text(TranslationKey.cancelCurrentPairing.tr),
+          child: Text(l10n.cancelCurrentPairing),
         ),
       ],
     ),
@@ -151,7 +151,7 @@ Future<void> _showPairingRequestDialog(SessionNotifier self, BuildContext contex
     }
     final currentContext = navigatorKey.currentContext;
     if (currentContext != null) {
-      snackbar.error(currentContext, TranslationKey.devicePagePairingTimeoutText.tr);
+      snackbar.error(currentContext, l10n.devicePagePairingTimeoutText);
     }
     unawaited(self._closePairingRequest(dev.guid));
   });

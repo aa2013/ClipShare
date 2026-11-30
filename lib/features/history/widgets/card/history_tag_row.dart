@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/features/tags/tag_edit_entry.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/widgets/base/condition_widget.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:flutter/material.dart';
@@ -61,7 +61,7 @@ class HistoryTagRow extends ConsumerWidget {
               },
               icon: Row(
                 children: [
-                  Text(TranslationKey.tag.tr),
+                  Text(l10n.tag),
                   const Icon(Icons.add, size: 22),
                 ],
               ),

@@ -1,6 +1,6 @@
 import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_progress_bar.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:flutter/material.dart';
@@ -53,7 +53,7 @@ class TransferTaskCard extends StatelessWidget {
                 ),
                 if (onCancel != null && task.cancellable)
                   Tooltip(
-                    message: TranslationKey.stop.tr,
+                    message: l10n.stop,
                     child: IconButton(
                       onPressed: onCancel,
                       icon: const Icon(
@@ -90,11 +90,11 @@ class TransferTaskCard extends StatelessWidget {
   String get _stateText {
     switch (task.state) {
       case .pending:
-        return TranslationKey.waitingTransfer.tr;
+        return l10n.waitingTransfer;
       case .error:
-        return TranslationKey.failed.tr;
+        return l10n.failed;
       case .canceled:
-        return TranslationKey.transferCanceled.tr;
+        return l10n.transferCanceled;
       case .transferring:
       case .done:
         return '${(task.progress * 10000).round() / 100}%';

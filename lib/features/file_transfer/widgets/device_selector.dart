@@ -1,6 +1,6 @@
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/features/device/widgets/device_platform_icon.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:flutter/material.dart';
@@ -32,7 +32,7 @@ class DeviceSelector extends StatelessWidget {
               ),
               const SizedBox(width: 5),
               Text(
-                TranslationKey.onlineDevices.tr,
+                l10n.onlineDevices,
                 style: const TextStyle(fontSize: 17),
               ),
             ],
@@ -43,7 +43,7 @@ class DeviceSelector extends StatelessWidget {
             visible: devices.isNotEmpty,
             replacement: Center(
               child: EmptyContent(
-                description: TranslationKey.noOnlineDevices.tr,
+                description: l10n.noOnlineDevices,
               ),
             ),
             child: ListView.builder(

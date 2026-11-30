@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:clipshare/core/constants/url_constants.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_settings.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/storage/s3_config.dart';
 import 'package:clipshare/shared/models/storage/web_dav_config.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -89,13 +89,13 @@ IconData forwardWayIcon(ForwardWay way) {
 String forwardWayLabel(ForwardWay way) {
   switch (way) {
     case ForwardWay.server:
-      return TranslationKey.forwardServer.tr;
+      return l10n.forwardServer;
     case ForwardWay.webdav:
       return 'WebDAV';
     case ForwardWay.s3:
-      return TranslationKey.s3.tr;
+      return l10n.s3;
     case ForwardWay.none:
-      return TranslationKey.none.tr;
+      return l10n.none;
   }
 }
 
@@ -106,9 +106,9 @@ String forwardOverviewStatusText({
   required ForwardServerStatus status,
 }) {
   if (way == ForwardWay.none || !enabled) {
-    return TranslationKey.settingsOverviewForwardClosed.tr;
+    return l10n.settingsOverviewForwardClosed;
   }
-  return status.tr;
+  return status.label;
 }
 
 /// Chooses the promoted forward overview card color from its current status.

@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/shared/enums/code_prompt_description.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/re_editor_extension.dart';
 import 'package:clipshare/shared/models/re-editor/case_insensitive_keyword_prompt.dart';
@@ -65,7 +65,7 @@ class _DefaultCodeAutocompleteListViewState extends State<DefaultCodeAutocomplet
           bottomLeft: index == widget.notifier.value.prompts.length - 1 ? const Radius.circular(5) : Radius.zero,
           bottomRight: index == widget.notifier.value.prompts.length - 1 ? const Radius.circular(5) : Radius.zero,
         );
-        TranslationKey? desc;
+        CodePromptDescription? desc;
         if (prompt is CaseInsensitiveKeywordPrompt) {
           desc = prompt.desc;
         }
@@ -99,7 +99,7 @@ class _DefaultCodeAutocompleteListViewState extends State<DefaultCodeAutocomplet
                     padding: 2.insetV,
                     child: RichText(
                       text: TextSpan(
-                        text: desc.tr,
+                        text: desc.text,
                         style: DefaultCodeAutocompleteListView.kCommentStyle,
                       ),
                     ),

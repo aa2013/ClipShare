@@ -1,5 +1,5 @@
 import 'package:clipshare/features/logs/widgets/log_list_view.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,7 +20,7 @@ class LogPage extends ConsumerWidget {
           title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(TranslationKey.logPageAppBarTitle.tr),
+              Text(l10n.logPageAppBarTitle),
               const LogClearButton(),
             ],
           ),

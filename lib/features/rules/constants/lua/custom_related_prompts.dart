@@ -1,5 +1,5 @@
 
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/shared/enums/code_prompt_description.dart';
 import 'package:clipshare/shared/models/re-editor/field_prompt.dart';
 import 'package:clipshare/shared/models/re-editor/function_prompt.dart';
 import 'package:re_editor/re_editor.dart';
@@ -12,7 +12,7 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
       parameters: {
         'log': 'string',
       },
-      desc: TranslationKey.codePromptLogInfo,
+      desc: CodePromptDescription.codePromptLogInfo,
     ),
     FunctionPrompt(
       word: 'debug',
@@ -20,7 +20,7 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
       parameters: {
         'log': 'string',
       },
-      desc: TranslationKey.codePromptLogDebug,
+      desc: CodePromptDescription.codePromptLogDebug,
     ),
     FunctionPrompt(
       word: 'warn',
@@ -28,7 +28,7 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
       parameters: {
         'log': 'string',
       },
-      desc: TranslationKey.codePromptLogWarn,
+      desc: CodePromptDescription.codePromptLogWarn,
     ),
     FunctionPrompt(
       word: 'error',
@@ -36,7 +36,7 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
       parameters: {
         'log': 'string',
       },
-      desc: TranslationKey.codePromptLogError,
+      desc: CodePromptDescription.codePromptLogError,
     ),
   ],
   'json': [
@@ -46,7 +46,7 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
       parameters: {
         'value': 'table',
       },
-      desc: TranslationKey.codePromptJsonDecode,
+      desc: CodePromptDescription.codePromptJsonDecode,
     ),
     FunctionPrompt(
       word: 'decode',
@@ -54,78 +54,78 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
       parameters: {
         'json': 'string',
       },
-      desc: TranslationKey.codePromptJsonDecode,
+      desc: CodePromptDescription.codePromptJsonDecode,
     ),
   ],
   'ContentType': [
     FieldPrompt(
       word: 'sms',
       type: 'string',
-      desc: TranslationKey.codePromptSmsType,
+      desc: CodePromptDescription.codePromptSmsType,
     ),
     FieldPrompt(
       word: 'text',
       type: 'string',
-      desc: TranslationKey.codePromptTextType,
+      desc: CodePromptDescription.codePromptTextType,
     ),
     FieldPrompt(
       word: 'image',
       type: 'string',
-      desc: TranslationKey.codePromptImageType,
+      desc: CodePromptDescription.codePromptImageType,
     ),
     FieldPrompt(
       word: 'notification',
       type: 'string',
-      desc: TranslationKey.codePromptNotificationType,
+      desc: CodePromptDescription.codePromptNotificationType,
     ),
   ],
   'params': [
     FieldPrompt(
       word: 'type',
       type: 'ContentType',
-      desc: TranslationKey.codePromptParamsContentType,
+      desc: CodePromptDescription.codePromptParamsContentType,
     ),
     FieldPrompt(
       word: 'source',
       type: 'string?',
-      desc: TranslationKey.codePromptParamsContentSource,
+      desc: CodePromptDescription.codePromptParamsContentSource,
     ),
     FieldPrompt(
       word: 'title',
       type: 'string?',
-      desc: TranslationKey.codePromptParamsContentNotificationTitle,
+      desc: CodePromptDescription.codePromptParamsContentNotificationTitle,
     ),
     FieldPrompt(
       word: 'content',
       type: 'string',
-      desc: TranslationKey.codePromptParamsContentDetail,
+      desc: CodePromptDescription.codePromptParamsContentDetail,
     ),
     FieldPrompt(
       word: 'extractedContent',
       type: 'string?',
-      desc: TranslationKey.codePromptParamsContentExtracted,
+      desc: CodePromptDescription.codePromptParamsContentExtracted,
     ),
     FieldPrompt(
       word: 'tags',
       type: 'table?',
-      desc: TranslationKey.codePromptParamsContentTags,
+      desc: CodePromptDescription.codePromptParamsContentTags,
     ),
     FieldPrompt(
       word: 'isSyncDisabled',
       type: 'bool?',
-      desc: TranslationKey.codePromptParamsContentIsSyncDisabled,
+      desc: CodePromptDescription.codePromptParamsContentIsSyncDisabled,
     ),
   ],
   'android': [
     FunctionPrompt(
       word: 'toast',
-      desc: TranslationKey.codePromptAndroidToast,
+      desc: CodePromptDescription.codePromptAndroidToast,
       returnType: 'void',
       parameters: {'content': 'string'},
     ),
     FunctionPrompt(
       word: 'sendHistoryChangedBroadcast',
-      desc: TranslationKey.codePromptAndroidSendHistoryChangedBroadcast,
+      desc: CodePromptDescription.codePromptAndroidSendHistoryChangedBroadcast,
       returnType: 'void',
       parameters: {
         'type': 'ContentType',
@@ -139,58 +139,58 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
     FieldPrompt(
       word: 'isAndroid',
       type: 'bool',
-      desc: TranslationKey.codePromptPlatformIsAndroid,
+      desc: CodePromptDescription.codePromptPlatformIsAndroid,
     ),
     FieldPrompt(
       word: 'isIOS',
       type: 'bool',
-      desc: TranslationKey.codePromptPlatformIsIOS,
+      desc: CodePromptDescription.codePromptPlatformIsIOS,
     ),
     FieldPrompt(
       word: 'isWindows',
       type: 'bool',
-      desc: TranslationKey.codePromptPlatformIsWindows,
+      desc: CodePromptDescription.codePromptPlatformIsWindows,
     ),
     FieldPrompt(
       word: 'isMacOS',
       type: 'bool',
-      desc: TranslationKey.codePromptPlatformIsMacOS,
+      desc: CodePromptDescription.codePromptPlatformIsMacOS,
     ),
     FieldPrompt(
       word: 'isLinux',
       type: 'bool',
-      desc: TranslationKey.codePromptPlatformIsLinux,
+      desc: CodePromptDescription.codePromptPlatformIsLinux,
     ),
   ],
   'app': [
     FieldPrompt(
       word: 'versionName',
       type: 'string',
-      desc: TranslationKey.codePromptAppVersionName,
+      desc: CodePromptDescription.codePromptAppVersionName,
     ),
     FieldPrompt(
       word: 'versionNumber',
       type: 'int',
-      desc: TranslationKey.codePromptAppVersionNumber,
+      desc: CodePromptDescription.codePromptAppVersionNumber,
     ),
   ],
   'self': [
     FieldPrompt(
       word: 'devId',
       type: 'string',
-      desc: TranslationKey.codePromptDeviceSelfId,
+      desc: CodePromptDescription.codePromptDeviceSelfId,
     ),
     FieldPrompt(
       word: 'devName',
       type: 'string',
-      desc: TranslationKey.codePromptDeviceSelfName,
+      desc: CodePromptDescription.codePromptDeviceSelfName,
     ),
   ],
   'crypto': [
     FunctionPrompt(
       word: 'calcMD5',
       returnType: 'string',
-      desc: TranslationKey.codePromptCryptoMD5,
+      desc: CodePromptDescription.codePromptCryptoMD5,
       parameters: {
         'content':'string'
       },
@@ -201,7 +201,7 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
       parameters: {
         'content':'string'
       },
-      desc: TranslationKey.codePromptCryptoSHA1,
+      desc: CodePromptDescription.codePromptCryptoSHA1,
     ),
     FunctionPrompt(
       word: 'calcSHA256',
@@ -209,14 +209,14 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
       parameters: {
         'content':'string'
       },
-      desc: TranslationKey.codePromptCryptoSHA256,
+      desc: CodePromptDescription.codePromptCryptoSHA256,
     ),
   ],
   'base64': [
     FunctionPrompt(
       word: 'encode',
       returnType: 'string',
-      desc: TranslationKey.codePromptBase64Encode,
+      desc: CodePromptDescription.codePromptBase64Encode,
       parameters: {
         'content':'string'
       },
@@ -227,14 +227,14 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
       parameters: {
         'content':'string'
       },
-      desc: TranslationKey.codePromptBase64Decode,
+      desc: CodePromptDescription.codePromptBase64Decode,
     ),
   ],
   'regex': [
     FunctionPrompt(
       word: 'match',
       returnType: 'table',
-      desc: TranslationKey.codePromptRegexMatch,
+      desc: CodePromptDescription.codePromptRegexMatch,
       parameters: {
         'content': 'string',
         'pattern': 'string',
@@ -246,7 +246,7 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
     FunctionPrompt(
       word: 'matchGroups',
       returnType: 'table',
-      desc: TranslationKey.codePromptRegexMatchGroups,
+      desc: CodePromptDescription.codePromptRegexMatchGroups,
       parameters: {
         'content': 'string',
         'pattern': 'string',
@@ -260,7 +260,7 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
     FunctionPrompt(
       word: 'getAsync',
       returnType: 'table',
-      desc: TranslationKey.codePromptHttpGet,
+      desc: CodePromptDescription.codePromptHttpGet,
       parameters: {
         'url': 'string',
         'options': 'table',
@@ -269,7 +269,7 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
     FunctionPrompt(
       word: 'postAsync',
       returnType: 'table',
-      desc: TranslationKey.codePromptHttpPost,
+      desc: CodePromptDescription.codePromptHttpPost,
       parameters: {
         'url': 'string',
         'options': 'table',
@@ -279,7 +279,7 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
     FunctionPrompt(
       word: 'putAsync',
       returnType: 'table',
-      desc: TranslationKey.codePromptPut,
+      desc: CodePromptDescription.codePromptPut,
       parameters: {
         'url': 'string',
         'options': 'table',
@@ -289,7 +289,7 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
     FunctionPrompt(
       word: 'deleteAsync',
       returnType: 'table',
-      desc: TranslationKey.codePromptDelete,
+      desc: CodePromptDescription.codePromptDelete,
       parameters: {
         'url': 'string',
         'options': 'table',
@@ -301,7 +301,7 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
     FunctionPrompt(
       word: 'create',
       returnType: 'task',
-      desc: TranslationKey.codePromptTaskCreate,
+      desc: CodePromptDescription.codePromptTaskCreate,
       parameters: {
       },
     ),

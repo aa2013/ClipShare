@@ -8,7 +8,7 @@ import 'package:clipshare/core/platform/channels/android/android_channel_provide
 import 'package:clipshare/core/services/notify/notification_payload.dart';
 import 'package:clipshare/core/services/notify/notification_payload_type.dart';
 import 'package:clipshare/core/services/permission/permission_helper.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -184,7 +184,7 @@ class NotifyNotifier extends _$NotifyNotifier {
           if (!await PermissionHelper.reqIOSNotificationPermission()) {
             final context = navigatorKey.currentContext;
             if (context != null && context.mounted) {
-              await dialogManager.tips(context, text: TranslationKey.noNotificationPermission.tr);
+              await dialogManager.tips(context, text: l10n.noNotificationPermission);
             }
             return null;
           }

@@ -5,7 +5,7 @@ import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
@@ -192,8 +192,8 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
     final pieItems = res.isEmpty
         ? <PieDataItem>[]
         : [
-            PieDataItem(TranslationKey.pieDataStatisticsLocalItemLabel.tr, self),
-            PieDataItem(TranslationKey.pieDataStatisticsSyncItemLabel.tr, sync),
+            PieDataItem(l10n.pieDataStatisticsLocalItemLabel, self),
+            PieDataItem(l10n.pieDataStatisticsSyncItemLabel, sync),
           ];
     return (items: items, pieItems: pieItems);
   }
@@ -245,7 +245,7 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
             children: [
               const Icon(Icons.bar_chart),
               const SizedBox(width: 10),
-              Text(TranslationKey.statisticsPageAppBarText.tr),
+              Text(l10n.statisticsPageAppBarText),
             ],
           ),
         ),
@@ -268,7 +268,7 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: <Widget>[
-              Text(TranslationKey.statisticsPageFilterRangeText.tr),
+              Text(l10n.statisticsPageFilterRangeText),
               const SizedBox(width: 10),
               RoundedChip(
                 onPressed: _selectRangeMonth,
@@ -291,7 +291,7 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
                 )
               else
                 Tooltip(
-                  message: TranslationKey.refresh.tr,
+                  message: l10n.refresh,
                   child: IconButton(
                     onPressed: _refreshData,
                     icon: const Icon(Icons.refresh),
@@ -316,22 +316,22 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
                                   if (_historyTypeCntItems.isNotEmpty)
                                     _BarChart(
                                       data: _historyTypeCntItems,
-                                      title: TranslationKey.statisticsPageHistoryTypeCntTitle.tr,
+                                      title: l10n.statisticsPageHistoryTypeCntTitle,
                                     ),
                                   if (_syncRatePieItems.isNotEmpty)
                                     _PieChart(
                                       data: _syncRatePieItems,
-                                      title: TranslationKey.statisticsPageSyncRatePie.tr,
+                                      title: l10n.statisticsPageSyncRatePie,
                                     ),
                                   if (_historyCntForDeviceItems.isNotEmpty)
                                     _BarChart(
                                       data: _historyCntForDeviceItems,
-                                      title: TranslationKey.statisticsPageHistoryCntForDevice.tr,
+                                      title: l10n.statisticsPageHistoryCntForDevice,
                                     ),
                                   if (_historyTagCntItems.isNotEmpty)
                                     _BarChart(
                                       data: _historyTagCntItems,
-                                      title: TranslationKey.statisticsPageHistoryTagCnt.tr,
+                                      title: l10n.statisticsPageHistoryTagCnt,
                                     ),
                                 ],
                               ),

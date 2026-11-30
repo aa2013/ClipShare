@@ -22,7 +22,7 @@ import 'package:clipshare/core/settings/forward/forward_server_status.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/features/device/widgets/network_address_dialog.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
@@ -138,9 +138,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                             const Icon(Icons.devices_rounded),
                             const SizedBox(width: 5),
                             Text(
-                              TranslationKey.devicePageMyDevicesText.trParams({
-                                'length': pairedList.length.toString(),
-                              }),
+                              l10n.devicePageMyDevicesText(pairedList.length.toString()),
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
@@ -151,7 +149,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                               initialSelected: DevicePairedStatusFilter.values.indexOf(filterStatus),
                               options: DevicePairedStatusFilter.values.map((status) {
                                 return Tooltip(
-                                  message: status.tr,
+                                  message: status.label,
                                   child: InkWell(
                                     mouseCursor: SystemMouseCursors.click,
                                     child: Padding(
@@ -188,7 +186,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                                   color: forwardStatus.color,
                                 ),
                               ),
-                              Text(TranslationKey.devicePageForwardServerText.tr),
+                              Text(l10n.devicePageForwardServerText),
                               const SizedBox(width: 10),
                             ],
                           ),
@@ -210,16 +208,14 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                   ),
                   const SizedBox(width: 5),
                   Text(
-                    TranslationKey.devicePageDiscoverDevicesText.trParams({
-                      'length': discoveryList.length.toString(),
-                    }),
+                    l10n.devicePageDiscoverDevicesText(discoveryList.length.toString()),
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   IconButton(
-                    tooltip: TranslationKey.devicePageRediscoverTooltip.tr,
+                    tooltip: l10n.devicePageRediscoverTooltip,
                     onPressed: () {
                       final discovery = ref.read(discoveryProvider.notifier);
                       if (discovering) {
@@ -239,7 +235,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                     ),
                   ),
                   Tooltip(
-                    message: TranslationKey.devicePageManuallyTooltip.tr,
+                    message: l10n.devicePageManuallyTooltip,
                     child: IconButton(
                       onPressed: () {
                         dialogManager.open(context, const AddDeviceDialog(), dismissible: false);
@@ -253,7 +249,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                   Visibility(
                     visible: discovering,
                     child: Tooltip(
-                      message: TranslationKey.devicePageStopDiscoveringTooltip.tr,
+                      message: l10n.devicePageStopDiscoveringTooltip,
                       child: IconButton(
                         onPressed: () {
                           sktService.stopDiscoveryDevices();
@@ -301,7 +297,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                       const SizedBox(
                         width: 5,
                       ),
-                      Text(TranslationKey.showLocalIpAddress.tr),
+                      Text(l10n.showLocalIpAddress),
                     ],
                   ),
                 ),
@@ -516,7 +512,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                       Expanded(
                         child: _detailAction(
                           icon: Icons.edit_note_rounded,
-                          label: TranslationKey.rename.tr,
+                          label: l10n.rename,
                           onTap: () {
                             Navigator.pop(sheetContext);
                             _showRenameDialog(context, device);
@@ -526,7 +522,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                       Expanded(
                         child: _detailAction(
                           icon: isConnected ? Icons.link_off : Icons.link,
-                          label: isConnected ? TranslationKey.devicePageDisconnect.tr : TranslationKey.devicePageReconnect.tr,
+                          label: isConnected ? l10n.devicePageDisconnect : l10n.devicePageReconnect,
                           onTap: () async {
                             if (isConnected) {
                               if (protocol.isSocket) {
@@ -546,7 +542,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                       Expanded(
                         child: _detailAction(
                           icon: Icons.block_flipped,
-                          label: TranslationKey.devicePageUnpairedButtonText.tr,
+                          label: l10n.devicePageUnpairedButtonText,
                           onTap: () async {
                             final confirmed = await _confirmForget(sheetContext);
                             if (!confirmed) return;
@@ -576,9 +572,9 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                         Expanded(
                           child: _detailAction(
                             icon: Icons.sync_rounded,
-                            label: TranslationKey.syncData.tr,
+                            label: l10n.syncData,
                             onTap: () {
-                              snackbar.success(context, TranslationKey.syncingData.tr);
+                              snackbar.success(context, l10n.syncingData);
                               sessionNotifier.requestMissingData(device.guid);
                               Navigator.pop(sheetContext);
                             },
@@ -606,16 +602,12 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
     if (registry.getProtocol(device.guid) != null) {
       snackbar.success(
         context,
-        TranslationKey.deviceReconnectSuccess.trParams({
-          'devName': device.displayName,
-        }),
+        l10n.deviceReconnectSuccess(device.displayName),
       );
     } else {
       snackbar.error(
         context,
-        TranslationKey.deviceReconnectFailed.trParams({
-          'devName': device.displayName,
-        }),
+        l10n.deviceReconnectFailed(device.displayName),
       );
     }
   }
@@ -637,7 +629,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
     var confirmed = false;
     final dialog = await dialogManager.tips(
       context,
-      text: TranslationKey.devicePageUnpairedDialogContent.tr,
+      text: l10n.devicePageUnpairedDialogContent,
       actions: DialogActions(
         cancel: const DialogAction(),
         confirm: DialogAction(onPressed: () => confirmed = true),
@@ -749,14 +741,14 @@ class _DeviceRenameDialogState extends State<_DeviceRenameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(TranslationKey.rename.tr),
+      title: Text(l10n.rename),
       content: SizedBox(
         width: 300,
         child: TextField(
           autofocus: true,
           controller: _controller,
           decoration: InputDecoration(
-            label: Text(TranslationKey.pleaseInput.tr),
+            label: Text(l10n.pleaseInput),
             border: const OutlineInputBorder(),
           ),
         ),
@@ -764,11 +756,11 @@ class _DeviceRenameDialogState extends State<_DeviceRenameDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : widget.onClose,
-          child: Text(TranslationKey.dialogCancelText.tr),
+          child: Text(l10n.dialogCancelText),
         ),
         TextButton(
           onPressed: _saving ? null : _save,
-          child: Text(TranslationKey.save.tr),
+          child: Text(l10n.save),
         ),
       ],
     );

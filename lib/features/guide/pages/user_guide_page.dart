@@ -5,7 +5,7 @@ import 'package:clipshare/features/guide/providers/guide_bootstrap_provider.dart
 import 'package:clipshare/features/guide/providers/guide_controller_provider.dart';
 import 'package:clipshare/features/guide/widgets/guide_progress_indicator.dart';
 import 'package:clipshare/features/guide/widgets/guide_step_body.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -184,7 +184,7 @@ class _UserGuidePageState extends ConsumerState<UserGuidePage> with WidgetsBindi
         TextButton(
           onPressed: guideState.showSkip ? _handleForward : null,
           child: Text(
-            guideState.showSkip ? TranslationKey.skipGuide.tr : '',
+            guideState.showSkip ? l10n.skipGuide : '',
           ),
         ),
       ],
@@ -197,7 +197,7 @@ class _UserGuidePageState extends ConsumerState<UserGuidePage> with WidgetsBindi
       children: [
         TextButton(
           onPressed: guideState.currentIndex == 0 ? null : _handleBackward,
-          child: Text(TranslationKey.previousGuide.tr),
+          child: Text(l10n.previousGuide),
         ),
         Expanded(
           child: GuideProgressIndicator(
@@ -210,7 +210,7 @@ class _UserGuidePageState extends ConsumerState<UserGuidePage> with WidgetsBindi
           child: TextButton(
             onPressed: guideState.canAdvance ? _handleForward : null,
             child: Text(
-              guideState.isLastStep ? TranslationKey.finishGuide.tr : TranslationKey.nextGuide.tr,
+              guideState.isLastStep ? l10n.finishGuide : l10n.nextGuide,
             ),
           ),
         ),

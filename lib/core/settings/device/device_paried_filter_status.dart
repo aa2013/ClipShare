@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:flutter/material.dart';
 
@@ -19,14 +19,14 @@ enum DevicePairedStatusFilter {
     }
   }
 
-  String get tr {
+  String get label {
     switch (this) {
       case DevicePairedStatusFilter.all:
-        return TranslationKey.all.tr;
+        return l10n.all;
       case DevicePairedStatusFilter.online:
-        return TranslationKey.online.tr;
+        return l10n.online;
       case DevicePairedStatusFilter.offline:
-        return TranslationKey.offline.tr;
+        return l10n.offline;
     }
   }
 

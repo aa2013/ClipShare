@@ -1,6 +1,6 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:flutter/material.dart';
 
@@ -18,8 +18,8 @@ class FloatPermissionHandler extends AbstractPermissionHandler {
   Future<void> request(BuildContext context) async {
     showAuthorizeDialog(
       context: context,
-      title: TranslationKey.floatPermRequestDialogTitle.tr,
-      content: TranslationKey.floatPermRequestDialogContent.tr,
+      title: l10n.floatPermRequestDialogTitle,
+      content: l10n.floatPermRequestDialogContent,
       onCancel: _showMissingTips,
       onConfirm: (ctx) async {
         await _androidChannel.grantAlertWindowPermission();
@@ -43,8 +43,8 @@ class FloatPermissionHandler extends AbstractPermissionHandler {
   Future<void> _showMissingTips(BuildContext context) {
     return dialogManager.tips(
       context,
-      title: TranslationKey.requiredPermDialogTitle.tr,
-      text: TranslationKey.floatPermMissingDialogContent.tr,
+      title: l10n.requiredPermDialogTitle,
+      text: l10n.floatPermMissingDialogContent,
     );
   }
 }

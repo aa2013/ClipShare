@@ -9,7 +9,7 @@ import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/features/rules/pages/rule_list_view.dart';
 import 'package:clipshare/features/rules/pages/script_module_detail.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -39,7 +39,7 @@ class RulesPage extends ConsumerWidget {
         appBar: AppBar(
           title: Row(
             children: [
-              Text(TranslationKey.rulesManagement.tr),
+              Text(l10n.rulesManagement),
             ],
           ),
         ),
@@ -89,7 +89,7 @@ class RulesPage extends ConsumerWidget {
       dialog = await dialogManager.tips(
         context,
         autoDismiss: false,
-        text: TranslationKey.rulesPageUnsavedChangesConfirm.tr,
+        text: l10n.rulesPageUnsavedChangesConfirm,
         actions: DialogActions(
           cancel: DialogAction(onPressed: () {
             abort = true;
@@ -179,7 +179,7 @@ class RulesPage extends ConsumerWidget {
         onRuleItemRemove: (Set<int> ids) async {
           final loading = dialogManager.loading(
             context,
-            loadingText: TranslationKey.deleting.tr,
+            loadingText: l10n.deleting,
           );
           final ruleStateBeforeRemove = ref.read(rulesExecutorProvider).requireValue;
           final selectedRuleBeforeRemove = ruleStateBeforeRemove.selectedRuleItem;
@@ -237,7 +237,7 @@ class RulesPage extends ConsumerWidget {
           if(context.mounted) {
             snackbar.success(
               context,
-              TranslationKey.deleteSuccess.tr,
+              l10n.deleteSuccess,
             );
           }
         },
@@ -292,7 +292,7 @@ class RulesPage extends ConsumerWidget {
           if (lib.isNewData) {
             ruleState.scriptModules.removeWhere((e) =>
             e.moduleName == lib.moduleName);
-            snackbar.success(context, TranslationKey.deleteSuccess.tr);
+            snackbar.success(context, l10n.deleteSuccess);
             //删除的是当前选中模块时，回选列表中第一个模块，保持 detail 与列表联动
             if (lib.moduleName == ruleState.selectedLuaModuleItem?.moduleName) {
               final firstModule = ruleState.scriptModules.firstOrNull;
@@ -329,11 +329,11 @@ class RulesPage extends ConsumerWidget {
             await opRecordDao.add(opRecord);
             await syncPushNotifier.pushRecord(opRecord);
             if (context.mounted) {
-              snackbar.success(context, TranslationKey.deleteSuccess.tr);
+              snackbar.success(context, l10n.deleteSuccess);
             }
           } else {
             if (context.mounted) {
-              snackbar.error(context, TranslationKey.deletionFailed.tr);
+              snackbar.error(context, l10n.deletionFailed);
             }
           }
         },

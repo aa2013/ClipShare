@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:flutter/material.dart';
 
@@ -46,7 +46,7 @@ class SingleSelectDialog<T> extends StatelessWidget {
                     onCancel.call();
                   }
                 },
-                child: Text(cancelText ?? TranslationKey.dialogCancelText.tr),
+                child: Text(cancelText ?? l10n.dialogCancelText),
               ),
             ],
       ),

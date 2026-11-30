@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/hot_key_type.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -53,7 +53,7 @@ class _HotKeyEditorDialogState extends State<HotKeyEditorDialog> {
         children: [
           const Icon(Icons.keyboard_alt_outlined),
           const SizedBox(width: 5),
-          Text(TranslationKey.modify.tr + TranslationKey.hotKeySettingsGroupName.tr),
+          Text(l10n.modify + l10n.hotKeySettingsGroupName),
         ],
       ),
       content: HotKeyEditor(hotKey: widget.initContent, controller: hotkeyController),
@@ -63,12 +63,12 @@ class _HotKeyEditorDialogState extends State<HotKeyEditorDialog> {
             Visibility(
               visible: widget.clearable,
               child: Tooltip(
-                message: TranslationKey.clear.tr,
+                message: l10n.clear,
                 child: TextButton(
                   onPressed: () {
                     widget.onClear?.call();
                   },
-                  child: Text(TranslationKey.clear.tr),
+                  child: Text(l10n.clear),
                 ),
               ),
             ),
@@ -80,7 +80,7 @@ class _HotKeyEditorDialogState extends State<HotKeyEditorDialog> {
                     onPressed: () {
                       Navigator.pop(context);
                     },
-                    child: Text(TranslationKey.dialogCancelText.tr),
+                    child: Text(l10n.dialogCancelText),
                   ),
                   TextButton(
                     onPressed: () {
@@ -94,7 +94,7 @@ class _HotKeyEditorDialogState extends State<HotKeyEditorDialog> {
                         );
                       }
                     },
-                    child: Text(TranslationKey.dialogConfirmText.tr),
+                    child: Text(l10n.dialogConfirmText),
                   ),
                 ],
               ),
@@ -111,7 +111,7 @@ class _HotKeyEditorDialogState extends State<HotKeyEditorDialog> {
     final showText = hotkeyController.keysDesc;
     dialogManager.tips(
       context,
-      text: TranslationKey.hotKeySettingsSaveKeysDialogText.trParams({'keys': showText}),
+      text: l10n.hotKeySettingsSaveKeysDialogText(showText),
       actions: DialogActions(
         cancel: const DialogAction(),
         confirm: DialogAction(
@@ -135,7 +135,7 @@ class _HotKeyEditorDialogState extends State<HotKeyEditorDialog> {
       return true;
     }
     if ((widget.requiredModifierKey && modifiers.isEmpty) || key == null) {
-      verifyErrorTips = TranslationKey.hotKeySettingsCombinationInvalidText.tr;
+      verifyErrorTips = l10n.hotKeySettingsCombinationInvalidText;
       return false;
     }
     return true;

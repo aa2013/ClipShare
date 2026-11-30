@@ -6,11 +6,12 @@ import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -30,7 +31,7 @@ class SettingsPermissionPage extends SettingsSectionView {
     return [
       SettingCardGroup(
         showHeader: showGroupHeader,
-        groupName: TranslationKey.permissionSettingsGroupName.tr,
+        groupName: l10n.permissionSettingsGroupName,
         icon: const Icon(Icons.admin_panel_settings),
         cardList: buildSettingEntries(context, ref),
       ),
@@ -52,11 +53,11 @@ class SettingsPermissionPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          TranslationKey.permissionSettingsNotificationTitle,
-          TranslationKey.permissionSettingsNotificationDesc,
+          SettingsSearchKey.permissionSettingsNotificationTitle,
+          SettingsSearchKey.permissionSettingsNotificationDesc,
         ],
-        title: Text(TranslationKey.permissionSettingsNotificationTitle.tr),
-        description: isAndroid ? Text(TranslationKey.permissionSettingsNotificationDesc.tr) : null,
+        title: Text(l10n.permissionSettingsNotificationTitle),
+        description: isAndroid ? Text(l10n.permissionSettingsNotificationDesc) : null,
         value: permissionInfo.hasNotifyPermission,
         action: (val) => Icon(
           val ? Icons.check_circle : Icons.help,
@@ -75,11 +76,11 @@ class SettingsPermissionPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.permissionSettingsFloatTitle,
-          TranslationKey.permissionSettingsFloatDesc,
+          SettingsSearchKey.permissionSettingsFloatTitle,
+          SettingsSearchKey.permissionSettingsFloatDesc,
         ],
-        title: Text(TranslationKey.permissionSettingsFloatTitle.tr),
-        description: Text(TranslationKey.permissionSettingsFloatDesc.tr),
+        title: Text(l10n.permissionSettingsFloatTitle),
+        description: Text(l10n.permissionSettingsFloatDesc),
         value: permissionInfo.hasFloatWindowPermission,
         action: (val) => Icon(
           val ? Icons.check_circle : Icons.help,
@@ -94,11 +95,11 @@ class SettingsPermissionPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.permissionSettingsBatteryOptimiseTitle,
-          TranslationKey.permissionSettingsBatteryOptimiseDesc,
+          SettingsSearchKey.permissionSettingsBatteryOptimiseTitle,
+          SettingsSearchKey.permissionSettingsBatteryOptimiseDesc,
         ],
-        title: Text(TranslationKey.permissionSettingsBatteryOptimiseTitle.tr),
-        description: Text(TranslationKey.permissionSettingsBatteryOptimiseDesc.tr),
+        title: Text(l10n.permissionSettingsBatteryOptimiseTitle),
+        description: Text(l10n.permissionSettingsBatteryOptimiseDesc),
         value: permissionInfo.hasIgnoreBatteryPermission,
         action: (val) => Icon(
           val ? Icons.check_circle : Icons.help,
@@ -113,11 +114,11 @@ class SettingsPermissionPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.permissionSettingsSmsTitle,
-          TranslationKey.permissionSettingsSmsDesc,
+          SettingsSearchKey.permissionSettingsSmsTitle,
+          SettingsSearchKey.permissionSettingsSmsDesc,
         ],
-        title: Text(TranslationKey.permissionSettingsSmsTitle.tr),
-        description: Text(TranslationKey.permissionSettingsSmsDesc.tr),
+        title: Text(l10n.permissionSettingsSmsTitle),
+        description: Text(l10n.permissionSettingsSmsDesc),
         value: permissionInfo.hasSmsReadPermission,
         action: (val) => Icon(
           val ? Icons.check_circle : Icons.help,
@@ -135,11 +136,11 @@ class SettingsPermissionPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.permissionSettingsAccessibilityTitle,
-          TranslationKey.permissionSettingsAccessibilityDesc,
+          SettingsSearchKey.permissionSettingsAccessibilityTitle,
+          SettingsSearchKey.permissionSettingsAccessibilityDesc,
         ],
-        title: Text(TranslationKey.permissionSettingsAccessibilityTitle.tr),
-        description: Text(TranslationKey.permissionSettingsAccessibilityDesc.tr),
+        title: Text(l10n.permissionSettingsAccessibilityTitle),
+        description: Text(l10n.permissionSettingsAccessibilityDesc),
         value: !permissionInfo.hasAccessibilityPermission && clipboardSettings.sourceRecord && !ignoreAccessibility,
         action: (val) => const Icon(
           Icons.help,
@@ -163,23 +164,23 @@ class SettingsPermissionPage extends SettingsSectionView {
             }
             // 自动授权无需离开页面，通过结果提示反馈已生效的权限。
             if (permissionInfo.hasAccessibilityPermission) {
-              snackbar.success(context, TranslationKey.requestSuccess.tr);
+              snackbar.success(context, l10n.requestSuccess);
             }
           } catch (err, stack) {
             logger.error(tag, err, stack);
             if (context.mounted) {
-              snackbar.warn(context, TranslationKey.requestFailed.tr);
+              snackbar.warn(context, l10n.requestFailed);
             }
           }
         },
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.permissionSettingsNotificationRecordTitle,
-          TranslationKey.permissionSettingsNotificationRecordDesc,
+          SettingsSearchKey.permissionSettingsNotificationRecordTitle,
+          SettingsSearchKey.permissionSettingsNotificationRecordDesc,
         ],
-        title: Text(TranslationKey.permissionSettingsNotificationRecordTitle.tr),
-        description: Text(TranslationKey.permissionSettingsNotificationRecordDesc.tr),
+        title: Text(l10n.permissionSettingsNotificationRecordTitle),
+        description: Text(l10n.permissionSettingsNotificationRecordDesc),
         value: (!permissionInfo.hasNotificationRecordPermission && enableRecordNotification) || (permissionInfo.hasNotificationRecordPermission && !enableRecordNotification),
         action: (val) => const Icon(
           Icons.help,
@@ -192,11 +193,11 @@ class SettingsPermissionPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.permissionSettingsIOSPhotosTitle,
-          TranslationKey.permissionSettingsIOSPhotosDesc,
+          SettingsSearchKey.permissionSettingsIOSPhotosTitle,
+          SettingsSearchKey.permissionSettingsIOSPhotosDesc,
         ],
-        title: Text(TranslationKey.permissionSettingsIOSPhotosTitle.tr),
-        description: Text(TranslationKey.permissionSettingsIOSPhotosDesc.tr),
+        title: Text(l10n.permissionSettingsIOSPhotosTitle),
+        description: Text(l10n.permissionSettingsIOSPhotosDesc),
         value: permissionInfo.hasIOSPhotosPermission,
         action: (val) => Icon(
           val ? Icons.check_circle : Icons.help,
@@ -211,11 +212,11 @@ class SettingsPermissionPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.permissionSettingsClipboardTitle,
-          TranslationKey.permissionSettingsClipboardDesc,
+          SettingsSearchKey.permissionSettingsClipboardTitle,
+          SettingsSearchKey.permissionSettingsClipboardDesc,
         ],
-        title: Text(TranslationKey.permissionSettingsClipboardTitle.tr),
-        description: Text(TranslationKey.permissionSettingsClipboardDesc.tr),
+        title: Text(l10n.permissionSettingsClipboardTitle),
+        description: Text(l10n.permissionSettingsClipboardDesc),
         value: permissionInfo.hasClipboardPermission,
         action: (val) => const Icon(
           Icons.help,
@@ -225,7 +226,7 @@ class SettingsPermissionPage extends SettingsSectionView {
         onTap: () async {
           final isValidWorkingMode = workingMode == .shizuku || workingMode == .root;
           if (!isValidWorkingMode) {
-            await dialogManager.tips(context, text: TranslationKey.clipboardPermissionRequestFailed.tr);
+            await dialogManager.tips(context, text: l10n.clipboardPermissionRequestFailed);
             return;
           } else {
             try {
@@ -235,15 +236,15 @@ class SettingsPermissionPage extends SettingsSectionView {
               final hasPermission = permissionInfo.hasClipboardPermission;
               if (context.mounted) {
                 if (hasPermission) {
-                  snackbar.success(context, TranslationKey.requestSuccess.tr);
+                  snackbar.success(context, l10n.requestSuccess);
                 } else {
-                  snackbar.warn(context, TranslationKey.requestFailed.tr);
+                  snackbar.warn(context, l10n.requestFailed);
                 }
               }
             } catch (err, stack) {
               logger.error(tag, err, stack);
               if (context.mounted) {
-                await dialogManager.tips(context, text: '$err,$stack', title: TranslationKey.requestFailed.tr);
+                await dialogManager.tips(context, text: '$err,$stack', title: l10n.requestFailed);
               }
             }
           }

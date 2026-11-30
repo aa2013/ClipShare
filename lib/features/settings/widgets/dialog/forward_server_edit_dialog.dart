@@ -8,7 +8,7 @@ import 'package:clipshare/core/services/transport/client/socket/forward_socket_c
 import 'package:clipshare/core/services/transport/enums/forward_msg_type.dart';
 import 'package:clipshare/core/services/transport/socket/forward/forward_server_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_server_config.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
@@ -63,18 +63,18 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
   }
 
   bool checkHostEditor() {
-    hostErrText = !hostEditor.text.isDomain && !hostEditor.text.isIPv4 && !hostEditor.text.isIPv6 ? TranslationKey.pleaseInputValidDomainOrIpv4_6.tr : null;
+    hostErrText = !hostEditor.text.isDomain && !hostEditor.text.isIPv4 && !hostEditor.text.isIPv6 ? l10n.pleaseInputValidDomainOrIpv4_6 : null;
     return hostErrText == null;
   }
 
   bool checkPortEditor() {
-    portErrText = !portEditor.text.isPort ? TranslationKey.pleaseInputValidPort.tr : null;
+    portErrText = !portEditor.text.isPort ? l10n.pleaseInputValidPort : null;
     return portErrText == null;
   }
 
   bool checkKeyEditor() {
     if (useKey == false) return true;
-    keyErrText = keyEditor.text == '' ? TranslationKey.pleaseInputKey.tr : null;
+    keyErrText = keyEditor.text == '' ? l10n.pleaseInputKey : null;
     return keyErrText == null;
   }
 
@@ -129,7 +129,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
             dialogManager.tips(
               context,
               text: data,
-              title: TranslationKey.forwardServerUnknownResult.tr,
+              title: l10n.forwardServerUnknownResult,
             );
           }
         } else {
@@ -139,59 +139,59 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
               dialogManager.tips(
                 context,
                 text: result,
-                title: TranslationKey.connectFailed.tr,
+                title: l10n.connectFailed,
               );
             }
           } else {
             String content = '';
             if (json.containsKey('unlimited')) {
-              content = '${TranslationKey.forwardServerUnlimitedDevices.tr}\n';
+              content = '${l10n.forwardServerUnlimitedDevices}\n';
             } else {
               if (!json.containsKey('deviceLimit')) {
-                content = '${TranslationKey.publicForwardServer.tr}\n';
+                content = '${l10n.publicForwardServer}\n';
                 if (json.containsKey('fileSyncRate')) {
-                  content += "${TranslationKey.forwardServerSyncFileRateLimit.tr}: ${json["fileSyncRate"]} KB/s\n";
+                  content += "${l10n.forwardServerSyncFileRateLimit}: ${json["fileSyncRate"]} KB/s\n";
                 } else if (json.containsKey('fileSyncNotAllowed')) {
-                  content += '${TranslationKey.forwardServerCannotSyncFile.tr}\n';
+                  content += '${l10n.forwardServerCannotSyncFile}\n';
                 } else {
-                  content += '${TranslationKey.forwardServerNoLimits.tr}\n';
+                  content += '${l10n.forwardServerNoLimits}\n';
                 }
               } else {
                 String deviceLimit = json['deviceLimit'];
                 if (deviceLimit == '∞') {
-                  deviceLimit = TranslationKey.noLimits.tr;
+                  deviceLimit = l10n.noLimits;
                 } else {
-                  deviceLimit += ' ${TranslationKey.deviceUnit.tr}';
+                  deviceLimit += ' ${l10n.deviceUnit}';
                 }
                 String lifeSpan = json['lifeSpan'];
                 if (lifeSpan == '∞') {
-                  lifeSpan = TranslationKey.noLimits.tr;
+                  lifeSpan = l10n.noLimits;
                 } else {
-                  lifeSpan += ' ${TranslationKey.day.tr}';
+                  lifeSpan += ' ${l10n.day}';
                 }
                 String rate = json['rate'];
                 if (rate == '∞') {
-                  rate = TranslationKey.noLimits.tr;
+                  rate = l10n.noLimits;
                 } else {
                   rate += ' KB/s';
                 }
                 String remaining = json['remaining'];
                 if (remaining == '-1') {
-                  remaining = TranslationKey.forwardServerKeyNotStarted.tr;
+                  remaining = l10n.forwardServerKeyNotStarted;
                 } else if (remaining != '0') {
                   remaining = '${(remaining.toDouble() / (24 * 60 * 60)).toStringAsFixed(2)} 天';
                 } else {
-                  remaining = TranslationKey.exhausted.tr;
+                  remaining = l10n.exhausted;
                 }
                 String remark = json['remark'];
                 content =
                     ''
-                    '${TranslationKey.forwardServerDeviceConnectionLimit.tr}: $deviceLimit\n'
-                    '${TranslationKey.forwardServerLifeSpan.tr}: $lifeSpan\n'
-                    '${TranslationKey.forwardServerRemainingTime.tr}: $remaining\n'
-                    '${TranslationKey.forwardServerRateLimit.tr}: $rate\n';
+                    '${l10n.forwardServerDeviceConnectionLimit}: $deviceLimit\n'
+                    '${l10n.forwardServerLifeSpan}: $lifeSpan\n'
+                    '${l10n.forwardServerRemainingTime}: $remaining\n'
+                    '${l10n.forwardServerRateLimit}: $rate\n';
                 if (remark.isNotEmpty) {
-                  content += '${TranslationKey.forwardServerRemark.tr}：\n$remark\n';
+                  content += '${l10n.forwardServerRemark}：\n$remark\n';
                 }
               }
             }
@@ -199,7 +199,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
               dialogManager.tips(
                 context,
                 text: content,
-                title: TranslationKey.connectSuccess.tr,
+                title: l10n.connectSuccess,
               );
             }
           }
@@ -217,7 +217,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
           dialogManager.tips(
             context,
             text: err.toString(),
-            title: TranslationKey.connectFailed.tr,
+            title: l10n.connectFailed,
           );
           setState(() {
             detecting = false;
@@ -232,7 +232,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
       dialogManager.tips(
         context,
         text: (err as SocketException).message,
-        title: TranslationKey.connectFailed.tr,
+        title: l10n.connectFailed,
       );
       setState(() {
         detecting = false;
@@ -247,10 +247,10 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(TranslationKey.configureForwardServerDialogTitle.tr),
+          Text(l10n.configureForwardServerDialogTitle),
           if (isMobile)
             Tooltip(
-              message: TranslationKey.scan.tr,
+              message: l10n.scan,
               child: IconButton(
                     onPressed: detecting
                         ? null
@@ -265,7 +265,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
                                 }
                                 await dialogManager.tips(
                                   context,
-                                  text: TranslationKey.noCameraPermission.tr,
+                                  text: l10n.noCameraPermission,
                                   actions: const DialogActions(
                                     confirm: DialogAction(
                                       onPressed: openAppSettings
@@ -289,7 +289,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
                                   reset(result);
                                 });
                               } else {
-                                await dialogManager.tips(context, text: TranslationKey.qrCodeScanError.tr);
+                                await dialogManager.tips(context, text: l10n.qrCodeScanError);
                                 logger.warn(tag, 'scan result is null');
                               }
                             } catch (err, stack) {
@@ -297,7 +297,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
                               if (!context.mounted) {
                                 return;
                               }
-                              await dialogManager.tips(context, text: TranslationKey.qrCodeScanError.tr);
+                              await dialogManager.tips(context, text: l10n.qrCodeScanError);
                             }
                           },
                 icon: const Icon(
@@ -322,8 +322,8 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
                       controller: hostEditor,
                       autofocus: true,
                       decoration: InputDecoration(
-                        hintText: TranslationKey.domainAndIp.tr,
-                        labelText: TranslationKey.host.tr,
+                        hintText: l10n.domainAndIp,
+                        labelText: l10n.host,
                         border: const OutlineInputBorder(),
                         errorText: hostErrText,
                         helperText: '',
@@ -341,8 +341,8 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
                       enabled: !detecting,
                       controller: portEditor,
                       decoration: InputDecoration(
-                        hintText: TranslationKey.port.tr,
-                        labelText: TranslationKey.port.tr,
+                        hintText: l10n.port,
+                        labelText: l10n.port,
                         border: const OutlineInputBorder(),
                         errorText: portErrText,
                         helperText: '',
@@ -360,7 +360,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
                 margin: const EdgeInsets.only(bottom: 8),
                 child: CheckboxListTile(
                   enabled: !detecting,
-                  title: Text(TranslationKey.useKey.tr),
+                  title: Text(l10n.useKey),
                   value: useKey,
                   onChanged: (v) {
                     if (v == false) {
@@ -384,8 +384,8 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
                         maxLines: 3,
                         controller: keyEditor,
                         decoration: InputDecoration(
-                          hintText: TranslationKey.accessKey.tr,
-                          labelText: TranslationKey.pleaseInputAccessKey.tr,
+                          hintText: l10n.accessKey,
+                          labelText: l10n.pleaseInputAccessKey,
                           floatingLabelBehavior: FloatingLabelBehavior.always,
                           border: const OutlineInputBorder(),
                           errorText: keyErrText,
@@ -403,7 +403,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
               if (serverVersion.isNotEmpty)
                 Padding(
                   padding: 16.insetL,
-                  child: Text('${TranslationKey.version.tr}: $serverVersion'),
+                  child: Text('${l10n.version}: $serverVersion'),
                 ),
             ],
           ),
@@ -422,7 +422,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
                 onPressed: () {
                   checkConn();
                 },
-                child: Text(TranslationKey.checkConnection.tr),
+                child: Text(l10n.checkConnection),
               ),
             ),
             IntrinsicWidth(
@@ -434,7 +434,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
                         : () {
                             Navigator.of(context).pop();
                           },
-                    child: Text(TranslationKey.dialogCancelText.tr),
+                    child: Text(l10n.dialogCancelText),
                   ),
                   TextButton(
                     onPressed: detecting
@@ -452,7 +452,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
                             );
                             Navigator.of(context).pop();
                           },
-                    child: Text(TranslationKey.dialogConfirmText.tr),
+                    child: Text(l10n.dialogConfirmText),
                   ),
                 ],
               ),

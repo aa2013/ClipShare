@@ -9,7 +9,7 @@ import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
 import 'package:clipshare/core/settings/security/security_settings.dart';
 import 'package:clipshare/core/settings/security/security_settings_provider.dart';
 import 'package:clipshare/features/auth/models/authentication_route_args.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:flutter/widgets.dart';
@@ -108,7 +108,7 @@ class AppLockNotifier extends _$AppLockNotifier with WidgetsBindingObserver {
       return;
     }
     await authenticate(
-      localizedReason: TranslationKey.authenticationPageTitle.tr,
+      localizedReason: l10n.authenticationPageTitle,
       lock: true,
     );
   }
@@ -172,7 +172,7 @@ class AppLockNotifier extends _$AppLockNotifier with WidgetsBindingObserver {
   /// 超时/亮屏重验，走锁定模式
   Future<void> _revalidate() {
     return authenticate(
-      localizedReason: TranslationKey.authenticationPageBackendTimeoutVerificationTitle.tr,
+      localizedReason: l10n.authenticationPageBackendTimeoutVerificationTitle,
     );
   }
 

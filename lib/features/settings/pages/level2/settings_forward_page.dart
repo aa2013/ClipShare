@@ -11,6 +11,7 @@ import 'package:clipshare/core/settings/forward/forward_server_status.dart';
 import 'package:clipshare/core/settings/forward/forward_settings.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_way.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
@@ -20,7 +21,7 @@ import 'package:clipshare/features/settings/widgets/dialog/notification_server_e
 import 'package:clipshare/features/settings/widgets/dialog/qr_image_dialog.dart';
 import 'package:clipshare/features/settings/widgets/dialog/s3_config_edit_dialog.dart';
 import 'package:clipshare/features/settings/widgets/dialog/webdav_config_edit_dialog.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
@@ -44,7 +45,7 @@ class SettingsForwardPage extends SettingsSectionView {
     return [
       SettingCardGroup(
         showHeader: showGroupHeader,
-        groupName: TranslationKey.forwardSettingsGroupName.tr,
+        groupName: l10n.forwardSettingsGroupName,
         icon: const Icon(Icons.cloud_sync_outlined),
         cardList: buildSettingEntries(context, ref),
       ),
@@ -74,7 +75,7 @@ class SettingsForwardPage extends SettingsSectionView {
   void _showRootPathForwardWarn(BuildContext context) {
     snackbar.warn(
       context,
-      TranslationKey.rootPathCannotEnableForward.tr,
+      l10n.rootPathCannotEnableForward,
     );
   }
 
@@ -94,13 +95,13 @@ class SettingsForwardPage extends SettingsSectionView {
     final configDao = ref.read(appDbProvider).requireValue.configDao;
     return [
       SettingCard<ForwardWay>(
-        searchKeys: const [TranslationKey.forwardWay],
+        searchKeys: const [SettingsSearchKey.forwardWay],
         searchAliases: const ['WebDAV', 'S3'],
-        title: Text(TranslationKey.forwardWay.tr),
+        title: Text(l10n.forwardWay),
         value: forwardSettings.way,
         action: (v) {
           return Tooltip(
-            message: TranslationKey.modify.tr,
+            message: l10n.modify,
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
               child: Row(
@@ -239,19 +240,19 @@ class SettingsForwardPage extends SettingsSectionView {
       if (forwardSettings.way != .none)
         SettingCard(
           searchKeys: const [
-            TranslationKey.forwardServerStatus,
-            TranslationKey.notificationServerStatus,
-            TranslationKey.notificationServerConfigure,
+            SettingsSearchKey.forwardServerStatus,
+            SettingsSearchKey.notificationServerStatus,
+            SettingsSearchKey.notificationServerConfigure,
           ],
           title: Row(
             children: [
               Text(
-                forwardSettings.way == ForwardWay.server ? TranslationKey.forwardServerStatus.tr : TranslationKey.notificationServerStatus.tr,
+                forwardSettings.way == ForwardWay.server ? l10n.forwardServerStatus : l10n.notificationServerStatus,
                 maxLines: 1,
               ),
               if (forwardSettings.way != ForwardWay.server)
                 Tooltip(
-                  message: TranslationKey.tips.tr,
+                  message: l10n.tips,
                   child: GestureDetector(
                     child: const MouseRegion(
                       cursor: SystemMouseCursors.click,
@@ -264,7 +265,7 @@ class SettingsForwardPage extends SettingsSectionView {
                     onTap: () {
                       dialogManager.tips(
                         context,
-                        text: TranslationKey.notificationServerTips.tr,
+                        text: l10n.notificationServerTips,
                       );
                     },
                   ),
@@ -278,7 +279,7 @@ class SettingsForwardPage extends SettingsSectionView {
                 color: appState.forwardServerStatus.color,
               ),
               const SizedBox(width: 5),
-              Text(appState.forwardServerStatus.tr),
+              Text(appState.forwardServerStatus.label),
               const SizedBox(width: 5),
               consumerWrapper(_renderForwardVersion),
             ],
@@ -293,12 +294,12 @@ class SettingsForwardPage extends SettingsSectionView {
                 dialogManager.open(
                   context,
                   NotificationServerEditDialog(
-                    title: TranslationKey.notificationServerConfigure.tr,
-                    labelText: TranslationKey.notificationServerAddress.tr,
+                    title: l10n.notificationServerConfigure,
+                    labelText: l10n.notificationServerAddress,
                     initStr: forwardSettings.notificationServer,
                     hint: 'ws://',
                     verify: (s) => s.matchRegExp(wsUrlRegex),
-                    errorText: TranslationKey.pleaseInputCorrectWsURL.tr,
+                    errorText: l10n.pleaseInputCorrectWsURL,
                     onOk: (result) async {
                       final address = result.trimEnd('/');
                       await configDao.addOrUpdate(.notificationServer, address);
@@ -310,7 +311,7 @@ class SettingsForwardPage extends SettingsSectionView {
                   ),
                 );
               },
-              child: Text(TranslationKey.configure.tr),
+              child: Text(l10n.configure),
             );
           },
         ),
@@ -318,19 +319,19 @@ class SettingsForwardPage extends SettingsSectionView {
       if (forwardSettings.way != .none)
         SettingCard(
           searchKeys: const [
-            TranslationKey.forwardSettingsForwardTitle,
-            TranslationKey.forwardSettingsForwardDesc,
+            SettingsSearchKey.forwardSettingsForwardTitle,
+            SettingsSearchKey.forwardSettingsForwardDesc,
           ],
           title: Row(
             children: [
               Text(
-                TranslationKey.forwardSettingsForwardTitle.tr,
+                l10n.forwardSettingsForwardTitle,
                 maxLines: 1,
               ),
               const SizedBox(width: 5),
               if (forwardSettings.way == ForwardWay.server)
                 Tooltip(
-                  message: TranslationKey.forwardSettingsForwardDownloadTooltip.tr,
+                  message: l10n.forwardSettingsForwardDownloadTooltip,
                   child: GestureDetector(
                     child: const MouseRegion(
                       cursor: SystemMouseCursors.click,
@@ -347,7 +348,7 @@ class SettingsForwardPage extends SettingsSectionView {
                 ),
             ],
           ),
-          description: Text(TranslationKey.forwardSettingsForwardDesc.tr),
+          description: Text(l10n.forwardSettingsForwardDesc),
           value: forwardSettings.enable,
           action: (v) {
             return Switch(
@@ -362,7 +363,7 @@ class SettingsForwardPage extends SettingsSectionView {
                 if (useServer && forwardSettings.serverConfig == null) {
                   snackbar.error(
                     context,
-                    TranslationKey.forwardSettingsForwardEnableRequiredText.tr,
+                    l10n.forwardSettingsForwardEnableRequiredText,
                   );
                   return;
                 }
@@ -370,7 +371,7 @@ class SettingsForwardPage extends SettingsSectionView {
                 if (useWebdav && forwardSettings.webdavConfig == null) {
                   snackbar.error(
                     context,
-                    TranslationKey.forwardSettingsForwardEnableRequiredWebDAVText.tr,
+                    l10n.forwardSettingsForwardEnableRequiredWebDAVText,
                   );
                   return;
                 }
@@ -378,7 +379,7 @@ class SettingsForwardPage extends SettingsSectionView {
                 if (useS3 && forwardSettings.s3Config == null) {
                   snackbar.error(
                     context,
-                    TranslationKey.forwardSettingsForwardEnableRequiredS3Text.tr,
+                    l10n.forwardSettingsForwardEnableRequiredS3Text,
                   );
                   return;
                 }
@@ -407,20 +408,20 @@ class SettingsForwardPage extends SettingsSectionView {
       if (forwardSettings.way == ForwardWay.server)
         SettingCard(
           searchKeys: const [
-            TranslationKey.forwardSettingsForwardAddressTitle,
-            TranslationKey.forwardSettingsForwardAddressDesc,
-            TranslationKey.forwardServer,
+            SettingsSearchKey.forwardSettingsForwardAddressTitle,
+            SettingsSearchKey.forwardSettingsForwardAddressDesc,
+            SettingsSearchKey.forwardServer,
           ],
           title: Text(
-            TranslationKey.forwardSettingsForwardAddressTitle.tr,
+            l10n.forwardSettingsForwardAddressTitle,
             maxLines: 1,
           ),
-          description: Text(TranslationKey.forwardSettingsForwardAddressDesc.tr),
+          description: Text(l10n.forwardSettingsForwardAddressDesc),
           value: forwardSettings.serverConfig,
           action: (v) {
-            String text = TranslationKey.change.tr;
+            String text = l10n.change;
             if (forwardSettings.serverConfig == null) {
-              text = TranslationKey.configure.tr;
+              text = l10n.configure;
             }
             return Row(
               children: [
@@ -430,7 +431,7 @@ class SettingsForwardPage extends SettingsSectionView {
                       dialogManager.open(
                         context,
                         QrImageDialog(
-                          title: Text(TranslationKey.forwardServer.tr),
+                          title: Text(l10n.forwardServer),
                           data: jsonEncode(forwardSettings.serverConfig!),
                         ),
                       );
@@ -459,19 +460,19 @@ class SettingsForwardPage extends SettingsSectionView {
       if (forwardSettings.way == ForwardWay.webdav)
         SettingCard(
           searchKeys: const [
-            TranslationKey.forwardSettingsWebDAVTitle,
+            SettingsSearchKey.forwardSettingsWebDAVTitle,
           ],
           searchAliases: const ['WebDAV'],
           title: Text(
-            TranslationKey.forwardSettingsWebDAVTitle.tr,
+            l10n.forwardSettingsWebDAVTitle,
             maxLines: 1,
           ),
-          description: Text(forwardSettings.webdavConfig?.displayName ?? TranslationKey.noConfig.tr, maxLines: 1),
+          description: Text(forwardSettings.webdavConfig?.displayName ?? l10n.noConfig, maxLines: 1),
           value: forwardSettings.webdavConfig,
           action: (v) {
-            String text = TranslationKey.change.tr;
+            String text = l10n.change;
             if (forwardSettings.webdavConfig == null) {
-              text = TranslationKey.configure.tr;
+              text = l10n.configure;
             }
             return Row(
               children: [
@@ -523,20 +524,20 @@ class SettingsForwardPage extends SettingsSectionView {
       if (forwardSettings.way == ForwardWay.s3)
         SettingCard(
           searchKeys: const [
-            TranslationKey.forwardSettingsS3Title,
-            TranslationKey.s3,
+            SettingsSearchKey.forwardSettingsS3Title,
+            SettingsSearchKey.s3,
           ],
           searchAliases: const ['S3'],
           title: Text(
-            TranslationKey.forwardSettingsS3Title.tr,
+            l10n.forwardSettingsS3Title,
             maxLines: 1,
           ),
-          description: Text(forwardSettings.s3Config?.displayName ?? TranslationKey.noConfig.tr, maxLines: 1),
+          description: Text(forwardSettings.s3Config?.displayName ?? l10n.noConfig, maxLines: 1),
           value: forwardSettings.s3Config,
           action: (v) {
-            String text = TranslationKey.change.tr;
+            String text = l10n.change;
             if (forwardSettings.s3Config == null) {
-              text = TranslationKey.configure.tr;
+              text = l10n.configure;
             }
             return Row(
               children: [
@@ -546,7 +547,7 @@ class SettingsForwardPage extends SettingsSectionView {
                       dialogManager.open(
                         context,
                         QrImageDialog(
-                          title: Text(TranslationKey.s3.tr),
+                          title: Text(l10n.s3),
                           data: jsonEncode(forwardSettings.s3Config!),
                         ),
                       );
@@ -629,7 +630,7 @@ class SettingsForwardPage extends SettingsSectionView {
     }
     dialogManager.tips(
       context,
-      text: TranslationKey.changeForwardWayConfirm.tr,
+      text: l10n.changeForwardWayConfirm,
       actions: DialogActions(
         cancel: const DialogAction(),
         confirm: DialogAction(

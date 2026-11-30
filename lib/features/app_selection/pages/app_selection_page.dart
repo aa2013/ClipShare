@@ -1,7 +1,7 @@
 import 'package:clipshare/core/services/clipboard/local_app_info.dart';
 import 'package:clipshare/features/app_selection/widgets/app_selection_form.dart';
 import 'package:clipshare/features/app_selection/widgets/app_selection_search_bar.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 
@@ -61,7 +61,7 @@ class _AppSelectionPageState extends State<AppSelectionPage> {
             const SizedBox(width: 5),
             Expanded(
               child: AppSelectionSearchBar(
-                placeholder: TranslationKey.selectApplication.tr,
+                placeholder: l10n.selectApplication,
                 onSearchChanged: (keyword) => _formKey.currentState?.applySearch(keyword),
               ),
             ),
@@ -71,7 +71,7 @@ class _AppSelectionPageState extends State<AppSelectionPage> {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: Tooltip(
-              message: TranslationKey.confirm.tr,
+              message: l10n.confirm,
               child: ValueListenableBuilder<bool>(
                 valueListenable: _canConfirm,
                 builder: (context, enabled, _) => IconButton(

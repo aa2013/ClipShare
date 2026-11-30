@@ -308,12 +308,6 @@ abstract class AppLocalizations {
   /// **'Authentication Required'**
   String get authenticationPageRequireAuthentication;
 
-  /// translated key: deviceAdditionFailedDialogText
-  ///
-  /// In en, this message translates to:
-  /// **'Device Addition Failed'**
-  String get deviceAdditionFailedDialogText;
-
   /// translated key: rename
   ///
   /// In en, this message translates to:
@@ -1532,12 +1526,6 @@ abstract class AppLocalizations {
   /// **'Deleting...'**
   String get deleting;
 
-  /// translated key: deletingSuccess
-  ///
-  /// In en, this message translates to:
-  /// **'Deleted Successfully'**
-  String get deletingSuccess;
-
   /// translated key: partialDeletionFailed
   ///
   /// In en, this message translates to:
@@ -1646,95 +1634,11 @@ abstract class AppLocalizations {
   /// **'Changelog'**
   String get updateLogPageAppBarTitle;
 
-  /// translated key: failedToReadFile
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to Read File'**
-  String get failedToReadFile;
-
-  /// translated key: welcome
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome to {appName}'**
-  String welcome(String appName);
-
-  /// translated key: welcomeContent
-  ///
-  /// In en, this message translates to:
-  /// **'Before you start, we need a few permissions and some basic setup.'**
-  String get welcomeContent;
-
-  /// translated key: startNow
-  ///
-  /// In en, this message translates to:
-  /// **'Start Now'**
-  String get startNow;
-
-  /// translated key: name_
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get name_;
-
-  /// translated key: ruleContent
-  ///
-  /// In en, this message translates to:
-  /// **'Rule'**
-  String get ruleContent;
-
   /// translated key: deleteSuccess
   ///
   /// In en, this message translates to:
   /// **'Deleted Successfully'**
   String get deleteSuccess;
-
-  /// translated key: revoke
-  ///
-  /// In en, this message translates to:
-  /// **'Revoke'**
-  String get revoke;
-
-  /// translated key: importRules
-  ///
-  /// In en, this message translates to:
-  /// **'Import Rules'**
-  String get importRules;
-
-  /// translated key: importRulesSuccess
-  ///
-  /// In en, this message translates to:
-  /// **'Imported {length} rules'**
-  String importRulesSuccess(String length);
-
-  /// translated key: importFromNet
-  ///
-  /// In en, this message translates to:
-  /// **'Import from Network'**
-  String get importFromNet;
-
-  /// translated key: importFromLocal
-  ///
-  /// In en, this message translates to:
-  /// **'Import from Local'**
-  String get importFromLocal;
-
-  /// translated key: urlFormatErrorText
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a valid URL'**
-  String get urlFormatErrorText;
-
-  /// translated key: fetch
-  ///
-  /// In en, this message translates to:
-  /// **'Fetch'**
-  String get fetch;
-
-  /// translated key: fetchingData
-  ///
-  /// In en, this message translates to:
-  /// **'Fetching Data...'**
-  String get fetchingData;
 
   /// translated key: failedToLoad
   ///
@@ -1742,23 +1646,11 @@ abstract class AppLocalizations {
   /// **'Failed to Load'**
   String get failedToLoad;
 
-  /// translated key: noSuchFile
-  ///
-  /// In en, this message translates to:
-  /// **'The selected file path does not exist!'**
-  String get noSuchFile;
-
   /// translated key: addRule
   ///
   /// In en, this message translates to:
   /// **'Add Rule'**
   String get addRule;
-
-  /// translated key: importRule
-  ///
-  /// In en, this message translates to:
-  /// **'Import Rule'**
-  String get importRule;
 
   /// translated key: import
   ///
@@ -1783,12 +1675,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export'**
   String get output;
-
-  /// translated key: outputRule
-  ///
-  /// In en, this message translates to:
-  /// **'Export Rule'**
-  String get outputRule;
 
   /// translated key: outputSuccess
   ///
@@ -1819,12 +1705,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel Select All'**
   String get cancelSelectAll;
-
-  /// translated key: multipleChoiceOperationAppBarTitle
-  ///
-  /// In en, this message translates to:
-  /// **'Bulk Actions'**
-  String get multipleChoiceOperationAppBarTitle;
 
   /// translated key: forwardServerNotAllowedSendFile
   ///
@@ -2156,12 +2036,6 @@ abstract class AppLocalizations {
   /// **'Clipboard Details'**
   String get clipboardContent;
 
-  /// translated key: deleteRecord
-  ///
-  /// In en, this message translates to:
-  /// **'Delete Record'**
-  String get deleteRecord;
-
   /// translated key: multiDeleteAsk
   ///
   /// In en, this message translates to:
@@ -2191,12 +2065,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete this record?'**
   String get clipListDeleteRecordDialogContent;
-
-  /// translated key: backToTop
-  ///
-  /// In en, this message translates to:
-  /// **'Back to Top'**
-  String get backToTop;
 
   /// translated key: fold
   ///
@@ -2365,12 +2233,6 @@ abstract class AppLocalizations {
   /// **'Clipboard cannot be monitored in the background, only passive sync is available'**
   String get ignoreModeDesc;
 
-  /// translated key: multiChoiceModeSelectedText
-  ///
-  /// In en, this message translates to:
-  /// **'{text} items selected'**
-  String multiChoiceModeSelectedText(String text);
-
   /// translated key: goAuthorize
   ///
   /// In en, this message translates to:
@@ -2382,36 +2244,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cannot be empty'**
   String get cannotEmpty;
-
-  /// translated key: ruleCannotEmpty
-  ///
-  /// In en, this message translates to:
-  /// **'Rule cannot be empty'**
-  String get ruleCannotEmpty;
-
-  /// translated key: ruleAddDialogLabel
-  ///
-  /// In en, this message translates to:
-  /// **'Rule'**
-  String get ruleAddDialogLabel;
-
-  /// translated key: ruleAddDialogHint
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a regular expression'**
-  String get ruleAddDialogHint;
-
-  /// translated key: validationTesting
-  ///
-  /// In en, this message translates to:
-  /// **'Validation Testing'**
-  String get validationTesting;
-
-  /// translated key: validationFailed
-  ///
-  /// In en, this message translates to:
-  /// **'Validation Failed'**
-  String get validationFailed;
 
   /// translated key: verify
   ///
@@ -3157,12 +2989,6 @@ abstract class AppLocalizations {
   /// **'Confirm the update content?'**
   String get confirmModifyContent;
 
-  /// translated key: modifyContentConfirmExitAndNoSave
-  ///
-  /// In en, this message translates to:
-  /// **'Don\'\'t save'**
-  String get modifyContentConfirmExitAndNoSave;
-
   /// translated key: unsavedTips
   ///
   /// In en, this message translates to:
@@ -3361,12 +3187,6 @@ abstract class AppLocalizations {
   /// **'Clear failed & canceled'**
   String get clearFailedTransfers;
 
-  /// translated key: selectFolder
-  ///
-  /// In en, this message translates to:
-  /// **'Select folder'**
-  String get selectFolder;
-
   /// translated key: notification
   ///
   /// In en, this message translates to:
@@ -3528,12 +3348,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Records notification history. On some devices it may keep the app from fully stopping; revoke it before stopping the app.'**
   String get permissionSettingsNotificationRecordDesc;
-
-  /// translated key: noNotificationRecordPermTips
-  ///
-  /// In en, this message translates to:
-  /// **'Notification History access is missing, so notification history cannot be recorded.'**
-  String get noNotificationRecordPermTips;
 
   /// translated key: recordNotification
   ///
@@ -4020,12 +3834,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Creation failed'**
   String get createFailed;
-
-  /// translated key: notAllowRootPath
-  ///
-  /// In en, this message translates to:
-  /// **'Root path is not allowed'**
-  String get notAllowRootPath;
 
   /// translated key: rootPathCannotEnableForward
   ///

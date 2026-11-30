@@ -6,9 +6,10 @@ import 'package:clipshare/core/database/tables/script_module.dart';
 import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
+import 'package:clipshare/features/rules/enums/rules_page_tab.dart';
 import 'package:clipshare/features/rules/widgets/rule_card.dart';
 import 'package:clipshare/features/rules/widgets/script_module_card.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/rule/rule_content_type.dart';
 import 'package:clipshare/shared/enums/rule/rule_script_language.dart';
 import 'package:clipshare/shared/enums/rule/rule_trigger.dart';
@@ -78,7 +79,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
   late final TabController tabController;
   final rulesController = ScrollController();
   final scriptModulesController = ScrollController();
-  static const categories = [TranslationKey.rules, TranslationKey.modules];
+  static const categories = [RulesPageTab.rules, RulesPageTab.modules];
   late final controllers = [rulesController, scriptModulesController];
   static const tag = 'RuleListView';
   var multiSelectMode = false;
@@ -88,9 +89,9 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
   List<RuleItem> searchRules = [];
   List<ScriptModule> searchScriptModules = [];
 
-  TranslationKey currentTab = TranslationKey.rules;
+  RulesPageTab currentTab = RulesPageTab.rules;
 
-  bool get isRulesTab => currentTab == TranslationKey.rules;
+  bool get isRulesTab => currentTab == RulesPageTab.rules;
 
   @override
   void initState() {
@@ -168,9 +169,9 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
             decoration: context.noneBorderInputDecoration.copyWith(
               isDense: true,
               contentPadding: 8.insetH,
-              hintText: TranslationKey.search.tr,
+              hintText: l10n.search,
               suffixIcon: Tooltip(
-                message: TranslationKey.search.tr,
+                message: l10n.search,
                 child: IconButton(
                   onPressed: () {
                     setState(() {
@@ -197,7 +198,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
       key: Key('${rule.id}'),
       orderedIndex: orderedIndex,
       rule: rule,
-      isActive: !isSmallScreen && rule.id == activeRuleItem?.id && currentTab == TranslationKey.rules,
+      isActive: !isSmallScreen && rule.id == activeRuleItem?.id && currentTab == RulesPageTab.rules,
       selected: selectedRules.contains(rule.id),
       selectMode: multiSelectMode,
       showDragTooltip: isDesktop,
@@ -262,16 +263,16 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                 margin: 5.insetV,
                 child: Row(
                   children: [
-                    Text(tab.tr),
+                    Text(tab.title),
                     Visibility(
-                      visible: tab == TranslationKey.modules,
+                      visible: tab == RulesPageTab.modules,
                       child: Container(
                         margin: 3.insetL,
                         child: Tooltip(
-                          message: TranslationKey.tips.tr,
+                          message: l10n.tips,
                           child: GestureDetector(
                             onTap: () {
-                              dialogManager.tips(context, text: TranslationKey.modulesTip.tr);
+                              dialogManager.tips(context, text: l10n.modulesTip);
                             },
                             child: const Icon(
                               Icons.info_outline,
@@ -346,7 +347,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
           final isSmallScreen = context.isCompactScreen;
           return ScriptModuleCard(
             scriptModule: lib,
-            isActive: !isSmallScreen && lib.moduleName == activeScriptModuleItem?.moduleName && currentTab == TranslationKey.modules,
+            isActive: !isSmallScreen && lib.moduleName == activeScriptModuleItem?.moduleName && currentTab == RulesPageTab.modules,
             onTap: () async {
               final success = await widget.onScriptModuleItemTap(lib);
               if (success) {
@@ -359,8 +360,8 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
             onDeleteTap: () {
               dialogManager.tips(
                 context,
-                title: TranslationKey.deleteTips.tr,
-                text: TranslationKey.ruleListDeleteModuleConfirm.tr,
+                title: l10n.deleteTips,
+                text: l10n.ruleListDeleteModuleConfirm,
                 actions: DialogActions(
                   cancel: const DialogAction(),
                   confirm: DialogAction(
@@ -440,14 +441,14 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
             openButtonBuilder: RotateFloatingActionButtonBuilder(
               fabSize: fabSize,
               child: Tooltip(
-                message: TranslationKey.moreFilter.tr,
+                message: l10n.moreFilter,
                 child: const Icon(Icons.menu),
               ),
             ),
             closeButtonBuilder: DefaultFloatingActionButtonBuilder(
               fabSize: fabSize,
               child: Tooltip(
-                message: TranslationKey.close.tr,
+                message: l10n.close,
                 child: const Icon(Icons.close),
               ),
             ),
@@ -472,7 +473,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                             });
                           }
                         },
-                  tooltip: selectedRules.length >= widget.rules.length ? TranslationKey.cancelSelectAll.tr : TranslationKey.selectAll.tr,
+                  tooltip: selectedRules.length >= widget.rules.length ? l10n.cancelSelectAll : l10n.selectAll,
                   child: Icon(
                     selectedRules.length >= widget.rules.length ? Icons.deselect : Icons.select_all,
                     color: widget.rules.isEmpty ? Colors.grey : null,
@@ -482,21 +483,21 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
               //   fabButtonFun(
               //     heroTag: "$tag.import",
               //     onPressed: () {},
-              //     tooltip: TranslationKey.import.tr,
+              //     tooltip: l10n.import,
               //     child: const Icon(MdiIcons.import),
               //   ),
               // if (multiSelectMode)
               //   fabButtonFun(
               //     heroTag: "$tag.output",
               //     onPressed: () {},
-              //     tooltip: TranslationKey.output.tr,
+              //     tooltip: l10n.output,
               //     child: const Icon(MdiIcons.export),
               //   ),
               if (multiSelectMode)
                 fabButtonFun(
                   heroTag: '$tag.remove',
                   onPressed: _deleteSelectedRules,
-                  tooltip: '${TranslationKey.delete.tr} ($selectionDeleteShortcutLabel)',
+                  tooltip: '${l10n.delete} ($selectionDeleteShortcutLabel)',
                   child: const Icon(Icons.delete),
                 ),
               if (!multiSelectMode)
@@ -566,14 +567,14 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                       }
                     });
                   },
-                  tooltip: TranslationKey.add.tr,
+                  tooltip: l10n.add,
                   child: const Icon(Icons.add),
                 ),
               if (multiSelectMode)
                 fabButtonFun(
                   heroTag: '$tag.exit-select-mode',
                   onPressed: _exitSelectionMode,
-                  tooltip: '${TranslationKey.ruleListExitSelectionModeTooltip.tr} ($selectionExitShortcutLabel)',
+                  tooltip: '${l10n.ruleListExitSelectionModeTooltip} ($selectionExitShortcutLabel)',
                   child: const Icon(MdiIcons.cancel),
                 ),
             ],
@@ -599,8 +600,8 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
     final deletingRuleIds = selectedRules.toSet();
     dialogManager.tips(
       context,
-      title: TranslationKey.deleteTips.tr,
-      text: TranslationKey.multiDeleteAsk.trParams({'length': deletingRuleIds.length.toString()}),
+      title: l10n.deleteTips,
+      text: l10n.multiDeleteAsk(deletingRuleIds.length.toString()),
       actions: DialogActions(
         cancel: const DialogAction(),
         confirm: DialogAction(

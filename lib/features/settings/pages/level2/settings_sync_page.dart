@@ -9,13 +9,14 @@ import 'package:clipshare/core/services/permission/permission_handler_facade.dar
 import 'package:clipshare/core/services/permission/permission_helper.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
 import 'package:clipshare/features/settings/widgets/dialog/outdate_time_input_dialog.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -33,7 +34,7 @@ class SettingsSyncPage extends SettingsSectionView {
     return [
       SettingCardGroup(
         showHeader: showGroupHeader,
-        groupName: TranslationKey.syncSettingsGroupName.tr,
+        groupName: l10n.syncSettingsGroupName,
         icon: const Icon(Icons.sync_rounded),
         cardList: buildSettingEntries(context, ref),
       ),
@@ -51,14 +52,14 @@ class SettingsSyncPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          TranslationKey.syncSettingsAutoSyncMissingDataTitle,
-          TranslationKey.syncSettingsAutoSyncMissingDataDesc,
+          SettingsSearchKey.syncSettingsAutoSyncMissingDataTitle,
+          SettingsSearchKey.syncSettingsAutoSyncMissingDataDesc,
         ],
         title: Text(
-          TranslationKey.syncSettingsAutoSyncMissingDataTitle.tr,
+          l10n.syncSettingsAutoSyncMissingDataTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.syncSettingsAutoSyncMissingDataDesc.tr),
+        description: Text(l10n.syncSettingsAutoSyncMissingDataDesc),
         value: syncSettings.autoSyncMissingData,
         show: (v) => true,
         action: (v) {
@@ -74,14 +75,14 @@ class SettingsSyncPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.recopyOnScreenUnlockedTitle,
-          TranslationKey.recopyOnScreenUnlockedTitleDesc,
+          SettingsSearchKey.recopyOnScreenUnlockedTitle,
+          SettingsSearchKey.recopyOnScreenUnlockedTitleDesc,
         ],
         title: Text(
-          TranslationKey.recopyOnScreenUnlockedTitle.tr,
+          l10n.recopyOnScreenUnlockedTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.recopyOnScreenUnlockedTitleDesc.tr),
+        description: Text(l10n.recopyOnScreenUnlockedTitleDesc),
         value: syncSettings.reCopyOnScreenUnlocked,
         show: (v) => isAndroid,
         action: (v) {
@@ -97,14 +98,14 @@ class SettingsSyncPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.syncSettingsStoreImg2PicturesTitle,
-          TranslationKey.syncSettingsStoreImg2PicturesDesc,
+          SettingsSearchKey.syncSettingsStoreImg2PicturesTitle,
+          SettingsSearchKey.syncSettingsStoreImg2PicturesDesc,
         ],
         title: Text(
-          TranslationKey.syncSettingsStoreImg2PicturesTitle.tr,
+          l10n.syncSettingsStoreImg2PicturesTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.syncSettingsStoreImg2PicturesDesc.trParams({'appName': appName})),
+        description: Text(l10n.syncSettingsStoreImg2PicturesDesc(appName)),
         value: syncSettings.saveToPictures,
         action: (v) {
           return Switch(
@@ -125,11 +126,11 @@ class SettingsSyncPage extends SettingsSectionView {
                   DialogController? dialog;
                   dialog = await dialogManager.tips(
                     context,
-                    text: TranslationKey.syncSettingsStoreImg2PicturesNoPermText.tr,
+                    text: l10n.syncSettingsStoreImg2PicturesNoPermText,
                     actions: DialogActions(
                       cancel: const DialogAction(),
                       confirm: DialogAction(
-                        text: TranslationKey.dialogAuthorizationButtonText.tr,
+                        text: l10n.dialogAuthorizationButtonText,
                         onPressed: () async {
                           await dialog!.close();
                           await PermissionHelper.reqAndroidStoragePerm(rootStorePath, androidOsVersion, path);
@@ -140,7 +141,7 @@ class SettingsSyncPage extends SettingsSectionView {
                             }
                             await dialogManager.tips(
                               context,
-                              text: TranslationKey.syncSettingsStoreImg2PicturesCancelPerm.tr,
+                              text: l10n.syncSettingsStoreImg2PicturesCancelPerm,
                             );
                           } else {
                             await _setSaveToPictures(ref, configDao, true);
@@ -157,7 +158,7 @@ class SettingsSyncPage extends SettingsSectionView {
                     }
                     await dialogManager.tips(
                       context,
-                      text: TranslationKey.noPhotoPermission.tr,
+                      text: l10n.noPhotoPermission,
                       actions: const DialogActions(
                         confirm: DialogAction(
                           onPressed: openAppSettings,
@@ -178,10 +179,10 @@ class SettingsSyncPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.syncSettingsStoreImagePathTitle,
+          SettingsSearchKey.syncSettingsStoreImagePathTitle,
         ],
         title: Text(
-          TranslationKey.syncSettingsStoreImagePathTitle.tr,
+          l10n.syncSettingsStoreImagePathTitle,
           maxLines: 1,
         ),
         description: Text(appPaths.imageStorePath),
@@ -195,7 +196,7 @@ class SettingsSyncPage extends SettingsSectionView {
                 if (!context.mounted) {
                   return;
                 }
-                dialogManager.tips(context, text: TranslationKey.unWriteablePathTips.tr);
+                dialogManager.tips(context, text: l10n.unWriteablePathTips);
                 return;
               }
               if (result.path != null) {
@@ -204,7 +205,7 @@ class SettingsSyncPage extends SettingsSectionView {
               }
             },
             child: Text(
-              TranslationKey.selection.tr,
+              l10n.selection,
               maxLines: 1,
             ),
           );
@@ -212,17 +213,17 @@ class SettingsSyncPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.syncSettingsStoreFilePathTitle,
+          SettingsSearchKey.syncSettingsStoreFilePathTitle,
         ],
         title: Text(
-          TranslationKey.syncSettingsStoreFilePathTitle.tr,
+          l10n.syncSettingsStoreFilePathTitle,
           maxLines: 1,
         ),
         description: Visibility(
           visible: isDesktop,
           replacement: Text(appPaths.fileStorePath),
           child: Tooltip(
-            message: TranslationKey.doubleClick2OpenPath.tr,
+            message: l10n.doubleClick2OpenPath,
             child: Text(appPaths.fileStorePath),
           ),
         ),
@@ -235,7 +236,7 @@ class SettingsSyncPage extends SettingsSectionView {
                 if (!context.mounted) {
                   return;
                 }
-                dialogManager.tips(context, text: TranslationKey.unWriteablePathTips.tr);
+                dialogManager.tips(context, text: l10n.unWriteablePathTips);
                 return;
               }
               if (result.path != null) {
@@ -244,7 +245,7 @@ class SettingsSyncPage extends SettingsSectionView {
               }
             },
             child: Text(
-              TranslationKey.selection.tr,
+              l10n.selection,
               maxLines: 1,
             ),
           );
@@ -259,14 +260,14 @@ class SettingsSyncPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.syncSettingsAutoCopyImgTitle,
-          TranslationKey.syncSettingsAutoCopyImgDesc,
+          SettingsSearchKey.syncSettingsAutoCopyImgTitle,
+          SettingsSearchKey.syncSettingsAutoCopyImgDesc,
         ],
         title: Text(
-          TranslationKey.syncSettingsAutoCopyImgTitle.tr,
+          l10n.syncSettingsAutoCopyImgTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.syncSettingsAutoCopyImgDesc.tr),
+        description: Text(l10n.syncSettingsAutoCopyImgDesc),
         show: (v) => true,
         value: syncSettings.autoCopyImageAfterSync,
         action: (v) {
@@ -284,14 +285,14 @@ class SettingsSyncPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.syncSettingsAutoCopyScreenShotTitle,
-          TranslationKey.syncSettingsAutoCopyScreenShotDesc,
+          SettingsSearchKey.syncSettingsAutoCopyScreenShotTitle,
+          SettingsSearchKey.syncSettingsAutoCopyScreenShotDesc,
         ],
         title: Text(
-          TranslationKey.syncSettingsAutoCopyScreenShotTitle.tr,
+          l10n.syncSettingsAutoCopyScreenShotTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.syncSettingsAutoCopyScreenShotDesc.tr),
+        description: Text(l10n.syncSettingsAutoCopyScreenShotDesc),
         show: (v) => isAndroid,
         value: syncSettings.autoCopyImageAfterScreenShot,
         action: (v) {
@@ -315,13 +316,13 @@ class SettingsSyncPage extends SettingsSectionView {
       ),
       SettingCard<int>(
         searchKeys: const [
-          TranslationKey.syncOutDateSettingTitle,
-          TranslationKey.syncOutDateSettingDesc,
+          SettingsSearchKey.syncOutDateSettingTitle,
+          SettingsSearchKey.syncOutDateSettingDesc,
         ],
-        title: Text(TranslationKey.syncOutDateSettingTitle.tr),
-        description: Text(TranslationKey.syncOutDateSettingDesc.tr),
+        title: Text(l10n.syncOutDateSettingTitle),
+        description: Text(l10n.syncOutDateSettingDesc),
         value: syncSettings.syncOutdateLimitTime,
-        action: (v) => Text(v == 0 ? TranslationKey.noLimits.tr : v.timeSpanStr),
+        action: (v) => Text(v == 0 ? l10n.noLimits : v.timeSpanStr),
         onTap: () {
           dialogManager.open(
             context,

@@ -5,12 +5,13 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/settings/float/float_window_settings_provider.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
@@ -48,11 +49,11 @@ class SettingsFloatWindowPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          TranslationKey.commonSettingsEnhanceBackgroundKeepAliveTitle,
-          TranslationKey.commonSettingsEnhanceBackgroundKeepAliveDesc,
+          SettingsSearchKey.commonSettingsEnhanceBackgroundKeepAliveTitle,
+          SettingsSearchKey.commonSettingsEnhanceBackgroundKeepAliveDesc,
         ],
-        title: Text(TranslationKey.commonSettingsEnhanceBackgroundKeepAliveTitle.tr),
-        description: Text(TranslationKey.commonSettingsEnhanceBackgroundKeepAliveDesc.tr),
+        title: Text(l10n.commonSettingsEnhanceBackgroundKeepAliveTitle),
+        description: Text(l10n.commonSettingsEnhanceBackgroundKeepAliveDesc),
         value: floatWindowSettings.enhanceBackgroundKeepAlive,
         action: (v) => Switch(
           value: floatWindowSettings.enhanceBackgroundKeepAlive,
@@ -76,14 +77,14 @@ class SettingsFloatWindowPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.commonSettingsShowHistoriesFloatWindow,
-          TranslationKey.commonSettingsShowHistoriesFloatWindowTips,
-          TranslationKey.commonSettingsHistoriesFloatWindowHandleWidthValue,
+          SettingsSearchKey.commonSettingsShowHistoriesFloatWindow,
+          SettingsSearchKey.commonSettingsShowHistoriesFloatWindowTips,
+          SettingsSearchKey.commonSettingsHistoriesFloatWindowHandleWidthValue,
         ],
         title: Row(
           children: [
             Text(
-              TranslationKey.commonSettingsShowHistoriesFloatWindow.tr,
+              l10n.commonSettingsShowHistoriesFloatWindow,
               maxLines: 1,
             ),
             const SizedBox(width: 5),
@@ -91,7 +92,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
               onTap: () {
                 dialogManager.tips(
                   context,
-                  text: TranslationKey.commonSettingsShowHistoriesFloatWindowTips.tr,
+                  text: l10n.commonSettingsShowHistoriesFloatWindowTips,
                 );
               },
               child: const Icon(
@@ -113,9 +114,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
                   divisions: 26,
                   padding: EdgeInsets.zero,
                   value: floatWindowSettings.historyFloatHandleWidth.toDouble(),
-                  label: TranslationKey.commonSettingsHistoriesFloatWindowHandleWidthValue.trParams({
-                    'width': floatWindowSettings.historyFloatHandleWidth.toString(),
-                  }),
+                  label: l10n.commonSettingsHistoriesFloatWindowHandleWidthValue(floatWindowSettings.historyFloatHandleWidth.toString()),
                   onChanged: floatWindowSettings.showHistoryFloat
                       ? (value) async {
                           await HapticFeedback.mediumImpact();
@@ -159,11 +158,11 @@ class SettingsFloatWindowPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.commonSettingsHistoriesFloatWindowHandleColor,
-          TranslationKey.commonSettingsHistoriesFloatWindowHandleColorTips,
+          SettingsSearchKey.commonSettingsHistoriesFloatWindowHandleColor,
+          SettingsSearchKey.commonSettingsHistoriesFloatWindowHandleColorTips,
         ],
-        title: Text(TranslationKey.commonSettingsHistoriesFloatWindowHandleColor.tr),
-        description: Text(TranslationKey.commonSettingsHistoriesFloatWindowHandleColorTips.tr),
+        title: Text(l10n.commonSettingsHistoriesFloatWindowHandleColor),
+        description: Text(l10n.commonSettingsHistoriesFloatWindowHandleColorTips),
         value: floatWindowSettings.historyFloatHandleColor,
         onTap: () => _showHandleColorDialog(context, ref),
         action: (v) => Row(
@@ -177,14 +176,14 @@ class SettingsFloatWindowPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandle,
-          TranslationKey.commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandleTips,
+          SettingsSearchKey.commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandle,
+          SettingsSearchKey.commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandleTips,
         ],
         title: Text(
-          TranslationKey.commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandle.tr,
+          l10n.commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandle,
         ),
         description: Text(
-          TranslationKey.commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandleTips.tr,
+          l10n.commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandleTips,
         ),
         value: floatWindowSettings.historyFloatHandleApplyAlphaToWholeHandle,
         action: (v) => Switch(
@@ -202,10 +201,10 @@ class SettingsFloatWindowPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.commonSettingsLockHistoriesFloatWindowPosition,
+          SettingsSearchKey.commonSettingsLockHistoriesFloatWindowPosition,
         ],
         title: Text(
-          TranslationKey.commonSettingsLockHistoriesFloatWindowPosition.tr,
+          l10n.commonSettingsLockHistoriesFloatWindowPosition,
         ),
         value: floatWindowSettings.lockHistoryFloatLoc,
         action: (v) => Switch(
@@ -221,11 +220,11 @@ class SettingsFloatWindowPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.enablePIP,
-          TranslationKey.enablePIPTip,
+          SettingsSearchKey.enablePIP,
+          SettingsSearchKey.enablePIPTip,
         ],
-        title: Text(TranslationKey.enablePIP.tr, maxLines: 1),
-        description: Text(TranslationKey.enablePIPTip.tr, maxLines: 1),
+        title: Text(l10n.enablePIP, maxLines: 1),
+        description: Text(l10n.enablePIPTip, maxLines: 1),
         value: floatWindowSettings.enablePIP,
         padding: const EdgeInsets.all(16),
         action: (v) {
@@ -281,7 +280,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
         child: StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: Text(TranslationKey.commonSettingsHistoriesFloatWindowHandleColor.tr),
+              title: Text(l10n.commonSettingsHistoriesFloatWindowHandleColor),
               content: SingleChildScrollView(
                 child: ColorPicker(
                   pickerColor: pickerColor,
@@ -311,14 +310,14 @@ class SettingsFloatWindowPage extends SettingsSectionView {
                           });
                           syncNativeColor(_defaultHandleColor);
                         },
-                        child: Text(TranslationKey.dialogRestoreDefaultText.tr),
+                        child: Text(l10n.dialogRestoreDefaultText),
                       ),
                       const Spacer(),
                       TextButton(
                         onPressed: () {
                           dialogController?.close();
                         },
-                        child: Text(TranslationKey.dialogCancelText.tr),
+                        child: Text(l10n.dialogCancelText),
                       ),
                       TextButton(
                         onPressed: () async {
@@ -327,7 +326,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
                           final _ = await ref.refresh(floatWindowSettingsProvider.future);
                           await dialogController?.close();
                         },
-                        child: Text(TranslationKey.dialogConfirmText.tr),
+                        child: Text(l10n.dialogConfirmText),
                       ),
                     ],
                   ),

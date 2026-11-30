@@ -1,7 +1,7 @@
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:flutter/material.dart';
 
-import '../extensions/theme_mode_key_extension.dart';
+import '../extensions/theme_mode_extension.dart';
 
 class ThemeModeSelector extends StatelessWidget {
   final ThemeMode value;
@@ -49,7 +49,7 @@ class _ThemeModeButton extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(left: 4),
       child: Tooltip(
-        message: mode.tk.tr,
+        message: mode.label,
         child: Material(
           color: selected ? selectedBg : Colors.transparent,
           shape: RoundedRectangleBorder(

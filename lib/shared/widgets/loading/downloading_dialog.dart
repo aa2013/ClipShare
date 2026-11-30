@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -102,7 +102,7 @@ class _DownloadDialogState extends State<DownloadDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: widget.title ?? Text(downloading ? TranslationKey.downloading.tr : TranslationKey.download.tr),
+      title: widget.title ?? Text(downloading ? l10n.downloading : l10n.download),
       content: IntrinsicHeight(child: widget.content),
       actions: [
         Row(
@@ -122,7 +122,7 @@ class _DownloadDialogState extends State<DownloadDialog> {
                       }
                       widget.onCancel?.call();
                     },
-                    child: Text(TranslationKey.dialogCancelText.tr),
+                    child: Text(l10n.dialogCancelText),
                   ),
                   TextButton(
                     onPressed: downloading
@@ -135,7 +135,7 @@ class _DownloadDialogState extends State<DownloadDialog> {
                             _downloadFile(widget.onFinished);
                           },
                     child: Visibility(
-                      replacement: Text(TranslationKey.download.tr),
+                      replacement: Text(l10n.download),
                       visible: downloading,
                       child: Row(
                         children: [

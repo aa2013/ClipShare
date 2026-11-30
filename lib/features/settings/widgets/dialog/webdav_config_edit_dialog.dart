@@ -3,7 +3,7 @@ import 'package:clipshare/core/constants/regex_constants.dart';
 import 'package:clipshare/core/services/permission/permission_handler_facade.dart';
 import 'package:clipshare/core/services/permission/permission_helper.dart';
 import 'package:clipshare/core/services/transport/extensions/storage_config_extension.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
@@ -75,7 +75,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
   bool validateNameEditor() {
     bool isValid;
     if (nameEditor.text.isEmpty) {
-      nameErrText = TranslationKey.nameRequired.tr;
+      nameErrText = l10n.nameRequired;
       isValid = false;
     } else {
       nameErrText = null;
@@ -88,13 +88,13 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
   bool validateServerEditor() {
     bool isValid;
     if (serverEditor.text.isEmpty) {
-      serverErrText = TranslationKey.webdavServerUrlRequired.tr;
+      serverErrText = l10n.webdavServerUrlRequired;
       isValid = false;
     } else if (!serverEditor.text.startsWith('http://') && !serverEditor.text.startsWith('https://')) {
-      serverErrText = TranslationKey.webdavUrlMustStartWithHttp.tr;
+      serverErrText = l10n.webdavUrlMustStartWithHttp;
       isValid = false;
     } else if (!serverEditor.text.matchRegExp(httpUrlRegex)) {
-      serverErrText = TranslationKey.pleaseInputCorrectURL.tr;
+      serverErrText = l10n.pleaseInputCorrectURL;
       isValid = false;
     } else {
       serverErrText = null;
@@ -107,7 +107,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
   bool validateUsernameEditor() {
     bool isValid;
     if (usernameEditor.text.isEmpty) {
-      usernameErrText = TranslationKey.usernameRequired.tr;
+      usernameErrText = l10n.usernameRequired;
       isValid = false;
     } else {
       usernameErrText = null;
@@ -120,7 +120,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
   bool validatePasswordEditor() {
     bool isValid;
     if (passwordEditor.text.isEmpty) {
-      passwordErrText = TranslationKey.passwordRequired.tr;
+      passwordErrText = l10n.passwordRequired;
       isValid = false;
     } else {
       passwordErrText = null;
@@ -133,10 +133,10 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
   bool validateBaseDirEditor() {
     bool isValid;
     if (baseDirEditor.text.isEmpty) {
-      baseDirErrText = TranslationKey.baseDirectoryRequired.tr;
+      baseDirErrText = l10n.baseDirectoryRequired;
       isValid = false;
     } else if (!baseDirEditor.text.startsWith('/')) {
-      baseDirErrText = TranslationKey.baseDirectoryMustStartWithSlash.tr;
+      baseDirErrText = l10n.baseDirectoryMustStartWithSlash;
       isValid = false;
     } else {
       baseDirErrText = null;
@@ -172,9 +172,9 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
         testingConnection = false;
       });
       if (exception != null) {
-        await dialogManager.tips( context, text: '${exception.err}, ${exception.stackTrace}', title: TranslationKey.connectFailed.tr);
+        await dialogManager.tips( context, text: '${exception.err}, ${exception.stackTrace}', title: l10n.connectFailed);
       } else {
-        await dialogManager.tips( context, text: TranslationKey.connectSuccess.tr, title: TranslationKey.connectSuccess.tr);
+        await dialogManager.tips( context, text: l10n.connectSuccess, title: l10n.connectSuccess);
       }
     }
   }
@@ -191,10 +191,10 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(TranslationKey.configureWebDAVServer.tr),
+            Text(l10n.configureWebDAVServer),
             if (isMobile)
               Tooltip(
-                message: TranslationKey.scan.tr,
+                message: l10n.scan,
                 child: IconButton(
                   onPressed: testingConnection
                       ? null
@@ -209,7 +209,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                               }
                               await dialogManager.tips(
                                 context,
-                                text: TranslationKey.noCameraPermission.tr,
+                                text: l10n.noCameraPermission,
                                 actions: const DialogActions(
                                   confirm: DialogAction(
                                     onPressed: openAppSettings
@@ -233,7 +233,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                                 reset(result);
                               });
                             } else {
-                              dialogManager.tips( context, text: TranslationKey.qrCodeScanError.tr);
+                              dialogManager.tips( context, text: l10n.qrCodeScanError);
                               logger.warn(tag, 'scan result is null');
                             }
                           } catch (err, stack) {
@@ -241,7 +241,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                             if (!context.mounted) {
                               return;
                             }
-                            dialogManager.tips( context, text: TranslationKey.qrCodeScanError.tr);
+                            dialogManager.tips( context, text: l10n.qrCodeScanError);
                           }
                         },
                   icon: const Icon(
@@ -263,7 +263,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                   controller: nameEditor,
                   enabled: !testingConnection,
                   decoration: InputDecoration(
-                    labelText: TranslationKey.configName.tr,
+                    labelText: l10n.configName,
                     errorText: nameErrText,
                     border: const OutlineInputBorder(),
                   ),
@@ -276,7 +276,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                   controller: serverEditor,
                   enabled: !testingConnection,
                   decoration: InputDecoration(
-                    labelText: TranslationKey.serverUrl.tr,
+                    labelText: l10n.serverUrl,
                     hintText: 'https://example.com/webdav',
                     hintStyle: TextStyle(color: Colors.grey[400]),
                     errorText: serverErrText,
@@ -291,7 +291,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                   controller: usernameEditor,
                   enabled: !testingConnection,
                   decoration: InputDecoration(
-                    labelText: TranslationKey.username.tr,
+                    labelText: l10n.username,
                     errorText: usernameErrText,
                     border: const OutlineInputBorder(),
                   ),
@@ -305,7 +305,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                   enabled: !testingConnection,
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
-                    labelText: TranslationKey.password.tr,
+                    labelText: l10n.password,
                     errorText: passwordErrText,
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
@@ -330,7 +330,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                   controller: uaEditor,
                   enabled: !testingConnection,
                   decoration: InputDecoration(
-                    labelText: 'User-Agent (${TranslationKey.optional.tr})',
+                    labelText: 'User-Agent (${l10n.optional})',
                     hintStyle: TextStyle(color: Colors.grey[400]),
                     border: const OutlineInputBorder(),
                   ),
@@ -341,13 +341,13 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                   children: [
                     Expanded(
                       child: Tooltip(
-                        message: TranslationKey.readonly.tr,
+                        message: l10n.readonly,
                         child: TextField(
                           controller: baseDirEditor,
                           readOnly: true,
                           decoration: InputDecoration(
-                            labelText: TranslationKey.storagePath.tr,
-                            hintText: TranslationKey.storagePathHint.tr,
+                            labelText: l10n.storagePath,
+                            hintText: l10n.storagePathHint,
                             hintStyle: TextStyle(color: Colors.grey[400]),
                             errorText: baseDirErrText,
                             border: const OutlineInputBorder(),
@@ -366,7 +366,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                                 context,
                                 SafeArea(
                                   child: AlertDialog(
-                                    title: Text(TranslationKey.selectStoragePath.tr),
+                                    title: Text(l10n.selectStoragePath),
                                     content: SizedBox(
                                       width: 350,
                                       child: FileBrowser(
@@ -388,7 +388,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                                     actions: [
                                       TextButton(
                                         onPressed: () => dialog?.close(),
-                                        child: Text(TranslationKey.dialogCancelText.tr),
+                                        child: Text(l10n.dialogCancelText),
                                       ),
                                       TextButton(
                                         onPressed: () {
@@ -396,21 +396,21 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                                           dialog?.close();
                                           validateFields();
                                         },
-                                        child: Text(TranslationKey.dialogConfirmText.tr),
+                                        child: Text(l10n.dialogConfirmText),
                                       ),
                                     ],
                                   ),
                                 ),
                               );
                             },
-                      child: Text(TranslationKey.selection.tr),
+                      child: Text(l10n.selection),
                     ),
                   ],
                 ),
 
                 const SizedBox(height: 4),
                 Text(
-                  TranslationKey.storagePathTips.tr,
+                  l10n.storagePathTips,
                   style: textStyle,
                 ),
               ],
@@ -424,7 +424,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                 visible: testingConnection,
                 replacement: TextButton(
                   onPressed: _testConnection,
-                  child: Text(TranslationKey.checkConnection.tr),
+                  child: Text(l10n.checkConnection),
                 ),
                 child: const Loading(),
               ),
@@ -442,7 +442,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                         }
                         Navigator.of(context).pop();
                       },
-                      child: Text(TranslationKey.dialogCancelText.tr),
+                      child: Text(l10n.dialogCancelText),
                     ),
                     TextButton(
                       onPressed: testingConnection
@@ -454,7 +454,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                               }
                             },
 
-                      child: Text(TranslationKey.save.tr),
+                      child: Text(l10n.save),
                     ),
                   ],
                 ),

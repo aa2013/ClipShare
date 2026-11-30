@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class TextEditDialog extends StatefulWidget {
@@ -65,7 +65,7 @@ class _TextEditDialogState extends State<TextEditDialog> {
           onPressed: () {
             Navigator.of(context).pop();
           },
-          child: Text(TranslationKey.dialogCancelText.tr),
+          child: Text(l10n.dialogCancelText),
         ),
         TextButton(
           onPressed: () {
@@ -81,7 +81,7 @@ class _TextEditDialogState extends State<TextEditDialog> {
             Navigator.of(context).pop();
             widget.onOk.call(_editor.text);
           },
-          child: Text(widget.okText ?? TranslationKey.dialogConfirmText.tr),
+          child: Text(widget.okText ?? l10n.dialogConfirmText),
         ),
       ],
     );

@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 /// 文案随语言切换刷新由引导页统一订阅翻译对象后重建完成。
 class GuideStepBody extends StatelessWidget {
   /// 步骤描述。
-  final GuideStepSpec step;
+  final GuideStep step;
 
   /// 进入主界面的回调，仅结束页使用。
   final VoidCallback onEnterApp;
@@ -23,7 +23,7 @@ class GuideStepBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return switch (step.step) {
+    return switch (step) {
       GuideStep.workingMode => WorkingModeGuideBody(step: step),
       GuideStep.finish => FinishGuideBody(
         step: step,

@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 
 import '../app_database.dart';
 
@@ -43,7 +43,6 @@ extension DeviceExt on Device {
     if (_selfGuid.isEmpty || guid != _selfGuid) {
       return rawName;
     }
-    final localizedName = TranslationKey.selfDeviceName.tr;
-    return localizedName == TranslationKey.selfDeviceName.name ? rawName : localizedName;
+    return l10n.selfDeviceName;
   }
 }

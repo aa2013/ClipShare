@@ -6,12 +6,13 @@ import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_service_provider.dart';
 import 'package:clipshare/core/services/permission/permission_info_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -31,7 +32,7 @@ class SettingsClipboardPage extends SettingsSectionView {
     return [
       SettingCardGroup(
         showHeader: showGroupHeader,
-        groupName: TranslationKey.clipboardSettingsGroupName.tr,
+        groupName: l10n.clipboardSettingsGroupName,
         icon: const Icon(MdiIcons.clipboardOutline),
         cardList: buildSettingEntries(context, ref),
       ),
@@ -46,14 +47,14 @@ class SettingsClipboardPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          TranslationKey.stopListeningOnScreenClosedSettingTitle,
-          TranslationKey.stopListeningOnScreenClosedSettingDesc,
+          SettingsSearchKey.stopListeningOnScreenClosedSettingTitle,
+          SettingsSearchKey.stopListeningOnScreenClosedSettingDesc,
         ],
         title: Text(
-          TranslationKey.stopListeningOnScreenClosedSettingTitle.tr,
+          l10n.stopListeningOnScreenClosedSettingTitle,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.stopListeningOnScreenClosedSettingDesc.tr),
+        description: Text(l10n.stopListeningOnScreenClosedSettingDesc),
         value: clipboardSettings.stopListeningOnScreenClosed,
         show: (v) => isAndroid,
         action: (v) {
@@ -69,21 +70,21 @@ class SettingsClipboardPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.clipboardSettingsSourceRecordTitle,
-          TranslationKey.clipboardSettingsSourceRecordAndroidDesc,
-          TranslationKey.clipboardSettingsSourceRecordTitleTooltip,
+          SettingsSearchKey.clipboardSettingsSourceRecordTitle,
+          SettingsSearchKey.clipboardSettingsSourceRecordAndroidDesc,
+          SettingsSearchKey.clipboardSettingsSourceRecordTitleTooltip,
         ],
         title: Row(
           children: [
             Text(
-              TranslationKey.clipboardSettingsSourceRecordTitle.tr,
+              l10n.clipboardSettingsSourceRecordTitle,
               maxLines: 1,
             ),
             if (isAndroid)
               Container(
                 margin: const EdgeInsets.only(left: 5),
                 child: Tooltip(
-                  message: TranslationKey.clipboardSettingsSourceRecordTitleTooltip.tr,
+                  message: l10n.clipboardSettingsSourceRecordTitleTooltip,
                   child: GestureDetector(
                     child: const MouseRegion(
                       cursor: SystemMouseCursors.click,
@@ -96,7 +97,7 @@ class SettingsClipboardPage extends SettingsSectionView {
                     onTap: () {
                       dialogManager.tips(
                         context,
-                        text: TranslationKey.clipboardSettingsSourceRecordDialogContent.tr,
+                        text: l10n.clipboardSettingsSourceRecordDialogContent,
                       );
                     },
                   ),
@@ -104,7 +105,7 @@ class SettingsClipboardPage extends SettingsSectionView {
               ),
           ],
         ),
-        description: isAndroid ? Text(TranslationKey.clipboardSettingsSourceRecordAndroidDesc.tr) : null,
+        description: isAndroid ? Text(l10n.clipboardSettingsSourceRecordAndroidDesc) : null,
         value: clipboardSettings.sourceRecord,
         action: (v) {
           return Switch(
@@ -127,10 +128,10 @@ class SettingsClipboardPage extends SettingsSectionView {
               if (context.mounted && !permission.hasAccessibilityPermission) {
                 await dialogManager.tips(
                   context,
-                  text: TranslationKey.noAccessibilityPermTips.tr,
+                  text: l10n.noAccessibilityPermTips,
                   actions: DialogActions(
                     confirm: DialogAction(
-                      text: TranslationKey.goAuthorize.tr,
+                      text: l10n.goAuthorize,
                       onPressed: () async {
                         try {
                           final permissionNotifier = ref.read(permissionInfoProvider.notifier);
@@ -141,19 +142,19 @@ class SettingsClipboardPage extends SettingsSectionView {
                           // 仅在权限已生效时提示成功，跳转系统设置不代表已经授权。
                           final granted = ref.read(permissionInfoProvider).requireValue.hasAccessibilityPermission;
                           if (granted) {
-                            snackbar.success(context, TranslationKey.requestSuccess.tr);
+                            snackbar.success(context, l10n.requestSuccess);
                           }
                         } catch (err, stack) {
                           logger.error('SettingsClipboardPage', err, stack);
                           if (context.mounted) {
-                            snackbar.warn(context, TranslationKey.requestFailed.tr);
+                            snackbar.warn(context, l10n.requestFailed);
                           }
                         }
                       },
                     ),
                     cancel: const DialogAction(),
                     neutral: DialogAction(
-                      text: TranslationKey.notNow.tr,
+                      text: l10n.notNow,
                       onPressed: () {
                         final appState = ref.read(appStateProvider.notifier);
                         appState.updateIgnoreAccessibility(true);
@@ -169,19 +170,19 @@ class SettingsClipboardPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.sendBroadcastOnAddData,
-          TranslationKey.sendBroadcastOnAddDataDesc,
-          TranslationKey.sendBroadcastOnAddDataTips,
+          SettingsSearchKey.sendBroadcastOnAddData,
+          SettingsSearchKey.sendBroadcastOnAddDataDesc,
+          SettingsSearchKey.sendBroadcastOnAddDataTips,
         ],
         title: Row(
           children: [
             Text(
-              TranslationKey.sendBroadcastOnAddData.tr,
+              l10n.sendBroadcastOnAddData,
               maxLines: 1,
             ),
             const SizedBox(width: 5),
             Tooltip(
-              message: TranslationKey.explain.tr,
+              message: l10n.explain,
               child: GestureDetector(
                 child: const MouseRegion(
                   cursor: SystemMouseCursors.click,
@@ -195,16 +196,14 @@ class SettingsClipboardPage extends SettingsSectionView {
                   dialogManager.tips(
                     context,
                     selectable: true,
-                    text: TranslationKey.sendBroadcastOnAddDataTips.trParams({
-                      'kOnHistoryChangedBroadcastAction': kOnHistoryChangedBroadcastAction,
-                    }),
+                    text: l10n.sendBroadcastOnAddDataTips(kOnHistoryChangedBroadcastAction),
                   );
                 },
               ),
             ),
           ],
         ),
-        description: Text(TranslationKey.sendBroadcastOnAddDataDesc.tr),
+        description: Text(l10n.sendBroadcastOnAddDataDesc),
         value: clipboardSettings.sendBroadcastOnAdd,
         action: (v) {
           return Switch(
@@ -223,13 +222,13 @@ class SettingsClipboardPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.excludePrivateFormat,
-          TranslationKey.excludePrivateFormatTips,
+          SettingsSearchKey.excludePrivateFormat,
+          SettingsSearchKey.excludePrivateFormatTips,
         ],
         title: Row(
           children: [
             Text(
-              TranslationKey.excludePrivateFormat.tr,
+              l10n.excludePrivateFormat,
               maxLines: 1,
             ),
             const SizedBox(width: 5),
@@ -238,7 +237,7 @@ class SettingsClipboardPage extends SettingsSectionView {
                 dialogManager.tips(
                   context,
                   selectable: true,
-                  text: TranslationKey.excludePrivateFormatTips.tr,
+                  text: l10n.excludePrivateFormatTips,
                 );
               },
               child: const MouseRegion(
@@ -252,7 +251,7 @@ class SettingsClipboardPage extends SettingsSectionView {
             ),
           ],
         ),
-        description: Text(TranslationKey.excludePrivateFormatDesc.tr),
+        description: Text(l10n.excludePrivateFormatDesc),
         value: clipboardSettings.isExcludeFormat,
         action: (v) {
           return Switch(
@@ -272,36 +271,36 @@ class SettingsClipboardPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.recordMaxLength,
-          TranslationKey.recordMaxLengthTips,
-          TranslationKey.noLimits,
-          TranslationKey.length,
+          SettingsSearchKey.recordMaxLength,
+          SettingsSearchKey.recordMaxLengthTips,
+          SettingsSearchKey.noLimits,
+          SettingsSearchKey.length,
         ],
         title: Text(
-          TranslationKey.recordMaxLength.tr,
+          l10n.recordMaxLength,
           maxLines: 1,
         ),
-        description: Text(TranslationKey.recordMaxLengthTips.tr),
+        description: Text(l10n.recordMaxLengthTips),
         value: clipboardSettings.recordMaxLength,
         action: (v) {
           if (v <= 0) {
-            return Text(TranslationKey.noLimits.tr);
+            return Text(l10n.noLimits);
           }
-          return Text('$v ${TranslationKey.unitWord.tr}');
+          return Text('$v ${l10n.unitWord}');
         },
         onTap: () {
           dialogManager.open(
             context,
             TextEditDialog(
-              title: TranslationKey.recordMaxLength.tr,
-              labelText: TranslationKey.length.tr,
+              title: l10n.recordMaxLength,
+              labelText: l10n.length,
               initStr: "${clipboardSettings.recordMaxLength <= 0 ? '' : clipboardSettings.recordMaxLength}",
               verify: (str) {
                 var n = int.tryParse(str);
                 if (n == null || n < 0) return false;
                 return true;
               },
-              errorText: TranslationKey.mustGreaterThanZero.tr,
+              errorText: l10n.mustGreaterThanZero,
               onOk: (limit) async {
                 final _ = limit.toInt();
                 await configDao.addOrUpdate(.recordMaxLength, limit.toString());

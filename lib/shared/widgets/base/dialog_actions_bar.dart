@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:flutter/material.dart';
 
@@ -65,13 +65,13 @@ class DialogActionsBar extends StatelessWidget {
 
     return Row(
       children: [
-        if (neutral != null) _buildButton(context, neutral, TranslationKey.dialogNeutralText.tr),
+        if (neutral != null) _buildButton(context, neutral, l10n.dialogNeutralText),
         Expanded(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              if (cancel != null) _buildButton(context, cancel, TranslationKey.dialogCancelText.tr),
-              if (confirm != null) _buildButton(context, confirm, TranslationKey.dialogConfirmText.tr),
+              if (cancel != null) _buildButton(context, cancel, l10n.dialogCancelText),
+              if (confirm != null) _buildButton(context, confirm, l10n.dialogConfirmText),
             ],
           ),
         ),

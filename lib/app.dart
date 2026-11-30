@@ -8,6 +8,7 @@ import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
 import 'package:clipshare/features/app_update/widgets/app_update_listener.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/routing/router.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
@@ -16,7 +17,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_title_layout.dart';
-import 'l10n/gen/app_localizations.dart';
 import 'theme/app/app_theme.dart';
 
 class ClipShareApp extends ConsumerStatefulWidget {
@@ -56,7 +56,7 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
   @override
   Widget build(BuildContext context) {
     final uiLocale = ref.watch(uiLocaleProvider);
-    // 触发翻译对象绑定到 L10nBridge，供非 context 的代理调用点使用。
+    // 触发翻译对象写入全局 l10n，供非 context 的调用点使用。
     ref.watch(appLocalizationsProvider);
     const title = appName;
     return FutureBuilder<ThemeMode>(

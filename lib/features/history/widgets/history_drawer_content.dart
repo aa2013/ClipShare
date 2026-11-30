@@ -5,7 +5,7 @@ import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/features/history/pages/preview_page.dart';
 import 'package:clipshare/features/history/widgets/card/history_card_content.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/widgets/menu/my_menu.dart';
@@ -102,7 +102,7 @@ class _HistoryDrawerContentViewState extends State<HistoryDrawerContentView> {
           final menus = [
             if (hasSelection)
               MyMenuItem(
-                label: TranslationKey.copyContent.tr,
+                label: l10n.copyContent,
                 icon: Icons.copy,
                 onSelected: () async {
                   editableTextState.copySelection(
@@ -111,7 +111,7 @@ class _HistoryDrawerContentViewState extends State<HistoryDrawerContentView> {
                 },
               ),
             MyMenuItem(
-              label: TranslationKey.selectAll.tr,
+              label: l10n.selectAll,
               icon: Icons.select_all,
               onSelected: () async {
                 editableTextState.selectAll(

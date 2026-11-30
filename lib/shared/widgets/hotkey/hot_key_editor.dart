@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/keyboard_key_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -102,7 +102,7 @@ class _HotKeyEditorState extends State<HotKeyEditor> {
         decoration: InputDecoration(
           border: const OutlineInputBorder(),
           isDense: true,
-          hintText: TranslationKey.pleaseEnterHotKey.tr,
+          hintText: l10n.pleaseEnterHotKey,
           focusedBorder: const OutlineInputBorder(
             borderSide: BorderSide(color: Colors.blue),
           ),

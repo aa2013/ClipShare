@@ -4,7 +4,7 @@ import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/services/clipboard/local_app_info.dart';
 import 'package:clipshare/features/app_selection/app_selection_entry.dart';
 import 'package:clipshare/features/app_selection/widgets/app_info_groups_view.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
@@ -53,9 +53,9 @@ class FilterDetail extends StatelessWidget {
     this.embedded = false,
   });
 
-  String get _startDateStr => value.startDate == '' ? TranslationKey.startDate.tr : value.startDate;
+  String get _startDateStr => value.startDate == '' ? l10n.startDate : value.startDate;
 
-  String get _endDateStr => value.endDate == '' ? TranslationKey.endDate.tr : value.endDate;
+  String get _endDateStr => value.endDate == '' ? l10n.endDate : value.endDate;
 
   String get _nowDayStr => DateTime.now().toString().substring(0, 10);
 
@@ -66,7 +66,7 @@ class FilterDetail extends StatelessWidget {
         return dev.displayName;
       }
     }
-    return TranslationKey.unknown.tr;
+    return l10n.unknown;
   }
 
   Future<void> _onDateRangeClick(BuildContext context) async {
@@ -143,7 +143,7 @@ class FilterDetail extends StatelessWidget {
   Widget build(BuildContext context) {
     final confirmBtn = TextButton(
       onPressed: onConfirm,
-      child: Text(TranslationKey.confirm.tr),
+      child: Text(l10n.confirm),
     );
     final header = Row(
       children: [
@@ -152,7 +152,7 @@ class FilterDetail extends StatelessWidget {
             children: [
               const Icon(Icons.filter_alt_rounded, color: Colors.blueGrey, size: 20),
               const SizedBox(width: 5),
-              Text(TranslationKey.filter.tr, style: bold18Style.copyWith(color: Colors.blueGrey)),
+              Text(l10n.filter, style: bold18Style.copyWith(color: Colors.blueGrey)),
             ],
           ),
         ),
@@ -162,7 +162,7 @@ class FilterDetail extends StatelessWidget {
               children: [
                 TextButton.icon(
                   icon: Icon(value.onlyNoSync ? Icons.check_box : Icons.check_box_outline_blank_sharp),
-                  label: Text(TranslationKey.onlyNotSync.tr),
+                  label: Text(l10n.onlyNotSync),
                   onPressed: () => onChanged(value.copyWith(onlyNoSync: !value.onlyNoSync)),
                 ),
               ],
@@ -180,7 +180,7 @@ class FilterDetail extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 5),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.start,
-            children: [Text(TranslationKey.filterByDate.tr, style: bold18Style)],
+            children: [Text(l10n.filterByDate, style: bold18Style)],
           ),
         ),
         const SizedBox(height: 5),
@@ -188,10 +188,10 @@ class FilterDetail extends StatelessWidget {
           children: [
             RoundedChip(
               onPressed: () => _onDateRangeClick(context),
-              label: Text(_startDateStr, style: TextStyle(color: value.startDate == '' && _startDateStr == TranslationKey.startDate.tr ? Colors.blueGrey : null)),
+              label: Text(_startDateStr, style: TextStyle(color: value.startDate == '' && _startDateStr == l10n.startDate ? Colors.blueGrey : null)),
               avatar: const Icon(Icons.date_range_outlined),
-              deleteIcon: Icon(_startDateStr != _nowDayStr || _startDateStr == TranslationKey.startDate.tr ? Icons.location_on : Icons.close, size: 17, color: Colors.blue),
-              deleteButtonTooltipMessage: _startDateStr != _nowDayStr || _startDateStr == TranslationKey.startDate.tr ? TranslationKey.toToday.tr : TranslationKey.clear.tr,
+              deleteIcon: Icon(_startDateStr != _nowDayStr || _startDateStr == l10n.startDate ? Icons.location_on : Icons.close, size: 17, color: Colors.blue),
+              deleteButtonTooltipMessage: _startDateStr != _nowDayStr || _startDateStr == l10n.startDate ? l10n.toToday : l10n.clear,
               onDeleted: _startDateStr != _nowDayStr
                   ? () => onChanged(value.copyWith(startDate: _nowDayStr))
                   : () => onChanged(value.copyWith(startDate: '')),
@@ -199,11 +199,11 @@ class FilterDetail extends StatelessWidget {
             Container(margin: const EdgeInsets.only(right: 10, left: 10), child: const Text('-')),
             RoundedChip(
               onPressed: () => _onDateRangeClick(context),
-              label: Text(_endDateStr, style: TextStyle(color: value.endDate == '' && _endDateStr == TranslationKey.endDate.tr ? Colors.blueGrey : null)),
+              label: Text(_endDateStr, style: TextStyle(color: value.endDate == '' && _endDateStr == l10n.endDate ? Colors.blueGrey : null)),
               avatar: const Icon(Icons.date_range_outlined),
-              deleteIcon: Icon(_endDateStr != _nowDayStr || _endDateStr == TranslationKey.endDate.tr ? Icons.location_on : Icons.close, size: 17, color: Colors.blue),
-              deleteButtonTooltipMessage: _endDateStr != _nowDayStr || _endDateStr == TranslationKey.endDate.tr ? TranslationKey.toToday.tr : TranslationKey.clear.tr,
-              onDeleted: _endDateStr != _nowDayStr || _endDateStr == TranslationKey.endDate.tr
+              deleteIcon: Icon(_endDateStr != _nowDayStr || _endDateStr == l10n.endDate ? Icons.location_on : Icons.close, size: 17, color: Colors.blue),
+              deleteButtonTooltipMessage: _endDateStr != _nowDayStr || _endDateStr == l10n.endDate ? l10n.toToday : l10n.clear,
+              onDeleted: _endDateStr != _nowDayStr || _endDateStr == l10n.endDate
                   ? () => onChanged(value.copyWith(endDate: _nowDayStr))
                   : () => onChanged(value.copyWith(endDate: '')),
             ),
@@ -216,7 +216,7 @@ class FilterDetail extends StatelessWidget {
           children: <Widget>[
             Container(
               margin: const EdgeInsets.only(top: 10, bottom: 10),
-              child: Text(TranslationKey.filterByDevice.tr, style: bold18Style),
+              child: Text(l10n.filterByDevice, style: bold18Style),
             ),
             const SizedBox(width: 5),
             Visibility(
@@ -226,7 +226,7 @@ class FilterDetail extends StatelessWidget {
                 width: 25,
                 child: IconButton(
                   padding: const EdgeInsets.all(2),
-                  tooltip: TranslationKey.clear.tr,
+                  tooltip: l10n.clear,
                   iconSize: 13,
                   color: Colors.blueGrey,
                   onPressed: () => onChanged(value.copyWith(devIds: <String>{})),
@@ -259,7 +259,7 @@ class FilterDetail extends StatelessWidget {
           children: <Widget>[
             Container(
               margin: const EdgeInsets.only(top: 10, bottom: 10),
-              child: Text(TranslationKey.filterByTag.tr, style: bold18Style),
+              child: Text(l10n.filterByTag, style: bold18Style),
             ),
             const SizedBox(width: 5),
             Visibility(
@@ -269,7 +269,7 @@ class FilterDetail extends StatelessWidget {
                 width: 25,
                 child: IconButton(
                   padding: const EdgeInsets.all(2),
-                  tooltip: TranslationKey.clear.tr,
+                  tooltip: l10n.clear,
                   iconSize: 13,
                   color: Colors.blueGrey,
                   onPressed: () => onChanged(value.copyWith(tags: <String>{})),
@@ -305,7 +305,7 @@ class FilterDetail extends StatelessWidget {
                 children: [
                   Container(
                     margin: const EdgeInsets.only(top: 10, bottom: 10),
-                    child: Text(TranslationKey.filterBySource.tr, style: bold18Style),
+                    child: Text(l10n.filterBySource, style: bold18Style),
                   ),
                   const SizedBox(width: 5),
                   Visibility(
@@ -315,7 +315,7 @@ class FilterDetail extends StatelessWidget {
                       width: 25,
                       child: IconButton(
                         padding: const EdgeInsets.all(2),
-                        tooltip: TranslationKey.clear.tr,
+                        tooltip: l10n.clear,
                         iconSize: 13,
                         color: Colors.blueGrey,
                         onPressed: () => onChanged(value.copyWith(appIds: <String>{})),
@@ -328,7 +328,7 @@ class FilterDetail extends StatelessWidget {
             ),
             RoundedChip(
               avatar: const Icon(Icons.add),
-              label: Text(TranslationKey.selection.tr),
+              label: Text(l10n.selection),
               onPressed: () => _openAppSelection(context),
             ),
           ],

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:flutter/services.dart';
 
@@ -18,7 +18,7 @@ String get defaultTagRules => jsonEncode(
     'version': 1,
     'data': [
       {
-        'name': TranslationKey.defaultLinkTagName.tr,
+        'name': l10n.defaultLinkTagName,
         'rule': r'[a-zA-z]+://[^\s]*',
       },
     ],

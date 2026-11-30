@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/time_span_unit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -56,7 +56,7 @@ class _OutdateTimeInputDialogState extends State<OutdateTimeInputDialog> {
             controller: _controller,
             decoration: InputDecoration(
               visualDensity: VisualDensity.compact,
-              hintText: TranslationKey.pleaseInput.tr,
+              hintText: l10n.pleaseInput,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -101,19 +101,19 @@ class _OutdateTimeInputDialogState extends State<OutdateTimeInputDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(TranslationKey.syncOutDateSettingTitle.tr),
+      title: Text(l10n.syncOutDateSettingTitle),
       content: buildInput(context),
       actions: [
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            TextButton(onPressed: context.pop, child: Text(TranslationKey.dialogCancelText.tr)),
+            TextButton(onPressed: context.pop, child: Text(l10n.dialogCancelText)),
             TextButton(
               onPressed: () {
                 widget.onConfirm(numericValue * _selectedUnit.magnification);
                 context.pop();
               },
-              child: Text(TranslationKey.dialogConfirmText.tr),
+              child: Text(l10n.dialogConfirmText),
             ),
           ],
         ),

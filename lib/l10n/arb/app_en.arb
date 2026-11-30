@@ -145,10 +145,6 @@
   "@authenticationPageRequireAuthentication": {
     "description": "translated key: authenticationPageRequireAuthentication"
   },
-  "deviceAdditionFailedDialogText": "Device Addition Failed",
-  "@deviceAdditionFailedDialogText": {
-    "description": "translated key: deviceAdditionFailedDialogText"
-  },
   "rename": "Rename",
   "@rename": {
     "description": "translated key: rename"
@@ -1026,10 +1022,6 @@
   "@deleting": {
     "description": "translated key: deleting"
   },
-  "deletingSuccess": "Deleted Successfully",
-  "@deletingSuccess": {
-    "description": "translated key: deletingSuccess"
-  },
   "partialDeletionFailed": "Partial Deletion Failed",
   "@partialDeletionFailed": {
     "description": "translated key: partialDeletionFailed"
@@ -1112,91 +1104,17 @@
   "@updateLogPageAppBarTitle": {
     "description": "translated key: updateLogPageAppBarTitle"
   },
-  "failedToReadFile": "Failed to Read File",
-  "@failedToReadFile": {
-    "description": "translated key: failedToReadFile"
-  },
-  "welcome": "Welcome to {appName}",
-  "@welcome": {
-    "description": "translated key: welcome",
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "welcomeContent": "Before you start, we need a few permissions and some basic setup.",
-  "@welcomeContent": {
-    "description": "translated key: welcomeContent"
-  },
-  "startNow": "Start Now",
-  "@startNow": {
-    "description": "translated key: startNow"
-  },
-  "name_": "Name",
-  "@name_": {
-    "description": "translated key: name_"
-  },
-  "ruleContent": "Rule",
-  "@ruleContent": {
-    "description": "translated key: ruleContent"
-  },
   "deleteSuccess": "Deleted Successfully",
   "@deleteSuccess": {
     "description": "translated key: deleteSuccess"
-  },
-  "revoke": "Revoke",
-  "@revoke": {
-    "description": "translated key: revoke"
-  },
-  "importRules": "Import Rules",
-  "@importRules": {
-    "description": "translated key: importRules"
-  },
-  "importRulesSuccess": "Imported {length} rules",
-  "@importRulesSuccess": {
-    "description": "translated key: importRulesSuccess",
-    "placeholders": {
-      "length": {
-        "type": "String"
-      }
-    }
-  },
-  "importFromNet": "Import from Network",
-  "@importFromNet": {
-    "description": "translated key: importFromNet"
-  },
-  "importFromLocal": "Import from Local",
-  "@importFromLocal": {
-    "description": "translated key: importFromLocal"
-  },
-  "urlFormatErrorText": "Please enter a valid URL",
-  "@urlFormatErrorText": {
-    "description": "translated key: urlFormatErrorText"
-  },
-  "fetch": "Fetch",
-  "@fetch": {
-    "description": "translated key: fetch"
-  },
-  "fetchingData": "Fetching Data...",
-  "@fetchingData": {
-    "description": "translated key: fetchingData"
   },
   "failedToLoad": "Failed to Load",
   "@failedToLoad": {
     "description": "translated key: failedToLoad"
   },
-  "noSuchFile": "The selected file path does not exist!",
-  "@noSuchFile": {
-    "description": "translated key: noSuchFile"
-  },
   "addRule": "Add Rule",
   "@addRule": {
     "description": "translated key: addRule"
-  },
-  "importRule": "Import Rule",
-  "@importRule": {
-    "description": "translated key: importRule"
   },
   "import": "Import",
   "@import": {
@@ -1213,10 +1131,6 @@
   "output": "Export",
   "@output": {
     "description": "translated key: output"
-  },
-  "outputRule": "Export Rule",
-  "@outputRule": {
-    "description": "translated key: outputRule"
   },
   "outputSuccess": "Exported Successfully!",
   "@outputSuccess": {
@@ -1237,10 +1151,6 @@
   "cancelSelectAll": "Cancel Select All",
   "@cancelSelectAll": {
     "description": "translated key: cancelSelectAll"
-  },
-  "multipleChoiceOperationAppBarTitle": "Bulk Actions",
-  "@multipleChoiceOperationAppBarTitle": {
-    "description": "translated key: multipleChoiceOperationAppBarTitle"
   },
   "forwardServerNotAllowedSendFile": "This forward server does not allow file sync.",
   "@forwardServerNotAllowedSendFile": {
@@ -1467,10 +1377,6 @@
   "@clipboardContent": {
     "description": "translated key: clipboardContent"
   },
-  "deleteRecord": "Delete Record",
-  "@deleteRecord": {
-    "description": "translated key: deleteRecord"
-  },
   "multiDeleteAsk": "Delete selected {length} items?",
   "@multiDeleteAsk": {
     "description": "translated key: multiDeleteAsk",
@@ -1495,10 +1401,6 @@
   "clipListDeleteRecordDialogContent": "Delete this record?",
   "@clipListDeleteRecordDialogContent": {
     "description": "translated key: clipListDeleteRecordDialogContent"
-  },
-  "backToTop": "Back to Top",
-  "@backToTop": {
-    "description": "translated key: backToTop"
   },
   "fold": "Collapse",
   "@fold": {
@@ -1622,15 +1524,6 @@
   "@ignoreModeDesc": {
     "description": "translated key: ignoreModeDesc"
   },
-  "multiChoiceModeSelectedText": "{text} items selected",
-  "@multiChoiceModeSelectedText": {
-    "description": "translated key: multiChoiceModeSelectedText",
-    "placeholders": {
-      "text": {
-        "type": "String"
-      }
-    }
-  },
   "goAuthorize": "Grant Access",
   "@goAuthorize": {
     "description": "translated key: goAuthorize"
@@ -1638,26 +1531,6 @@
   "cannotEmpty": "Cannot be empty",
   "@cannotEmpty": {
     "description": "translated key: cannotEmpty"
-  },
-  "ruleCannotEmpty": "Rule cannot be empty",
-  "@ruleCannotEmpty": {
-    "description": "translated key: ruleCannotEmpty"
-  },
-  "ruleAddDialogLabel": "Rule",
-  "@ruleAddDialogLabel": {
-    "description": "translated key: ruleAddDialogLabel"
-  },
-  "ruleAddDialogHint": "Please enter a regular expression",
-  "@ruleAddDialogHint": {
-    "description": "translated key: ruleAddDialogHint"
-  },
-  "validationTesting": "Validation Testing",
-  "@validationTesting": {
-    "description": "translated key: validationTesting"
-  },
-  "validationFailed": "Validation Failed",
-  "@validationFailed": {
-    "description": "translated key: validationFailed"
   },
   "verify": "Verify",
   "@verify": {
@@ -2165,10 +2038,6 @@
   "@confirmModifyContent": {
     "description": "translated key: confirmModifyContent"
   },
-  "modifyContentConfirmExitAndNoSave": "Don''t save",
-  "@modifyContentConfirmExitAndNoSave": {
-    "description": "translated key: modifyContentConfirmExitAndNoSave"
-  },
   "unsavedTips": "You have unsaved changes. Leave this page?",
   "@unsavedTips": {
     "description": "translated key: unsavedTips"
@@ -2316,10 +2185,6 @@
   "@clearFailedTransfers": {
     "description": "translated key: clearFailedTransfers"
   },
-  "selectFolder": "Select folder",
-  "@selectFolder": {
-    "description": "translated key: selectFolder"
-  },
   "notification": "Notification",
   "@notification": {
     "description": "translated key: notification"
@@ -2432,10 +2297,6 @@
   "permissionSettingsNotificationRecordDesc": "Records notification history. On some devices it may keep the app from fully stopping; revoke it before stopping the app.",
   "@permissionSettingsNotificationRecordDesc": {
     "description": "translated key: permissionSettingsNotificationRecordDesc"
-  },
-  "noNotificationRecordPermTips": "Notification History access is missing, so notification history cannot be recorded.",
-  "@noNotificationRecordPermTips": {
-    "description": "translated key: noNotificationRecordPermTips"
   },
   "recordNotification": "Record Notification History",
   "@recordNotification": {
@@ -2760,10 +2621,6 @@
   "createFailed": "Creation failed",
   "@createFailed": {
     "description": "translated key: createFailed"
-  },
-  "notAllowRootPath": "Root path is not allowed",
-  "@notAllowRootPath": {
-    "description": "translated key: notAllowRootPath"
   },
   "rootPathCannotEnableForward": "The storage path cannot be the root path",
   "@rootPathCannotEnableForward": {

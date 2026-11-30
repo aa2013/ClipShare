@@ -4,7 +4,7 @@ import 'package:clipshare/core/extensions/history_data_extension.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:flutter/material.dart';
@@ -57,7 +57,7 @@ class HistoryCardHeader extends ConsumerWidget {
               color: Colors.blueGrey,
             ),
             visualDensity: VisualDensity.compact,
-            tooltip: showOriginData ? TranslationKey.displayExtractedContent.tr : TranslationKey.displayOriginContent.tr,
+            tooltip: showOriginData ? l10n.displayExtractedContent : l10n.displayOriginContent,
           ),
         ),
         Visibility(

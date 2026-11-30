@@ -1,6 +1,6 @@
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/runtime/app_state/app_state.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:flutter/material.dart';
@@ -31,10 +31,10 @@ class ShizukuPermissionHandler extends AbstractPermissionHandler {
     final ignoreShizuku = _readAppState().ignoreShizuku;
     showAuthorizeDialog(
       context: context,
-      title: TranslationKey.shizukuPermRequestDialogTitle.tr,
-      content: TranslationKey.shizukuPermRequestDialogContent.tr,
+      title: l10n.shizukuPermRequestDialogTitle,
+      content: l10n.shizukuPermRequestDialogContent,
       // 已选择「不再提示」后，取消按钮改为普通取消，不再追加二次确认。
-      cancelText: ignoreShizuku ? TranslationKey.dialogCancelText.tr : TranslationKey.dontShowAgain.tr,
+      cancelText: ignoreShizuku ? l10n.dialogCancelText : l10n.dontShowAgain,
       onCancel: ignoreShizuku ? null : _confirmIgnoreShizuku,
       onConfirm: (ctx) => _androidChannel.grantShizukuPermission(ctx),
     );
@@ -49,7 +49,7 @@ class ShizukuPermissionHandler extends AbstractPermissionHandler {
   Future<void> _confirmIgnoreShizuku(BuildContext context) {
     return dialogManager.tips(
       context,
-      text: TranslationKey.dontShowAgainConfirm.tr,
+      text: l10n.dontShowAgainConfirm,
       actions: DialogActions(
         cancel: const DialogAction(),
         confirm: DialogAction(onPressed: () => _setIgnoreShizuku(true)),

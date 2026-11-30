@@ -2,7 +2,7 @@ import 'package:clipshare/core/constants/theme_constants.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/features/db_editor/providers/db_editor_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/models/re-editor/case_insensitive_keyword_prompt.dart';
@@ -85,7 +85,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
       }
       await dialogManager.tips(
         context,
-        title: TranslationKey.execFailed.tr,
+        title: l10n.execFailed,
         text: '$err\n$stack',
       );
     }
@@ -102,7 +102,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
     if (showLimitTips && sql.contains(sqlKeywordSelect) && !sql.contains(sqlKeywordLimit)) {
       dialogManager.tips(
         context,
-        text: TranslationKey.execSQLNoLimitTips.tr,
+        text: l10n.execSQLNoLimitTips,
         actions: DialogActions(
           cancel: const DialogAction(),
           confirm: DialogAction(onPressed: _exec),
@@ -122,19 +122,19 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
   void _showCellDetail(String text) {
     dialogManager.tips(
       context,
-      title: TranslationKey.content.tr,
+      title: l10n.content,
       text: text,
       selectable: true,
       actions: DialogActions(
-        cancel: DialogAction(text: TranslationKey.close.tr),
+        cancel: DialogAction(text: l10n.close),
         confirm: DialogAction(
-          text: TranslationKey.copyContent.tr,
+          text: l10n.copyContent,
           onPressed: () async {
             await clipboardManager.copy(ClipboardContentType.text, text);
             if (!mounted) {
               return;
             }
-            snackbar.success(context, TranslationKey.copySuccess.tr);
+            snackbar.success(context, l10n.copySuccess);
           },
         ),
       ),
@@ -150,7 +150,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
         .toList(growable: false);
     return Scaffold(
       appBar: AppBar(
-        title: Text(TranslationKey.editDb.tr),
+        title: Text(l10n.editDb),
       ),
       body: SafeArea(
         child: Padding(
@@ -167,12 +167,12 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
                 controller: editor,
                 language: langSqliteHighlight,
                 codeTheme: codeSQLTheme,
-                hintText: TranslationKey.enterSQLHere.tr,
+                hintText: l10n.enterSQLHere,
                 keywordPrompts: _buildKeywordPrompts(tableNames),
                 height: editorHeight,
               ),
               rowGap,
-              Text('${TranslationKey.result.tr}: '),
+              Text('${l10n.result}: '),
               rowGap,
               Expanded(child: _buildResultArea(state)),
             ],
@@ -186,7 +186,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
   Widget _buildTablesRow(List<String> tableNames) {
     return Row(
       children: [
-        Text(TranslationKey.optionalTables.tr),
+        Text(l10n.optionalTables),
         Expanded(
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -214,10 +214,10 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
     final notifier = ref.read(dbEditorProvider.notifier);
     return Row(
       children: [
-        Text(TranslationKey.execSQL.tr),
+        Text(l10n.execSQL),
         const SizedBox(width: 5),
         Tooltip(
-          message: TranslationKey.execSQL.tr,
+          message: l10n.execSQL,
           child: IconButton(
             visualDensity: VisualDensity.compact,
             onPressed: _onExecPressed,
@@ -230,7 +230,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
           ),
         ),
         Tooltip(
-          message: TranslationKey.toggleSQLLimitCheck.tr,
+          message: l10n.toggleSQLLimitCheck,
           child: IconButton(
             visualDensity: VisualDensity.compact,
             onPressed: notifier.toggleLimitCheck,

@@ -1,6 +1,6 @@
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/features/history/widgets/app_icon.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/rule/rule_trigger.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -40,19 +40,19 @@ class RuleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     IconData icon = Icons.tag;
     final duration = 200.ms;
-    TranslationKey tooltip = TranslationKey.unknown;
+    String tooltip = l10n.unknown;
     switch (rule.trigger) {
       case RuleTrigger.onCopy:
         icon = Icons.text_snippet_outlined;
-        tooltip = TranslationKey.triggerOnCopy;
+        tooltip = l10n.triggerOnCopy;
         break;
       case RuleTrigger.onNotification:
         icon = Icons.notifications_active_outlined;
-        tooltip = TranslationKey.triggerOnNotification;
+        tooltip = l10n.triggerOnNotification;
         break;
       case RuleTrigger.onSms:
         icon = Icons.sms_outlined;
-        tooltip = TranslationKey.triggerOnSms;
+        tooltip = l10n.triggerOnSms;
         break;
     }
     return SizedBox(
@@ -97,7 +97,7 @@ class RuleCard extends StatelessWidget {
                         Row(
                           children: [
                             Tooltip(
-                              message: tooltip.tr,
+                              message: tooltip,
                               child: Icon(
                                 icon,
                                 size: 14,
@@ -119,7 +119,7 @@ class RuleCard extends StatelessWidget {
                         Wrap(
                           children: [
                             Text(
-                              '${TranslationKey.source.tr}: ',
+                              '${l10n.source}: ',
                               style: const TextStyle(color: Colors.grey),
                             ),
                             for (var appId in rule.sources)
@@ -132,7 +132,7 @@ class RuleCard extends StatelessWidget {
                               ),
                             if (rule.sources.isEmpty)
                               Text(
-                                TranslationKey.all.tr,
+                                l10n.all,
                                 style: const TextStyle(color: Colors.blueGrey, fontWeight: FontWeight.bold),
                               ),
                           ],
@@ -159,7 +159,7 @@ class RuleCard extends StatelessWidget {
                               mouseCursor: disabledDrag ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
                               onPressed: disabledDrag ? null : () {},
                               tooltip: showDragTooltip
-                                  ? (disabledDrag ? TranslationKey.ruleCardDragDisabledTooltip.tr : TranslationKey.ruleCardDragTooltip.tr)
+                                  ? (disabledDrag ? l10n.ruleCardDragDisabledTooltip : l10n.ruleCardDragTooltip)
                                   : null,
                               icon: const Icon(Icons.drag_indicator),
                               padding: EdgeInsets.zero,

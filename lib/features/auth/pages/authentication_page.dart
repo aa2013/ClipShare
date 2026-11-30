@@ -6,7 +6,7 @@ import 'package:clipshare/core/settings/security/security_settings_provider.dart
 import 'package:clipshare/features/auth/models/authentication_route_args.dart';
 import 'package:clipshare/features/auth/providers/app_lock_provider.dart';
 import 'package:clipshare/features/auth/widgets/auth_password_input.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -101,10 +101,10 @@ class _AuthenticationPageState extends ConsumerState<AuthenticationPage> {
         authMessages: [
           AndroidAuthMessages(
             biometricHint: '',
-            signInTitle: TranslationKey.authenticationPageRequireAuthentication.tr,
+            signInTitle: l10n.authenticationPageRequireAuthentication,
           ),
         ],
-        localizedReason: _localizedReason ?? TranslationKey.authenticationPageTitle.tr,
+        localizedReason: _localizedReason ?? l10n.authenticationPageTitle,
       );
       _authenticating = false;
       logger.debug(tag, 'authenticated $authenticated');
@@ -132,14 +132,14 @@ class _AuthenticationPageState extends ConsumerState<AuthenticationPage> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
                   Text(
-                    TranslationKey.authenticationPageTitle.tr,
+                    l10n.authenticationPageTitle,
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 30),
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: TextButton(
                       child: Text(
-                        TranslationKey.authenticationPageUsePassword.tr,
+                        l10n.authenticationPageUsePassword,
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           color: Colors.blue,
@@ -168,7 +168,7 @@ class _AuthenticationPageState extends ConsumerState<AuthenticationPage> {
                       ),
                       TextButton(
                         onPressed: authenticate,
-                        child: Text(TranslationKey.authenticationPageStartVerification.tr),
+                        child: Text(l10n.authenticationPageStartVerification),
                       ),
                     ],
                   ),

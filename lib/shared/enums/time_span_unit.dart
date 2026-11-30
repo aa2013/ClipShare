@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 
 enum TimeSpanUnit {
   day,
@@ -22,13 +22,13 @@ enum TimeSpanUnit {
   String get label {
     switch (this) {
       case TimeSpanUnit.day:
-        return TranslationKey.day.tr;
+        return l10n.day;
       case TimeSpanUnit.hour:
-        return TranslationKey.hour.tr;
+        return l10n.hour;
       case TimeSpanUnit.minute:
-        return TranslationKey.minute.tr;
+        return l10n.minute;
       case TimeSpanUnit.second:
-        return TranslationKey.second.tr;
+        return l10n.second;
     }
   }
 

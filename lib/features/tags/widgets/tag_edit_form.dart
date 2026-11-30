@@ -1,5 +1,5 @@
 import 'package:clipshare/features/tags/providers/tag_edit_controller.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:flutter/material.dart';
@@ -44,7 +44,7 @@ class _TagEditFormState extends ConsumerState<TagEditForm> {
     final asyncState = ref.watch(tagEditControllerProvider(widget.hisId));
     return asyncState.when(
       loading: () => const Loading(),
-      error: (err, stack) => Center(child: Text(TranslationKey.failedToLoad.tr)),
+      error: (err, stack) => Center(child: Text(l10n.failedToLoad)),
       data: (state) {
         final colorScheme = context.currentTheme.colorScheme;
         final showCreate = state.keyword.isNotEmpty && !state.tagExists;
@@ -61,13 +61,13 @@ class _TagEditFormState extends ConsumerState<TagEditForm> {
                   isDense: true,
                   filled: true,
                   fillColor: colorScheme.primary.withValues(alpha: 0.06),
-                  hintText: TranslationKey.tagEditPageSearchOrCreateTag.tr,
+                  hintText: l10n.tagEditPageSearchOrCreateTag,
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: _textController.text.isEmpty
                       ? null
                       : IconButton(
                           icon: const Icon(Icons.clear),
-                          tooltip: TranslationKey.close.tr,
+                          tooltip: l10n.close,
                           onPressed: () {
                             _textController.clear();
                             _controller.updateKeyword('');
@@ -98,7 +98,7 @@ class _TagEditFormState extends ConsumerState<TagEditForm> {
                         const Icon(Icons.add),
                         const SizedBox(width: 5),
                         Text(
-                          TranslationKey.tagEditPageCrateTagItem.trParams({'tag': state.keyword}),
+                          l10n.tagEditPageCrateTagItem(state.keyword),
                         ),
                       ],
                     ),

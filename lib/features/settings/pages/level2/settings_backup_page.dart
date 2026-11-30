@@ -17,6 +17,7 @@ import 'package:clipshare/core/services/transport/extensions/storage_config_exte
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
@@ -24,7 +25,7 @@ import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
 import 'package:clipshare/features/settings/widgets/dialog/s3_config_edit_dialog.dart';
 import 'package:clipshare/features/settings/widgets/dialog/webdav_config_edit_dialog.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/exceptions/user_cancel_backup_exception.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
@@ -50,7 +51,7 @@ class SettingsBackupPage extends SettingsSectionView {
     return [
       SettingCardGroup(
         showHeader: showGroupHeader,
-        groupName: TranslationKey.backupRestore.tr,
+        groupName: l10n.backupRestore,
         icon: const Icon(MdiIcons.backupRestore),
         cardList: buildSettingEntries(context, ref),
       ),
@@ -62,31 +63,31 @@ class SettingsBackupPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          TranslationKey.backup,
-          TranslationKey.backupSettingDesc,
+          SettingsSearchKey.backup,
+          SettingsSearchKey.backupSettingDesc,
         ],
-        title: Text(TranslationKey.backup.tr),
-        description: Text(TranslationKey.backupSettingDesc.tr),
+        title: Text(l10n.backup),
+        description: Text(l10n.backupSettingDesc),
         value: null,
         action: (v) {
           return TextButton(
             onPressed: () => _startBackup(context, ref),
-            child: Text(TranslationKey.startUp.tr),
+            child: Text(l10n.startUp),
           );
         },
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.restore,
-          TranslationKey.restoreSettingDesc,
+          SettingsSearchKey.restore,
+          SettingsSearchKey.restoreSettingDesc,
         ],
-        title: Text(TranslationKey.restore.tr),
-        description: Text(TranslationKey.restoreSettingDesc.tr),
+        title: Text(l10n.restore),
+        description: Text(l10n.restoreSettingDesc),
         value: null,
         action: (v) {
           return TextButton(
             onPressed: () => _restore(context, ref),
-            child: Text(TranslationKey.selection.tr),
+            child: Text(l10n.selection),
           );
         },
       ),
@@ -109,9 +110,9 @@ Future<List<BackupType>> _showBackupTypesDialog(BuildContext context) {
     },
     defaultValues: types,
     selections: types.map((item) {
-      return CheckboxData(value: item, text: item.tr);
+      return CheckboxData(value: item, text: item.label);
     }).toList(),
-    title: Text(TranslationKey.selectBackupItems.tr),
+    title: Text(l10n.selectBackupItems),
     onCancel: () {
       completer.complete([]);
       dlgController.close();
@@ -188,9 +189,9 @@ class _BackupSourceOptionBody extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(source.tr),
+              Text(source.label),
               Text(
-                configName ?? TranslationKey.notConfigured.tr,
+                configName ?? l10n.notConfigured,
                 style: textStyle,
               ),
             ],
@@ -199,7 +200,7 @@ class _BackupSourceOptionBody extends ConsumerWidget {
         Visibility(
           visible: configName != null,
           child: Tooltip(
-            message: TranslationKey.modify.tr,
+            message: l10n.modify,
             child: IconButton(
               onPressed: () {
                 if (isS3) {
@@ -254,11 +255,11 @@ Future<BackupSource?> _showBackupSourceDialog(BuildContext context, WidgetRef re
     selections: BackupSource.values.where((item) => item != BackupSource.unknown).map((item) {
       return RadioData(
         value: item,
-        label: item.tr,
+        label: item.label,
         widget: item == BackupSource.local ? null : _BackupSourceOptionBody(source: item),
       );
     }).toList(),
-    title: Text(TranslationKey.selectBackupSource.tr),
+    title: Text(l10n.selectBackupSource),
     onCancel: () {
       completer.complete(null);
       dlgController.close();
@@ -274,7 +275,7 @@ Future<void> _startBackup(BuildContext context, WidgetRef ref) async {
     return;
   }
   if (backupTypes.isEmpty) {
-    snackbar.warn(context, TranslationKey.userCancelled.tr);
+    snackbar.warn(context, l10n.userCancelled);
     return;
   }
   final backupSource = await _showBackupSourceDialog(context, ref);
@@ -282,7 +283,7 @@ Future<void> _startBackup(BuildContext context, WidgetRef ref) async {
     return;
   }
   if (backupSource == null) {
-    snackbar.warn(context, TranslationKey.userCancelled.tr);
+    snackbar.warn(context, l10n.userCancelled);
     return;
   }
   //若为存储服务，文件写入临时位置，备份完毕后上传至存储服务
@@ -294,7 +295,7 @@ Future<void> _startBackup(BuildContext context, WidgetRef ref) async {
       return;
     }
     if (result.isUnwritable) {
-      dialogManager.tips(context, text: TranslationKey.unWriteablePathTips.tr);
+      dialogManager.tips(context, text: l10n.unWriteablePathTips);
       return;
     }
     path = result.path;
@@ -307,9 +308,9 @@ Future<void> _startBackup(BuildContext context, WidgetRef ref) async {
       storageClient = forwardSettings.s3Config?.toClient();
     }
     if (storageClient == null) {
-      var text = TranslationKey.forwardSettingsForwardEnableRequiredWebDAVText.tr;
+      var text = l10n.forwardSettingsForwardEnableRequiredWebDAVText;
       if (backupSource != BackupSource.webdav) {
-        text = TranslationKey.forwardSettingsForwardEnableRequiredS3Text.tr;
+        text = l10n.forwardSettingsForwardEnableRequiredS3Text;
       }
       dialogManager.tips(context, text: text);
       return;
@@ -323,10 +324,10 @@ Future<void> _startBackup(BuildContext context, WidgetRef ref) async {
     context,
     dismissible: false,
     showCancel: true,
-    loadingText: TranslationKey.exporting.tr,
+    loadingText: l10n.exporting,
     onCancel: () {
       backupNotifier.cancel();
-      snackbar.success(context, TranslationKey.userCancelled.tr);
+      snackbar.success(context, l10n.userCancelled);
     },
   );
   await Future.delayed(200.ms);
@@ -342,19 +343,19 @@ Future<void> _startBackup(BuildContext context, WidgetRef ref) async {
     if (!result.success) {
       final err = result.exception?.err;
       if (err is UserCancelBackup) {
-        snackbar.warn(context, TranslationKey.cancelled.tr);
+        snackbar.warn(context, l10n.cancelled);
       } else {
-        dialogManager.tips(context, text: TranslationKey.exportFailedAndViewLogs.tr);
+        dialogManager.tips(context, text: l10n.exportFailedAndViewLogs);
       }
     } else {
       //文件备份完毕，若为存储服务，上传，显示上传进度弹窗
-      var text = TranslationKey.exportSuccess.tr;
+      var text = l10n.exportSuccess;
       if (storageClient != null) {
         final loadingController = LoadingProgressController(total: 100);
         final uploadDialog = dialogManager.loading(
           context,
           dismissible: false,
-          loadingText: TranslationKey.uploading.tr,
+          loadingText: l10n.uploading,
           controller: loadingController,
         );
         final localPath = result.localPath!;
@@ -375,7 +376,7 @@ Future<void> _startBackup(BuildContext context, WidgetRef ref) async {
         if (uploadSuccess) {
           File(localPath).delete();
         } else {
-          text = TranslationKey.exportFailedAndViewLogs.tr;
+          text = l10n.exportFailedAndViewLogs;
         }
       }
       dialogManager.tips(context, text: text);
@@ -385,7 +386,7 @@ Future<void> _startBackup(BuildContext context, WidgetRef ref) async {
     if (!context.mounted) {
       return;
     }
-    dialogManager.tips(context, text: TranslationKey.exportFailedAndViewLogs.tr);
+    dialogManager.tips(context, text: l10n.exportFailedAndViewLogs);
   } finally {
     dialog.close();
     //恢复截图复制
@@ -400,7 +401,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
     return;
   }
   if (backupTypes.isEmpty) {
-    snackbar.warn(context, TranslationKey.userCancelled.tr);
+    snackbar.warn(context, l10n.userCancelled);
     return;
   }
   final backupSource = await _showBackupSourceDialog(context, ref);
@@ -408,7 +409,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
     return;
   }
   if (backupSource == null) {
-    snackbar.warn(context, TranslationKey.userCancelled.tr);
+    snackbar.warn(context, l10n.userCancelled);
     return;
   }
   String? localFilePath;
@@ -428,9 +429,9 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
       storageClient = forwardSettings.s3Config?.toClient();
     }
     if (storageClient == null) {
-      var text = TranslationKey.forwardSettingsForwardEnableRequiredWebDAVText.tr;
+      var text = l10n.forwardSettingsForwardEnableRequiredWebDAVText;
       if (backupSource != BackupSource.webdav) {
-        text = TranslationKey.forwardSettingsForwardEnableRequiredS3Text.tr;
+        text = l10n.forwardSettingsForwardEnableRequiredS3Text;
       }
       dialogManager.tips(context, text: text);
       return;
@@ -447,7 +448,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
         if (!context.mounted) {
           return;
         }
-        dialogManager.tips(context, text: TranslationKey.createFolder.tr);
+        dialogManager.tips(context, text: l10n.createFolder);
         return;
       }
     }
@@ -461,7 +462,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
       context,
       SafeArea(
         child: AlertDialog(
-          title: Text(TranslationKey.selectStoragePath.tr),
+          title: Text(l10n.selectStoragePath),
           content: SizedBox(
             width: 350,
             child: FileBrowser(
@@ -481,7 +482,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
           actions: [
             TextButton(
               onPressed: () => fileBrowserDialog.close(),
-              child: Text(TranslationKey.dialogCancelText.tr),
+              child: Text(l10n.dialogCancelText),
             ),
           ],
         ),
@@ -492,7 +493,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
       return;
     }
     if (selectedFile?.fullPath == null) {
-      snackbar.warn(context, TranslationKey.userCancelled.tr);
+      snackbar.warn(context, l10n.userCancelled);
       return;
     }
     final subPath = selectedFile!.fullPath!.replaceFirst(baseDir, '').replaceFirst(unixDirSeparate, '');
@@ -500,7 +501,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
     final loadingController = LoadingProgressController();
     final loadingDialog = dialogManager.loading(
       context,
-      loadingText: TranslationKey.downloading.tr,
+      loadingText: l10n.downloading,
       controller: loadingController,
     );
     final downloadResult = await storageClient.downloadFile(
@@ -516,7 +517,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
       return;
     }
     if (!downloadResult) {
-      dialogManager.tips(context, text: TranslationKey.downloadFailed.tr);
+      dialogManager.tips(context, text: l10n.downloadFailed);
       return;
     }
   }
@@ -529,7 +530,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
     context,
     dismissible: false,
     showCancel: true,
-    loadingText: TranslationKey.importing.tr,
+    loadingText: l10n.importing,
     controller: loadingController,
     onCancel: () {
       backupNotifier.cancel();
@@ -550,12 +551,12 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
         File(localFilePath).delete();
       }
       if (exInfo.err is UserCancelBackup) {
-        snackbar.warn(context, TranslationKey.cancelled.tr);
+        snackbar.warn(context, l10n.cancelled);
       } else {
-        dialogManager.tips(context, title: TranslationKey.importFailed.tr, text: '$exInfo');
+        dialogManager.tips(context, title: l10n.importFailed, text: '$exInfo');
       }
     } else {
-      dialogManager.tips(context, title: TranslationKey.importSuccess.tr, text: TranslationKey.restoreRestartPrompt.tr);
+      dialogManager.tips(context, title: l10n.importSuccess, text: l10n.restoreRestartPrompt);
       //刷新设备、标签与历史记录数据
       final _ = await ref.refresh(deviceProvider.future);
       final _ = await ref.refresh(tagProvider.future);

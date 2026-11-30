@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:flutter/widgets.dart';
 
@@ -15,7 +15,7 @@ class SettingsEmptySearchTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
-        TranslationKey.emptyData.tr,
+        l10n.emptyData,
         textAlign: TextAlign.center,
         style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface.withValues(alpha: 0.56)),
       ),

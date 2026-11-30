@@ -1,11 +1,11 @@
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_clipboard_page.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
-import 'package:clipshare/l10n/l10n_bridge.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,7 +18,7 @@ void main() {
   late ProviderContainer container;
 
   setUp(() async {
-    L10nBridge.bind(AppLocalizationsEn());
+    l10n = AppLocalizationsEn();
     database = AppDatabase(NativeDatabase.memory());
     container = ProviderContainer(overrides: [
       appDbProvider.overrideWith((ref) async => database),
@@ -53,7 +53,7 @@ void main() {
     ));
     expect(cards, hasLength(5));
     final keys = cards.expand((card) => card.searchKeys).toList();
-    expect(keys, contains(TranslationKey.clipboardSettingsSourceRecordTitle));
+    expect(keys, contains(SettingsSearchKey.clipboardSettingsSourceRecordTitle));
     expect(keys.any((key) => key.name.toLowerCase().contains('dumpsys')), isFalse);
   });
 }

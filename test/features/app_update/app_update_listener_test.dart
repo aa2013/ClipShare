@@ -13,7 +13,7 @@ import 'package:clipshare/core/settings/app_update/app_update_settings_provider.
 import 'package:clipshare/features/app_update/widgets/app_update_dialog.dart';
 import 'package:clipshare/features/app_update/widgets/app_update_listener.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
-import 'package:clipshare/l10n/l10n_bridge.dart';
+import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/shared/models/update_log.dart';
 import 'package:clipshare/shared/models/version.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -60,7 +60,7 @@ AppUpdateCheckResult _available({bool force = false}) => AppUpdateCheckResult(
 
 void main() {
   setUp(() {
-    L10nBridge.bind(AppLocalizationsEn());
+    l10n = AppLocalizationsEn();
   });
   tearDown(() {
     DialogManager.suppressTips = null;

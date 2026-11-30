@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:clipshare/core/services/history/missing_data_sync_progress_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
@@ -86,7 +86,7 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
     if (showSyncProgress) {
       return LoadingDots(
         text: Text(
-          '${TranslationKey.homeAppBarSyncingProgressText.tr}(${progress.sumSeq}/${progress.sumTotal})',
+          '${l10n.homeAppBarSyncingProgressText}(${progress.sumSeq}/${progress.sumTotal})',
         ),
       );
     }
@@ -118,7 +118,7 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
     //         return const SizedBox.shrink();
     //       }
     //       return IconButton(
-    //         tooltip: TranslationKey.search.tr,
+    //         tooltip: l10n.search,
     //         onPressed: _showHistorySearch,
     //         icon: const Icon(Icons.search_rounded),
     //       );
@@ -133,7 +133,7 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
     final searchActive = filter.content.isNotEmpty || filter.hasDetailCondition;
     return [
       IconButton(
-        tooltip: TranslationKey.search.tr,
+        tooltip: l10n.search,
         onPressed: () => context.pushNamed(AppRoutes.historySearch.name),
         icon: Icon(
           searchActive ? Icons.manage_search_rounded : Icons.search_rounded,

@@ -128,9 +128,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Authentication Required';
 
   @override
-  String get deviceAdditionFailedDialogText => 'Device Addition Failed';
-
-  @override
   String get rename => 'Rename';
 
   @override
@@ -805,9 +802,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleting => 'Deleting...';
 
   @override
-  String get deletingSuccess => 'Deleted Successfully';
-
-  @override
   String get partialDeletionFailed => 'Partial Deletion Failed';
 
   @override
@@ -867,66 +861,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateLogPageAppBarTitle => 'Changelog';
 
   @override
-  String get failedToReadFile => 'Failed to Read File';
-
-  @override
-  String welcome(String appName) {
-    return 'Welcome to $appName';
-  }
-
-  @override
-  String get welcomeContent =>
-      'Before you start, we need a few permissions and some basic setup.';
-
-  @override
-  String get startNow => 'Start Now';
-
-  @override
-  String get name_ => 'Name';
-
-  @override
-  String get ruleContent => 'Rule';
-
-  @override
   String get deleteSuccess => 'Deleted Successfully';
-
-  @override
-  String get revoke => 'Revoke';
-
-  @override
-  String get importRules => 'Import Rules';
-
-  @override
-  String importRulesSuccess(String length) {
-    return 'Imported $length rules';
-  }
-
-  @override
-  String get importFromNet => 'Import from Network';
-
-  @override
-  String get importFromLocal => 'Import from Local';
-
-  @override
-  String get urlFormatErrorText => 'Please enter a valid URL';
-
-  @override
-  String get fetch => 'Fetch';
-
-  @override
-  String get fetchingData => 'Fetching Data...';
 
   @override
   String get failedToLoad => 'Failed to Load';
 
   @override
-  String get noSuchFile => 'The selected file path does not exist!';
-
-  @override
   String get addRule => 'Add Rule';
-
-  @override
-  String get importRule => 'Import Rule';
 
   @override
   String get import => 'Import';
@@ -939,9 +880,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get output => 'Export';
-
-  @override
-  String get outputRule => 'Export Rule';
 
   @override
   String get outputSuccess => 'Exported Successfully!';
@@ -957,9 +895,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancelSelectAll => 'Cancel Select All';
-
-  @override
-  String get multipleChoiceOperationAppBarTitle => 'Bulk Actions';
 
   @override
   String get forwardServerNotAllowedSendFile =>
@@ -1130,9 +1065,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clipboardContent => 'Clipboard Details';
 
   @override
-  String get deleteRecord => 'Delete Record';
-
-  @override
   String multiDeleteAsk(String length) {
     return 'Delete selected $length items?';
   }
@@ -1148,9 +1080,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clipListDeleteRecordDialogContent => 'Delete this record?';
-
-  @override
-  String get backToTop => 'Back to Top';
 
   @override
   String get fold => 'Collapse';
@@ -1249,30 +1178,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Clipboard cannot be monitored in the background, only passive sync is available';
 
   @override
-  String multiChoiceModeSelectedText(String text) {
-    return '$text items selected';
-  }
-
-  @override
   String get goAuthorize => 'Grant Access';
 
   @override
   String get cannotEmpty => 'Cannot be empty';
-
-  @override
-  String get ruleCannotEmpty => 'Rule cannot be empty';
-
-  @override
-  String get ruleAddDialogLabel => 'Rule';
-
-  @override
-  String get ruleAddDialogHint => 'Please enter a regular expression';
-
-  @override
-  String get validationTesting => 'Validation Testing';
-
-  @override
-  String get validationFailed => 'Validation Failed';
 
   @override
   String get verify => 'Verify';
@@ -1678,9 +1587,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmModifyContent => 'Confirm the update content?';
 
   @override
-  String get modifyContentConfirmExitAndNoSave => 'Don\'t save';
-
-  @override
   String get unsavedTips => 'You have unsaved changes. Leave this page?';
 
   @override
@@ -1797,9 +1703,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearFailedTransfers => 'Clear failed & canceled';
 
   @override
-  String get selectFolder => 'Select folder';
-
-  @override
   String get notification => 'Notification';
 
   @override
@@ -1887,10 +1790,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get permissionSettingsNotificationRecordDesc =>
       'Records notification history. On some devices it may keep the app from fully stopping; revoke it before stopping the app.';
-
-  @override
-  String get noNotificationRecordPermTips =>
-      'Notification History access is missing, so notification history cannot be recorded.';
 
   @override
   String get recordNotification => 'Record Notification History';
@@ -2146,9 +2045,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createFailed => 'Creation failed';
-
-  @override
-  String get notAllowRootPath => 'Root path is not allowed';
 
   @override
   String get rootPathCannotEnableForward =>

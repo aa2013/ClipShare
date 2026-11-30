@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:intl/intl.dart' as intl;
 
 extension DateTimeExt on DateTime {
@@ -29,13 +29,13 @@ extension DateTimeExt on DateTime {
     Duration difference = now.difference(this);
 
     if (difference.inMinutes < 1) {
-      time = TranslationKey.moment.tr;
+      time = l10n.moment;
     } else if (difference.inHours < 1) {
       int minutes = difference.inMinutes;
-      time = '$minutes${TranslationKey.minutesAgo.tr}';
+      time = '$minutes${l10n.minutesAgo}';
     } else if (difference.inHours < 24) {
       int hours = difference.inHours;
-      time = '$hours${TranslationKey.hoursAgo.tr}';
+      time = '$hours${l10n.hoursAgo}';
     } else {
       time = toString().substring(0, 19); // 使用默认的日期时间格式
     }

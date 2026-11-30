@@ -1,6 +1,6 @@
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/utils/settings_text_styles.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_search_highlight_scope.dart';
-import 'package:clipshare/l10n/translation_key.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:flutter/material.dart';
 
@@ -20,7 +20,7 @@ class SettingCard<T> extends StatefulWidget implements SettingEntry {
   final void Function()? onDoubleTap;
   final EdgeInsetsGeometry padding;
   @override
-  final List<TranslationKey> searchKeys;
+  final List<SettingsSearchKey> searchKeys;
   @override
   final List<String> searchAliases;
   final String? explicitSearchId;

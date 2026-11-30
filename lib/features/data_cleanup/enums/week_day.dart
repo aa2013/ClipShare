@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/log.dart';
 
 /// 一周星期枚举，[value] 为 UnixCron 星期位取值（周日 0，周一 1 …… 周六 6）。
@@ -35,19 +35,19 @@ enum WeekDay {
   String get label {
     switch (this) {
       case WeekDay.monday:
-        return TranslationKey.monday.tr;
+        return l10n.monday;
       case WeekDay.tuesday:
-        return TranslationKey.tuesday.tr;
+        return l10n.tuesday;
       case WeekDay.wednesday:
-        return TranslationKey.wednesday.tr;
+        return l10n.wednesday;
       case WeekDay.thursday:
-        return TranslationKey.thursday.tr;
+        return l10n.thursday;
       case WeekDay.friday:
-        return TranslationKey.friday.tr;
+        return l10n.friday;
       case WeekDay.saturday:
-        return TranslationKey.saturday.tr;
+        return l10n.saturday;
       case WeekDay.sunday:
-        return TranslationKey.sunday.tr;
+        return l10n.sunday;
     }
   }
 

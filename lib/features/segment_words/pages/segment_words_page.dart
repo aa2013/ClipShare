@@ -8,7 +8,7 @@ import 'package:clipshare/core/constants/url_constants.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/features/segment_words/providers/jieba_segment_provider.dart';
 import 'package:clipshare/features/segment_words/providers/jieba_segment_service.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/models/keyboard_shortcut.dart';
@@ -63,12 +63,12 @@ Future<bool> ensureJiebaSegmentReady(BuildContext context, WidgetRef ref) async 
   }
   final dialog = dialogManager.loading(
     context,
-    loadingText: TranslationKey.loading.tr,
+    loadingText: l10n.loading,
   );
   try {
     final ok = await service.ensureInitialized(dirPath);
     if (!ok && context.mounted) {
-      snackbar.error(context, TranslationKey.failedToLoad.tr);
+      snackbar.error(context, l10n.failedToLoad);
     }
     return ok;
   } finally {
@@ -81,14 +81,14 @@ void _showJiebaInstallDialog(BuildContext context, WidgetRef ref, String dirPath
   dialogManager.tips(
     context,
     selectable: true,
-    text: TranslationKey.notFoundJiebaFiles.trParams({'dirPath': dirPath}),
+    text: l10n.notFoundJiebaFiles(dirPath),
     actions: DialogActions(
       confirm: DialogAction(
-        text: TranslationKey.installJiebaDictFile.tr,
+        text: l10n.installJiebaDictFile,
         onPressed: () => unawaited(_downloadJiebaFiles(context, ref)),
       ),
       neutral: DialogAction(
-        text: TranslationKey.downloadFromGithub.tr,
+        text: l10n.downloadFromGithub,
         onPressed: () => jiebaGithubUrl.askOpenUrl(context),
       ),
       cancel: const DialogAction(),
@@ -115,7 +115,7 @@ Future<void> _downloadJiebaFiles(BuildContext context, WidgetRef ref) async {
     onFinished: (success) async {
       if (!success) {
         if (context.mounted) {
-          snackbar.error(context, TranslationKey.downloadFailed.tr);
+          snackbar.error(context, l10n.downloadFailed);
         }
         return;
       }
@@ -123,7 +123,7 @@ Future<void> _downloadJiebaFiles(BuildContext context, WidgetRef ref) async {
         final dirPath = await service.getJiebaSegmentFileDirPath();
         await FileUtil.extractZipFile(File(downPath), Directory(dirPath));
         if (context.mounted) {
-          snackbar.success(context, TranslationKey.jiebaFileInstallSuccess.tr);
+          snackbar.success(context, l10n.jiebaFileInstallSuccess);
         }
         await File(downPath).delete();
       } catch (err, stack) {
@@ -197,7 +197,7 @@ class _SegmentWordsPageState extends ConsumerState<SegmentWordsPage> {
         _loading = false;
         _revealingTokens = false;
       });
-      snackbar.error(context, TranslationKey.failedToLoad.tr);
+      snackbar.error(context, l10n.failedToLoad);
     }
   }
 
@@ -240,10 +240,10 @@ class _SegmentWordsPageState extends ConsumerState<SegmentWordsPage> {
       return;
     }
     if (copied) {
-      snackbar.success(context, TranslationKey.copySuccess.tr);
+      snackbar.success(context, l10n.copySuccess);
       onClose();
     } else {
-      snackbar.error(context, TranslationKey.copyFailed.tr);
+      snackbar.error(context, l10n.copyFailed);
     }
   }
 
@@ -273,7 +273,7 @@ class _SegmentWordsPageState extends ConsumerState<SegmentWordsPage> {
   /// 根据加载阶段渲染占位或分块列表，确保超长文本不会一次性进入布局树。
   Widget _buildTokenList() {
     if (_loading && tokens.isEmpty) {
-      return Loading(description: Text(TranslationKey.segmenting.tr));
+      return Loading(description: Text(l10n.segmenting));
     }
     final chunkCount = (_visibleTokenCount / _tokensPerRenderChunk).ceil();
     return CustomScrollView(
@@ -334,7 +334,7 @@ class _SegmentWordsPageState extends ConsumerState<SegmentWordsPage> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Tooltip(
-                        message: TranslationKey.copyContent.tr,
+                        message: l10n.copyContent,
                         child: IconButton(
                           onPressed: _copySelectedTokens,
                           icon: const Icon(Icons.copy, color: Colors.blueGrey),
@@ -342,7 +342,7 @@ class _SegmentWordsPageState extends ConsumerState<SegmentWordsPage> {
                       ),
                       const SizedBox(width: 10),
                       Tooltip(
-                        message: TranslationKey.close.tr,
+                        message: l10n.close,
                         child: IconButton(
                           onPressed: onClose,
                           icon: const Icon(Icons.close, color: Colors.blueGrey),

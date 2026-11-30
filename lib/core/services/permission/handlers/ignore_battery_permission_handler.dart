@@ -1,6 +1,6 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/services/permission/permission_handler_facade.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import 'abstract_permission_handler.dart';
@@ -13,8 +13,8 @@ class IgnoreBatteryPermissionHandler extends AbstractPermissionHandler {
   Future<void> request(BuildContext context) async {
     showAuthorizeDialog(
       context: context,
-      title: TranslationKey.batteryOptimization.tr,
-      content: TranslationKey.batteryOptimizationPermRequestDialogContent.tr,
+      title: l10n.batteryOptimization,
+      content: l10n.batteryOptimizationPermRequestDialogContent,
       onConfirm: (_) => Permission.ignoreBatteryOptimizations.request(),
     );
   }

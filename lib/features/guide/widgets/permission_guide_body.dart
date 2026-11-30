@@ -2,7 +2,7 @@ import 'package:clipshare/features/guide/models/guide_step.dart';
 import 'package:clipshare/features/guide/providers/guide_controller_provider.dart';
 import 'package:clipshare/features/guide/providers/guide_step_handler_provider.dart';
 import 'package:clipshare/features/guide/widgets/guide_step_scaffold.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,7 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// 本组件只负责展示与触发。
 class PermissionGuideBody extends ConsumerWidget {
   /// 步骤描述。
-  final GuideStepSpec step;
+  final GuideStep step;
 
   const PermissionGuideBody({
     super.key,
@@ -26,10 +26,10 @@ class PermissionGuideBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final completed = ref.watch(
       guideControllerProvider.select(
-        (state) => state.isCompleted(step.step),
+        (state) => state.isCompleted(step),
       ),
     );
-    final handler = ref.watch(guideStepHandlerProvider(step.step)).asData?.value;
+    final handler = ref.watch(guideStepHandlerProvider(step)).asData?.value;
     return GuideStepScaffold(
       step: step,
       footer: TextButton.icon(
@@ -39,7 +39,7 @@ class PermissionGuideBody extends ConsumerWidget {
             ? const Icon(_completedIcon, color: Colors.blue)
             : const SizedBox.shrink(),
         label: Text(
-          completed ? TranslationKey.done.tr : TranslationKey.goAuthorize.tr,
+          completed ? l10n.done : l10n.goAuthorize,
         ),
       ),
     );

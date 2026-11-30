@@ -3,12 +3,13 @@ import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/platform/android/android_notification_listener_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +23,7 @@ class SettingsNotificationPage extends SettingsSectionView {
     return [
       SettingCardGroup(
         showHeader: showGroupHeader,
-        groupName: TranslationKey.notification.tr,
+        groupName: l10n.notification,
         icon: const Icon(Icons.notifications_active_outlined),
         cardList: buildSettingEntries(context, ref),
       ),
@@ -36,8 +37,8 @@ class SettingsNotificationPage extends SettingsSectionView {
     final configDao = ref.read(appDbProvider).requireValue.configDao;
     return [
       SettingCard(
-        searchKeys: const [TranslationKey.recordNotification],
-        title: Text(TranslationKey.recordNotification.tr),
+        searchKeys: const [SettingsSearchKey.recordNotification],
+        title: Text(l10n.recordNotification),
         value: notificationSettings.enableRecordNotification,
         action: (v) => Switch(
           value: v,
@@ -72,9 +73,9 @@ class SettingsNotificationPage extends SettingsSectionView {
         show: (v) => isAndroid,
       ),
       SettingCard(
-        searchKeys: const [TranslationKey.preferenceSettingsDevConnNotification],
+        searchKeys: const [SettingsSearchKey.preferenceSettingsDevConnNotification],
         title: Text(
-          TranslationKey.preferenceSettingsDevConnNotification.tr,
+          l10n.preferenceSettingsDevConnNotification,
         ),
         value: notificationSettings.notifyOnDevConn,
         action: (v) => Switch(
@@ -87,9 +88,9 @@ class SettingsNotificationPage extends SettingsSectionView {
         ),
       ),
       SettingCard(
-        searchKeys: const [TranslationKey.preferenceSettingsDevDisconnNotification],
+        searchKeys: const [SettingsSearchKey.preferenceSettingsDevDisconnNotification],
         title: Text(
-          TranslationKey.preferenceSettingsDevDisconnNotification.tr,
+          l10n.preferenceSettingsDevDisconnNotification,
         ),
         value: notificationSettings.notifyOnDevDisconn,
         action: (v) => Switch(
@@ -103,11 +104,11 @@ class SettingsNotificationPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.useTrayFlashingForConnectionTitle,
-          TranslationKey.useTrayFlashingForConnectionDesc,
+          SettingsSearchKey.useTrayFlashingForConnectionTitle,
+          SettingsSearchKey.useTrayFlashingForConnectionDesc,
         ],
-        title: Text(TranslationKey.useTrayFlashingForConnectionTitle.tr),
-        description: Text(TranslationKey.useTrayFlashingForConnectionDesc.tr),
+        title: Text(l10n.useTrayFlashingForConnectionTitle),
+        description: Text(l10n.useTrayFlashingForConnectionDesc),
         value: preferenceSettings.useTrayFlashingForConnection,
         action: (v) {
           return Switch(
@@ -123,11 +124,11 @@ class SettingsNotificationPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.preferenceSettingsShowMobileNotificationTitle,
-          TranslationKey.preferenceSettingsShowMobileNotificationDesc,
+          SettingsSearchKey.preferenceSettingsShowMobileNotificationTitle,
+          SettingsSearchKey.preferenceSettingsShowMobileNotificationDesc,
         ],
-        title: Text(TranslationKey.preferenceSettingsShowMobileNotificationTitle.tr),
-        description: Text(TranslationKey.preferenceSettingsShowMobileNotificationDesc.tr),
+        title: Text(l10n.preferenceSettingsShowMobileNotificationTitle),
+        description: Text(l10n.preferenceSettingsShowMobileNotificationDesc),
         value: notificationSettings.enableShowMobileNotification,
         action: (v) => Switch(
           value: v,
@@ -141,11 +142,11 @@ class SettingsNotificationPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          TranslationKey.preferenceSettingsNotifyOnReceivedFile,
-          TranslationKey.preferenceSettingsNotifyOnReceivedFileDesc,
+          SettingsSearchKey.preferenceSettingsNotifyOnReceivedFile,
+          SettingsSearchKey.preferenceSettingsNotifyOnReceivedFileDesc,
         ],
-        title: Text(TranslationKey.preferenceSettingsNotifyOnReceivedFile.tr),
-        description: Text(TranslationKey.preferenceSettingsNotifyOnReceivedFileDesc.tr),
+        title: Text(l10n.preferenceSettingsNotifyOnReceivedFile),
+        description: Text(l10n.preferenceSettingsNotifyOnReceivedFileDesc),
         value: notificationSettings.notifyOnReceivedFile,
         action: (v) => Switch(
           value: v,

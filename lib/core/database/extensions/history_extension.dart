@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
@@ -91,7 +91,7 @@ extension HistoryExt on History {
         final content = notificationContentMap['content'] as String? ?? '';
         displaySize = title.length + content.length;
       }
-      return '$displaySize ${TranslationKey.unitWord.tr}';
+      return '$displaySize ${l10n.unitWord}';
     }
     return displaySize.sizeStr;
   }

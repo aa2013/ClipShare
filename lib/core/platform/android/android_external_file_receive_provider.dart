@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/platform/android/events/external_files_event.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/drop/my_drop_item.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -64,7 +64,7 @@ class AndroidExternalFileReceiveNotifier extends _$AndroidExternalFileReceiveNot
     }
     final context = navigatorKey.currentContext;
     if (context != null && context.mounted) {
-      unawaited(dialogManager.tips(context, text: TranslationKey.saveFileNotSupportDialogText.tr));
+      unawaited(dialogManager.tips(context, text: l10n.saveFileNotSupportDialogText));
     }
   }
 
@@ -74,7 +74,7 @@ class AndroidExternalFileReceiveNotifier extends _$AndroidExternalFileReceiveNot
     if (fileInfo == null) {
       final context = navigatorKey.currentContext;
       if (context != null && context.mounted) {
-        snackbar.warn(context, TranslationKey.failedToLoad.tr);
+        snackbar.warn(context, l10n.failedToLoad);
       }
       logger.debug(tag, '未从uri中获取到文件名称和大小：uri = $uri');
       return;

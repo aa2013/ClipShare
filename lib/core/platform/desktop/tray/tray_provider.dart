@@ -8,8 +8,8 @@ import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/events/device_lifecycle_event.dart';
 import 'package:clipshare/core/settings/hotkey/hotkey_settings.dart';
 import 'package:clipshare/core/settings/hotkey/hotkey_settings_provider.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
 import 'package:clipshare/shared/constants/assets.dart';
 import 'package:clipshare/shared/extensions/keyboard_key_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -140,8 +140,8 @@ class TrayNotifier extends _$TrayNotifier with TrayListener {
   Future<void> updateTrayMenus([bool registerKey = true]) async {
     final showHotKeys = _hotKeySettings.showMainWindows;
     final exitHotKeys = _hotKeySettings.exitAppHotKeys;
-    var showWindowLabel = _menuLabel(TranslationKey.showMainWindow.tr, _hotKeyDesc(showHotKeys));
-    var exitAppLabel = _menuLabel(TranslationKey.exitApp.tr, _hotKeyDesc(exitHotKeys));
+    var showWindowLabel = _menuLabel(l10n.showMainWindow, _hotKeyDesc(showHotKeys));
+    var exitAppLabel = _menuLabel(l10n.exitApp, _hotKeyDesc(exitHotKeys));
     List<MenuItem> items = [
       MenuItem(
         key: menuKeyShowWindow,
@@ -258,11 +258,7 @@ class TrayNotifier extends _$TrayNotifier with TrayListener {
       }
     }
     await setToolTip(
-      TranslationKey.trayDevAliveTooltip.trParams({
-        'first': firstContent,
-        'pairedCnt': pairedCnt.toString(),
-        'unpairedCnt': unpairedCnt.toString(),
-      }),
+      l10n.trayDevAliveTooltip(firstContent, pairedCnt.toString(), unpairedCnt.toString()),
     );
     if (pairedCnt <= 0) {
       await trayManager.setIcon(_warningIconPath);

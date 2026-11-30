@@ -7,7 +7,7 @@ import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
@@ -47,14 +47,14 @@ class HistoryExportNotifier extends _$HistoryExportNotifier {
     unawaited(
       dialogManager.tips(
         context,
-        text: TranslationKey.historyOutputTips.tr,
+        text: l10n.historyOutputTips,
         actions: DialogActions(
           confirm: DialogAction(
             onPressed: () async {
               late final DialogController loadingDialog;
               loadingDialog = dialogManager.loading(
                 context,
-                loadingText: TranslationKey.exporting.tr,
+                loadingText: l10n.exporting,
                 showCancel: true,
                 controller: loadingController,
                 onCancel: () {
@@ -74,9 +74,9 @@ class HistoryExportNotifier extends _$HistoryExportNotifier {
                   return;
                 }
                 if (result) {
-                  snackbar.success(context, TranslationKey.outputSuccess.tr);
+                  snackbar.success(context, l10n.outputSuccess);
                 } else {
-                  snackbar.warn(context, TranslationKey.outputFailed.tr);
+                  snackbar.warn(context, l10n.outputFailed);
                 }
               } catch (err, stack) {
                 logger.error(tag, err, stack);
@@ -87,7 +87,7 @@ class HistoryExportNotifier extends _$HistoryExportNotifier {
                 }
                 await dialogManager.tips(
                   context,
-                  title: TranslationKey.outputFailed.tr,
+                  title: l10n.outputFailed,
                   text: '$err. $stack',
                 );
               } finally {
@@ -167,8 +167,8 @@ class HistoryExportNotifier extends _$HistoryExportNotifier {
     final List<int> bytes = workbook.saveAsStream();
     logger.debug(tag, 'workbook bytes: ${bytes.length}(${bytes.length.sizeStr})');
     await FileUtil.exportFileBytes(
-      TranslationKey.export2Excel.tr,
-      TranslationKey.export2ExcelFileName.tr,
+      l10n.export2Excel,
+      l10n.export2ExcelFileName,
       Uint8List.fromList(bytes),
     );
     workbook.dispose();
@@ -177,15 +177,15 @@ class HistoryExportNotifier extends _$HistoryExportNotifier {
 
   ///添加导出excel的头（第一行）
   void _addExcelHeader(Worksheet sheet) {
-    sheet.getRangeByName('A1').setText(TranslationKey.time.tr);
+    sheet.getRangeByName('A1').setText(l10n.time);
     sheet.setColumnWidthInPixels(1, 150);
-    sheet.getRangeByName('B1').setText(TranslationKey.type.tr);
-    sheet.getRangeByName('C1').setText(TranslationKey.device.tr);
-    sheet.getRangeByName('D1').setText(TranslationKey.source.tr);
-    sheet.getRangeByName('E1').setText(TranslationKey.isPinned.tr);
-    sheet.getRangeByName('F1').setText(TranslationKey.content.tr);
+    sheet.getRangeByName('B1').setText(l10n.type);
+    sheet.getRangeByName('C1').setText(l10n.device);
+    sheet.getRangeByName('D1').setText(l10n.source);
+    sheet.getRangeByName('E1').setText(l10n.isPinned);
+    sheet.getRangeByName('F1').setText(l10n.content);
     sheet.setColumnWidthInPixels(6, 570);
-    sheet.getRangeByName('G1').setText(TranslationKey.contentLength.tr);
+    sheet.getRangeByName('G1').setText(l10n.contentLength);
   }
 
   ///将历史数据添加到excel对象中，返回值为使用的行数

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/date_range.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
@@ -182,7 +182,7 @@ Future<List<DateTime?>?> showCalendarDatePicker2Dialog({
     confirmEnabled.value = selected.value != null;
   });
   final calendar = _buildCalendar(config: config, selected: selected);
-  final title = TranslationKey.filterByDate.tr;
+  final title = l10n.filterByDate;
   final effectiveRadius = borderRadius ?? BorderRadius.circular(10);
 
   /// 确定：仅在两端都已选中时回传，避免调用方按下标取值时解包失败。
@@ -585,7 +585,7 @@ Future<List<DateTime>?> showMonthRangePicker({
   final completer = Completer<List<DateTime>?>();
   final pickerKey = GlobalKey<MonthRangePickerState>();
   final confirmEnabled = ValueNotifier<bool>(initialRange != null);
-  final effectiveTitle = title ?? TranslationKey.statisticsPageFilterRangeText.tr;
+  final effectiveTitle = title ?? l10n.statisticsPageFilterRangeText;
 
   /// 回传结果；两端相等时也返回两个值，调用方按下标取用不会越界。
   void confirm() {

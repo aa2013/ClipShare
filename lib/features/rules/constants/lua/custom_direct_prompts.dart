@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/shared/enums/code_prompt_description.dart';
 import 'package:clipshare/shared/models/re-editor/field_prompt.dart';
 import 'package:clipshare/shared/models/re-editor/function_prompt.dart';
 import 'package:re_editor/re_editor.dart';
@@ -10,36 +10,36 @@ const List<CodePrompt> luaCustomDirectPrompts = [
     parameters: {
       'log': 'string',
     },
-    desc: TranslationKey.codePromptPrint,
+    desc: CodePromptDescription.codePromptPrint,
   ),
   FieldPrompt(
     word: 'log',
     type: 'table',
-    desc: TranslationKey.codePromptLog,
+    desc: CodePromptDescription.codePromptLog,
   ),
   FieldPrompt(
     word: 'json',
     type: 'table',
-    desc: TranslationKey.codePromptJson,
+    desc: CodePromptDescription.codePromptJson,
   ),
   FieldPrompt(
     word: 'ContentType',
     type: 'table',
-    desc: TranslationKey.codePromptContentType,
+    desc: CodePromptDescription.codePromptContentType,
   ),
   FieldPrompt(
     word: 'params',
     type: 'table',
-    desc: TranslationKey.codePromptScriptParams,
+    desc: CodePromptDescription.codePromptScriptParams,
   ),
   FieldPrompt(
     word: 'android',
     type: 'table',
-    desc: TranslationKey.codePromptPlatformAndroid,
+    desc: CodePromptDescription.codePromptPlatformAndroid,
   ),
   FunctionPrompt(
     word: 'notify',
-    desc: TranslationKey.codePromptNotify,
+    desc: CodePromptDescription.codePromptNotify,
     returnType: 'void',
     parameters: {
       'title': 'string',
@@ -49,47 +49,47 @@ const List<CodePrompt> luaCustomDirectPrompts = [
   FieldPrompt(
     word: 'Platform',
     type: 'table',
-    desc: TranslationKey.codePromptPlatform,
+    desc: CodePromptDescription.codePromptPlatform,
   ),
   FieldPrompt(
     word: 'app',
     type: 'table',
-    desc: TranslationKey.codePromptApp,
+    desc: CodePromptDescription.codePromptApp,
   ),
   FieldPrompt(
     word: 'self',
     type: 'table',
-    desc: TranslationKey.codePromptDeviceSelf,
+    desc: CodePromptDescription.codePromptDeviceSelf,
   ),
   FieldPrompt(
     word: 'crypto',
     type: 'table',
-    desc: TranslationKey.codePromptCrypto,
+    desc: CodePromptDescription.codePromptCrypto,
   ),
   FieldPrompt(
     word: 'base64',
     type: 'table',
-    desc: TranslationKey.codePromptBase64,
+    desc: CodePromptDescription.codePromptBase64,
   ),
   FieldPrompt(
     word: 'regex',
     type: 'table',
-    desc: TranslationKey.codePromptRegex,
+    desc: CodePromptDescription.codePromptRegex,
   ),
   FieldPrompt(
     word: 'http',
     type: 'table',
-    desc: TranslationKey.codePromptHttp,
+    desc: CodePromptDescription.codePromptHttp,
   ),
   FieldPrompt(
     word: 'task',
     type: 'table',
-    desc: TranslationKey.codePromptTask,
+    desc: CodePromptDescription.codePromptTask,
   ),
   FunctionPrompt(
     word: 'async',
     returnType: 'async func',
-    desc: TranslationKey.codePromptAsync,
+    desc: CodePromptDescription.codePromptAsync,
     parameters: {
       'func': 'Function'
     },
@@ -97,7 +97,7 @@ const List<CodePrompt> luaCustomDirectPrompts = [
   FunctionPrompt(
     word: 'await',
     returnType: 'any',
-    desc: TranslationKey.codePromptAwait,
+    desc: CodePromptDescription.codePromptAwait,
     parameters: {
       'asyncFunc': 'async func'
     },

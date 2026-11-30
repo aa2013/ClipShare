@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 
 enum RuleTrigger {
@@ -17,14 +17,14 @@ enum RuleTrigger {
     }
   }
 
-  String get tr {
+  String get label {
     switch (this) {
       case RuleTrigger.onCopy:
-        return TranslationKey.ruleTriggerOnCopyText.tr;
+        return l10n.ruleTriggerOnCopyText;
       case RuleTrigger.onNotification:
-        return TranslationKey.ruleTriggerOnNotificationText.tr;
+        return l10n.ruleTriggerOnNotificationText;
       case RuleTrigger.onSms:
-        return TranslationKey.ruleTriggerOnSmsText.tr;
+        return l10n.ruleTriggerOnSmsText;
     }
   }
 }

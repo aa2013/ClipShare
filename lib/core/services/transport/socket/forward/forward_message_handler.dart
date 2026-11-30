@@ -9,8 +9,8 @@ void _onForwardPing(ForwardServerNotifier self) {
 Future<void> _onForwardFileSyncNotAllowed(BuildContext context) async {
   await dialogManager.tips(
     context,
-    text: TranslationKey.forwardServerNotAllowedSendFile.tr,
-    title: TranslationKey.sendFailed.tr,
+    text: l10n.forwardServerNotAllowedSendFile,
+    title: l10n.sendFailed,
   );
 }
 
@@ -28,8 +28,8 @@ Future<void> _onForwardCheck(ForwardServerNotifier self, BuildContext context, M
   if (!data.containsKey('result')) {
     await dialogManager.tips(
       context,
-      text: '${TranslationKey.forwardServerUnknownResult.tr}:\n ${data.toString()}',
-      title: TranslationKey.forwardServerConnectFailed.tr,
+      text: '${l10n.forwardServerUnknownResult}:\n ${data.toString()}',
+      title: l10n.forwardServerConnectFailed,
     );
     unawaited(disableForwardServerAfterDelay());
     return;
@@ -42,7 +42,7 @@ Future<void> _onForwardCheck(ForwardServerNotifier self, BuildContext context, M
   await dialogManager.tips(
     context,
     text: result,
-    title: TranslationKey.forwardServerConnectFailed.tr,
+    title: l10n.forwardServerConnectFailed,
   );
 }
 

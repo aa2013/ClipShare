@@ -15,7 +15,7 @@ import 'package:clipshare/features/history/widgets/card/history_tag_row.dart';
 import 'package:clipshare/features/history/widgets/clipboard_source_chip.dart';
 import 'package:clipshare/features/history/widgets/history_drawer_content.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/models/module.dart';
@@ -93,7 +93,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
                 Row(
                   children: [
                     Tooltip(
-                      message: TranslationKey.fold.tr,
+                      message: l10n.fold,
                       child: IconButton(
                         onPressed: () {
                           drawer.controller.popWithAnimation();
@@ -106,7 +106,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
                     Padding(
                       padding: const EdgeInsets.only(left: 5),
                       child: Text(
-                        TranslationKey.clipboardContent.tr,
+                        l10n.clipboardContent,
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
@@ -118,14 +118,14 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
                         padding: const EdgeInsets.only(left: 5),
                         child: Tooltip(
                           message: modifyMode
-                              ? TranslationKey.done.tr
-                              : TranslationKey.modifyContent.tr,
+                              ? l10n.done
+                              : l10n.modifyContent,
                           child: IconButton(
                             onPressed: () {
                               if (modifyMode) {
                                 dialogManager.tips(
                                   context,
-                                  text: TranslationKey.confirmModifyContent.tr,
+                                  text: l10n.confirmModifyContent,
                                   actions: DialogActions(
                                     confirm: DialogAction(
                                       onPressed: _confirmModify,
@@ -151,7 +151,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
                   ],
                 ),
                 Tooltip(
-                  message: TranslationKey.close.tr,
+                  message: l10n.close,
                   child: IconButton(
                     visualDensity: VisualDensity.compact,
                     onPressed: () {
@@ -256,8 +256,8 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
                 children: [
                   Tooltip(
                     message: showFullPage
-                        ? TranslationKey.fold.tr
-                        : TranslationKey.unfold.tr,
+                        ? l10n.fold
+                        : l10n.unfold,
                     child: IconButton(
                       onPressed: () {
                         final drawer = ref.read(drawerProvider.notifier);
@@ -326,7 +326,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
       if (!mounted) {
         return;
       }
-      snackbar.success(context, TranslationKey.updateSuccess.tr);
+      snackbar.success(context, l10n.updateSuccess);
       final histories = ref.read(historiesProvider.notifier);
       histories.addDelta(
         HistoryDeltaEvent(history: history, operation: OpMethod.update),
@@ -335,7 +335,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
       if (!mounted) {
         return;
       }
-      snackbar.success(context, TranslationKey.updateFailed.tr);
+      snackbar.success(context, l10n.updateFailed);
     }
   }
 }

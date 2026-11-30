@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:flutter/material.dart';
@@ -34,7 +34,7 @@ class UpdateLogPage extends StatelessWidget {
       future: rootBundle.loadString('$updateLogAssetPrefix$platformName.md'),
       builder: (context, v) {
         return Markdown(
-          data: v.data ?? TranslationKey.failedToReadUpdateLog.tr,
+          data: v.data ?? l10n.failedToReadUpdateLog,
           selectable: true,
         );
       },
@@ -42,7 +42,7 @@ class UpdateLogPage extends StatelessWidget {
     if (showAppBar) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(TranslationKey.updateLogPageAppBarTitle.tr),
+          title: Text(l10n.updateLogPageAppBarTitle),
         ),
         body: SafeArea(child: content),
       );

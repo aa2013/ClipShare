@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
@@ -204,7 +204,7 @@ class DialogFrameLayout extends StatelessWidget {
               IconButton(
                 onPressed: onClose ?? () => Navigator.of(context).pop(),
                 mouseCursor: SystemMouseCursors.click,
-                tooltip: TranslationKey.close.tr,
+                tooltip: l10n.close,
                 icon: const Icon(Icons.close, size: _headerIconSize),
               ),
           ],

@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:collection/collection.dart';
 
 /// 备份项类型，filename 为备份包内对应的文件名
@@ -21,28 +21,28 @@ enum BackupType {
   /// 按枚举名查找备份项
   static BackupType? getValue(String name) => BackupType.values.firstWhereOrNull((e) => e.name == name);
 
-  String get tr {
+  String get label {
     switch (this) {
       case BackupType.config:
-        return TranslationKey.backupTypeConfig.tr;
+        return l10n.backupTypeConfig;
       case BackupType.appInfo:
-        return TranslationKey.backupTypeAppInfo.tr;
+        return l10n.backupTypeAppInfo;
       case BackupType.device:
-        return TranslationKey.backupTypeDevice.tr;
+        return l10n.backupTypeDevice;
       case BackupType.history:
-        return TranslationKey.backupTypeHistory.tr;
+        return l10n.backupTypeHistory;
       case BackupType.historyTag:
-        return TranslationKey.backupTypeHistoryTag.tr;
+        return l10n.backupTypeHistoryTag;
       case BackupType.operationRecord:
-        return TranslationKey.backupTypeOperationRecord.tr;
+        return l10n.backupTypeOperationRecord;
       case BackupType.operationSync:
-        return TranslationKey.backupTypeOperationSync.tr;
+        return l10n.backupTypeOperationSync;
       case BackupType.rule:
-        return TranslationKey.rules.tr;
+        return l10n.rules;
       case BackupType.scriptModule:
-        return TranslationKey.scriptModules.tr;
+        return l10n.scriptModules;
       case BackupType.version:
-        return TranslationKey.version.tr;
+        return l10n.version;
     }
   }
 }

@@ -5,7 +5,7 @@ import 'package:clipshare/core/runtime/app_update/enums/app_update_check_status.
 import 'package:clipshare/core/runtime/app_update/models/app_update_check_result.dart';
 import 'package:clipshare/features/settings/widgets/check_update_button.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
-import 'package:clipshare/l10n/l10n_bridge.dart';
+import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +30,7 @@ class _UpdateNotifier extends AppUpdateNotifier {
 
 void main() {
   setUp(() {
-    L10nBridge.bind(AppLocalizationsEn());
+    l10n = AppLocalizationsEn();
   });
 
   testWidgets('手动强制检查等待结果，加载中禁用按钮，无更新恢复按钮', (tester) async {

@@ -1,23 +1,23 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 
 extension PasteWindowResultExtension on PasteResult {
-  String get tr {
+  String get label {
     switch (this) {
       case PasteResult.success:
-        return TranslationKey.success.tr;
+        return l10n.success;
       case PasteResult.noTargetWindow:
-        return TranslationKey.noTargetWindow.tr;
+        return l10n.noTargetWindow;
       case PasteResult.openTargetProcessFailed:
-        return TranslationKey.openTargetProcessFailed.tr;
+        return l10n.openTargetProcessFailed;
       case PasteResult.inspectTargetFailed:
-        return TranslationKey.inspectTargetFailed.tr;
+        return l10n.inspectTargetFailed;
       case PasteResult.inspectSelfFailed:
-        return TranslationKey.inspectSelfFailed.tr;
+        return l10n.inspectSelfFailed;
       case PasteResult.targetIntegrityHigher:
-        return TranslationKey.targetIntegrityHigher.tr;
+        return l10n.targetIntegrityHigher;
       case PasteResult.unknown:
-        return TranslationKey.unknown.tr;
+        return l10n.unknown;
     }
   }
 }

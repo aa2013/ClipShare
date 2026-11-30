@@ -6,7 +6,7 @@ import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/extensions/history_data_extension.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/pages/preview_page.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -205,7 +205,7 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
           foregroundColor: Colors.white,
           icon: Icons.menu,
           borderRadius: BorderRadius.circular(borderRadius),
-          label: TranslationKey.moreActions.tr,
+          label: l10n.moreActions,
         ),
       ],
     );
@@ -248,53 +248,53 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
     final menu = ContextMenu(
       entries: [
         MyMenuItem(
-          label: widget.history.top ? TranslationKey.cancelTopUp.tr : TranslationKey.topUp.tr,
+          label: widget.history.top ? l10n.cancelTopUp : l10n.topUp,
           icon: widget.history.top ? Icons.push_pin : Icons.push_pin_outlined,
           onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.top),
         ),
         if (widget.history.isText)
           MyMenuItem(
-            label: TranslationKey.segmentWords.tr,
+            label: l10n.segmentWords,
             icon: Icons.grain,
             onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.segment),
           ),
         if (widget.history.canCopy)
           MyMenuItem(
-            label: TranslationKey.copyContent.tr,
+            label: l10n.copyContent,
             icon: Icons.copy,
             onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.copy),
           ),
         if (!widget.history.isFile)
           MyMenuItem(
-            label: widget.history.sync ? TranslationKey.resyncRecord.tr : TranslationKey.syncRecord.tr,
+            label: widget.history.sync ? l10n.resyncRecord : l10n.syncRecord,
             icon: Icons.sync,
             onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.resync),
           ),
         if (widget.history.isFile || widget.history.isImage)
           MyMenuItem(
-            label: TranslationKey.openFile.tr,
+            label: l10n.openFile,
             icon: Icons.file_open,
             onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.openFile),
           ),
         if (widget.history.isFile || widget.history.isImage)
           MyMenuItem(
-            label: TranslationKey.openFileFolder.tr,
+            label: l10n.openFileFolder,
             icon: Icons.folder,
             onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.openFileFolder),
           ),
         MyMenuItem(
-          label: TranslationKey.tagsManagement.tr,
+          label: l10n.tagsManagement,
           icon: Icons.tag,
           onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.tagManager),
         ),
         if (!widget.history.isFile && !widget.history.isImage)
           MyMenuItem(
-            label: TranslationKey.modifyContent.tr,
+            label: l10n.modifyContent,
             icon: Icons.edit_note,
             onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.modify),
           ),
         MyMenuItem(
-          label: TranslationKey.delete.tr,
+          label: l10n.delete,
           icon: Icons.delete,
           onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.delete),
         ),

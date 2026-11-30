@@ -122,7 +122,7 @@ Future<LocalDeviceInfo> localDeviceInfo(Ref ref) async {
   final device = Device(
     guid: guid,
     devName: name,
-    customName: TranslationKey.selfDeviceName.tr,
+    customName: l10n.selfDeviceName,
     uid: 0,
     type: type.toString(),
     isPaired: true,

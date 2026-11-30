@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:flutter/material.dart';
 
@@ -41,7 +41,7 @@ class _CopyIconButtonState extends State<CopyIconButton> {
           copy = false;
         });
       },
-      tooltip: widget.tooltip ?? TranslationKey.copyContent.tr,
+      tooltip: widget.tooltip ?? l10n.copyContent,
     );
   }
 }

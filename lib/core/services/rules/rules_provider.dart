@@ -26,7 +26,7 @@ import 'package:clipshare/core/services/permission/permission_helper.dart';
 import 'package:clipshare/core/services/transport/message_sender/message_sender_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/enums/rule/rule_content_type.dart';
@@ -162,14 +162,14 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
 
         final dialog = await dialogManager.tips(
           context,
-          text: promptText ?? TranslationKey.permissionSettingsSmsDesc.tr,
+          text: promptText ?? l10n.permissionSettingsSmsDesc,
           actions: DialogActions(
             confirm: DialogAction(
-              text: TranslationKey.goAuthorize.tr,
+              text: l10n.goAuthorize,
               onPressed: () => completeRequest(true),
             ),
             cancel: DialogAction(
-              text: TranslationKey.notNow.tr,
+              text: l10n.notNow,
               onPressed: () => completeRequest(false),
             ),
           ),
@@ -650,7 +650,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
         )
         .replaceAll(
           r'{{ReturnValueTypeErrorMsg}}',
-          TranslationKey.scriptModuleCompileReturnTableRequired.tr,
+          l10n.scriptModuleCompileReturnTableRequired,
         );
     return _lua.run(moduleCompileScript);
   }
@@ -838,7 +838,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
         try {
           final name = rule['name'];
           final regex = rule['rule'];
-          final isDefaultTag = name == TranslationKey.defaultLinkTagName.tr;
+          final isDefaultTag = name == l10n.defaultLinkTagName;
           rules.add(
             Rule(
               id: isDefaultTag ? 2061101839524896768 : _idGenerator.nextId(),
@@ -913,7 +913,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
           rules.add(
             Rule(
               id: _idGenerator.nextId(),
-              name: TranslationKey.all.tr,
+              name: l10n.all,
               platforms: SupportPlatForm.android.name,
               sources: '',
               trigger: RuleTrigger.onSms.name,
@@ -980,7 +980,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
         rules.add(
           Rule(
             id: _idGenerator.nextId(),
-            name: '${TranslationKey.notification.tr}${index++}',
+            name: '${l10n.notification}${index++}',
             platforms: SupportPlatForm.android.name,
             trigger: RuleTrigger.onNotification.name,
             type: RuleContentType.regex.name,
@@ -1017,7 +1017,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
         rules.add(
           Rule(
             id: _idGenerator.nextId(),
-            name: '${TranslationKey.notification.tr}${index++}',
+            name: '${l10n.notification}${index++}',
             platforms: SupportPlatForm.android.name,
             trigger: RuleTrigger.onNotification.name,
             type: RuleContentType.regex.name,
@@ -1069,7 +1069,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
         rules.add(
           Rule(
             id: _idGenerator.nextId(),
-            name: '${TranslationKey.content.tr}${index++}',
+            name: '${l10n.content}${index++}',
             platforms: allPlatforms,
             sources: '',
             trigger: RuleTrigger.onCopy.name,

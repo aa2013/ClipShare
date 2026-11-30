@@ -10,7 +10,7 @@ import 'package:clipshare/core/settings/notification/notification_settings.dart'
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -125,15 +125,11 @@ class DeviceConnectionNotifyNotifier extends _$DeviceConnectionNotifyNotifier {
   bool _isPaired(String devId) => _devState.getStoredById(devId)?.isPaired ?? false;
 
   String _connectedContent(String devId) {
-    return TranslationKey.devConnectedNotifyContent.trParams({
-      'devName': _devState.getStoredName(devId) ?? unknownDeviceName,
-    });
+    return l10n.devConnectedNotifyContent(_devState.getStoredName(devId) ?? unknownDeviceName);
   }
 
   String _disconnectedContent(String devId) {
-    return TranslationKey.devDisconnectNotifyContent.trParams({
-      'devName': _devState.getStoredName(devId) ?? unknownDeviceName,
-    });
+    return l10n.devDisconnectNotifyContent(_devState.getStoredName(devId) ?? unknownDeviceName);
   }
 
   /// 发送连接系统通知，短暂展示后自动取消。

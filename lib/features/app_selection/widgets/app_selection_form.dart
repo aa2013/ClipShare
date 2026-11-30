@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/services/clipboard/local_app_info.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/list_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -58,7 +58,7 @@ class AppSelectionFormState extends State<AppSelectionForm> with SingleTickerPro
   late final TabController tabController;
   var loading = true;
 
-  List<Tab> get tabs => [Tab(text: TranslationKey.userApp.tr), Tab(text: TranslationKey.systemApp.tr)];
+  List<Tab> get tabs => [Tab(text: l10n.userApp), Tab(text: l10n.systemApp)];
 
   List<LocalAppInfo> get systemApps => searchResultList.where((item) => item.isSystemApp).toList();
 

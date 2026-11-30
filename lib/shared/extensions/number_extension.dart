@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/time_span_unit.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -12,7 +12,7 @@ extension NumberExt on num {
 
   String get timeSpanStr {
     if (this < TimeSpanUnit.minute.magnification) {
-      return '$this ${TranslationKey.second.tr}';
+      return '$this ${l10n.second}';
     }
     if (this < TimeSpanUnit.hour.magnification) {
       var val = this / TimeSpanUnit.minute.magnification;
@@ -22,7 +22,7 @@ extension NumberExt on num {
       } else {
         valStr = val.toStringAsFixed(1);
       }
-      return '$valStr ${TranslationKey.minute.tr}';
+      return '$valStr ${l10n.minute}';
     }
     if (this < TimeSpanUnit.day.magnification) {
       var val = this / TimeSpanUnit.hour.magnification;
@@ -32,7 +32,7 @@ extension NumberExt on num {
       } else {
         valStr = val.toStringAsFixed(1);
       }
-      return '$valStr ${TranslationKey.hour.tr}';
+      return '$valStr ${l10n.hour}';
     }
     var val = this / TimeSpanUnit.day.magnification;
     var valStr = '';
@@ -41,7 +41,7 @@ extension NumberExt on num {
     } else {
       valStr = val.toStringAsFixed(1);
     }
-    return '$valStr ${TranslationKey.day.tr}';
+    return '$valStr ${l10n.day}';
   }
 
   EdgeInsets get insetAll => _insetsMap.putIfAbsent(

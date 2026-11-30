@@ -1,4 +1,4 @@
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/rule/rule_exec_result.dart';
 import 'package:flutter/material.dart';
@@ -31,11 +31,11 @@ class RuleResultHighLight extends StatelessWidget {
           style: baseStyle,
           children: [
             TextSpan(
-              text: '${TranslationKey.result.tr}: ',
+              text: '${l10n.result}: ',
               style: const TextStyle(color: Color(0xffA0A1A7)),
             ),
             TextSpan(
-              text: (result.success ? TranslationKey.success.tr : TranslationKey.failed.tr).toUpperCase(),
+              text: (result.success ? l10n.success : l10n.failed).toUpperCase(),
               style: TextStyle(
                 color: result.success ? const Color(0xff50A14F) : const Color(0xffE06C75),
                 fontWeight: FontWeight.bold,
@@ -44,7 +44,7 @@ class RuleResultHighLight extends StatelessWidget {
             emptyLine,
             if (!result.success) ...[
               TextSpan(
-                text: '${TranslationKey.error.tr.upperFirst}: ',
+                text: '${l10n.error.upperFirst}: ',
                 style: const TextStyle(color: Color(0xffE06C75)),
               ),
               TextSpan(
@@ -56,7 +56,7 @@ class RuleResultHighLight extends StatelessWidget {
             if (result.success) ...[
               if (r?.title != null) ...[
                 TextSpan(
-                  text: '${TranslationKey.title.tr.upperFirst}: ',
+                  text: '${l10n.title.upperFirst}: ',
                   style: const TextStyle(color: Color(0xffC678DD)),
                 ),
                 TextSpan(
@@ -65,7 +65,7 @@ class RuleResultHighLight extends StatelessWidget {
                 emptyLine,
               ],
               TextSpan(
-                text: '${TranslationKey.content.tr.upperFirst}: ',
+                text: '${l10n.content.upperFirst}: ',
                 style: const TextStyle(color: Color(0xff61AFEF)),
               ),
               TextSpan(
@@ -73,7 +73,7 @@ class RuleResultHighLight extends StatelessWidget {
               ),
               emptyLine,
               TextSpan(
-                text: '${TranslationKey.extracted.tr.upperFirst}: ',
+                text: '${l10n.extracted.upperFirst}: ',
                 style: const TextStyle(color: Color(0xffE5C07B)),
               ),
               TextSpan(
@@ -81,7 +81,7 @@ class RuleResultHighLight extends StatelessWidget {
               ),
               emptyLine,
               TextSpan(
-                text: '${TranslationKey.tags.tr.upperFirst}: ',
+                text: '${l10n.tags.upperFirst}: ',
                 style: const TextStyle(color: Color(0xff56B6C2)),
               ),
               if (r != null && r.tags.isNotEmpty)
@@ -95,22 +95,22 @@ class RuleResultHighLight extends StatelessWidget {
                 const TextSpan(text: ''),
               emptyLine,
               TextSpan(
-                text: '${TranslationKey.flags.tr.upperFirst}: ',
+                text: '${l10n.flags.upperFirst}: ',
                 style: const TextStyle(color: Color(0xffA0A1A7)),
               ),
               if (r?.isFinalRule == true)
                 TextSpan(
-                  text: '[${TranslationKey.finalRule.tr.toUpperCase()}] ',
+                  text: '[${l10n.finalRule.toUpperCase()}] ',
                   style: const TextStyle(color: Color(0xff98C379)),
                 ),
               if (r?.isDropped == true)
                 TextSpan(
-                  text: '[${TranslationKey.dropped.tr.toUpperCase()}] ',
+                  text: '[${l10n.dropped.toUpperCase()}] ',
                   style: const TextStyle(color: Color(0xffE06C75)),
                 ),
               if (r?.isSyncDisabled == true)
                 TextSpan(
-                  text: '[${TranslationKey.syncDisabled.tr.replaceAll(' ', '_').toUpperCase()}] ',
+                  text: '[${l10n.syncDisabled.replaceAll(' ', '_').toUpperCase()}] ',
                   style: const TextStyle(color: Color(0xffD19A66)),
                 ),
             ],

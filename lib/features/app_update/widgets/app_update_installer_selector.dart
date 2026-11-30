@@ -1,5 +1,5 @@
 import 'package:clipshare/core/runtime/app_update/utils/app_update_installer.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/widgets/base/single_group_chip.dart';
 import 'package:flutter/material.dart';
 
@@ -21,7 +21,7 @@ class AppUpdateInstallerSelector extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Text(TranslationKey.selectInstallerType.tr,
+            child: Text(l10n.selectInstallerType,
               style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600)),
           ),
           Wrap(
@@ -36,7 +36,7 @@ class AppUpdateInstallerSelector extends StatelessWidget {
           if (value == AppUpdateInstaller.zipExtension)
             Padding(
               padding: const EdgeInsets.only(top: 5),
-              child: Text(TranslationKey.updateFromZipTips.tr, style: theme.textTheme.labelMedium),
+              child: Text(l10n.updateFromZipTips, style: theme.textTheme.labelMedium),
             ),
         ],
       ),

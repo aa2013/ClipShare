@@ -120,9 +120,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authenticationPageRequireAuthentication => '需要身份验证';
 
   @override
-  String get deviceAdditionFailedDialogText => '设备添加失败';
-
-  @override
   String get rename => '重命名';
 
   @override
@@ -766,9 +763,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleting => '删除中...';
 
   @override
-  String get deletingSuccess => '删除成功';
-
-  @override
   String get partialDeletionFailed => '部分删除失败';
 
   @override
@@ -827,65 +821,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateLogPageAppBarTitle => '更新日志';
 
   @override
-  String get failedToReadFile => '文件读取失败';
-
-  @override
-  String welcome(String appName) {
-    return '欢迎使用 $appName';
-  }
-
-  @override
-  String get welcomeContent => '在使用前我们还需要进行一些必要权限请求以及设置';
-
-  @override
-  String get startNow => '现在开始';
-
-  @override
-  String get name_ => '名称';
-
-  @override
-  String get ruleContent => '规则';
-
-  @override
   String get deleteSuccess => '删除成功';
-
-  @override
-  String get revoke => '撤销';
-
-  @override
-  String get importRules => '导入规则';
-
-  @override
-  String importRulesSuccess(String length) {
-    return '成功导入$length条';
-  }
-
-  @override
-  String get importFromNet => '从网络导入';
-
-  @override
-  String get importFromLocal => '从本地导入';
-
-  @override
-  String get urlFormatErrorText => '请输入正确的URL';
-
-  @override
-  String get fetch => '获取';
-
-  @override
-  String get fetchingData => '正在获取数据...';
 
   @override
   String get failedToLoad => '加载失败';
 
   @override
-  String get noSuchFile => '选择的文件路径不存在!';
-
-  @override
   String get addRule => '添加规则';
-
-  @override
-  String get importRule => '导入规则';
 
   @override
   String get import => '导入';
@@ -898,9 +840,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get output => '导出';
-
-  @override
-  String get outputRule => '导出规则';
 
   @override
   String get outputSuccess => '导出成功！';
@@ -916,9 +855,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cancelSelectAll => '取消全选';
-
-  @override
-  String get multipleChoiceOperationAppBarTitle => '多选操作';
 
   @override
   String get forwardServerNotAllowedSendFile => '连接的中转服务器不允许文件同步';
@@ -1088,9 +1024,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get clipboardContent => '剪贴板详情';
 
   @override
-  String get deleteRecord => '删除记录';
-
-  @override
   String multiDeleteAsk(String length) {
     return '是否删除选中的 $length 项？';
   }
@@ -1106,9 +1039,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get clipListDeleteRecordDialogContent => '确定删除该记录？';
-
-  @override
-  String get backToTop => '返回顶部';
 
   @override
   String get fold => '收起';
@@ -1201,30 +1131,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ignoreModeDesc => '剪贴板将无法后台监听，只能被动同步';
 
   @override
-  String multiChoiceModeSelectedText(String text) {
-    return '已选择 $text 项';
-  }
-
-  @override
   String get goAuthorize => '去授权';
 
   @override
   String get cannotEmpty => '不能为空';
-
-  @override
-  String get ruleCannotEmpty => '规则不能为空';
-
-  @override
-  String get ruleAddDialogLabel => '规则';
-
-  @override
-  String get ruleAddDialogHint => '请输入正则表达式';
-
-  @override
-  String get validationTesting => '验证测试';
-
-  @override
-  String get validationFailed => '验证失败';
 
   @override
   String get verify => '验证';
@@ -1612,9 +1522,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get confirmModifyContent => '确认更新内容？';
 
   @override
-  String get modifyContentConfirmExitAndNoSave => '退出且不保存';
-
-  @override
   String get unsavedTips => '内容未提交，是否确认退出该页面？';
 
   @override
@@ -1722,9 +1629,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get clearFailedTransfers => '清除失败与已取消';
 
   @override
-  String get selectFolder => '选择文件夹';
-
-  @override
   String get notification => '通知';
 
   @override
@@ -1808,9 +1712,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get permissionSettingsNotificationRecordDesc =>
       '该权限用于记录通知历史。在某些设备上，授予此权限可能导致应用进程无法完全终止。如需停止应用，可点击此处取消授权后再进行操作。';
-
-  @override
-  String get noNotificationRecordPermTips => '无通知历史访问权限，无法记录通知历史';
 
   @override
   String get recordNotification => '记录通知历史';
@@ -2058,9 +1959,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get createFailed => '创建失败';
-
-  @override
-  String get notAllowRootPath => '不可使用根路径';
 
   @override
   String get rootPathCannotEnableForward => '存储路径不能为根路径';

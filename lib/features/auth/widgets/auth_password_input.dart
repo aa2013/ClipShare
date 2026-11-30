@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
 import 'package:clipshare/shared/extensions/list_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -35,9 +35,9 @@ class AuthPasswordInput extends StatefulWidget {
     this.again = false,
     this.onError,
     this.showCancelBtn = false,
-  })  : tipText = tipText ?? TranslationKey.inputPassword.tr,
-        againText = againText ?? TranslationKey.inputAgain.tr,
-        errorText = errorText ?? TranslationKey.inputErrorAndAgain.tr;
+  })  : tipText = tipText ?? l10n.inputPassword,
+        againText = againText ?? l10n.inputAgain,
+        errorText = errorText ?? l10n.inputErrorAndAgain;
 
   @override
   State<StatefulWidget> createState() {
@@ -340,7 +340,7 @@ class _AuthPasswordInputState extends State<AuthPasswordInput> {
                                 bottom: 15,
                                 child: TextButton(
                                   onPressed: () => Navigator.of(context).pop(),
-                                  child: Text(TranslationKey.dialogCancelText.tr),
+                                  child: Text(l10n.dialogCancelText),
                                 ),
                               ),
                           ],

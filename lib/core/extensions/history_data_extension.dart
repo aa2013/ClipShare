@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/l10n/translation_key.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -82,12 +82,12 @@ extension HistoryDataExtension on History {
     if (copyResult) {
       snackbar.success(
         context,
-        TranslationKey.copySuccess.tr,
+        l10n.copySuccess,
       );
     } else {
       snackbar.error(
         context,
-        TranslationKey.copyFailed.tr,
+        l10n.copyFailed,
       );
     }
   }
