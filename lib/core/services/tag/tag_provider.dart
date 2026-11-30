@@ -153,9 +153,9 @@ class TagNotifier extends _$TagNotifier {
     return true;
   }
 
-  ///添加
-  Future<bool> add(HistoryTag tag) async {
-    return _add(tag, notifyPeers: true);
+  ///添加；[notifyPeers] 为 false 时仅本地落库，不生成并推送操作记录
+  Future<bool> add(HistoryTag tag, {bool notifyPeers = true}) async {
+    return _add(tag, notifyPeers: notifyPeers);
   }
 
   ///批量添加

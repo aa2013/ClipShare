@@ -768,6 +768,10 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
           tag,
           'apply rule failed! content = $content, rule = ${rule.name}',
         );
+        if (isRegexWhiteMode) {
+          //白名单规则执行失败按未通过计入判定，避免坏规则导致内容被整体放行
+          params.recordWhitelistResult(dropped: true);
+        }
       } else {
         final result = execResult.result!;
         params.merge(rule, result);

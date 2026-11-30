@@ -2734,6 +2734,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ruleItemExtractRuleRequired => '内容提取规则不可为空';
 
   @override
+  String get ruleItemPlatformRequired => '请至少选择一个平台';
+
+  @override
   String get ruleItemScriptContentRequired => '脚本内容不可为空';
 
   @override

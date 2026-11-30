@@ -5333,6 +5333,12 @@ abstract class AppLocalizations {
   /// **'Extraction rule cannot be empty'**
   String get ruleItemExtractRuleRequired;
 
+  /// translated key: ruleItemPlatformRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Please select at least one platform'**
+  String get ruleItemPlatformRequired;
+
   /// translated key: ruleItemScriptContentRequired
   ///
   /// In en, this message translates to:

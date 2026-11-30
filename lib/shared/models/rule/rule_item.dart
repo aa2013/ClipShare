@@ -101,6 +101,9 @@ class RuleItem implements Comparable<RuleItem> {
   }
 
   String? validate() {
+    if (platforms.isEmpty) {
+      return TranslationKey.ruleItemPlatformRequired.tr;
+    }
     if (type == RuleContentType.regex) {
       if (regex.mainRegex.isNullOrEmpty) {
         return TranslationKey.ruleItemContentRequired.tr;

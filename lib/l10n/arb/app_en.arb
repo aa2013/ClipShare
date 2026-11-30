@@ -3654,6 +3654,10 @@
   "@ruleItemExtractRuleRequired": {
     "description": "translated key: ruleItemExtractRuleRequired"
   },
+  "ruleItemPlatformRequired": "Please select at least one platform",
+  "@ruleItemPlatformRequired": {
+    "description": "translated key: ruleItemPlatformRequired"
+  },
   "ruleItemScriptContentRequired": "Script content cannot be empty",
   "@ruleItemScriptContentRequired": {
     "description": "translated key: ruleItemScriptContentRequired"

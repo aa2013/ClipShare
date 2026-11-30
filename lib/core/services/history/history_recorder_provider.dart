@@ -216,17 +216,17 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
       await clipboardManager.copy(ClipboardContentType.text, extracted!);
       history = history.copyWith(extracted: Value(extracted));
     }
+    //只有执行成功的结果才用于改写内容，执行失败或忽略时保留原始内容
+    final ruleResult = applyResult.success ? applyResult.result : null;
     switch (type) {
-      case HistoryContentType.image:
-        content = applyResult.result?.content ?? content;
-        break;
       case HistoryContentType.notification:
         content = jsonEncode({
-          'title': applyResult.result?.title ?? TranslationKey.unknown.tr,
-          'content': applyResult.result?.content ?? TranslationKey.unknown.tr,
+          'title': ruleResult?.title ?? TranslationKey.unknown.tr,
+          'content': ruleResult?.content ?? TranslationKey.unknown.tr,
         });
         break;
       default:
+        content = ruleResult?.content ?? content;
     }
     if (history.content == content) {
       return (history, applyResult.result);
@@ -289,32 +289,29 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
       }
       return HistoryDeltaEvent(history: history, operation: OpMethod.add);
     }
-    //添加历史操作记录
-    var opRecord = newOperationRecord(
-      _idGenerator,
-      _self,
-      Module.history,
-      OpMethod.add,
-      history.id.toString(),
-    );
     final syncDisabled = applyResult?.isSyncDisabled ?? false;
-    await _opRecordDao.add(opRecord);
-    if (syncDisabled) {
-      return HistoryDeltaEvent(history: history, operation: OpMethod.add);
-    }
-    // 不发送通知
-    if (!notify) {
-      return HistoryDeltaEvent(history: history, operation: OpMethod.add);
-    }
-    //允许同步且通知
-    await _syncPushNotifier.pushRecord(opRecord);
-    final forwardSettings = await ref.read(forwardSettingsProvider.future);
-    //若启用存储同步, 检查是否同步成功
-    if (forwardSettings.enableStorageSync) {
-      final record = await _opRecordDao.getById(opRecord.id);
-      if (record != null && record.storageSync == true) {
-        await _historyDao.setSync(history.id, true);
-        history = history.copyWith(sync: true);
+    //阻止同步的记录不生成操作记录
+    if (!syncDisabled) {
+      final opRecord = newOperationRecord(
+        _idGenerator,
+        _self,
+        Module.history,
+        OpMethod.add,
+        history.id.toString(),
+      );
+      await _opRecordDao.add(opRecord);
+      //允许同步且通知
+      if (notify) {
+        await _syncPushNotifier.pushRecord(opRecord);
+        final forwardSettings = await ref.read(forwardSettingsProvider.future);
+        //若启用存储同步, 检查是否同步成功
+        if (forwardSettings.enableStorageSync) {
+          final record = await _opRecordDao.getById(opRecord.id);
+          if (record != null && record.storageSync == true) {
+            await _historyDao.setSync(history.id, true);
+            history = history.copyWith(sync: true);
+          }
+        }
       }
     }
 
@@ -331,16 +328,21 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
     }
     if (tags.isNotEmpty) {
       final tagNotifier = ref.read(tagProvider.notifier);
-      for (var tag in tags) {
-        unawaited(
-          tagNotifier.add(
+      //记录不向外同步时（阻止同步/不通知），标签也仅保留本地，避免在对端产生无对应历史的孤儿标签
+      final notifyPeers = !syncDisabled && notify;
+      for (var tagName in tags) {
+        try {
+          await tagNotifier.add(
             HistoryTag(
               id: _idGenerator.nextId(),
               hisId: history.id,
-              tagName: tag,
+              tagName: tagName,
             ),
-          ),
-        );
+            notifyPeers: notifyPeers,
+          );
+        } catch (err, stack) {
+          logger.error(tag, 'add tag failed. hisId=${history.id}, tagName=$tagName', stack);
+        }
       }
     }
     return HistoryDeltaEvent(history: history, operation: OpMethod.add);

@@ -25,6 +25,11 @@ class RuleExecParams {
   ///判断白名单是否丢弃：白名单结果为 1，且存在 true
   bool get whitelistDropped => _whitelistDroppedResults.length == 1 && _whitelistDroppedResults.contains(true);
 
+  ///记录一条白名单规则的判定结果；[dropped] 为 true 表示该规则未放行
+  void recordWhitelistResult({required bool dropped}) {
+    _whitelistDroppedResults.add(dropped);
+  }
+
   RuleExecParams({
     required this.type,
     required this.content,
@@ -67,7 +72,7 @@ class RuleExecParams {
       extracted = result.extractedContent;
     }
     if (rule.isUseRegex && rule.regex.mode == WhiteBlackMode.white) {
-      _whitelistDroppedResults.add(result.isDropped);
+      recordWhitelistResult(dropped: result.isDropped);
     } else {
       isDrop |= result.isDropped;
     }

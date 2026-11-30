@@ -2843,6 +2843,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ruleItemExtractRuleRequired => 'Extraction rule cannot be empty';
 
   @override
+  String get ruleItemPlatformRequired => 'Please select at least one platform';
+
+  @override
   String get ruleItemScriptContentRequired => 'Script content cannot be empty';
 
   @override
