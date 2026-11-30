@@ -20,6 +20,7 @@ import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/pages/clipboard_detail_drawer.dart';
 import 'package:clipshare/features/history/providers/history_delete_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
+import 'package:clipshare/features/history/widgets/history_drawer_content.dart';
 import 'package:clipshare/features/history/widgets/history_multi_selection_controller.dart';
 import 'package:clipshare/features/history/widgets/history_multi_selection_fab.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
@@ -280,6 +281,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       onTap: () => onCardTap(history),
       onLongPress: () => onCardLongPress(history),
       onToggleSelected: () => onCardToggleSelected(history),
+      onMoreActionsTap: () => _showDetailBottomSheet(history),
       onMenuSelected: (action) => onCardMenuSelected(action, history),
     );
   }
@@ -289,8 +291,8 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       toggleSelect(history);
       return;
     }
-    final drawer = ref.read(drawerProvider);
     if (!context.isCompactScreen) {
+      final drawer = ref.read(drawerProvider);
       final drawerNotifier = ref.read(drawerProvider.notifier);
       drawer.controller.push(
         ClipboardDetailDrawer(history: history),
@@ -300,13 +302,36 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
         },
       );
     } else {
-      //todo
-      // showClipBottomSheet(data);
+      _showDetailBottomSheet(history);
     }
+  }
+
+  /// 小屏以底部弹层展示剪贴板内容；临时实现，后续替换为完整详情。
+  void _showDetailBottomSheet(History history) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      clipBehavior: Clip.antiAlias,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 300),
+              child: HistoryDrawerContentView(
+                history: history,
+                filePathSelectable: true,
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   void onCardLongPress(History history) {
     _enableSelectMode();
+    HapticFeedback.mediumImpact();
     _selectionController.toggleItem(history);
     setState(() {});
   }

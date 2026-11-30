@@ -8,6 +8,7 @@ import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/pages/preview_page.dart';
 import 'package:clipshare/l10n/translation_key.dart';
 import 'package:clipshare/routing/app_routes.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/double_tap_wrapper.dart';
 import 'package:clipshare/shared/widgets/base/theme_aware_context_menu_item.dart';
@@ -30,6 +31,9 @@ class HistoryCard extends StatefulWidget {
   final VoidCallback? onDoubleTap;
   final VoidCallback? onLongPress;
   final VoidCallback? onToggleSelected;
+
+  /// 平板端滑动露出的“更多操作”入口。
+  final VoidCallback? onMoreActionsTap;
   final ValueChanged<HistoryCardMenuAction> onMenuSelected;
 
   const HistoryCard({
@@ -43,6 +47,7 @@ class HistoryCard extends StatefulWidget {
     this.onDoubleTap,
     this.onLongPress,
     this.onToggleSelected,
+    this.onMoreActionsTap,
   });
 
   @override
@@ -104,12 +109,14 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
   Widget build(BuildContext context) {
     final card = _buildCard();
     final Widget child;
-    if (widget.selectMode) {
+    final wrapSlidable = shouldWrapSlidable(
+      mobilePlatform: isMobile,
+      selectMode: widget.selectMode,
+    );
+    if (wrapSlidable) {
       child = _buildSlidable(card);
-    } else if (isDesktop) {
-      child = HistoryNativeDragItemWrapper(history: widget.history, child: card);
     } else {
-      child = card;
+      child = HistoryNativeDragItemWrapper(history: widget.history, child: card);
     }
     return GestureDetector(
       child: ClipRRect(child: child),
@@ -156,8 +163,13 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
     );
   }
 
-  /// 多选模式下滑动卡片触发区间补选。
+  /// 移动端常驻的滑动容器：向终点方向滑动触发多选，平板端向起点方向滑动露出更多操作。
   Widget _buildSlidable(Widget child) {
+    final showMoreActions = shouldShowMoreActionsPane(
+      mobilePlatform: isMobile,
+      compactScreen: context.isCompactScreen,
+      selectMode: widget.selectMode,
+    );
     return Slidable(
       key: ValueKey(widget.history.id),
       controller: slidController,
@@ -175,7 +187,27 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
         ),
         children: const [],
       ),
+      endActionPane: showMoreActions ? _buildMoreActionsPane() : null,
       child: child,
+    );
+  }
+
+  /// 平板端滑动露出的“更多操作”面板。
+  ActionPane _buildMoreActionsPane() {
+    return ActionPane(
+      extentRatio: 0.3,
+      motion: const ScrollMotion(),
+      children: [
+        SlidableAction(
+          onPressed: (_) => widget.onMoreActionsTap?.call(),
+          autoClose: true,
+          backgroundColor: Colors.blueGrey,
+          foregroundColor: Colors.white,
+          icon: Icons.menu,
+          borderRadius: BorderRadius.circular(borderRadius),
+          label: TranslationKey.moreActions.tr,
+        ),
+      ],
     );
   }
 
@@ -273,4 +305,27 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
     );
     menu.show(context);
   }
+}
+
+/// 卡片是否需要用滑动容器包裹。
+///
+/// 移动端常驻包裹，使滑动在任何状态都能触发多选；桌面端仅多选态包裹用于滑动补选，
+/// 非多选态保留原生拖拽。
+bool shouldWrapSlidable({
+  required bool mobilePlatform,
+  required bool selectMode,
+}) {
+  return mobilePlatform || selectMode;
+}
+
+/// 是否展示滑动露出的“更多操作”面板。
+///
+/// 仅平板（移动端且非紧凑屏幕）的非多选态展示：手机小屏滑动专用于触发多选，
+/// 桌面端多选态滑动用于补选，均不展示更多操作。
+bool shouldShowMoreActionsPane({
+  required bool mobilePlatform,
+  required bool compactScreen,
+  required bool selectMode,
+}) {
+  return mobilePlatform && !compactScreen && !selectMode;
 }
