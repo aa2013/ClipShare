@@ -181,6 +181,8 @@ class RulesPage extends ConsumerWidget {
             context,
             loadingText: TranslationKey.deleting.tr,
           );
+          final ruleStateBeforeRemove = ref.read(rulesExecutorProvider).requireValue;
+          final selectedRuleBeforeRemove = ruleStateBeforeRemove.selectedRuleItem;
           final List<RuleItem> items = [];
           ruleState.rules.removeWhere((rule) {
             if (!ids.contains(rule.id)) {
@@ -222,6 +224,15 @@ class RulesPage extends ConsumerWidget {
             ruleState.rules.sort();
           }
           await rulesExecutor.saveRules();
+          //选中规则随删除消失时，回选列表第一个规则，保持 detail 与列表联动
+          final selectedRuleId = selectedRuleBeforeRemove?.id;
+          final selectedRuleStillExists = ruleState.rules.any((rule) => rule.id == selectedRuleId);
+          if (selectedRuleBeforeRemove != null && !selectedRuleStillExists) {
+            final firstRule = ruleState.rules.firstOrNull;
+            rulesExecutor.updateSelectedRuleItem(firstRule?.copy());
+            rulesExecutor.updateSelectedScriptModule(null);
+            rulesExecutor.updateActiveItemChanged(false);
+          }
           await loading.close();
           if(context.mounted) {
             snackbar.success(
@@ -282,8 +293,16 @@ class RulesPage extends ConsumerWidget {
             ruleState.scriptModules.removeWhere((e) =>
             e.moduleName == lib.moduleName);
             snackbar.success(context, TranslationKey.deleteSuccess.tr);
-            rulesExecutor.updateSelectedScriptModule(null);
-            rulesExecutor.updateActiveItemChanged(false);
+            //删除的是当前选中模块时，回选列表中第一个模块，保持 detail 与列表联动
+            if (lib.moduleName == ruleState.selectedLuaModuleItem?.moduleName) {
+              final firstModule = ruleState.scriptModules.firstOrNull;
+              rulesExecutor.updateSelectedRuleItem(null);
+              rulesExecutor.updateSelectedScriptModule(firstModule?.copy());
+              rulesExecutor.updateActiveItemChanged(false);
+            } else {
+              rulesExecutor.updateSelectedScriptModule(null);
+              rulesExecutor.updateActiveItemChanged(false);
+            }
             return;
           }
           final result = (await scriptModuleDao.remove(lib.moduleName) ?? 0) >
@@ -291,8 +310,11 @@ class RulesPage extends ConsumerWidget {
           if (result) {
             ruleState.scriptModules.removeWhere((e) =>
             e.moduleName == lib.moduleName);
+            //删除的是当前选中模块时，回选列表中第一个模块，保持 detail 与列表联动
             if (lib.moduleName == ruleState.selectedLuaModuleItem?.moduleName) {
-              rulesExecutor.updateSelectedScriptModule(null);
+              final firstModule = ruleState.scriptModules.firstOrNull;
+              rulesExecutor.updateSelectedRuleItem(null);
+              rulesExecutor.updateSelectedScriptModule(firstModule?.copy());
               rulesExecutor.updateActiveItemChanged(false);
             }
             //同步数据
