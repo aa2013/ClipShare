@@ -52,7 +52,13 @@ class TagEditState {
   List<VHistoryTagHold> get visibleTags {
     return tags
         .where((t) => keyword.isEmpty || t.tagName.containsIgnoreCase(keyword))
-        .toList(growable: false);
+        .toList(growable: false)
+      ..sort((a, b) {
+        final ao = originalSelected.contains(a.tagName);
+        final bo = originalSelected.contains(b.tagName);
+        if (ao != bo) return ao ? -1 : 1; // 原始选中在前
+        return a.tagName.compareTo(b.tagName); // 组内按名称升序
+      });
   }
 
   /// 当前输入是否已存在于标签列表，用于决定是否展示“创建标签”入口。
