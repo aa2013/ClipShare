@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'gen/app_localizations.dart';
 
-/// 当前应用界面语言（已解析系统语言，供 MaterialApp 使用）。
+/// 当前应用界面语言
 final uiLocaleProvider = Provider<Locale>((ref) {
   final language = ref.watch(languageProvider).when(
     data: (lang) => lang,

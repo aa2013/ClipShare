@@ -95,11 +95,26 @@ enum AppLanguage {
   }
 
   /// 基于设备语言解析当前应生效的 Locale。
+  /// 生成类的 lookupAppLocalizations 只接受受支持的语言码，自动模式下
+  /// 必须把设备语言收敛到受支持语言，不能直接透传系统语言。
   Locale resolveLocale([Locale? deviceLocale]) {
     if (isAuto) {
-      return deviceLocale ?? defaultLocale;
+      return _matchSupportedLocale(deviceLocale) ?? defaultLocale;
     }
     return locale;
+  }
+
+  /// 按语言码匹配受支持语言，忽略地区与书写变体（如 zh_TW、en_GB）。
+  static Locale? _matchSupportedLocale(Locale? deviceLocale) {
+    if (deviceLocale == null) {
+      return null;
+    }
+    for (final language in supportedValues) {
+      if (language.locale.languageCode == deviceLocale.languageCode) {
+        return language.locale;
+      }
+    }
+    return null;
   }
 }
 
