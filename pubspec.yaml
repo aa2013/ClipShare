@@ -219,6 +219,8 @@ dependencies:
   collection: any
   intl: any
   pointycastle: any
+  clipshare_ui:
+    path: ../clipshare_ui
 
 dev_dependencies:
   flutter_test:
@@ -228,6 +230,7 @@ dev_dependencies:
   build_runner: ^2.15.1
   flutter_launcher_icons: ^0.13.1
   flutter_lints: ^3.0.2
+
 flutter_launcher_icons:
   ios: true
   android: "launcher_icon"

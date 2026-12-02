@@ -48,7 +48,6 @@ app.*.map.json
 # FVM Version Cache
 .fvm/
 /.dart_tool_home/
-/pubspec.lock
 .codegraph/
 .codegraph-*/
 test/app/handlers/storage/remote_storage_integration.config.json
