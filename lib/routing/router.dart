@@ -20,14 +20,30 @@ import 'package:clipshare/features/splash/pages/splash_page.dart';
 import 'package:clipshare/features/tags/pages/tag_edit_page.dart';
 import 'package:clipshare/features/update_log/pages/update_log_page.dart';
 import 'package:clipshare/features/working_mode_selection/pages/working_mode_selection_page.dart';
+import 'package:clipshare/shared/utils/log.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import 'app_routes.dart';
+
+/// 处理无法匹配的 location：只记录日志并停留在当前页，不替换整页导航栈。
+/// 外部 intent 的 data（如 content:// 文件 uri）可能被平台层作为路由信息推入，
+/// 这类地址不属于应用路由表，默认错误页会把用户当前界面整体顶掉。
+void onUnmatchedLocation(BuildContext context, GoRouterState state, GoRouter router) {
+  logger.warn('appRouter', 'unmatched location: ${state.uri}, error: ${state.error}');
+  final delegate = router.routerDelegate;
+  // 冷启动时没有可停留的既有路由，回退启动页避免空白界面
+  if (delegate.currentConfiguration.isNotEmpty) {
+    return;
+  }
+  router.go(AppRoutes.splash.path);
+}
 
 /// 应用统一路由配置，承接启动页与主控制台之间的切换。
 final appRouter = GoRouter(
   navigatorKey: navigatorKey,
   initialLocation: AppRoutes.splash.path,
+  onException: onUnmatchedLocation,
   routes: [
     GoRoute(
       path: AppRoutes.splash.path,
