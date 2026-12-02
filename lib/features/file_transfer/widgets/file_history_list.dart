@@ -208,8 +208,11 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
     widget.onSelectModeChanged?.call(false);
   }
 
-  /// 打开批量删除确认框：仅删除记录 / 连带删除接收文件的本地副本
+  /// 打开批量删除确认框：仅删除记录 / 连带删除接收文件的本地副本。
+  /// 选中项均为本机发送时无本地副本可删，不展示连带删除入口。
   Future<void> _showDeleteDialog() async {
+    final selfDevId = _selfDevId;
+    final hasLocalFile = _selected.values.any((item) => canDeleteHistoryLocalFile(item, selfDevId));
     await dialogManager.tips(
       context,
       text: l10n.syncingFilePageDeleteSelectedDialogContent(_selected.length.toString()),
@@ -219,10 +222,12 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
           text: l10n.onlyDeleteRecordsText,
           onPressed: () => _deleteSelected(false),
         ),
-        neutral: DialogAction(
-          text: l10n.deleteWithFiles,
-          onPressed: () => _deleteSelected(true),
-        ),
+        neutral: hasLocalFile
+            ? DialogAction(
+                text: l10n.deleteWithFiles,
+                onPressed: () => _deleteSelected(true),
+              )
+            : null,
       ),
     );
   }
@@ -241,7 +246,7 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
     for (final item in items) {
       final success = await deleteNotifier.delete(
         item,
-        deleteFile: deleteFile && item.devId != selfDevId,
+        deleteFile: deleteFile && canDeleteHistoryLocalFile(item, selfDevId),
       );
       if (!success) {
         hasError = true;

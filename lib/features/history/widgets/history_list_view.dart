@@ -514,7 +514,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   /// 打开单条删除确认框，可选择是否连带删除文件、是否仅本地删除。
   Future<void> onDeleteMenuSelected(History history) async {
     final onlyDeleteLocal = ValueNotifier(false);
-    final canDeleteFile = history.isFile || history.isImage;
+    final canDeleteFile = canDeleteHistoryLocalFile(history, _self.guid);
     await dialogManager.tips(
       context,
       title: l10n.deleteTips,
@@ -548,8 +548,9 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     }
     final items = _selectionController.selectedItems.toList();
     final onlyDeleteLocal = ValueNotifier(false);
-    // 与单条删除保持一致：图片同属本地文件，也应提供“连带文件删除”
-    final hasFile = items.any((h) => h.isFile || h.isImage);
+    // 与单条删除保持一致：仅存在可删本地文件的记录时才提供“连带文件删除”
+    final selfDevId = _self.guid;
+    final hasFile = items.any((h) => canDeleteHistoryLocalFile(h, selfDevId));
     await dialogManager.tips(
       context,
       text: l10n.multiDeleteAsk(items.length.toString()),
