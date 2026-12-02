@@ -385,7 +385,11 @@ class _DeviceCardState extends State<DeviceCard> {
     );
   }
 
+  /// 启动空设备占位卡的平台图标轮换计时器；已启动时不重复创建。
   void setTimer() {
+    if (timer != null) {
+      return;
+    }
     final platforms = devicePlatformIconData.keys.toList(growable: false);
     timer = Timer.periodic(1200.ms, (timer) {
       emptyIcon = devicePlatformIconData[platforms[emptyIconIdx % platforms.length]]!;
@@ -394,18 +398,32 @@ class _DeviceCardState extends State<DeviceCard> {
     });
   }
 
+  /// 停止平台图标轮换计时器并释放引用。
+  void _stopTimer() {
+    timer?.cancel();
+    timer = null;
+  }
+
   @override
   void initState() {
     super.initState();
     isEmpty = widget.device == null;
-    if (isEmpty) {
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // TickerMode 关闭表示所在页面处于离屏状态，此时停止计时器，避免持续调度帧
+    if (isEmpty && TickerMode.valuesOf(context).enabled) {
       setTimer();
+    } else {
+      _stopTimer();
     }
   }
 
   @override
   void dispose() {
-    timer?.cancel();
+    _stopTimer();
     super.dispose();
   }
 }

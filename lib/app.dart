@@ -13,6 +13,7 @@ import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/routing/router.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/widgets/base/app_theme_switcher.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -97,18 +98,20 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
         scrollBehavior: _ScrollBehavior(),
         builder: (BuildContext context, Widget? child) {
           return AppThemeSwitcher(
-            child: Scaffold(
-              body: AppTitleBarLayout(
-                title: [
-                  const SizedBox(width: 5),
-                  logoImg,
-                  const SizedBox(width: 5),
-                  Text(
-                    title,
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                ],
-                child: AppUpdateListener(child: child ?? const SizedBox.shrink()),
+            child: RepaintBoundary(
+              child: CMeshBackground(
+                child: AppTitleBarLayout(
+                  title: [
+                    const SizedBox(width: 5),
+                    logoImg,
+                    const SizedBox(width: 5),
+                    Text(
+                      title,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ],
+                  child: AppUpdateListener(child: child ?? const SizedBox.shrink()),
+                ),
               ),
             ),
             onThemeChanged: () async {

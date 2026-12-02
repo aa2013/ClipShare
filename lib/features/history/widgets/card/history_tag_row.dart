@@ -5,6 +5,7 @@ import 'package:clipshare/features/tags/tag_edit_entry.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/widgets/base/condition_widget.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,22 +32,7 @@ class HistoryTagRow extends ConsumerWidget {
           for (var tag in tags)
             Container(
               margin: const EdgeInsets.only(left: 5),
-              child: RoundedChip(
-                avatar: const CircleAvatar(
-                  backgroundColor: Colors.blue,
-                  child: Text(
-                    '#',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                label: Text(
-                  tag,
-                  style: const TextStyle(fontSize: 12),
-                ),
-              ),
+              child: CChip(label: '#$tag', selected: true),
             ),
           ConditionWidget(
             visible: showAddIcon == true,

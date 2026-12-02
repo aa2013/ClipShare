@@ -40,45 +40,47 @@ const darkPinTheme = PinTheme(
   ),
 );
 
-final darkThemeData = ThemeData.dark().copyWith(
-  colorScheme: _darkColorScheme,
-  appBarTheme: const AppBarTheme(
-    backgroundColor: _darkNavigationSurfaceColor,
-    foregroundColor: _darkForegroundColor,
-    elevation: 0,
-    scrolledUnderElevation: 0,
-    shadowColor: Colors.transparent,
-    surfaceTintColor: Colors.transparent,
-    iconTheme: IconThemeData(color: _darkForegroundColor),
-    actionsIconTheme: IconThemeData(color: _darkForegroundColor),
-  ),
-  bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-    backgroundColor: _darkNavigationSurfaceColor,
-    elevation: 8,
-    selectedItemColor: _darkSelectedNavigationColor,
-    unselectedItemColor: _darkUnselectedNavigationColor,
-    selectedIconTheme: IconThemeData(color: _darkSelectedNavigationColor),
-    unselectedIconTheme: IconThemeData(color: _darkUnselectedNavigationColor),
-    type: BottomNavigationBarType.fixed,
-  ),
-  cardTheme: const CardThemeData(color: _darkBackgroundColorBright),
-  scaffoldBackgroundColor: _darkBackgroundColor,
-  canvasColor: _darkBackgroundColorBright,
-  iconTheme: const IconThemeData(color: _darkForegroundColor),
-  textTheme: isWindows ? ThemeData.dark().textTheme.apply(fontFamily: 'Microsoft YaHei') : null,
-  chipTheme: ChipThemeData(
-    backgroundColor: _darkBackgroundColorBright,
-    selectedColor: Colors.blue[800],
-    // 深色 chip 背景接近卡片色，统一补边框避免历史标签和设备 chip 融入背景。
-    side: BorderSide(color: _darkColorScheme.outlineVariant.withAlpha(50)),
-  ),
-  dialogTheme: DialogThemeData(
-    backgroundColor: _darkBackgroundColorBright,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(dialogCornerRadius),
-    ),
-  ),
-);
+// final darkThemeData = ThemeData.dark().copyWith(
+//   colorScheme: _darkColorScheme,
+//   appBarTheme: const AppBarTheme(
+//     backgroundColor: _darkNavigationSurfaceColor,
+//     foregroundColor: _darkForegroundColor,
+//     elevation: 0,
+//     scrolledUnderElevation: 0,
+//     shadowColor: Colors.transparent,
+//     surfaceTintColor: Colors.transparent,
+//     iconTheme: IconThemeData(color: _darkForegroundColor),
+//     actionsIconTheme: IconThemeData(color: _darkForegroundColor),
+//   ),
+//   bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+//     backgroundColor: _darkNavigationSurfaceColor,
+//     elevation: 8,
+//     selectedItemColor: _darkSelectedNavigationColor,
+//     unselectedItemColor: _darkUnselectedNavigationColor,
+//     selectedIconTheme: IconThemeData(color: _darkSelectedNavigationColor),
+//     unselectedIconTheme: IconThemeData(color: _darkUnselectedNavigationColor),
+//     type: BottomNavigationBarType.fixed,
+//   ),
+//   cardTheme: const CardThemeData(color: _darkBackgroundColorBright),
+//   scaffoldBackgroundColor: _darkBackgroundColor,
+//   canvasColor: _darkBackgroundColorBright,
+//   iconTheme: const IconThemeData(color: _darkForegroundColor),
+//   textTheme: isWindows ? ThemeData.dark().textTheme.apply(fontFamily: 'Microsoft YaHei') : null,
+//   chipTheme: ChipThemeData(
+//     backgroundColor: _darkBackgroundColorBright,
+//     selectedColor: Colors.blue[800],
+//     // 深色 chip 背景接近卡片色，统一补边框避免历史标签和设备 chip 融入背景。
+//     side: BorderSide(color: _darkColorScheme.outlineVariant.withAlpha(50)),
+//   ),
+//   dialogTheme: DialogThemeData(
+//     backgroundColor: _darkBackgroundColorBright,
+//     shape: RoundedRectangleBorder(
+//       borderRadius: BorderRadius.circular(dialogCornerRadius),
+//     ),
+//   ),
+// );
+
+final darkThemeData = CTheme.dark(config: _themeConfig);
 
 // InputDecoration get noneBorderInputDecoration {
 //   if (Get.isDarkMode) {

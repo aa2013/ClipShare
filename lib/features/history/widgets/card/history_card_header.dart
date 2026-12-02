@@ -7,6 +7,7 @@ import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,9 +38,10 @@ class HistoryCardHeader extends ConsumerWidget {
             child: AppIcon(appId: history.source!),
           ),
         //来源设备
-        RoundedChip(
-          avatar: const Icon(Icons.devices_rounded),
-          label: consumerWrapper((context, ref) => _buildDeviceChip(history, context, ref)),
+        CChip(
+          leading: const Icon(Icons.devices_rounded),
+          selected: true,
+          child: consumerWrapper((context, ref) => _buildDeviceChip(history, context, ref)),
         ),
         //标签
         Expanded(

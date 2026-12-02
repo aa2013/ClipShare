@@ -132,6 +132,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: CustomKeyboardListener(
         shortcuts: [
           KeyboardShortcut(
@@ -248,7 +249,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
                     horizontal: 2,
                   ),
                   constraints: const BoxConstraints(
-                    maxHeight: 150,
+                    maxHeight: 120,
                     minHeight: 80,
                   ),
                   child: _renderItem(index),
