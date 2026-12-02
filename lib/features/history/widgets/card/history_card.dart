@@ -12,6 +12,7 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/double_tap_wrapper.dart';
 import 'package:clipshare/shared/widgets/base/theme_aware_context_menu_item.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_menu/flutter_context_menu.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -127,37 +128,31 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
   }
 
   Widget _buildCard() {
-    return Card(
-      elevation: 0,
-      child: InkWell(
-        mouseCursor: SystemMouseCursors.basic,
-        onTap: leftTapWrapper.wrapperTap,
-        onLongPress: () {
-          widget.onLongPress?.call();
-        },
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: Container(
-          margin: widget.selected ? null : const EdgeInsets.all(borderWidth),
-          decoration: widget.selected ? selectedBorder : null,
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                HistoryCardHeader(
-                  history: widget.history,
-                  showOriginData: showOriginData,
-                  onOriginButtonClicked: () {
-                    setState(() {
-                      showOriginData = !showOriginData;
-                    });
-                  },
-                ),
-                buildContent(context),
-                HistoryCardFooter(history: widget.history),
-              ],
+    //todo glass 应该是可空参数，若空则根据主题来决定
+    return CCard(
+      tone: .glass,
+      onTap: leftTapWrapper.wrapperTap,
+      onLongPress: () {
+        widget.onLongPress?.call();
+      },
+      child: Container(
+        margin: widget.selected ? null : const EdgeInsets.all(borderWidth),
+        decoration: widget.selected ? selectedBorder : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            HistoryCardHeader(
+              history: widget.history,
+              showOriginData: showOriginData,
+              onOriginButtonClicked: () {
+                setState(() {
+                  showOriginData = !showOriginData;
+                });
+              },
             ),
-          ),
+            buildContent(context),
+            HistoryCardFooter(history: widget.history),
+          ],
         ),
       ),
     );
@@ -244,66 +239,65 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
   }
 
   ///右键菜单
-  void showMenu(Offset? position) {
-    final menu = ContextMenu(
+  void showMenu(Offset position) {
+    CContextMenuPanel.show(
+      context,
+      globalPosition: position,
       entries: [
-        MyMenuItem(
+        CMenuEntry.item(
           label: widget.history.top ? l10n.cancelTopUp : l10n.topUp,
-          icon: widget.history.top ? Icons.push_pin : Icons.push_pin_outlined,
-          onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.top),
+          icon: Icon(widget.history.top ? Icons.push_pin : Icons.push_pin_outlined),
+          onTap: () => widget.onMenuSelected(HistoryCardMenuAction.top),
         ),
         if (widget.history.isText)
-          MyMenuItem(
+          CMenuEntry.item(
             label: l10n.segmentWords,
-            icon: Icons.grain,
-            onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.segment),
+            icon: const Icon(Icons.grain),
+            onTap: () => widget.onMenuSelected(HistoryCardMenuAction.segment),
           ),
         if (widget.history.canCopy)
-          MyMenuItem(
+          CMenuEntry.item(
             label: l10n.copyContent,
-            icon: Icons.copy,
-            onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.copy),
+            icon: const Icon(Icons.copy),
+            onTap: () => widget.onMenuSelected(HistoryCardMenuAction.copy),
           ),
         if (!widget.history.isFile)
-          MyMenuItem(
+          CMenuEntry.item(
             label: widget.history.sync ? l10n.resyncRecord : l10n.syncRecord,
-            icon: Icons.sync,
-            onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.resync),
+            icon: const Icon(Icons.sync),
+            onTap: () => widget.onMenuSelected(HistoryCardMenuAction.resync),
           ),
         if (widget.history.isFile || widget.history.isImage)
-          MyMenuItem(
+          CMenuEntry.item(
             label: l10n.openFile,
-            icon: Icons.file_open,
-            onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.openFile),
+            icon: const Icon(Icons.file_open),
+            onTap: () => widget.onMenuSelected(HistoryCardMenuAction.openFile),
           ),
         if (widget.history.isFile || widget.history.isImage)
-          MyMenuItem(
+          CMenuEntry.item(
             label: l10n.openFileFolder,
-            icon: Icons.folder,
-            onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.openFileFolder),
+            icon: const Icon(Icons.folder),
+            onTap: () => widget.onMenuSelected(HistoryCardMenuAction.openFileFolder),
           ),
-        MyMenuItem(
+        CMenuEntry.item(
           label: l10n.tagsManagement,
-          icon: Icons.tag,
-          onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.tagManager),
+          icon: const Icon(Icons.tag),
+          onTap: () => widget.onMenuSelected(HistoryCardMenuAction.tagManager),
         ),
         if (!widget.history.isFile && !widget.history.isImage)
-          MyMenuItem(
+          CMenuEntry.item(
             label: l10n.modifyContent,
-            icon: Icons.edit_note,
-            onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.modify),
+            icon: const Icon(Icons.edit_note),
+            onTap: () => widget.onMenuSelected(HistoryCardMenuAction.modify),
           ),
-        MyMenuItem(
+        CMenuEntry.item(
           label: l10n.delete,
-          icon: Icons.delete,
-          onSelected: () => widget.onMenuSelected(HistoryCardMenuAction.delete),
+          icon: const Icon(Icons.delete_outline),
+          danger: true,
+          onTap: () => widget.onMenuSelected(HistoryCardMenuAction.delete),
         ),
       ],
-      position: position,
-      padding: const EdgeInsets.all(8.0),
-      borderRadius: BorderRadius.circular(8),
     );
-    menu.show(context);
   }
 }
 
