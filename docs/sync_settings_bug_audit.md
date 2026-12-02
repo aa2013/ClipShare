@@ -1,0 +1,198 @@
+# 同步设置项缺陷核查报告
+
+> 核查日期：2026-12-02
+> 分支：`refactor-feature-based-structure`，基线 HEAD `0e4cac01`（修复 通过ClipShare打开文件时 go_router 报 no routes for location 的问题）
+> 方式：静态审查（逐条追调用链）+ SQLite 复现补数时间过滤 SQL；未运行 App
+> 范围：测试反馈的 6 条「同步设置 / 路径设置」预期失败项
+> 结论口径：**真实** = 静态可确证；**部分真实** = 部分场景成立；**存疑** = 代码链路存在但静态无法证伪，需真机日志定性
+
+## 一、结论总表
+
+| # | 测试项 | 结论 | 一句话根因 |
+|---|---|---|---|
+| 1 | 同步设置-自动同步缺失数据（亮屏/连接后均发起请求） | **部分真实** | 连接成功、配对完成会触发补数；**亮屏没有补数入口**，只有"亮屏发现设备"，设备恰好需要重连时才间接补数 |
+| 2 | 同步设置-屏幕解锁后自动复制 | **存疑（有两处行为偏差）** | 链路完整，但锁屏期间完全不尝试复制（dev 会先复制再兜底重放），且重放前多了一道 latest 单调门；是否失败取决于真机广播是否送达 |
+| 3 | 同步设置-保存图片到相册 | **真实（失败点明确）** | 落盘到 `Pictures/ClipShare` 的写入异常被上层 catch 吞掉，整条图片历史不入库、不回 ACK；权限被拒/被回收即触发 |
+| 4 | 同步设置-同步数据范围限制 | **部分真实** | socket 直连补数路径按配置过滤正确；**存储中转补拉完全不读该配置**（存量行为，dev 同款）；且该限制由"补数响应方"的配置决定，与测试端直觉不一致 |
+| 5 | 路径设置-图片保存路径（Android） | **部分真实** | 仅作用于"接收的同步图片"；本机截图/本地复制的图片写死应用私有目录，不读该配置（dev 同款） |
+| 6 | 路径设置-修改后立即展示且生效 | **真实** | 改完只 refresh 了 `syncSettingsProvider`，而 `SyncSettings` 里没有路径字段；`appPathsProvider` 运行期从不失效，UI 与业务都继续用启动时缓存的旧路径，重启才生效 |
+
+## 二、逐项详述
+
+### 1. 自动同步缺失数据（亮屏/连接后）
+
+**预期**：启用时，屏幕亮起或连接成功后都发起数据请求补同步；关闭时什么都不做。
+
+**现状**
+
+| 触发时机 | 是否触发补数 | 位置 |
+|---|---|---|
+| Socket 握手完成且已配对 | 是 | `session_provider.dart:396` `unawaited(requestMissingData())` |
+| 配对流程成功 | 是（受 `autoSyncMissingData` 门控） | `session_message_handler.dart:170`、`:190` |
+| 设备详情页手动"同步数据" | 是（不受开关影响） | `device_page.dart:578` |
+| 存储中转 WS 重连 | 是（受开关门控） | `storage_provider.dart` `_onWsConnected` → `_loadMissingData` |
+| **屏幕亮起** | **否** | 见下 |
+
+`ScreenOpenedEvent` 的消费者只有三处，均不含补数：
+- `discovery_provider.dart:87-92`：亮屏 → `startDiscoveryDevices(scan: enableAutoSyncOnScreenOpened)`
+- `transport_heartbeat_provider.dart:145-161`：亮屏 → 重启心跳任务
+- `app_lock_provider.dart:162`：亮屏 → 解锁校验
+
+dev 基线是在 `home_controller.onScreenOpened()` 里直接 `sktService.reqMissingData()`（受 `autoSyncMissingData` 门控），重构后该调用点未迁移。
+
+**为何测试仍可能偶尔"成功"**：亮屏会触发设备发现，若设备当时断连，重连走 `registerCandidate` 会补数。设备一直在线时，亮屏不产生任何补数请求。
+
+**另注**：`enableAutoSyncOnScreenOpened` 的文案是"屏幕亮起时发现设备"，属于发现设置，与此项是两个开关，不能用它解释预期。
+
+**修复建议**：在 `sync_auto_copy_provider` 之外新增亮屏补数消费者（或在 `discovery_provider` 的亮屏分支内、发现完成后调用 `sessionNotifier.requestMissingData()`，无参形式自带 `autoSyncMissingData` 门控）。注意避免与发现触发的重连补数重复：`requestMissingData()` 已有会话存在性判断，重复请求只是多发一次 `reqMissingData`，可接受。
+
+### 2. 屏幕解锁后自动复制
+
+**预期**：屏幕解锁后，自动复制屏幕熄灭期间同步过来的最新一条数据。
+
+**现状链路**（`sync_auto_copy_provider.dart`）
+
+- `:51` 只接受 `isAdd && fromSync` 的历史 delta
+- `:70-78` 锁屏态下只把最新一条暂存到 `_pendingCopy`，**不尝试复制**
+- `:83-88` `ScreenClosedEvent` → 锁屏；`ScreenUnlockedEvent` → 解锁并重放
+- `:92-99` 重放需要 `reCopyOnScreenUnlocked` 为真，且 `pending.id < latest.id` 时不复制
+
+**与 dev 的两处行为偏差**
+
+1. dev（`history_controller.dart:393-398`）锁屏期间**照常调用 `copyContent()`**，再额外记一条待重放；重构改成锁屏期间完全不复制、只等解锁重放。若解锁广播未送达（引擎被回收、ROM 未投递 `ACTION_USER_PRESENT`），dev 至少已经复制过，重构则一条都不会复制。
+2. dev 重放无附加条件；重构多了 `pending.id < latest.id` 就放弃。锁屏期间若本机又记录了更新的内容，重放被静默跳过。
+
+**为何判定"存疑"**：静态看主链路是正确的，无法证明必失败。测试反馈为"失败"时，需先确认解锁广播是否真到达 Dart 侧（`AndroidChannelNotifier._onMethodCall` 目前没有任何日志，建议临时加 debug 日志后复测）。
+
+**修复建议**
+- 补 `ScreenClosedEvent` / `ScreenUnlockedEvent` 的 debug 日志，定位事件是否到达。
+- 对齐 dev 语义：锁屏期间先尝试复制，失败（`copyResult == false`）或锁屏态下再记入 `_pendingCopy`；或在锁屏态下仍尝试一次 `copyContent()`（结果不强求），解锁后按开关重放。
+- 重放门建议只保留设置开关，去掉 latest 单调门（或把该门放宽为"不比 latest 旧"以外的情况也重放）。
+
+### 3. 保存图片到相册（仅 Android / iOS）
+
+**预期**：关闭时保存到应用私有目录且可选路径；开启时 Android 保存到 `Pictures/ClipShare`。
+
+**现状**：`history_sync_provider.dart:340-367`（`_saveImage`）
+
+```dart
+dir = saveToPictures ? '$androidPicturesPath/$appName' : _appPaths.imageStorePath;
+// 权限不满足时请求，但请求后不复查
+if (!await PermissionHelper.testAndroidStoragePerm(rootStorePath, osVersion, dir)) {
+  await PermissionHelper.reqAndroidStoragePerm(rootStorePath, osVersion, dir);
+}
+...
+await file.parent.create(recursive: true);
+await file.writeAsBytes(data, flush: true);
+if (isAndroid && saveToPictures) {
+  _androidChannel.notifyMediaScan(file.path);
+}
+```
+
+路径与媒体扫描逻辑和 dev 等价，**问题在失败处理**：
+
+- `Pictures` 不在 `Download` 下，Android 11+ 需要 `MANAGE_EXTERNAL_STORAGE`。设置页开关时申请过，但权限可能被拒绝或被系统回收；`_saveImage` 里请求后不复查，写入直接抛异常。
+- 异常向上冒泡到 `_listenSyncEvents` 的 `try/catch`（`history_sync_provider.dart:145-163`），只记日志：**整条图片历史不落库、不投递事件、不发 ACK**。发送端因此每次补数都会重发这张图，表现为"图片同步不到 / 相册里没有"。
+- iOS 分支（`:352-357`）：保存相册成功/失败后仍会写 `fileStorePath` 并把 `content` 指过去，与 Android 行为不一致（不影响本条判定）。
+
+**修复建议**
+- 写入前复查权限，失败时回退到 `imageStorePath` 并记录明确日志，而不是让整条记录失败。
+- 写盘失败时给用户可见提示（或至少区分"权限"与"磁盘"两类原因落日志）。
+- 不改变"发送端重试到 ACK"的协议语义，但要让失败可观测。
+
+**补充**：手动"保存到相册"入口（`preview_page.dart:455-480`）逻辑正常，与本项不是同一条路径。
+
+### 4. 同步数据范围限制
+
+**预期**：开启后，请求同步数据时只同步指定时间范围内的数据。
+
+**现状**
+
+| 路径 | 是否应用 `syncOutdateLimitTime` | 位置 |
+|---|---|---|
+| socket 直连 / 在线补数（`reqMissingData` → `sendMissingData`） | 是 | `sync_push_provider.dart:244-248` → `operation_record_dao.dart:24-53` |
+| 存储中转补拉（WebDAV / S3） | **否** | `storage_provider.dart:650-683` 仅按"已同步游标 + 日期目录"过滤 |
+| 实时单条同步（`sync`） | 不适用 | 按设计只补"缺失"数据 |
+
+SQL 已用 SQLite 复现验证：
+
+```
+limit=0     -> 5 分钟前、2 天前的记录都返回
+limit=3600  -> 只返回 5 分钟前的记录
+limit=86400 -> 只返回 5 分钟前的记录（2 天前被过滤）
+```
+
+`record.time` 为 `DateTime.toString()`（`yyyy-MM-dd HH:mm:ss.SSSSSS`），`strftime('%s', ...)` 能正确解析小数秒，无格式问题。
+
+**两个容易误判为"失败"的点**
+
+1. 该限制由**补数响应方（发送数据的一方）**读取本地配置决定，请求方的设置不随消息传递。只在一端开启时，必须开启在"有数据的那一端"才看得到效果。
+2. 存储中转模式下该配置完全不生效（dev 同样不生效，属存量差异，非重构回归）。
+
+**修复建议**（若需覆盖存储中转）：在 `_collectMissingHistorySyncMapForDevice` 里按 `syncOutdateLimitTime` 过滤日期目录与记录时间，或直接复用 `getSyncRecord` 的过滤条件。
+
+### 5. 图片保存路径（仅 Android）
+
+**预期**：启用后，图片保存到该自定义位置。
+
+**现状**：该配置只有一个消费点——`_saveImage` 里"接收同步图片"的分支（`history_sync_provider.dart:346`）。
+
+本机产生的图片走另一条路：`history_recorder_provider.dart:182`
+
+```dart
+var newPath = '${isAndroid ? appPaths.androidPrivatePicturesPath : appPaths.screenShotStorePath}/${tempFile.fileName}';
+```
+
+**写死应用私有 Pictures 目录，不读 `imageStorePath`**（dev 同款，`:482`）。因此：
+- 接收同步图片 → 落在自定义路径 ✅
+- 本机截图 / 本机复制图片 → 永远落私有目录 ❌
+
+设置项描述为"图片存储路径"，用户自然预期覆盖所有图片。若测试方法是"手机本地截图后检查自定义路径"，失败成立。
+
+**修复建议**：`_preProcess` 的图片分支按 `saveToPictures`/`imageStorePath`/`androidPrivatePicturesPath` 统一决策，并对自定义路径做可写性校验（不可写时回退私有目录）。
+
+### 6. 路径修改后立即展示且生效（确证缺陷）
+
+**预期**：修改保存路径后，电脑与手机的设置页立即展示新值，并且立即可用于后续保存。
+
+**现状**
+
+- 设置页写库后只做 `final _ = await ref.refresh(syncSettingsProvider.future);`
+  - 图片路径：`settings_sync_page.dart:203-204`
+  - 文件路径：`settings_sync_page.dart:243-244`
+- 但 `SyncSettings`（`core/settings/sync/sync_settings.dart`）**只有 6 个字段，没有任何路径字段**，因此这次 refresh 与路径完全无关。
+- 路径的真正来源是 `appPathsProvider`（`core/settings/app_paths/app_paths_provider.dart:36-54`，启动时读 DB）。全仓**没有任何 `ref.refresh` / `ref.invalidate` / `ref.listen` 作用于 `appPathsProvider`**（已全量搜索确认）。
+- 结果：
+  - 设置页 `ref.watch(appPathsProvider).requireValue` 拿到的仍是旧值 → **UI 不刷新**
+  - `_saveImage`、`file_receiver_provider` 等 `ref.read(appPathsProvider...)` 拿到的也是旧值 → **业务不生效**
+  - 只有重启（provider 重新构建）后才生效
+
+**修复建议**
+- 写入 DB 成功后追加 `final _ = await ref.refresh(appPathsProvider.future);`（按 AGENTS.md 4.7，async provider 一律 `await refresh(future)`，禁止 `invalidate`）。
+- 若担心 `appPathsProvider` 重建代价（涉及 `getExternalStorageDirectories`、日志目录等），可拆分出只含"存储类路径"的轻量 provider；但不要在设置页做 `ref.read` 后手工拼路径，避免出现第二个路径来源。
+- `settings_sync_page.dart` 里其它 `refresh(syncSettingsProvider.future)` 是有效的（那些字段确实在 `SyncSettings` 中），无需改动。
+
+## 三、附带发现（不在本次反馈内，供参考）
+
+1. `docs/refactor_feature_based_review.md` 3.3 第 2 条已过时：报告称"`imageStorePath` 只写不读、重启即失效"，现状 `app_paths_provider.dart:46-54` 已从 DB 读取，重启后是生效的；真实剩余问题仅是"运行期不刷新"（即本报告第 6 项）。建议同步修订该文档，避免后续误判。
+2. 图片落盘失败会不 ACK（第 3 项），对端会持续重发同一条图片记录，补数进度条可能长期不消失。修复第 3 项时一并覆盖。
+3. `requestMissingData()` 无参形式自带 `autoSyncMissingData` 门控（`session_provider.dart:251`），带 `devId` 的手动调用不受开关影响，与设备页手动按钮的语义一致，属预期。
+
+## 四、待真机验证清单
+
+| 项 | 最小验证步骤 | 观察点 |
+|---|---|---|
+| 2 | 锁屏 → 另一台设备复制文本 → 解锁 | 日志里 `ScreenClosedEvent` / `ScreenUnlockedEvent` 是否各出现一次；解锁后剪贴板是否更新 |
+| 3 | 关闭"存储至相册"后检查同步图片落点；再开启检查 `Pictures/ClipShare` 与相册 App | 落点是否正确；失败时日志里是否只有一条笼统异常 |
+| 4 | 仅在有数据的一端把范围设为 1 小时，另一端请求补数 | 补数条数是否收敛到 1 小时内（socket 模式） |
+| 5 | 自定义图片路径后，本机截图 | 截图落在私有目录还是自定义目录 |
+| 6 | 修改图片/文件路径后不重启，直接查看设置页与接收文件 | 设置页展示值、实际落盘位置 |
+
+## 五、建议修复顺序
+
+1. **第 6 项**（机理确证、一行 refresh 即可修复、影响设置页全部路径）
+2. **第 1 项**（补一个亮屏调用点，改动小）
+3. **第 5 项**（统一图片落点决策，与第 3 项共用同一处代码）
+4. **第 3 项**（权限复查 + 失败回退 + 可观测性）
+5. **第 4 项**（存储中转补时间过滤，属增强）
+6. **第 2 项**（先加日志定性，再决定是否对齐 dev 语义）
