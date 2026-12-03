@@ -70,7 +70,6 @@ enum ConfigKey {
   syncOutdateLimitTime,
   noDiscoveryIfs,
   onlyManualDiscoverySubNet,
-  stopListeningOnScreenClosed,
   keepConnectionsOnNetworkSwitch,
   sendBroadcastOnAdd,
   recopyOnScreenUnlocked,

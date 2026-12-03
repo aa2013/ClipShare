@@ -1,9 +1,6 @@
 import 'package:clipshare_clipboard_listener/enums.dart';
 
 class ClipboardSettings {
-  ///Android 屏幕关闭后停止监听
-  final bool stopListeningOnScreenClosed;
-
   ///来源记录
   final bool sourceRecord;
 
@@ -23,7 +20,6 @@ class ClipboardSettings {
   final ClipboardListeningWay listeningWay;
 
   const ClipboardSettings({
-    this.stopListeningOnScreenClosed = false,
     this.sourceRecord = false,
     this.sendBroadcastOnAdd = false,
     this.isExcludeFormat = true,

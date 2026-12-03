@@ -4045,18 +4045,6 @@ abstract class AppLocalizations {
   /// **'No auto scans after network changes or screen wake; scan from Devices.'**
   String get onlyManualDiscoverySubNetSettingDesc;
 
-  /// translated key: stopListeningOnScreenClosedSettingTitle
-  ///
-  /// In en, this message translates to:
-  /// **'Stop on Screen-off (Experimental)'**
-  String get stopListeningOnScreenClosedSettingTitle;
-
-  /// translated key: stopListeningOnScreenClosedSettingDesc
-  ///
-  /// In en, this message translates to:
-  /// **'Stops clipboard listening 1 minute after screen-off to save battery on some devices.'**
-  String get stopListeningOnScreenClosedSettingDesc;
-
   /// translated key: keepConnectionsOnNetworkSwitchTitle
   ///
   /// In en, this message translates to:

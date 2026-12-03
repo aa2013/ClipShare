@@ -2162,14 +2162,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No auto scans after network changes or screen wake; scan from Devices.';
 
   @override
-  String get stopListeningOnScreenClosedSettingTitle =>
-      'Stop on Screen-off (Experimental)';
-
-  @override
-  String get stopListeningOnScreenClosedSettingDesc =>
-      'Stops clipboard listening 1 minute after screen-off to save battery on some devices.';
-
-  @override
   String get keepConnectionsOnNetworkSwitchTitle => 'Keep Existing Connections';
 
   @override

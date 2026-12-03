@@ -2767,14 +2767,6 @@
   "@onlyManualDiscoverySubNetSettingDesc": {
     "description": "translated key: onlyManualDiscoverySubNetSettingDesc"
   },
-  "stopListeningOnScreenClosedSettingTitle": "Stop on Screen-off (Experimental)",
-  "@stopListeningOnScreenClosedSettingTitle": {
-    "description": "translated key: stopListeningOnScreenClosedSettingTitle"
-  },
-  "stopListeningOnScreenClosedSettingDesc": "Stops clipboard listening 1 minute after screen-off to save battery on some devices.",
-  "@stopListeningOnScreenClosedSettingDesc": {
-    "description": "translated key: stopListeningOnScreenClosedSettingDesc"
-  },
   "keepConnectionsOnNetworkSwitchTitle": "Keep Existing Connections",
   "@keepConnectionsOnNetworkSwitchTitle": {
     "description": "translated key: keepConnectionsOnNetworkSwitchTitle"

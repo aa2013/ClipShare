@@ -2775,14 +2775,6 @@
   "@onlyManualDiscoverySubNetSettingDesc": {
     "description": "translated key: onlyManualDiscoverySubNetSettingDesc"
   },
-  "stopListeningOnScreenClosedSettingTitle": "息屏后停止监听（实验性）",
-  "@stopListeningOnScreenClosedSettingTitle": {
-    "description": "translated key: stopListeningOnScreenClosedSettingTitle"
-  },
-  "stopListeningOnScreenClosedSettingDesc": "息屏一分钟后停止监听剪贴板，在某些设备上可能能节省电量",
-  "@stopListeningOnScreenClosedSettingDesc": {
-    "description": "translated key: stopListeningOnScreenClosedSettingDesc"
-  },
   "keepConnectionsOnNetworkSwitchTitle": "切网时保持连接",
   "@keepConnectionsOnNetworkSwitchTitle": {
     "description": "translated key: keepConnectionsOnNetworkSwitchTitle"

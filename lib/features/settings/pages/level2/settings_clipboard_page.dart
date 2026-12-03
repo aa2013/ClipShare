@@ -47,29 +47,6 @@ class SettingsClipboardPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.stopListeningOnScreenClosedSettingTitle,
-          SettingsSearchKey.stopListeningOnScreenClosedSettingDesc,
-        ],
-        title: Text(
-          l10n.stopListeningOnScreenClosedSettingTitle,
-          maxLines: 1,
-        ),
-        description: Text(l10n.stopListeningOnScreenClosedSettingDesc),
-        value: clipboardSettings.stopListeningOnScreenClosed,
-        show: (v) => isAndroid,
-        action: (v) {
-          return Switch(
-            value: v,
-            onChanged: (checked) async {
-              await HapticFeedback.mediumImpact();
-              await configDao.addOrUpdate(.stopListeningOnScreenClosed, checked.toString());
-              final _ = await ref.refresh(clipboardSettingsProvider.future);
-            },
-          );
-        },
-      ),
-      SettingCard(
-        searchKeys: const [
           SettingsSearchKey.clipboardSettingsSourceRecordTitle,
           SettingsSearchKey.clipboardSettingsSourceRecordAndroidDesc,
           SettingsSearchKey.clipboardSettingsSourceRecordTitleTooltip,

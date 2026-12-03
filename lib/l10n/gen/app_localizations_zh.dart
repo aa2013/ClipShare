@@ -2071,13 +2071,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '在网络切换/屏幕亮起后不进行子网扫描，仅在设备页面手动点击发现时才进行子网扫描';
 
   @override
-  String get stopListeningOnScreenClosedSettingTitle => '息屏后停止监听（实验性）';
-
-  @override
-  String get stopListeningOnScreenClosedSettingDesc =>
-      '息屏一分钟后停止监听剪贴板，在某些设备上可能能节省电量';
-
-  @override
   String get keepConnectionsOnNetworkSwitchTitle => '切网时保持连接';
 
   @override

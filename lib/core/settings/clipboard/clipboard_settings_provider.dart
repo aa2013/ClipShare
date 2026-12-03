@@ -16,10 +16,6 @@ Future<ClipboardSettings> clipboardSettings(Ref ref) async {
   final db = await ref.watch(appDbProvider.future);
   final configDao = db.configDao;
   return ClipboardSettings(
-    stopListeningOnScreenClosed: await configDao.getConfigByKey(
-      ConfigKey.stopListeningOnScreenClosed,
-      false,
-    ),
     sourceRecord: await configDao.getConfigByKey(ConfigKey.sourceRecord, isDesktop),
     sendBroadcastOnAdd: await configDao.getConfigByKey(
       ConfigKey.sendBroadcastOnAdd,

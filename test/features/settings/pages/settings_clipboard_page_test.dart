@@ -36,7 +36,6 @@ void main() {
     await database.configDao.addOrUpdate(.sourceRecord, 'true');
     final settings = await container.read(clipboardSettingsProvider.future);
     expect(settings.sourceRecord, isTrue);
-    expect(settings.stopListeningOnScreenClosed, isFalse);
     expect(await database.configDao.getConfig(_legacySourceKey), 'true');
   });
 
@@ -51,7 +50,7 @@ void main() {
         return const SizedBox();
       })),
     ));
-    expect(cards, hasLength(5));
+    expect(cards, hasLength(4));
     final keys = cards.expand((card) => card.searchKeys).toList();
     expect(keys, contains(SettingsSearchKey.clipboardSettingsSourceRecordTitle));
     expect(keys.any((key) => key.name.toLowerCase().contains('dumpsys')), isFalse);
