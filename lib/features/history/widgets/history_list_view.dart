@@ -42,6 +42,7 @@ import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -217,7 +218,8 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       },
       child: RefreshIndicator(
         onRefresh: widget.onRefresh,
-        child: list,
+        // 列表卡片背后只有 mesh 背景，允许采样预模糊背景；弹层不在该子树内，仍走实时模糊。
+        child: CGlassMeshBackdrop(child: list),
       ),
     );
   }
