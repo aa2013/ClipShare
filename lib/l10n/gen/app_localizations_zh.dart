@@ -910,6 +910,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get allHistoryContentType => '全部';
 
   @override
+  String get sidebarQuickAccess => '快捷栏';
+
+  @override
   String get textHistoryContentType => '文本';
 
   @override

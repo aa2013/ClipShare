@@ -1,0 +1,104 @@
+import 'package:clipshare/features/history/providers/search_provider.dart';
+import 'package:clipshare/features/home/pages/home_wide_page.dart';
+import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
+import 'package:clipshare/features/home/providers/navigation_provider.dart';
+import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/enums/history_content_type.dart';
+import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// 只记录筛选条件，避免触发数据库查询。
+class _FakeSearchNotifier extends SearchNotifier {
+  SearchFilter? lastFilter;
+
+  @override
+  SearchState build() => SearchState(filter: SearchFilter());
+
+  @override
+  void updateFilter(SearchFilter filter) {
+    lastFilter = filter;
+    state = state.copyWith(filter: filter);
+  }
+}
+
+void main() {
+  Future<({ProviderContainer container, _FakeSearchNotifier search})> pumpPage(
+    WidgetTester tester,
+  ) async {
+    final search = _FakeSearchNotifier();
+    final container = ProviderContainer(
+      overrides: [
+        homeNavigationItemsProvider.overrideWithValue(const [
+          HomeNavigationItemData(icon: Icons.history, label: 'History'),
+          HomeNavigationItemData(icon: Icons.settings, label: 'Settings'),
+        ]),
+        searchProvider.overrideWith(() => search),
+      ],
+    );
+    addTearDown(container.dispose);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 800);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: CTheme.light(material: const CMaterialConfig(useBlur: false)),
+          home: const Scaffold(
+            body: HomeWidePage(
+              pages: [SizedBox(), SizedBox()],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return (container: container, search: search);
+  }
+
+  testWidgets('快捷栏与底部入口按设计留出边距', (tester) async {
+    await pumpPage(tester);
+    expect(find.text('ClipShare'), findsOneWidget);
+    expect(find.text(l10n.sidebarQuickAccess), findsOneWidget);
+    for (final type in HistoryContentType.filterable) {
+      expect(find.text(type.label), findsOneWidget);
+    }
+    expect(find.text('History'), findsNothing);
+    expect(find.text('Settings'), findsOneWidget);
+
+    expect(tester.getTopLeft(find.text('ClipShare')).dx, 46);
+    expect(tester.getTopLeft(find.byTooltip(l10n.fold)).dy, 12);
+    expect(tester.getTopLeft(find.text(l10n.sidebarQuickAccess)).dx, 40);
+    expect(tester.getTopLeft(find.byIcon(Icons.settings)).dx, 16);
+  });
+
+  testWidgets('选择类型切回历史页并应用筛选，底部入口切换页面', (tester) async {
+    final page = await pumpPage(tester);
+
+    await tester.tap(find.text('Text'));
+    await tester.pumpAndSettle();
+    expect(page.search.lastFilter?.type, HistoryContentType.text);
+    expect(page.container.read(homePageIndexProvider), 0);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(page.container.read(homePageIndexProvider), 1);
+  });
+
+  testWidgets('侧栏折叠与展开保持目标宽度', (tester) async {
+    await pumpPage(tester);
+    expect(tester.getSize(find.byType(CSidebar)).width, 240);
+
+    await tester.tap(find.byTooltip(l10n.fold));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(CSidebar)).width, 64);
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(CSidebar)).width, 240);
+  });
+}

@@ -1808,6 +1808,12 @@ abstract class AppLocalizations {
   /// **'All'**
   String get allHistoryContentType;
 
+  /// translated key: sidebarQuickAccess
+  ///
+  /// In en, this message translates to:
+  /// **'Quick access'**
+  String get sidebarQuickAccess;
+
   /// translated key: textHistoryContentType
   ///
   /// In en, this message translates to:

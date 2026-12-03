@@ -1225,6 +1225,10 @@
   "@allHistoryContentType": {
     "description": "translated key: allHistoryContentType"
   },
+  "sidebarQuickAccess": "Quick access",
+  "@sidebarQuickAccess": {
+    "description": "translated key: sidebarQuickAccess"
+  },
   "textHistoryContentType": "Text",
   "@textHistoryContentType": {
     "description": "translated key: textHistoryContentType"

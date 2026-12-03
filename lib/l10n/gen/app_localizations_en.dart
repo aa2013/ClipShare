@@ -951,6 +951,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allHistoryContentType => 'All';
 
   @override
+  String get sidebarQuickAccess => 'Quick access';
+
+  @override
   String get textHistoryContentType => 'Text';
 
   @override
