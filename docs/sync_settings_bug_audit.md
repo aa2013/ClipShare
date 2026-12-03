@@ -11,7 +11,7 @@
 | # | 测试项 | 结论 | 一句话根因 |
 |---|---|---|---|
 | 1 | 同步设置-自动同步缺失数据（亮屏/连接后均发起请求） | **部分真实**（已修复亮屏入口） | 连接成功、配对完成会触发补数；**亮屏没有补数入口**，只有"亮屏发现设备"，设备恰好需要重连时才间接补数 |
-| 2 | 同步设置-屏幕解锁后自动复制 | **存疑（有两处行为偏差）** | 链路完整，但锁屏期间完全不尝试复制（dev 会先复制再兜底重放），且重放前多了一道 latest 单调门；是否失败取决于真机广播是否送达 |
+| 2 | 同步设置-屏幕解锁后自动复制 | **已修复（待真机复测）** | 原两处行为偏差已对齐 dev：锁屏期间照常复制并记待重放、解锁重放去掉 latest 单调门；主要剩余风险为解锁广播未送达，另有两条与 dev 同源的已知风险 |
 | 3 | 同步设置-保存图片到相册 | **真实（失败点明确）** | 落盘到 `Pictures/ClipShare` 的写入异常被上层 catch 吞掉，整条图片历史不入库、不回 ACK；权限被拒/被回收即触发 |
 | 4 | 同步设置-同步数据范围限制 | **部分真实** | socket 直连补数路径按配置过滤正确；**存储中转补拉完全不读该配置**（存量行为，dev 同款）；且该限制由"补数响应方"的配置决定，与测试端直觉不一致 |
 | 5 | 路径设置-图片保存路径（Android） | **部分真实** | 仅作用于"接收的同步图片"；本机截图/本地复制的图片写死应用私有目录，不读该配置（dev 同款） |
@@ -55,22 +55,36 @@ dev 基线是在 `home_controller.onScreenOpened()` 里直接 `sktService.reqMis
 
 **现状链路**（`sync_auto_copy_provider.dart`）
 
-- `:51` 只接受 `isAdd && fromSync` 的历史 delta
-- `:70-78` 锁屏态下只把最新一条暂存到 `_pendingCopy`，**不尝试复制**
-- `:83-88` `ScreenClosedEvent` → 锁屏；`ScreenUnlockedEvent` → 解锁并重放
-- `:92-99` 重放需要 `reCopyOnScreenUnlocked` 为真，且 `pending.id < latest.id` 时不复制
+- `:48-53` 只接受 `isAdd && fromSync` 的历史 delta
+- `:56-77` 过 latest 单调门、类型与图片开关后，**锁屏态下照常 `copyContent()` 并记入 `_pendingCopy`**
+- `:88-97` `ScreenClosedEvent` → 锁屏；`ScreenUnlockedEvent` → 解锁并重放，两条均有 debug 日志
+- `:102-109` 重放只受 `reCopyOnScreenUnlocked` 开关控制
 
-**与 dev 的两处行为偏差**
+**与 dev 的行为对照**
 
-1. dev（`history_controller.dart:393-398`）锁屏期间**照常调用 `copyContent()`**，再额外记一条待重放；重构改成锁屏期间完全不复制、只等解锁重放。若解锁广播未送达（引擎被回收、ROM 未投递 `ACTION_USER_PRESENT`），dev 至少已经复制过，重构则一条都不会复制。
-2. dev 重放无附加条件；重构多了 `pending.id < latest.id` 就放弃。锁屏期间若本机又记录了更新的内容，重放被静默跳过。
+dev（`history_controller.dart:724-738`、`:944-956`）锁屏期间照常调用 `copyContent()`（`:733`），同时记录待重放；解锁后仅按开关重放，无其他条件。重构版现已对齐该语义。
 
-**为何判定"存疑"**：静态看主链路是正确的，无法证明必失败。测试反馈为"失败"时，需先确认解锁广播是否真到达 Dart 侧（`AndroidChannelNotifier._onMethodCall` 目前没有任何日志，建议临时加 debug 日志后复测）。
+两处机制差异（正常流程下等价，不影响判定）：
 
-**修复建议**
-- 补 `ScreenClosedEvent` / `ScreenUnlockedEvent` 的 debug 日志，定位事件是否到达。
-- 对齐 dev 语义：锁屏期间先尝试复制，失败（`copyResult == false`）或锁屏态下再记入 `_pendingCopy`；或在锁屏态下仍尝试一次 `copyContent()`（结果不强求），解锁后按开关重放。
-- 重放门建议只保留设置开关，去掉 latest 单调门（或把该门放宽为"不比 latest 旧"以外的情况也重放）。
+- dev 的复制还受 `if (!loadingMissingData || _missingDataCopyMsg == history.id)`（`:724`）门控，即补数只复制批次最新一条；重构版用 latest 单调门近似实现同一目标。
+- dev 的待重放是"最后一条覆盖"（`:736-737`），重构版是"保留 id 最大者"；同步消息按 id 递增到达，两者实际等价。
+
+**关于"复制是否成功"的取舍**：dev 的 `copy = true` 并非复制成功，只表示类型可复制；`copyContent()` 返回 `void`，且 Android 原生 `copy` 对文本无条件 `result.success(true)`（`ClipshareClipboardListenerPlugin.kt:471-503`），锁屏被系统丢弃时同样返回成功。因此无法据返回值判定，锁屏态下一律记待重放，与 dev 一致。
+
+**已知风险**
+
+| 风险 | 影响 | 来源 |
+|---|---|---|
+| 解锁广播未送达（引擎被回收、ROM 未投递 `ACTION_USER_PRESENT`） | 解锁重放不执行；但锁屏期间已复制过，剪贴板内容仍在（除非系统丢弃了写入） | 平台限制 |
+| 原生 `ignoreNextCopy` 单标志未消费 | 锁屏写入被系统丢弃时该标志不会被消费，下一条真实外部复制会被吞掉一次，表现为少记一条本机历史 | 与 dev 同源，非本次引入 |
+| 重放无 latest 门 | 锁屏期间若本机产生更新内容，重放会把剪贴板覆盖回锁屏期间那条旧内容 | 与 dev 同源，为对齐语义有意保留 |
+| 无安全锁机型只发 `ACTION_SCREEN_ON`/`ACTION_SCREEN_OFF`，不发 `ACTION_USER_PRESENT` | `_screenLocked` 永不回落，"解锁后重新复制"对该类机型失效（复制本身正常） | 与 dev 同源，非本次引入 |
+
+**为何仍标"待真机复测"**：静态链路已与 dev 等价，无法证明必成功。若真机仍失败，需确认解锁广播是否到达 Dart 侧——`ScreenClosedEvent` / `ScreenUnlockedEvent` 现已有 debug 日志可直接观察。
+
+**测试**：`test/core/services/history/sync_auto_copy_provider_test.dart` 覆盖亮屏复制、锁屏复制+暂存、开关门控、多条只留最新、重放不受 latest 前进影响、旧记录不复制、非 add/非同步来源不复制、连续锁屏解锁幂等、无待重放时解锁不复制共 9 种情况。
+
+**修复记录**：`sync_auto_copy_provider.dart` 改为锁屏期间照常 `copyContent()` 并一律记入 `_pendingCopy`（仅保留 id 最大者），解锁重放删除 latest 单调门只留设置开关，补 `ScreenClosedEvent` / `ScreenUnlockedEvent` 的 debug 日志；`_onSyncedHistory` 由"锁屏即返回"改为"先复制后暂存"。
 
 ### 3. 保存图片到相册（仅 Android / iOS）
 
@@ -186,7 +200,7 @@ var newPath = '${isAndroid ? appPaths.androidPrivatePicturesPath : appPaths.scre
 | 项 | 最小验证步骤 | 观察点 |
 |---|---|---|
 | 1 | 两端已配对并保持连接，一端复制文本 → 另一端息屏再亮屏 | 亮屏后另一端是否补到该条记录；关闭"自动同步缺失数据"后应不再补 |
-| 2 | 锁屏 → 另一台设备复制文本 → 解锁 | 日志里 `ScreenClosedEvent` / `ScreenUnlockedEvent` 是否各出现一次；解锁后剪贴板是否更新 |
+| 2 | 锁屏 → 另一台设备复制文本 → 解锁 | 日志里 `screen closed` / `screen unlocked` 是否各出现一次；锁屏期间是否已复制（解锁前粘贴可验证）；解锁后剪贴板是否更新 |
 | 3 | 关闭"存储至相册"后检查同步图片落点；再开启检查 `Pictures/ClipShare` 与相册 App | 落点是否正确；失败时日志里是否只有一条笼统异常 |
 | 4 | 仅在有数据的一端把范围设为 1 小时，另一端请求补数 | 补数条数是否收敛到 1 小时内（socket 模式） |
 | 5 | 自定义图片路径后，本机截图 | 截图落在私有目录还是自定义目录 |
@@ -199,4 +213,4 @@ var newPath = '${isAndroid ? appPaths.androidPrivatePicturesPath : appPaths.scre
 3. **第 5 项**（统一图片落点决策，与第 3 项共用同一处代码）
 4. **第 3 项**（权限复查 + 失败回退 + 可观测性）
 5. **第 4 项**（存储中转补时间过滤，属增强）
-6. **第 2 项**（先加日志定性，再决定是否对齐 dev 语义）
+6. **第 2 项**（已完成代码对齐 dev，待真机复测定性）
