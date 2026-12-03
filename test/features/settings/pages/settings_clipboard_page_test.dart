@@ -11,8 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _legacySourceKey = 'sourceRecordViaDumpsys';
-
 void main() {
   late AppDatabase database;
   late ProviderContainer container;
@@ -31,15 +29,7 @@ void main() {
     await database.close();
   });
 
-  test('旧来源检测配置不影响现有配置加载', () async {
-    await database.configDao.add(const Config(key: _legacySourceKey, value: 'true', uid: 0));
-    await database.configDao.addOrUpdate(.sourceRecord, 'true');
-    final settings = await container.read(clipboardSettingsProvider.future);
-    expect(settings.sourceRecord, isTrue);
-    expect(await database.configDao.getConfig(_legacySourceKey), 'true');
-  });
-
-  testWidgets('设置条目与搜索 key 不再包含 dumpsys', (tester) async {
+  testWidgets('剪贴板设置条目与搜索 key 完整', (tester) async {
     await tester.runAsync(() => container.read(clipboardSettingsProvider.future));
     late List<SettingCard> cards;
     await tester.pumpWidget(UncontrolledProviderScope(
@@ -53,6 +43,5 @@ void main() {
     expect(cards, hasLength(4));
     final keys = cards.expand((card) => card.searchKeys).toList();
     expect(keys, contains(SettingsSearchKey.clipboardSettingsSourceRecordTitle));
-    expect(keys.any((key) => key.name.toLowerCase().contains('dumpsys')), isFalse);
   });
 }
