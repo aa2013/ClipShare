@@ -41,6 +41,7 @@ import 'package:clipshare/core/services/transport/socket/direct/direct_provider.
 import 'package:clipshare/core/services/transport/socket/discovery/discovery_provider.dart';
 import 'package:clipshare/core/services/transport/socket/forward/forward_server_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/reconnect_provider.dart';
+import 'package:clipshare/core/services/transport/socket/session/screen_missing_data_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
 import 'package:clipshare/core/services/transport/storage/storage_provider.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
@@ -139,6 +140,8 @@ Future<void> appStartup(Ref ref) async {
   //传输服务相关
   ref.read(directProvider);
   ref.read(sessionProvider);
+  //亮屏补数触发，依赖会话服务已挂载
+  ref.read(screenMissingDataProvider);
   ref.read(reconnectProvider);
   ref.read(forwardServerProvider);
   ref.read(discoveryProvider);

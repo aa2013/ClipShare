@@ -10,7 +10,7 @@
 
 | # | 测试项 | 结论 | 一句话根因 |
 |---|---|---|---|
-| 1 | 同步设置-自动同步缺失数据（亮屏/连接后均发起请求） | **部分真实** | 连接成功、配对完成会触发补数；**亮屏没有补数入口**，只有"亮屏发现设备"，设备恰好需要重连时才间接补数 |
+| 1 | 同步设置-自动同步缺失数据（亮屏/连接后均发起请求） | **部分真实**（已修复亮屏入口） | 连接成功、配对完成会触发补数；**亮屏没有补数入口**，只有"亮屏发现设备"，设备恰好需要重连时才间接补数 |
 | 2 | 同步设置-屏幕解锁后自动复制 | **存疑（有两处行为偏差）** | 链路完整，但锁屏期间完全不尝试复制（dev 会先复制再兜底重放），且重放前多了一道 latest 单调门；是否失败取决于真机广播是否送达 |
 | 3 | 同步设置-保存图片到相册 | **真实（失败点明确）** | 落盘到 `Pictures/ClipShare` 的写入异常被上层 catch 吞掉，整条图片历史不入库、不回 ACK；权限被拒/被回收即触发 |
 | 4 | 同步设置-同步数据范围限制 | **部分真实** | socket 直连补数路径按配置过滤正确；**存储中转补拉完全不读该配置**（存量行为，dev 同款）；且该限制由"补数响应方"的配置决定，与测试端直觉不一致 |
@@ -31,20 +31,23 @@
 | 配对流程成功 | 是（受 `autoSyncMissingData` 门控） | `session_message_handler.dart:170`、`:190` |
 | 设备详情页手动"同步数据" | 是（不受开关影响） | `device_page.dart:578` |
 | 存储中转 WS 重连 | 是（受开关门控） | `storage_provider.dart` `_onWsConnected` → `_loadMissingData` |
-| **屏幕亮起** | **否** | 见下 |
+| 屏幕亮起 | 是（受开关门控） | `screen_missing_data_provider.dart` 亮屏 → `requestMissingData()` |
 
-`ScreenOpenedEvent` 的消费者只有三处，均不含补数：
+`ScreenOpenedEvent` 的消费者：
+- `screen_missing_data_provider.dart`：亮屏 → `requestMissingData()`（无参形式自带 `autoSyncMissingData` 门控）
 - `discovery_provider.dart:87-92`：亮屏 → `startDiscoveryDevices(scan: enableAutoSyncOnScreenOpened)`
 - `transport_heartbeat_provider.dart:145-161`：亮屏 → 重启心跳任务
 - `app_lock_provider.dart:162`：亮屏 → 解锁校验
 
-dev 基线是在 `home_controller.onScreenOpened()` 里直接 `sktService.reqMissingData()`（受 `autoSyncMissingData` 门控），重构后该调用点未迁移。
+dev 基线是在 `home_controller.onScreenOpened()` 里直接 `sktService.reqMissingData()`（受 `autoSyncMissingData` 门控），重构后迁移为独立的 `ScreenMissingDataNotifier`，在 `app_startup_provider.dart` 的传输服务挂载段预加载。
 
-**为何测试仍可能偶尔"成功"**：亮屏会触发设备发现，若设备当时断连，重连走 `registerCandidate` 会补数。设备一直在线时，亮屏不产生任何补数请求。
+**补数去重**：设备在线时亮屏会额外发一次 `reqMissingData`；断连设备由重连路径补数。补数响应方按缺失游标推送，重复请求只会多一轮空响应，不会重复落库。
+
+**测试**：`test/core/services/transport/socket/screen_missing_data_provider_test.dart` 覆盖亮屏触发、息屏/解锁不触发、请求异常不外溢三种情况。
 
 **另注**：`enableAutoSyncOnScreenOpened` 的文案是"屏幕亮起时发现设备"，属于发现设置，与此项是两个开关，不能用它解释预期。
 
-**修复建议**：在 `sync_auto_copy_provider` 之外新增亮屏补数消费者（或在 `discovery_provider` 的亮屏分支内、发现完成后调用 `sessionNotifier.requestMissingData()`，无参形式自带 `autoSyncMissingData` 门控）。注意避免与发现触发的重连补数重复：`requestMissingData()` 已有会话存在性判断，重复请求只是多发一次 `reqMissingData`，可接受。
+**修复记录**：新增 `ScreenMissingDataNotifier`（`lib/core/services/transport/socket/session/screen_missing_data_provider.dart`），订阅屏幕事件，亮屏调用 `SessionNotifier.requestMissingData()`；在 `app_startup_provider.dart` 传输服务挂载段预加载。异常只记日志，避免后台未捕获异常。
 
 ### 2. 屏幕解锁后自动复制
 
@@ -182,6 +185,7 @@ var newPath = '${isAndroid ? appPaths.androidPrivatePicturesPath : appPaths.scre
 
 | 项 | 最小验证步骤 | 观察点 |
 |---|---|---|
+| 1 | 两端已配对并保持连接，一端复制文本 → 另一端息屏再亮屏 | 亮屏后另一端是否补到该条记录；关闭"自动同步缺失数据"后应不再补 |
 | 2 | 锁屏 → 另一台设备复制文本 → 解锁 | 日志里 `ScreenClosedEvent` / `ScreenUnlockedEvent` 是否各出现一次；解锁后剪贴板是否更新 |
 | 3 | 关闭"存储至相册"后检查同步图片落点；再开启检查 `Pictures/ClipShare` 与相册 App | 落点是否正确；失败时日志里是否只有一条笼统异常 |
 | 4 | 仅在有数据的一端把范围设为 1 小时，另一端请求补数 | 补数条数是否收敛到 1 小时内（socket 模式） |
