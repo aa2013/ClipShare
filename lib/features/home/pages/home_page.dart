@@ -29,7 +29,6 @@ import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/snackbar.dart';
 import 'package:clipshare/shared/widgets/base/blur_background.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
-import 'package:clipshare/shared/widgets/layouts/my_navigation_rail.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -83,22 +82,6 @@ class _HomeState extends ConsumerState<HomePage> {
     super.initState();
   }
 
-  ///根据统一导航数据构建宽屏导航菜单。
-  List<MyNavigationItem> buildWideNavItems(List<HomeNavigationItemData> items) {
-    return items
-        .map(
-          (item) => MyNavigationItem(
-            icon: Icon(
-              item.icon,
-              size: navIconSize,
-            ),
-            label: Text(item.label),
-            tooltip: item.label,
-          ),
-        )
-        .toList();
-  }
-
   ///根据统一导航数据构建窄屏导航菜单。
   List<BottomNavigationBarItem> buildCompactNavItems(List<HomeNavigationItemData> items) {
     return items
@@ -134,10 +117,7 @@ class _HomeState extends ConsumerState<HomePage> {
       );
     } else {
       showPages = pages;
-      content = HomeWidePage(
-        navItems: buildWideNavItems(navItems),
-        pages: showPages,
-      );
+      content = HomeWidePage(pages: showPages);
     }
     return CustomKeyboardListener(
       shortcuts: [

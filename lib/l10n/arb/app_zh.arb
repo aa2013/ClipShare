@@ -1132,6 +1132,10 @@
   "@allHistoryContentType": {
     "description": "translated key: allHistoryContentType"
   },
+  "sidebarQuickAccess": "快捷栏",
+  "@sidebarQuickAccess": {
+    "description": "translated key: sidebarQuickAccess"
+  },
   "textHistoryContentType": "文本",
   "@textHistoryContentType": {
     "description": "translated key: textHistoryContentType"

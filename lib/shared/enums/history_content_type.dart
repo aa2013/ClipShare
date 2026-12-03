@@ -19,6 +19,16 @@ enum HistoryContentType {
   final String value;
   final int order;
 
+  /// 可筛选的内容类型。
+  static const List<HistoryContentType> filterable = [
+    all,
+    text,
+    image,
+    file,
+    sms,
+    notification,
+  ];
+
   String get label {
     switch (this) {
       case HistoryContentType.unknown:

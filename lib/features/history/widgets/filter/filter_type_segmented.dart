@@ -5,14 +5,6 @@ import 'package:flutter/material.dart';
 
 /// 历史内容类型分段选择器。
 class FilterTypeSegmented extends StatelessWidget {
-  static final _filterTypes = List<HistoryContentType>.unmodifiable([
-    HistoryContentType.all,
-    HistoryContentType.text,
-    HistoryContentType.image,
-    HistoryContentType.file,
-    HistoryContentType.sms,
-    HistoryContentType.notification,
-  ]);
   final ValueChanged<HistoryContentType> onSelected;
   final HistoryContentType selectedType;
 
@@ -32,7 +24,7 @@ class FilterTypeSegmented extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: TinySegmentedControl(
-        options: _filterTypes
+        options: HistoryContentType.filterable
             .map(
               (e) => MouseRegion(
                 cursor: SystemMouseCursors.click,
@@ -45,9 +37,9 @@ class FilterTypeSegmented extends StatelessWidget {
         selectedColor: selectedColor,
         unselectedColor: unselectedColor,
         contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-        selectedIndex: _filterTypes.indexOf(selectedType),
+        selectedIndex: HistoryContentType.filterable.indexOf(selectedType),
         onSelected: (int index) {
-          final type = _filterTypes[index];
+          final type = HistoryContentType.filterable[index];
           onSelected(type);
         },
       ),
