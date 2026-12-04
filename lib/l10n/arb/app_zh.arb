@@ -1148,6 +1148,10 @@
   "@featureComingSoon": {
     "description": "translated key: featureComingSoon"
   },
+  "fileTransferring": "文件传输中",
+  "@fileTransferring": {
+    "description": "translated key: fileTransferring"
+  },
   "textHistoryContentType": "文本",
   "@textHistoryContentType": {
     "description": "translated key: textHistoryContentType"

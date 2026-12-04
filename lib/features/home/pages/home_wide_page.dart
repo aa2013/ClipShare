@@ -6,6 +6,7 @@ import 'package:clipshare/features/home/providers/navigation_provider.dart';
 import 'package:clipshare/features/home/widgets/wide_sidebar_footer_item.dart';
 import 'package:clipshare/features/home/widgets/wide_sidebar_rail_button.dart';
 import 'package:clipshare/features/home/widgets/wide_sidebar_type_swatch.dart';
+import 'package:clipshare/features/home/widgets/wide_status_bar_host.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
@@ -49,14 +50,21 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
           children: [
             _buildSidebar(context, navItems),
             Expanded(
-              child: IndexedStack(
-                index: index,
+              child: Column(
                 children: [
-                  for (var i = 0; i < widget.pages.length; i++)
-                    TickerMode(
-                      enabled: i == index,
-                      child: widget.pages[i],
+                  Expanded(
+                    child: IndexedStack(
+                      index: index,
+                      children: [
+                        for (var i = 0; i < widget.pages.length; i++)
+                          TickerMode(
+                            enabled: i == index,
+                            child: widget.pages[i],
+                          ),
+                      ],
                     ),
+                  ),
+                  const WideStatusBarHost(),
                 ],
               ),
             ),

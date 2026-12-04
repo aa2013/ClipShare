@@ -1832,6 +1832,12 @@ abstract class AppLocalizations {
   /// **'This feature is coming soon'**
   String get featureComingSoon;
 
+  /// translated key: fileTransferring
+  ///
+  /// In en, this message translates to:
+  /// **'Transferring files'**
+  String get fileTransferring;
+
   /// translated key: textHistoryContentType
   ///
   /// In en, this message translates to:
