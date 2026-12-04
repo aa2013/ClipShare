@@ -15,7 +15,6 @@ import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/history/history_sync_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
-import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/pages/clipboard_detail_drawer.dart';
 import 'package:clipshare/features/history/providers/history_delete_provider.dart';
@@ -66,13 +65,21 @@ class ClipListView extends ConsumerStatefulWidget {
   const ClipListView({
     super.key,
     required this.list,
+    required this.selectionController,
     required this.onLoadMoreData,
     required this.onRefresh,
     this.onBackToTop,
     this.onExport,
     this.imageMode = false,
+    this.grid = false,
     this.padding,
   });
+
+  /// 多选状态由页面持有，页面工具栏与列表共用。
+  final HistoryMultiSelectionController selectionController;
+
+  /// 文本列表是否使用多列布局。
+  final bool grid;
 
   final Future<void> Function() onLoadMoreData;
 
@@ -87,10 +94,11 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   static const tag = 'ClipListView';
   final scrollController = ScrollController();
   final alwaysScrollPhysics = const AlwaysScrollableScrollPhysics();
-  final _selectionController = HistoryMultiSelectionController();
   var _showBackToTopButton = false;
   // 防止多选删除尚未完成时被快捷键或 FAB 重复触发。
   var _isDeletingSelectedItems = false;
+
+  HistoryMultiSelectionController get _selectionController => widget.selectionController;
 
   Snowflake get _idGenerator => ref.read(idProvider);
 
@@ -106,6 +114,13 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   void initState() {
     super.initState();
     scrollController.addListener(_scrollListener);
+    _selectionController.addListener(_onSelectionChanged);
+  }
+
+  void _onSelectionChanged() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   @override
@@ -116,6 +131,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
 
   @override
   void dispose() {
+    _selectionController.removeListener(_onSelectionChanged);
     scrollController
       ..removeListener(_scrollListener)
       ..dispose();
@@ -228,15 +244,14 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     return LayoutBuilder(
       builder: (ctx, constraints) {
         final isImageMode = widget.imageMode;
-        final maxWidth = isImageMode ? 200.0 : 395;
-        final showMoreItems = ref.watch(preferenceSettingsProvider.select((state) => state.requireValue.showMoreItemsInRow));
-        final isCompactScreen = context.isCompactScreen;
-        final showMore = (showMoreItems && !isCompactScreen) || isImageMode;
-        final count = showMore ? max(2, constraints.maxWidth ~/ maxWidth) : 1;
+        final maxWidth = isImageMode ? 200.0 : 240.0;
+        final count = widget.grid || isImageMode
+            ? max(2, constraints.maxWidth ~/ maxWidth)
+            : 1;
         return Listener(
           child: MasonryGridView.count(
             crossAxisCount: count,
-            mainAxisSpacing: 4,
+            mainAxisSpacing: 12,
             padding: widget.padding,
             shrinkWrap: true,
             itemCount: widget.list.length,
@@ -336,7 +351,6 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     _enableSelectMode();
     HapticFeedback.mediumImpact();
     _selectionController.toggleItem(history);
-    setState(() {});
   }
 
   /// 多选模式下按目标项与已有选中项做区间补选。
@@ -344,12 +358,10 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     _enableSelectMode();
     HapticFeedback.mediumImpact();
     _selectionController.selectRange(widget.list, history);
-    setState(() {});
   }
 
   void toggleSelect(History history) {
     _selectionController.toggleItem(history);
-    setState(() {});
   }
 
   /// 开启多选模式
@@ -358,7 +370,6 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       return;
     }
     _selectionController.enable();
-    setState(() {});
   }
 
   /// 退出多选模式；快捷键和 FAB 共用该入口
@@ -366,7 +377,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     if (!selectMode) {
       return;
     }
-    setState(() => _selectionController.clearAndExit());
+    _selectionController.clearAndExit();
   }
 
   ///region menu selected

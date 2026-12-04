@@ -1,12 +1,15 @@
+import 'dart:async';
 import 'dart:collection';
 
 import 'package:clipshare/core/database/tables/history.dart';
+import 'package:flutter/foundation.dart';
 
 /// 统一维护多选模式、选中集合与区间补选逻辑。
 ///
 /// 选中集合使用 LinkedHashSet，既去重又保留加入顺序。
-class HistoryMultiSelectionController {
+class HistoryMultiSelectionController extends ChangeNotifier {
   bool _enabled = false;
+  bool _disposed = false;
   final LinkedHashSet<History> _selectedItems = LinkedHashSet<History>();
 
   bool get enabled => _enabled;
@@ -22,23 +25,32 @@ class HistoryMultiSelectionController {
   bool contains(History item) => _selectedItems.contains(item);
 
   void enable() {
+    if (_enabled) {
+      return;
+    }
     _enabled = true;
+    notifyListeners();
   }
 
   void clearAndExit() {
+    if (!_enabled && _selectedItems.isEmpty) {
+      return;
+    }
     _selectedItems.clear();
     _enabled = false;
+    notifyListeners();
   }
 
   void toggleItem(History item) {
     if (!_enabled) {
       return;
     }
-    if (_selectedItems.contains(item)) {
-      _selectedItems.remove(item);
-    } else {
-      _selectedItems.add(item);
+    if (_selectedItems.remove(item)) {
+      notifyListeners();
+      return;
     }
+    _selectedItems.add(item);
+    notifyListeners();
   }
 
   /// 在目标项与最近选中项之间补齐整段区间。
@@ -75,17 +87,33 @@ class HistoryMultiSelectionController {
     }
     if (start < 0 || end < 0) {
       _selectedItems.add(item);
+      notifyListeners();
       return;
     }
     for (var i = start; i <= end; i++) {
       _selectedItems.add(items[i]);
     }
+    notifyListeners();
   }
 
   /// 移除列表中已不存在的选中项，避免选中态指向失效记录。
   void removeMissingItems(Iterable<History> availableItems) {
     final availableSet = availableItems.toSet();
+    final before = _selectedItems.length;
     _selectedItems.removeWhere((item) => !availableSet.contains(item));
+    if (_selectedItems.length != before) {
+      // 本方法在列表 didUpdateWidget 中调用，同步通知会触发父级构建期 setState。
+      scheduleMicrotask(() {
+        if (!_disposed) {
+          notifyListeners();
+        }
+      });
+    }
   }
 
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 }

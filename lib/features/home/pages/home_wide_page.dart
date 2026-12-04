@@ -1,5 +1,6 @@
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
+import 'package:clipshare/features/history/utils/history_content_type_color.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/features/home/providers/navigation_provider.dart';
@@ -177,7 +178,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
                 collapsedChild: WideSidebarRailButton(
                   selected: onHistoryPage && selectedType == type,
                   onTap: () => _selectQuickType(type),
-                  child: WideSidebarTypeSwatch(color: _typeColor(context, type)),
+                  child: WideSidebarTypeSwatch(color: historyContentTypeColor(context, type)),
                 ),
               ),
           ],
@@ -204,7 +205,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
             children: [
               for (final type in types)
                 CSwatchRow(
-                  color: _typeColor(context, type),
+                  color: historyContentTypeColor(context, type),
                   label: type.label,
                   active: onHistoryPage && selectedType == type,
                   onTap: () => _selectQuickType(type),
@@ -251,19 +252,6 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
             ),
       ],
     );
-  }
-
-  Color _typeColor(BuildContext context, HistoryContentType type) {
-    final colors = context.appColors;
-    return switch (type) {
-      HistoryContentType.all => colors.brandFill,
-      HistoryContentType.text => colors.info,
-      HistoryContentType.image => colors.success,
-      HistoryContentType.file => colors.warning,
-      HistoryContentType.sms => colors.danger,
-      HistoryContentType.notification => colors.muted,
-      HistoryContentType.unknown || HistoryContentType.richText => colors.muted,
-    };
   }
 
   /// 切到历史页并应用类型筛选。
