@@ -1814,6 +1814,24 @@ abstract class AppLocalizations {
   /// **'Quick access'**
   String get sidebarQuickAccess;
 
+  /// translated key: sidebarQuickAccessManage
+  ///
+  /// In en, this message translates to:
+  /// **'Manage quick bar'**
+  String get sidebarQuickAccessManage;
+
+  /// translated key: sidebarQrConnect
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to connect'**
+  String get sidebarQrConnect;
+
+  /// translated key: featureComingSoon
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is coming soon'**
+  String get featureComingSoon;
+
   /// translated key: textHistoryContentType
   ///
   /// In en, this message translates to:

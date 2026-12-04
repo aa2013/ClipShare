@@ -7,8 +7,10 @@ import 'package:clipshare/features/home/widgets/wide_sidebar_footer_item.dart';
 import 'package:clipshare/features/home/widgets/wide_sidebar_rail_button.dart';
 import 'package:clipshare/features/home/widgets/wide_sidebar_type_swatch.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/assets.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
+import 'package:clipshare/shared/utils/snackbar.dart';
 import 'package:clipshare/shared/widgets/base/multi_drawer.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -88,9 +90,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
 
   Widget _buildBrand(BuildContext context, bool collapsed) {
     final colors = context.appColors;
-    final radii = context.cRadii;
     final sp = context.cSpacings;
-    final material = context.cMaterial;
     if (collapsed) {
       return Center(
         child: CTooltip(
@@ -108,26 +108,34 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
       padding: EdgeInsets.only(left: sp.sp2, right: sp.sp1),
       child: Row(
         children: [
-          Container(
-            width: 22,
-            height: 22,
-            decoration: BoxDecoration(
-              gradient: colors.resolveBrandGradient(
-                useGradient: material.resolveGradient(null),
-              ),
-              borderRadius: radii.borderSm,
-            ),
+          Image.asset(
+            logoPngPath,
+            width: 28,
+            height: 28,
           ),
           SizedBox(width: sp.sp2),
-          Text(
-            appName,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: colors.ink,
+          Flexible(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                appName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: colors.ink,
+                ),
+              ),
             ),
           ),
-          const Spacer(),
+          CIconButton(
+            size: CIconButtonSize.md,
+            icon: const Icon(Icons.qr_code_2),
+            tooltip: l10n.sidebarQrConnect,
+            onPressed: () => _showComingSoon(context),
+          ),
+          SizedBox(width: sp.sp2),
           CIconButton(
             size: CIconButtonSize.md,
             icon: const Icon(Icons.chevron_left),
@@ -140,6 +148,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
   }
 
   Widget _buildQuickBar(BuildContext context, bool collapsed) {
+    final colors = context.appColors;
     final sp = context.cSpacings;
     final selectedType = ref.watch(
       searchProvider.select((state) => state.filter.type),
@@ -174,6 +183,12 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
         onChanged: (open) => setState(() => quickOpen = open),
         title: l10n.sidebarQuickAccess,
         icon: const Icon(Icons.bolt),
+        action: CIconButton(
+          size: CIconButtonSize.sm,
+          icon: const Icon(Icons.tune),
+          tooltip: l10n.sidebarQuickAccessManage,
+          onPressed: () => _showComingSoon(context),
+        ),
         child: Padding(
           padding: EdgeInsets.only(top: 2, bottom: sp.sp1),
           child: Column(
@@ -185,6 +200,13 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
                   label: type.label,
                   active: onHistoryPage && selectedType == type,
                   onTap: () => _selectQuickType(type),
+                  actionBuilder: type == HistoryContentType.all
+                      ? (_, active) => Icon(
+                          Icons.lock_outline,
+                          size: sp.iconSm,
+                          color: active ? colors.brand : colors.faint,
+                        )
+                      : null,
                 ),
             ],
           ),
@@ -248,6 +270,10 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
   void _selectPage(int pageIndex) {
     final pageIndexNotifier = ref.read(homePageIndexProvider.notifier);
     pageIndexNotifier.set(pageIndex);
+  }
+
+  void _showComingSoon(BuildContext context) {
+    snackbar.custom(context, l10n.featureComingSoon, Colors.blueGrey);
   }
 
   Widget _buildDrawer(BuildContext context, WidgetRef ref) {

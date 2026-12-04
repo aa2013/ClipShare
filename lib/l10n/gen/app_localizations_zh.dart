@@ -913,6 +913,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sidebarQuickAccess => '快捷栏';
 
   @override
+  String get sidebarQuickAccessManage => '管理快捷栏';
+
+  @override
+  String get sidebarQrConnect => '扫码连接';
+
+  @override
+  String get featureComingSoon => '功能暂未实现';
+
+  @override
   String get textHistoryContentType => '文本';
 
   @override

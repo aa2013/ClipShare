@@ -1136,6 +1136,18 @@
   "@sidebarQuickAccess": {
     "description": "translated key: sidebarQuickAccess"
   },
+  "sidebarQuickAccessManage": "管理快捷栏",
+  "@sidebarQuickAccessManage": {
+    "description": "translated key: sidebarQuickAccessManage"
+  },
+  "sidebarQrConnect": "扫码连接",
+  "@sidebarQrConnect": {
+    "description": "translated key: sidebarQrConnect"
+  },
+  "featureComingSoon": "功能暂未实现",
+  "@featureComingSoon": {
+    "description": "translated key: featureComingSoon"
+  },
   "textHistoryContentType": "文本",
   "@textHistoryContentType": {
     "description": "translated key: textHistoryContentType"
