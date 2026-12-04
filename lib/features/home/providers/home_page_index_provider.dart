@@ -2,6 +2,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'home_page_index_provider.g.dart';
 
+/// 设备页在首页 pages 中的固定位置
+const devicePageIndex = 1;
+
 /// 文件传输页在首页 pages 中的固定位置
 const fileTransferPageIndex = 2;
 

@@ -963,6 +963,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featureComingSoon => 'This feature is coming soon';
 
   @override
+  String get fileTransferring => 'Transferring files';
+
+  @override
   String get textHistoryContentType => 'Text';
 
   @override

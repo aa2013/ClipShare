@@ -1241,6 +1241,10 @@
   "@featureComingSoon": {
     "description": "translated key: featureComingSoon"
   },
+  "fileTransferring": "Transferring files",
+  "@fileTransferring": {
+    "description": "translated key: fileTransferring"
+  },
   "textHistoryContentType": "Text",
   "@textHistoryContentType": {
     "description": "translated key: textHistoryContentType"

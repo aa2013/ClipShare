@@ -922,6 +922,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get featureComingSoon => '功能暂未实现';
 
   @override
+  String get fileTransferring => '文件传输中';
+
+  @override
   String get textHistoryContentType => '文本';
 
   @override
