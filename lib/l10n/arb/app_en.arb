@@ -1229,6 +1229,18 @@
   "@sidebarQuickAccess": {
     "description": "translated key: sidebarQuickAccess"
   },
+  "sidebarQuickAccessManage": "Manage quick bar",
+  "@sidebarQuickAccessManage": {
+    "description": "translated key: sidebarQuickAccessManage"
+  },
+  "sidebarQrConnect": "Scan to connect",
+  "@sidebarQrConnect": {
+    "description": "translated key: sidebarQrConnect"
+  },
+  "featureComingSoon": "This feature is coming soon",
+  "@featureComingSoon": {
+    "description": "translated key: featureComingSoon"
+  },
   "textHistoryContentType": "Text",
   "@textHistoryContentType": {
     "description": "translated key: textHistoryContentType"

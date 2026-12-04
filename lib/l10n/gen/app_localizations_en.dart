@@ -954,6 +954,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sidebarQuickAccess => 'Quick access';
 
   @override
+  String get sidebarQuickAccessManage => 'Manage quick bar';
+
+  @override
+  String get sidebarQrConnect => 'Scan to connect';
+
+  @override
+  String get featureComingSoon => 'This feature is coming soon';
+
+  @override
   String get textHistoryContentType => 'Text';
 
   @override

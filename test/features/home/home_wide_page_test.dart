@@ -69,8 +69,11 @@ void main() {
     }
     expect(find.text('History'), findsNothing);
     expect(find.text('Settings'), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    expect(find.byTooltip(l10n.sidebarQuickAccessManage), findsOneWidget);
+    expect(find.byTooltip(l10n.sidebarQrConnect), findsOneWidget);
 
-    expect(tester.getTopLeft(find.text('ClipShare')).dx, 46);
+    expect(tester.getTopLeft(find.text('ClipShare')).dx, 52);
     expect(tester.getTopLeft(find.byTooltip(l10n.fold)).dy, 12);
     expect(tester.getTopLeft(find.text(l10n.sidebarQuickAccess)).dx, 40);
     expect(tester.getTopLeft(find.byIcon(Icons.settings)).dx, 16);
@@ -100,5 +103,14 @@ void main() {
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
     expect(tester.getSize(find.byType(CSidebar)).width, 240);
+  });
+
+  testWidgets('暂缓功能点击给出提示', (tester) async {
+    await pumpPage(tester);
+    await tester.tap(find.byTooltip(l10n.sidebarQuickAccessManage));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.featureComingSoon), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 }
