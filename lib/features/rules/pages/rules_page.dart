@@ -36,6 +36,7 @@ class RulesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (context.isCompactScreen) {
       return Scaffold(
+        backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Row(
             children: [

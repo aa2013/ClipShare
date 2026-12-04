@@ -423,6 +423,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
           ),
         ],
         child: Scaffold(
+          backgroundColor: Colors.transparent,
           body: Padding(
             padding: 5.insetAll,
             child: Column(

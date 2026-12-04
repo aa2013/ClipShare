@@ -52,6 +52,7 @@ class _AppSelectionPageState extends State<AppSelectionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         titleSpacing: 0,
         title: Row(

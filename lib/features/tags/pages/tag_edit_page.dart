@@ -27,6 +27,7 @@ class TagEditPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final saving = ref.watch(tagEditControllerProvider(hisId)).value?.saving ?? false;
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(l10n.tagEditPageAppBarTitle),
       ),

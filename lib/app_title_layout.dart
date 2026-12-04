@@ -30,6 +30,7 @@ class AppTitleBarLayout extends ConsumerWidget {
     Widget body;
     if ((context.isLandscape || !context.isCompactScreen) && isMobile) {
       body = Scaffold(
+        backgroundColor: Colors.transparent,
         body: SafeArea(child: child),
       );
     } else {

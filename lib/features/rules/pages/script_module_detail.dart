@@ -300,6 +300,7 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
     );
     if (context.isCompactScreen) {
       return Scaffold(
+        backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(l10n.scriptModuleDetailPageTitle),
         ),

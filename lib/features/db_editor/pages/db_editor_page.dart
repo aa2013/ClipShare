@@ -149,6 +149,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
         .map((table) => table.actualTableName)
         .toList(growable: false);
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(l10n.editDb),
       ),

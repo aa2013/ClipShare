@@ -42,6 +42,7 @@ class SettingsSectionContentPage extends StatelessWidget {
       return _buildEmbeddedSection(context, targetSection, content);
     }
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: _SettingsSectionAppBarTitle(section: targetSection),
       ),
@@ -57,10 +58,10 @@ class SettingsSectionContentPage extends StatelessWidget {
     final theme = Theme.of(context);
     final iconBg = _sectionIconBackground(context);
     return Material(
-      color: theme.colorScheme.surface,
+      color: Colors.transparent,
       child: SafeArea(
         child: Container(
-          color: theme.colorScheme.surface,
+          color: Colors.transparent,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
