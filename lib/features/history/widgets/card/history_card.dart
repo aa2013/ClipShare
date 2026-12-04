@@ -88,7 +88,7 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
     rightTapWrapper = DoubleTapWrapper(
       doubleTapInterval: 200.ms,
       onTap: (details) {
-        showMenu(details!.globalPosition - const Offset(0, 70));
+        showMenu(details!.globalPosition);
       },
       onDoubleTap: (details) {
         widget.history.copyContent(context: context, showFeedback: true);

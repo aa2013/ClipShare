@@ -20,13 +20,12 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/snackbar.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
-import 'package:clipshare/shared/widgets/base/theme_aware_context_menu_item.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_context_menu/flutter_context_menu.dart';
 import 'package:flutter_image_gallery_saver/flutter_image_gallery_saver.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -329,17 +328,14 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                                     },
                                     onSecondaryTapDown: (details) {
                                       final imgPath = _images[idx].content;
-                                      final position = details.globalPosition -
-                                          const Offset(0, 70);
-                                      showMenu(imgPath, position);
+                                      showMenu(imgPath, details.globalPosition);
                                     },
                                     onLongPressStart: (details) {
                                       if (isDesktop) {
                                         return;
                                       }
                                       final imgPath = _images[idx].content;
-                                      final position = details.globalPosition;
-                                      showMenu(imgPath, position);
+                                      showMenu(imgPath, details.globalPosition);
                                     },
                                   );
                                 },
@@ -447,20 +443,24 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
   }
 
   /// 展示图片右键菜单。
-  void showMenu(String imgPath, Offset? position) {
+  void showMenu(String imgPath, Offset position) {
     // 源图片在应用私有目录时，相册与文件管理器都看不到，才需要提供导出入口
     final isPrivateStoreImage = isAndroidPrivatePath(imgPath);
     final syncSettings = ref.read(syncSettingsProvider).requireValue;
     final appPaths = ref.read(appPathsProvider).requireValue;
     final save2Pictures = syncSettings.saveToPictures;
     final imageStorePath = appPaths.imageStorePath;
-    final menu = ContextMenu(
+    CContextMenuPanel.show(
+      context,
+      globalPosition: position,
+      // 整页持有双击放大识别器，遮罩需拦截下层，点击空白才能立即关闭。
+      barrierHitTestBehavior: HitTestBehavior.opaque,
       entries: [
         if (isPrivateStoreImage || (isIOS && !save2Pictures))
-          MyMenuItem(
+          CMenuEntry.item(
             label: l10n.saveToLocal,
-            icon: Icons.save_alt,
-            onSelected: () async {
+            icon: const Icon(Icons.save_alt),
+            onTap: () async {
               if (Platform.isAndroid) {
                 final rootStorePath = appPaths.rootStorePath;
                 final localDeviceInfo = ref.read(localDeviceInfoProvider).requireValue;
@@ -526,17 +526,17 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
             },
           ),
         if (isDesktop)
-          MyMenuItem(
+          CMenuEntry.item(
             label: l10n.openWithOtherApplications,
-            icon: Icons.open_in_new,
-            onSelected: () {
+            icon: const Icon(Icons.open_in_new),
+            onTap: () {
               OpenFile.open(imgPath);
             },
           ),
-        MyMenuItem(
+        CMenuEntry.item(
           label: l10n.openFilePos,
-          icon: Icons.folder_outlined,
-          onSelected: () async {
+          icon: const Icon(Icons.folder_outlined),
+          onTap: () async {
             final opened = await File(imgPath).openPath();
             if (!mounted) {
               return;
@@ -547,19 +547,15 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
           },
         ),
         if (isDesktop)
-          MyMenuItem(
+          CMenuEntry.item(
             label: l10n.close,
-            icon: Icons.close,
-            onSelected: () {
+            icon: const Icon(Icons.close),
+            onTap: () {
               context.pop();
             },
           ),
       ],
-      position: position,
-      padding: const EdgeInsets.all(8.0),
-      borderRadius: BorderRadius.circular(8),
     );
-    menu.show(context);
   }
 
   /// 以指定焦点放大 2.5 倍，再次调用复位。
