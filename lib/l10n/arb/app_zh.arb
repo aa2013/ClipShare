@@ -1583,6 +1583,34 @@
   "@historyRecord": {
     "description": "translated key: historyRecord"
   },
+  "historyPageTitle": "历史",
+  "@historyPageTitle": {
+    "description": "translated key: historyPageTitle"
+  },
+  "historyPageDesc": "剪贴板历史：搜索、筛选、列表与详情",
+  "@historyPageDesc": {
+    "description": "translated key: historyPageDesc"
+  },
+  "historySearchPlaceholder": "搜索剪贴板内容",
+  "@historySearchPlaceholder": {
+    "description": "translated key: historySearchPlaceholder"
+  },
+  "multiSelect": "多选",
+  "@multiSelect": {
+    "description": "translated key: multiSelect"
+  },
+  "historySelectedOf": "已选 {selected} / 已加载 {loaded}",
+  "@historySelectedOf": {
+    "description": "translated key: historySelectedOf"
+  },
+  "historySwitchToGrid": "切换多列",
+  "@historySwitchToGrid": {
+    "description": "translated key: historySwitchToGrid"
+  },
+  "historySwitchToList": "切换单列",
+  "@historySwitchToList": {
+    "description": "translated key: historySwitchToList"
+  },
   "myDevice": "我的设备",
   "@myDevice": {
     "description": "translated key: myDevice"

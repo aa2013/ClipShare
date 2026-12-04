@@ -2461,6 +2461,48 @@ abstract class AppLocalizations {
   /// **'Records'**
   String get historyRecord;
 
+  /// translated key: historyPageTitle
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyPageTitle;
+
+  /// translated key: historyPageDesc
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard history: search, filters, list and detail'**
+  String get historyPageDesc;
+
+  /// translated key: historySearchPlaceholder
+  ///
+  /// In en, this message translates to:
+  /// **'Search clipboard content'**
+  String get historySearchPlaceholder;
+
+  /// translated key: multiSelect
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-select'**
+  String get multiSelect;
+
+  /// translated key: historySelectedOf
+  ///
+  /// In en, this message translates to:
+  /// **'Selected {selected} / Loaded {loaded}'**
+  String historySelectedOf(int selected, int loaded);
+
+  /// translated key: historySwitchToGrid
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to grid'**
+  String get historySwitchToGrid;
+
+  /// translated key: historySwitchToList
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to list'**
+  String get historySwitchToList;
+
   /// translated key: myDevice
   ///
   /// In en, this message translates to:

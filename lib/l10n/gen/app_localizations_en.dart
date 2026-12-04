@@ -1295,6 +1295,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyRecord => 'Records';
 
   @override
+  String get historyPageTitle => 'History';
+
+  @override
+  String get historyPageDesc =>
+      'Clipboard history: search, filters, list and detail';
+
+  @override
+  String get historySearchPlaceholder => 'Search clipboard content';
+
+  @override
+  String get multiSelect => 'Multi-select';
+
+  @override
+  String historySelectedOf(int selected, int loaded) {
+    return 'Selected $selected / Loaded $loaded';
+  }
+
+  @override
+  String get historySwitchToGrid => 'Switch to grid';
+
+  @override
+  String get historySwitchToList => 'Switch to list';
+
+  @override
   String get myDevice => 'Devices';
 
   @override

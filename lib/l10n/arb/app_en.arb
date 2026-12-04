@@ -1676,6 +1676,42 @@
   "@historyRecord": {
     "description": "translated key: historyRecord"
   },
+  "historyPageTitle": "History",
+  "@historyPageTitle": {
+    "description": "translated key: historyPageTitle"
+  },
+  "historyPageDesc": "Clipboard history: search, filters, list and detail",
+  "@historyPageDesc": {
+    "description": "translated key: historyPageDesc"
+  },
+  "historySearchPlaceholder": "Search clipboard content",
+  "@historySearchPlaceholder": {
+    "description": "translated key: historySearchPlaceholder"
+  },
+  "multiSelect": "Multi-select",
+  "@multiSelect": {
+    "description": "translated key: multiSelect"
+  },
+  "historySelectedOf": "Selected {selected} / Loaded {loaded}",
+  "@historySelectedOf": {
+    "description": "translated key: historySelectedOf",
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "loaded": {
+        "type": "int"
+      }
+    }
+  },
+  "historySwitchToGrid": "Switch to grid",
+  "@historySwitchToGrid": {
+    "description": "translated key: historySwitchToGrid"
+  },
+  "historySwitchToList": "Switch to list",
+  "@historySwitchToList": {
+    "description": "translated key: historySwitchToList"
+  },
   "myDevice": "Devices",
   "@myDevice": {
     "description": "translated key: myDevice"

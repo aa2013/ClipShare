@@ -1245,6 +1245,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyRecord => '历史记录';
 
   @override
+  String get historyPageTitle => '历史';
+
+  @override
+  String get historyPageDesc => '剪贴板历史：搜索、筛选、列表与详情';
+
+  @override
+  String get historySearchPlaceholder => '搜索剪贴板内容';
+
+  @override
+  String get multiSelect => '多选';
+
+  @override
+  String historySelectedOf(int selected, int loaded) {
+    return '已选 $selected / 已加载 $loaded';
+  }
+
+  @override
+  String get historySwitchToGrid => '切换多列';
+
+  @override
+  String get historySwitchToList => '切换单列';
+
+  @override
   String get myDevice => '我的设备';
 
   @override
