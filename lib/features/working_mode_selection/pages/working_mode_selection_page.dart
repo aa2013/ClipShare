@@ -57,6 +57,7 @@ class _WorkingModeSelectionPageState extends ConsumerState<WorkingModeSelectionP
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(
           l10n.selectWorkMode,

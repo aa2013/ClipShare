@@ -67,6 +67,7 @@ class _HistorySearchPageState extends ConsumerState<HistorySearchPage> {
   Widget build(BuildContext context) {
     final search = ref.watch(searchProvider);
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: TextField(
           controller: _textController,

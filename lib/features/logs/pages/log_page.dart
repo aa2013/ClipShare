@@ -16,6 +16,7 @@ class LogPage extends ConsumerWidget {
     );
     if (showAppBar) {
       return Scaffold(
+        backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

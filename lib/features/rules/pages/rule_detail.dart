@@ -960,6 +960,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
     }
     if (context.isCompactScreen) {
       return Scaffold(
+        backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(l10n.ruleDetailPageTitle),
         ),

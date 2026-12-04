@@ -57,6 +57,7 @@ class LicensesPage extends StatelessWidget {
     );
     if (showAppBar) {
       return Scaffold(
+        backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(l10n.about),
         ),

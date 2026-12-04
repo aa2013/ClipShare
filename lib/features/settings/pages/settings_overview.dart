@@ -15,7 +15,6 @@ import 'package:clipshare/core/services/transport/storage/storage_provider.dart'
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_settings.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
-import 'package:clipshare/core/settings/forward/forward_way.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
@@ -102,7 +101,6 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.currentTheme;
     final searching = _query.trim().isNotEmpty;
     final content = SafeArea(
       child: Column(
@@ -144,7 +142,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
     );
     if (widget.embedded) {
       return Material(
-        color: theme.colorScheme.surface,
+        color: Colors.transparent,
         child: content,
       );
     }
@@ -157,7 +155,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
         _clearSearch();
       },
       child: Scaffold(
-        backgroundColor: theme.colorScheme.surface,
+        backgroundColor: Colors.transparent,
         body: content,
       ),
     );

@@ -126,6 +126,7 @@ class _UserGuidePageState extends ConsumerState<UserGuidePage> with WidgetsBindi
     final guideState = ref.watch(guideControllerProvider);
     // _syncGuideEntry(bootstrap);
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: bootstrap == null ? _buildLoading() : _buildGuide(guideState),
       ),

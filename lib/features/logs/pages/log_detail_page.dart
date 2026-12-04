@@ -80,6 +80,7 @@ class _LogDetailState extends ConsumerState<LogDetailPage> {
     final content = _buildContent(file);
     if (showAppBar) {
       return Scaffold(
+        backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: header,
         ),

@@ -38,6 +38,7 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
   Widget build(BuildContext context) {
     final currentTheme = context.currentTheme;
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: buildAppBar(context),
       body: IndexedStack(
         index: index,

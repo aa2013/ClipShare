@@ -239,6 +239,7 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
     final content = _buildContent(context);
     if (context.isCompactScreen) {
       return Scaffold(
+        backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
