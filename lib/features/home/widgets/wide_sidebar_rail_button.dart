@@ -30,35 +30,25 @@ class _WideSidebarRailButtonState extends State<WideSidebarRailButton> {
     final colors = context.appColors;
     final radii = context.cRadii;
     final sp = context.cSpacings;
-    final motion = context.cMotion;
     final selected = widget.selected;
-    final background = selected
-        ? colors.brandSoft
-        : (_hovered ? colors.stateHover : colors.stateHover.withValues(alpha: 0));
     final foreground = selected
         ? colors.brandSoftInk
         : (_hovered ? colors.ink : colors.ink2);
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: radii.borderMd,
-        hoverColor: Colors.transparent,
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CRowTile(
+        radius: radii.borderMd,
+        animated: true,
+        hoverTint: colors.stateHover,
+        selected: selected,
+        selectedTint: colors.brandSoft,
         splashColor: foreground.withValues(alpha: 0.14),
-        onHover: (hovered) => setState(() => _hovered = hovered),
+        onHoverChanged: (hovered) => setState(() => _hovered = hovered),
         onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: motion.micro,
-          curve: motion.ease,
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: radii.borderMd,
-          ),
-          child: IconTheme(
-            data: IconThemeData(size: sp.iconMd, color: foreground),
-            child: Center(child: widget.child),
-          ),
+        child: IconTheme(
+          data: IconThemeData(size: sp.iconMd, color: foreground),
+          child: Center(child: widget.child),
         ),
       ),
     );
