@@ -1,6 +1,7 @@
-import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/cupertino.dart';
 
+import 'setting_entry.dart';
 import 'setting_header.dart';
 
 class SettingCardGroup extends StatelessWidget {
@@ -29,34 +30,28 @@ class SettingCardGroup extends StatelessWidget {
       }
       return true;
     }());
-    var topBorder = BorderRadius.only(
-      topLeft: Radius.circular(radius),
-      topRight: Radius.circular(radius),
-    );
-    var bottomBorder = BorderRadius.only(
-      bottomLeft: Radius.circular(radius),
-      bottomRight: Radius.circular(radius),
-    );
-    var allBorder = BorderRadius.all(Radius.circular(radius));
-    var showList = cardList.where((card) => card.visible).toList();
-    return showList.isEmpty
-        ? const SizedBox.shrink()
-        : Column(
+    final showList = cardList.where((card) => card.visible).toList();
+    if (showList.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final sp = context.cSpacings;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (showHeader)
+          headerBuilder == null ? SettingHeader(title: groupName!, icon: icon!) : headerBuilder!.call(context),
+        CCard(
+          padding: CCardPadding.sm,
+          borderRadius: BorderRadius.circular(radius),
+          child: Column(
+            spacing: sp.sp1,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (showHeader)
-                headerBuilder == null ? SettingHeader(title: groupName!, icon: icon!) : headerBuilder!.call(context),
-              for (var i = 0; i < showList.length; i++)
-                showList[i].buildWithLayout(
-                  borderRadius: showList.length == 1
-                      ? allBorder
-                      : (i == 0
-                            ? topBorder
-                            : i == showList.length - 1
-                            ? bottomBorder
-                            : BorderRadius.zero),
-                  separate: showList.length != 1 && i != showList.length - 1,
-                ),
+              for (final card in showList) card.buildEntry(),
             ],
-          );
+          ),
+        ),
+      ],
+    );
   }
 }

@@ -1,4 +1,4 @@
-﻿import 'package:clipshare/features/settings/enums/settings_search_key.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:flutter/widgets.dart';
 
 abstract interface class SettingEntry {
@@ -10,8 +10,5 @@ abstract interface class SettingEntry {
 
   List<String> get searchAliases;
 
-  Widget buildWithLayout({
-    required BorderRadius borderRadius,
-    required bool separate,
-  });
+  Widget buildEntry();
 }

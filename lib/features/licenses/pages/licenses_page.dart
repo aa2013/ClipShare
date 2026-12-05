@@ -4,6 +4,7 @@ import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 /// 第三方库许可证列表页，小屏使用 AppBar，大屏嵌入卡片布局。
@@ -21,34 +22,35 @@ class LicensesPage extends StatelessWidget {
             return const SizedBox(height: 5);
           }
           final item = licenseInfos[i - 1];
-          return SettingCard(
-            borderRadius: BorderRadius.circular(8),
-            title: Text(item.name),
-            description: Chip(
-              label: Text(
-                item.license,
-                style: const TextStyle(fontSize: 12),
+          return CCard(
+            child: SettingCard(
+              title: Text(item.name),
+              description: Chip(
+                label: Text(
+                  item.license,
+                  style: const TextStyle(fontSize: 12),
+                ),
+                visualDensity: const VisualDensity(
+                  horizontal: VisualDensity.minimumDensity,
+                  vertical: VisualDensity.minimumDensity,
+                ),
+                side: BorderSide.none,
+                padding: const EdgeInsets.all(0),
               ),
-              visualDensity: const VisualDensity(
-                horizontal: VisualDensity.minimumDensity,
-                vertical: VisualDensity.minimumDensity,
-              ),
-              side: BorderSide.none,
-              padding: const EdgeInsets.all(0),
+              value: item.url,
+              action: (url) {
+                return IconButton(
+                  onPressed: () {
+                    if (isDesktop) {
+                      url.openUrl();
+                    } else {
+                      url.askOpenUrl(context);
+                    }
+                  },
+                  icon: const Icon(Icons.link),
+                );
+              },
             ),
-            value: item.url,
-            action: (url) {
-              return IconButton(
-                onPressed: () {
-                  if (isDesktop) {
-                    url.openUrl();
-                  } else {
-                    url.askOpenUrl(context);
-                  }
-                },
-                icon: const Icon(Icons.link),
-              );
-            },
           );
         },
         separatorBuilder: (ctx, i) => const SizedBox(height: 5),

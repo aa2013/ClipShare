@@ -2,6 +2,7 @@ import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/utils/settings_text_styles.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_search_highlight_scope.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 import 'setting_entry.dart';
@@ -11,14 +12,12 @@ class SettingCard<T> extends StatefulWidget implements SettingEntry {
   final Widget title;
   final Widget? description;
   final Widget Function(T val)? action;
-  final bool separate;
   final bool showValueInSub;
-  final BorderRadius borderRadius;
   final bool Function(T)? show;
   final void Function()? onTap;
   final void Function(TapDownDetails details)? onTapDown;
   final void Function()? onDoubleTap;
-  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? padding;
   @override
   final List<SettingsSearchKey> searchKeys;
   @override
@@ -31,14 +30,12 @@ class SettingCard<T> extends StatefulWidget implements SettingEntry {
     required this.value,
     this.description,
     this.action,
-    this.separate = false,
     this.showValueInSub = false,
+    this.show,
     this.onTap,
     this.onTapDown,
     this.onDoubleTap,
-    this.borderRadius = BorderRadius.zero,
-    this.show,
-    this.padding = const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+    this.padding,
     this.searchKeys = const [],
     this.searchAliases = const [],
     String? searchId,
@@ -60,29 +57,7 @@ class SettingCard<T> extends StatefulWidget implements SettingEntry {
   }
 
   @override
-  Widget buildWithLayout({
-    required BorderRadius borderRadius,
-    required bool separate,
-  }) {
-    return SettingCard<T>(
-      key: key,
-      title: title,
-      value: value,
-      description: description,
-      action: action,
-      separate: separate,
-      showValueInSub: showValueInSub,
-      onTap: onTap,
-      onTapDown: onTapDown,
-      onDoubleTap: onDoubleTap,
-      borderRadius: borderRadius,
-      show: show,
-      padding: padding,
-      searchKeys: searchKeys,
-      searchAliases: searchAliases,
-      searchId: explicitSearchId,
-    );
-  }
+  Widget buildEntry() => this;
 
   @override
   State<StatefulWidget> createState() {
@@ -128,138 +103,96 @@ class _SettingCardState<T> extends State<SettingCard<T>> with SingleTickerProvid
     if (widget.showValueInSub) {
       sub = Text(widget.value.toString());
     }
-    final currentTheme = Theme.of(context);
-    final dividerColor = currentTheme.colorScheme.onSurface
-        .withValues(alpha: context.isDarkMode ? 0.12 : 0.08);
     final highlightedSearchId = SettingSearchHighlightScope.maybeOf(context)?.searchId;
     final shouldHighlight = highlightedSearchId != null && highlightedSearchId.isNotEmpty && widget.searchId == highlightedSearchId;
     _startHighlightIfNeeded(shouldHighlight, highlightedSearchId);
-    return ClipRRect(
-      borderRadius: widget.borderRadius,
-      child: AnimatedBuilder(
-        animation: _highlightOpacity,
-        builder: (context, child) {
-          final baseColor = currentTheme.cardTheme.color ?? currentTheme.colorScheme.surface;
-          final highlightColor = currentTheme.colorScheme.primary.withValues(
-            alpha: (context.isDarkMode ? 0.22 : 0.14) * _highlightOpacity.value,
-          );
-          return Material(
-            color: Color.alphaBlend(highlightColor, baseColor),
-            child: child,
-          );
-        },
-        child: InkWell(
-          onTap: () {
-            if (widget.onDoubleTap == null) {
-              //未设置双击，直接执行单击
-              widget.onTap?.call();
-            } else {
-              //设置了双击，且已经点击过一次，执行双击逻辑
-              if (_readyDoubleClick) {
-                widget.onDoubleTap!.call();
-                //双击结束，恢复状态
-                _readyDoubleClick = false;
-              } else {
-                _readyDoubleClick = true;
-                _doubleClickWait = true;
-                //设置了双击，但仅点击了一次，延迟一段时间
-                Future.delayed(const Duration(milliseconds: 300), () {
-                  if (_readyDoubleClick) {
-                    //指定时间后仍然没有进行第二次点击，进行单击逻辑
-                    widget.onTap?.call();
-                  }
-                  //指定时间后无论是否双击，恢复状态
-                  _readyDoubleClick = false;
-                  _doubleClickWait = false;
-                });
-              }
-            }
-          },
-          onTapDown: (details) {
-            if (_doubleClickWait) {
-              return;
-            }
-            if (widget.onDoubleTap == null) {
-              //未设置双击，直接执行
-              widget.onTapDown?.call(details);
-            } else {
-              Future.delayed(const Duration(milliseconds: 305), () {
-                if (_doubleClickWait || _readyDoubleClick) return;
-                //指定时间后仍然没有进行第二次点击，进行单击逻辑
-                widget.onTapDown?.call(details);
-              });
-            }
-          },
-          mouseCursor: SystemMouseCursors.basic,
-          child: Column(
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 54),
-                child: Padding(
-                  padding: widget.padding,
-                  child: IntrinsicHeight(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: sub == null
-                                ? MainAxisAlignment.center
-                                : MainAxisAlignment.start,
-                            children: [
-                              // 标题不占用剩余高度，避免英文说明文字在右侧有 action 时被压到裁切。
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Center(
-                                  child: DefaultTextStyle(
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium!
-                                        .copyWith(
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 16,
-                                        ),
-                                    child: widget.title,
-                                  ),
-                                ),
-                              ),
-                              if (sub != null)
-                                Wrap(
-                                  children: [
-                                    DefaultTextStyle(
-                                      style: SettingsTextStyles.settingDescription(context),
-                                      child: sub,
-                                    ),
-                                  ],
-                                ),
-                            ],
-                          ),
-                        ),
-                        IntrinsicWidth(
-                          child: widget.action == null
-                              ? const SizedBox.shrink()
-                              : widget.action!.call(widget.value),
-                        ),
-                      ],
-                    ),
-                  ),
+
+    final row = CListRow(
+      padding: widget.padding,
+      hoverable: true,
+      ripple: true,
+      onTap: _handleTap,
+      onTapDown: widget.onTapDown == null ? null : _handleTapDown,
+      action: widget.action?.call(widget.value),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DefaultTextStyle(
+            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                  color: context.appColors.ink,
                 ),
-              ),
-              widget.separate
-                  ? Padding(
-                      padding: const EdgeInsets.only(left: 18),
-                      child: Divider(
-                        thickness: 1,
-                        height: 1,
-                        color: dividerColor,
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ],
+            child: widget.title,
           ),
-        ),
+          if (sub != null) ...[
+            const SizedBox(height: 2),
+            DefaultTextStyle(
+              style: SettingsTextStyles.settingDescription(context),
+              child: sub,
+            ),
+          ],
+        ],
       ),
     );
+    return AnimatedBuilder(
+      animation: _highlightOpacity,
+      builder: (context, child) {
+        final highlightColor = Theme.of(context).colorScheme.primary.withValues(
+          alpha: (context.isDarkMode ? 0.22 : 0.14) * _highlightOpacity.value,
+        );
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: highlightColor,
+            borderRadius: context.cRadii.borderMd,
+          ),
+          child: child,
+        );
+      },
+      child: row,
+    );
+  }
+
+  void _handleTap() {
+    if (widget.onDoubleTap == null) {
+      //未设置双击，直接执行单击
+      widget.onTap?.call();
+      return;
+    }
+    //设置了双击，且已经点击过一次，执行双击逻辑
+    if (_readyDoubleClick) {
+      widget.onDoubleTap!.call();
+      //双击结束，恢复状态
+      _readyDoubleClick = false;
+      return;
+    }
+    _readyDoubleClick = true;
+    _doubleClickWait = true;
+    //设置了双击，但仅点击了一次，延迟一段时间
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (_readyDoubleClick) {
+        //指定时间后仍然没有进行第二次点击，进行单击逻辑
+        widget.onTap?.call();
+      }
+      //指定时间后无论是否双击，恢复状态
+      _readyDoubleClick = false;
+      _doubleClickWait = false;
+    });
+  }
+
+  void _handleTapDown(TapDownDetails details) {
+    if (_doubleClickWait) {
+      return;
+    }
+    if (widget.onDoubleTap == null) {
+      //未设置双击，直接执行
+      widget.onTapDown?.call(details);
+      return;
+    }
+    Future.delayed(const Duration(milliseconds: 305), () {
+      if (_doubleClickWait || _readyDoubleClick) return;
+      //指定时间后仍然没有进行第二次点击，进行单击逻辑
+      widget.onTapDown?.call(details);
+    });
   }
 
   void _startHighlightIfNeeded(bool shouldHighlight, String? highlightedSearchId) {
@@ -281,4 +214,3 @@ class _SettingCardState<T> extends State<SettingCard<T>> with SingleTickerProvid
     });
   }
 }
-
