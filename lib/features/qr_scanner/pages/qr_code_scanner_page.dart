@@ -31,6 +31,7 @@ class _QRCodeScannerPageState extends State<QRCodeScannerPage> {
     // For this example we check how width or tall the device is and change the scanArea and overlay accordingly.
     var scanArea = (context.media.size.width < 400 || context.media.size.height < 400) ? 150.0 : 300.0;
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(l10n.qrCodeScannerPageTitle),
       ),

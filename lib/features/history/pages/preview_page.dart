@@ -278,6 +278,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
       ),
     );
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         toolbarHeight: 0,
         backgroundColor: Colors.black,
