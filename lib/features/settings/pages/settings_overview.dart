@@ -33,7 +33,7 @@ import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -434,7 +434,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
     final forwardWay = _forwardSettings.way;
     final useServer = forwardWay == .server;
     if (checked && useServer && _forwardSettings.serverConfig == null) {
-      snackbar.error(
+      toast.error(
         context,
         l10n.forwardSettingsForwardEnableRequiredText,
       );
@@ -442,7 +442,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
     }
     final useWebdav = forwardWay == .webdav;
     if (checked && useWebdav && _forwardSettings.webdavConfig == null) {
-      snackbar.error(
+      toast.error(
         context,
         l10n.forwardSettingsForwardEnableRequiredWebDAVText,
       );
@@ -450,7 +450,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
     }
     final useS3 = forwardWay == .s3;
     if (checked && useS3 && _forwardSettings.s3Config == null) {
-      snackbar.error(
+      toast.error(
         context,
         l10n.forwardSettingsForwardEnableRequiredS3Text,
       );

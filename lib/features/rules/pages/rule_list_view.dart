@@ -26,7 +26,7 @@ import 'package:clipshare/shared/models/rule/rule_regex_content.dart';
 import 'package:clipshare/shared/models/rule/rule_script_content.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -207,7 +207,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
       onEnabledChanged: (enabled) {
         final validateResult = rule.validate();
         if (validateResult != null) {
-          snackbar.warn(context, validateResult);
+          toast.warn(context, validateResult);
           return;
         }
         setState(() {

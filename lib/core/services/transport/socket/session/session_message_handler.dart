@@ -151,7 +151,7 @@ Future<void> _showPairingRequestDialog(SessionNotifier self, BuildContext contex
     }
     final currentContext = navigatorKey.currentContext;
     if (currentContext != null) {
-      snackbar.error(currentContext, l10n.devicePagePairingTimeoutText);
+      toast.error(currentContext, l10n.devicePagePairingTimeoutText);
     }
     unawaited(self._closePairingRequest(dev.guid));
   });

@@ -8,7 +8,7 @@ import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/models/re-editor/case_insensitive_keyword_prompt.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
@@ -135,7 +135,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
             if (!mounted) {
               return;
             }
-            snackbar.success(context, l10n.copySuccess);
+            toast.success(context, l10n.copySuccess);
           },
         ),
       ),

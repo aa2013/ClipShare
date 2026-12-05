@@ -10,7 +10,7 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -162,9 +162,9 @@ class LogListView extends ConsumerWidget {
       return;
     }
     if (success) {
-      snackbar.success(context, l10n.done);
+      toast.success(context, l10n.done);
     } else {
-      snackbar.error(context, l10n.failed);
+      toast.error(context, l10n.failed);
     }
   }
 }

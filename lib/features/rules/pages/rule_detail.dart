@@ -29,7 +29,7 @@ import 'package:clipshare/shared/models/rule/rule_regex_content.dart';
 import 'package:clipshare/shared/models/rule/rule_script_content.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:clipshare/shared/widgets/base/tiny_segmented_control.dart';
@@ -766,7 +766,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
 
   void onSaveShortcutTriggered() {
     if (!shouldSave) {
-      snackbar.success(
+      toast.success(
         context,
         l10n.saveSuccess,
       );
@@ -808,7 +808,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
   Future<void> saveData(RuleItem newRule) async {
     final validateResult = newRule.validate();
     if (validateResult != null) {
-      snackbar.warn(
+      toast.warn(
         context,
         validateResult,
       );
@@ -816,7 +816,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
     }
     final compileInfo = compile();
     if (compileInfo != null) {
-      snackbar.warn(
+      toast.warn(
         context,
         compileInfo,
       );
@@ -827,13 +827,13 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
       return;
     }
     if (!success) {
-      snackbar.error(
+      toast.error(
         context,
         l10n.saveFailed,
       );
       return;
     }
-    snackbar.success(
+    toast.success(
       context,
       l10n.saveSuccess,
     );

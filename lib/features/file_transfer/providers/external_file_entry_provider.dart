@@ -7,7 +7,7 @@ import 'package:clipshare/features/file_transfer/utils/pending_file_resolver.dar
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -46,7 +46,7 @@ class ExternalFileEntryNotifier extends _$ExternalFileEntryNotifier {
     if (result.failedCount > 0) {
       final context = navigatorKey.currentContext;
       if (context != null && context.mounted) {
-        snackbar.warn(context, l10n.failedToLoad);
+        toast.warn(context, l10n.failedToLoad);
       }
     }
     if (result.files.isEmpty) {

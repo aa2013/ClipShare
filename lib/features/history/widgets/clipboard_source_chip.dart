@@ -15,7 +15,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
@@ -100,10 +100,10 @@ class ClipboardSourceChip extends ConsumerWidget {
                     operation: OpMethod.update,
                   ),
                 );
-            snackbar.success(context, l10n.updateSuccess);
+            toast.success(context, l10n.updateSuccess);
             onAdded(appInfo);
           } else {
-            snackbar.warn(context, l10n.updateFailed);
+            toast.warn(context, l10n.updateFailed);
           }
         },
       ),
@@ -154,12 +154,12 @@ class ClipboardSourceChip extends ConsumerWidget {
       final clipboardSource = ref.read(clipboardSourceProvider.notifier);
       await clipboardSource.removeNotUsed();
       if (context.mounted) {
-        snackbar.success(context, l10n.clearSuccess);
+        toast.success(context, l10n.clearSuccess);
       }
       onDeleted();
     } else {
       if (context.mounted) {
-        snackbar.warn(context, l10n.clearFailed);
+        toast.warn(context, l10n.clearFailed);
       }
     }
   }

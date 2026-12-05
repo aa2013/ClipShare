@@ -25,14 +25,6 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "0.3.0"
-  animated_snack_bar:
-    dependency: "direct main"
-    description:
-      name: animated_snack_bar
-      sha256: "9ec2d79507546f65b82038c9ac5ddfc3c2fccf285def43070606b0ec0fc56d34"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "0.4.0"
   animated_theme_switcher:
     dependency: "direct main"
     description:

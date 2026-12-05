@@ -26,7 +26,7 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/blur_background.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -233,7 +233,7 @@ class _HomeState extends ConsumerState<HomePage> {
       return;
     }
     if (result.failedCount > 0) {
-      snackbar.warn(context, l10n.failedToLoad);
+      toast.warn(context, l10n.failedToLoad);
     }
     if (result.files.isEmpty) {
       return;
@@ -254,7 +254,7 @@ class _HomeState extends ConsumerState<HomePage> {
       return;
     }
     if (result.failedCount > 0) {
-      snackbar.warn(context, l10n.failedToLoad);
+      toast.warn(context, l10n.failedToLoad);
     }
     final compose = ref.read(sendComposeProvider.notifier);
     compose.addFiles(result.files);
@@ -284,7 +284,7 @@ class _HomeState extends ConsumerState<HomePage> {
     if (!mounted) {
       return;
     }
-    snackbar.success(context, l10n.startSendFileToast);
+    toast.success(context, l10n.startSendFileToast);
     final compose = ref.read(sendComposeProvider.notifier);
     compose.clearFiles();
     compose.clearDevices();

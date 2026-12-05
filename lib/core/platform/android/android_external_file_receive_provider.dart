@@ -8,7 +8,7 @@ import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/drop/my_drop_item.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:share_handler/share_handler.dart';
@@ -74,7 +74,7 @@ class AndroidExternalFileReceiveNotifier extends _$AndroidExternalFileReceiveNot
     if (fileInfo == null) {
       final context = navigatorKey.currentContext;
       if (context != null && context.mounted) {
-        snackbar.warn(context, l10n.failedToLoad);
+        toast.warn(context, l10n.failedToLoad);
       }
       logger.debug(tag, '未从uri中获取到文件名称和大小：uri = $uri');
       return;

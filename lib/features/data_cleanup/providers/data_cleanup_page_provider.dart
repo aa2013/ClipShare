@@ -15,7 +15,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -332,14 +332,14 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
       if (!context.mounted) {
         return;
       }
-      snackbar.success(context, '${l10n.deleteSuccess}: $cnt ${l10n.deleteItemsUnit}');
+      toast.success(context, '${l10n.deleteSuccess}: $cnt ${l10n.deleteItemsUnit}');
     } catch (err, stack) {
       logger.error(tag, err, stack);
       unawaited(dialog.close());
       if (!context.mounted) {
         return;
       }
-      snackbar.warn(context, l10n.deletionFailed);
+      toast.warn(context, l10n.deletionFailed);
     }
   }
 
@@ -358,9 +358,9 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
         return;
       }
       if (cnt == null) {
-        snackbar.warn(context, l10n.deletionFailed);
+        toast.warn(context, l10n.deletionFailed);
       } else {
-        snackbar.success(context, '${l10n.deleteSuccess}: $cnt ${l10n.deleteItemsUnit}');
+        toast.success(context, '${l10n.deleteSuccess}: $cnt ${l10n.deleteItemsUnit}');
         await _histories.refresh();
       }
     } catch (err, stack) {
@@ -369,7 +369,7 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
       if (!context.mounted) {
         return;
       }
-      snackbar.warn(context, l10n.deletionFailed);
+      toast.warn(context, l10n.deletionFailed);
     }
   }
 
@@ -388,9 +388,9 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
         return;
       }
       if (cnt == null) {
-        snackbar.warn(context, l10n.deletionFailed);
+        toast.warn(context, l10n.deletionFailed);
       } else {
-        snackbar.success(context, '${l10n.deleteSuccess}: $cnt 条');
+        toast.success(context, '${l10n.deleteSuccess}: $cnt 条');
         await _histories.refresh();
       }
     } catch (err, stack) {
@@ -399,7 +399,7 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
       if (!context.mounted) {
         return;
       }
-      snackbar.warn(context, l10n.deletionFailed);
+      toast.warn(context, l10n.deletionFailed);
     }
   }
 

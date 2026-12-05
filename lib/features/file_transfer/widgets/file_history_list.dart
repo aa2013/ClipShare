@@ -7,7 +7,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -258,9 +258,9 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
       return;
     }
     if (hasError) {
-      snackbar.warn(context, l10n.partialDeletionFailed);
+      toast.warn(context, l10n.partialDeletionFailed);
     } else {
-      snackbar.success(context, l10n.deleteCompleted);
+      toast.success(context, l10n.deleteCompleted);
     }
     exitSelectionMode();
   }

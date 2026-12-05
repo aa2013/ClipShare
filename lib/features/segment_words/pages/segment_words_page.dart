@@ -15,7 +15,7 @@ import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/blur_background.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
@@ -69,7 +69,7 @@ Future<bool> ensureJiebaSegmentReady(BuildContext context, WidgetRef ref) async 
   try {
     final ok = await service.ensureInitialized(dirPath);
     if (!ok && context.mounted) {
-      snackbar.error(context, l10n.failedToLoad);
+      toast.error(context, l10n.failedToLoad);
     }
     return ok;
   } finally {
@@ -116,7 +116,7 @@ Future<void> _downloadJiebaFiles(BuildContext context, WidgetRef ref) async {
     onFinished: (success) async {
       if (!success) {
         if (context.mounted) {
-          snackbar.error(context, l10n.downloadFailed);
+          toast.error(context, l10n.downloadFailed);
         }
         return;
       }
@@ -124,7 +124,7 @@ Future<void> _downloadJiebaFiles(BuildContext context, WidgetRef ref) async {
         final dirPath = await service.getJiebaSegmentFileDirPath();
         await FileUtil.extractZipFile(File(downPath), Directory(dirPath));
         if (context.mounted) {
-          snackbar.success(context, l10n.jiebaFileInstallSuccess);
+          toast.success(context, l10n.jiebaFileInstallSuccess);
         }
         await File(downPath).delete();
       } catch (err, stack) {
@@ -198,7 +198,7 @@ class _SegmentWordsPageState extends ConsumerState<SegmentWordsPage> {
         _loading = false;
         _revealingTokens = false;
       });
-      snackbar.error(context, l10n.failedToLoad);
+      toast.error(context, l10n.failedToLoad);
     }
   }
 
@@ -241,10 +241,10 @@ class _SegmentWordsPageState extends ConsumerState<SegmentWordsPage> {
       return;
     }
     if (copied) {
-      snackbar.success(context, l10n.copySuccess);
+      toast.success(context, l10n.copySuccess);
       onClose();
     } else {
-      snackbar.error(context, l10n.copyFailed);
+      toast.error(context, l10n.copyFailed);
     }
   }
 

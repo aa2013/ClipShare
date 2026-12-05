@@ -2,7 +2,7 @@ import 'package:clipshare/core/runtime/app_update/app_update_provider.dart';
 import 'package:clipshare/core/runtime/app_update/enums/app_update_check_status.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,7 +49,7 @@ class _CheckUpdateButtonState extends ConsumerState<CheckUpdateButton> {
       if (result.status == .failed) {
         await dialogManager.tips(context, text: result.error.toString());
       } else if (result.status == .upToDate) {
-        snackbar.success(context, l10n.alreadyNewestAppVersion);
+        toast.success(context, l10n.alreadyNewestAppVersion);
       }
     } catch (err) {
       if (mounted) {

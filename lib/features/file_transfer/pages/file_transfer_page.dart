@@ -9,7 +9,7 @@ import 'package:clipshare/features/file_transfer/widgets/transfer_group_tile.dar
 import 'package:clipshare/features/file_transfer/widgets/transfer_task_card.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:desktop_drop/desktop_drop.dart';
@@ -157,7 +157,7 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> with Single
       return;
     }
     if (result.failedCount > 0) {
-      snackbar.warn(context, l10n.failedToLoad);
+      toast.warn(context, l10n.failedToLoad);
     }
     if (result.files.isEmpty) {
       return;

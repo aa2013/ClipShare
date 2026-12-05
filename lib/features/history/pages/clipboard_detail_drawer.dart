@@ -22,7 +22,7 @@ import 'package:clipshare/shared/models/module.dart';
 import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:clipshare/shared/widgets/base/condition_widget.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
@@ -327,7 +327,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
       if (!mounted) {
         return;
       }
-      snackbar.success(context, l10n.updateSuccess);
+      toast.success(context, l10n.updateSuccess);
       final histories = ref.read(historiesProvider.notifier);
       histories.addDelta(
         HistoryDeltaEvent(history: history, operation: OpMethod.update),
@@ -336,7 +336,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
       if (!mounted) {
         return;
       }
-      snackbar.success(context, l10n.updateFailed);
+      toast.success(context, l10n.updateFailed);
     }
   }
 }

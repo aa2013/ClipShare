@@ -19,7 +19,7 @@ import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/models/rule/rule_item.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -236,7 +236,7 @@ class RulesPage extends ConsumerWidget {
           }
           await loading.close();
           if(context.mounted) {
-            snackbar.success(
+            toast.success(
               context,
               l10n.deleteSuccess,
             );
@@ -293,7 +293,7 @@ class RulesPage extends ConsumerWidget {
           if (lib.isNewData) {
             ruleState.scriptModules.removeWhere((e) =>
             e.moduleName == lib.moduleName);
-            snackbar.success(context, l10n.deleteSuccess);
+            toast.success(context, l10n.deleteSuccess);
             //删除的是当前选中模块时，回选列表中第一个模块，保持 detail 与列表联动
             if (lib.moduleName == ruleState.selectedLuaModuleItem?.moduleName) {
               final firstModule = ruleState.scriptModules.firstOrNull;
@@ -330,11 +330,11 @@ class RulesPage extends ConsumerWidget {
             await opRecordDao.add(opRecord);
             await syncPushNotifier.pushRecord(opRecord);
             if (context.mounted) {
-              snackbar.success(context, l10n.deleteSuccess);
+              toast.success(context, l10n.deleteSuccess);
             }
           } else {
             if (context.mounted) {
-              snackbar.error(context, l10n.deletionFailed);
+              toast.error(context, l10n.deletionFailed);
             }
           }
         },

@@ -18,7 +18,7 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
@@ -209,7 +209,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                           ClipboardContentType.text,
                           _currentImage.content,
                         );
-                        snackbar.success(
+                        toast.success(
                           context,
                           l10n.copyPathSuccess,
                         );
@@ -484,7 +484,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                   final bytes = await originFile.readAsBytes();
                   await File(newPath).writeAsBytes(bytes);
                   if (mounted) {
-                    snackbar.success(
+                    toast.success(
                       context,
                       l10n.saveSuccess,
                     );
@@ -496,7 +496,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                   if (!mounted) {
                     return;
                   }
-                  snackbar.warn(context, l10n.saveFailed);
+                  toast.warn(context, l10n.saveFailed);
                 }
               } else {
                 if (await PermissionHelper.checkIOSPhotoPermission()) {
@@ -516,7 +516,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                   if (!mounted) {
                     return;
                   }
-                  snackbar.success(context, l10n.saveSuccess);
+                  toast.success(context, l10n.saveSuccess);
                 } else {
                   if(mounted) {
                     unawaited(dialogManager.tips(
@@ -545,7 +545,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
               return;
             }
             if (!opened) {
-              snackbar.warn(context, l10n.openFailed);
+              toast.warn(context, l10n.openFailed);
             }
           },
         ),

@@ -14,7 +14,7 @@ import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -74,9 +74,9 @@ class HistoryExportNotifier extends _$HistoryExportNotifier {
                   return;
                 }
                 if (result) {
-                  snackbar.success(context, l10n.outputSuccess);
+                  toast.success(context, l10n.outputSuccess);
                 } else {
-                  snackbar.warn(context, l10n.outputFailed);
+                  toast.warn(context, l10n.outputFailed);
                 }
               } catch (err, stack) {
                 logger.error(tag, err, stack);

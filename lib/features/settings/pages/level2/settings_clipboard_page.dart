@@ -17,7 +17,7 @@ import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -120,12 +120,12 @@ class SettingsClipboardPage extends SettingsSectionView {
                           // 仅在权限已生效时提示成功，跳转系统设置不代表已经授权。
                           final granted = ref.read(permissionInfoProvider).requireValue.hasAccessibilityPermission;
                           if (granted) {
-                            snackbar.success(context, l10n.requestSuccess);
+                            toast.success(context, l10n.requestSuccess);
                           }
                         } catch (err, stack) {
                           logger.error('SettingsClipboardPage', err, stack);
                           if (context.mounted) {
-                            snackbar.warn(context, l10n.requestFailed);
+                            toast.warn(context, l10n.requestFailed);
                           }
                         }
                       },
