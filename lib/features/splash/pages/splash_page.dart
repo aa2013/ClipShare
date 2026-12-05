@@ -70,6 +70,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   Widget build(BuildContext context) {
     final startup = ref.watch(appStartupProvider);
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: switch (startup) {
           AsyncLoading() => _buildLoadingWidget(),

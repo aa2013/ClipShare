@@ -10,6 +10,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -196,6 +197,7 @@ class _AuthenticationPageState extends ConsumerState<AuthenticationPage> {
               }
             },
       child: Scaffold(
+        backgroundColor: context.appColors.bg,
         body: AuthPasswordInput(
           onFinished: (String input, String? second) {
             return CryptoUtil.toMD5(input) == appPassword;
