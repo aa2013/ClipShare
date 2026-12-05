@@ -2,7 +2,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/rule/rule_exec_result.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:multi_split_view/multi_split_view.dart';
@@ -125,7 +125,7 @@ class _ScriptEditTestViewState extends State<ScriptEditTestView> {
                 ? () {
                     final compileInfo = widget.compile();
                     if (compileInfo != null) {
-                      snackbar.warn(
+                      toast.warn(
                         context,
                         compileInfo,
                       );

@@ -35,7 +35,7 @@ import 'package:clipshare/shared/models/module.dart';
 import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
@@ -474,7 +474,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       return;
     }
     if (!opened) {
-      snackbar.warn(context, l10n.openFailed);
+      toast.warn(context, l10n.openFailed);
     }
   }
 
@@ -519,9 +519,9 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       return;
     }
     if (deleteSuccess) {
-      snackbar.success(context, l10n.deleteSuccess);
+      toast.success(context, l10n.deleteSuccess);
     } else {
-      snackbar.warn(context, l10n.deletionFailed);
+      toast.warn(context, l10n.deletionFailed);
     }
   }
 
@@ -615,15 +615,15 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       }
       // 全部成功才提示完成，否则保留多选模式，避免用户误以为已清除
       if (failedCount == 0) {
-        snackbar.success(context, l10n.deleteCompleted);
+        toast.success(context, l10n.deleteCompleted);
         exitSelectionMode();
       } else {
-        snackbar.warn(context, l10n.deletionFailed);
+        toast.warn(context, l10n.deletionFailed);
       }
     } catch (err, stack) {
       logger.error(tag, err, stack);
       if (mounted) {
-        snackbar.warn(context, l10n.deletionFailed);
+        toast.warn(context, l10n.deletionFailed);
       }
     } finally {
       await loadingDialog.close();
@@ -639,10 +639,10 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       return;
     }
     if (ok) {
-      snackbar.success(context, l10n.copySuccess);
+      toast.success(context, l10n.copySuccess);
       exitSelectionMode();
     } else {
-      snackbar.error(context, l10n.copyFailed);
+      toast.error(context, l10n.copyFailed);
     }
   }
 

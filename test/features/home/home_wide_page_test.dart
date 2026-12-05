@@ -14,6 +14,7 @@ import 'package:clipshare/features/home/widgets/wide_status_bar.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,10 +79,15 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: CTheme.light(material: const CMaterialConfig(useBlur: false)),
-          home: const Scaffold(
-            body: HomeWidePage(
-              pages: [SizedBox(), SizedBox()],
-            ),
+          home: Stack(
+            children: [
+              const Scaffold(
+                body: HomeWidePage(
+                  pages: [SizedBox(), SizedBox()],
+                ),
+              ),
+              CToastHost(controller: toastController),
+            ],
           ),
         ),
       ),
@@ -141,7 +147,7 @@ void main() {
   testWidgets('暂缓功能点击给出提示', (tester) async {
     await pumpPage(tester);
     await tester.tap(findTooltip(l10n.sidebarQuickAccessManage));
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(find.text(l10n.featureComingSoon), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();

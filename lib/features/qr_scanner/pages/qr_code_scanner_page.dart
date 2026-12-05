@@ -5,7 +5,7 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -107,7 +107,7 @@ class _QRCodeScannerPageState extends State<QRCodeScannerPage> {
 
   void onPermissionSet(BuildContext context, bool hasPermission) {
     if (!hasPermission) {
-      snackbar.warn(context, 'no Permission');
+      toast.warn(context, 'no Permission');
     }
   }
 }

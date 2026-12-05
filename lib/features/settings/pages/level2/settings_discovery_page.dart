@@ -18,7 +18,7 @@ import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/network_util.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/dialogs/multi_select_dialog.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
@@ -70,7 +70,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                 Clipboard.setData(
                   ClipboardData(text: selfDev.guid),
                 );
-                snackbar.success(
+                toast.success(
                   context,
                   l10n.discoveringSettingsDeviceNameCopyTip,
                 );
@@ -93,7 +93,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                 await configDao.addOrUpdate(.localName, str);
                 final _ = await ref.refresh(localDeviceInfoProvider.future);
                 if (context.mounted) {
-                  snackbar.success(
+                  toast.success(
                     context,
                     l10n.modifyDeviceNameCompletedTooltip,
                   );
@@ -136,7 +136,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                 await configDao.addOrUpdate(.port, str);
                 final _ = await ref.refresh(discoverySettingsProvider.future);
                 if (context.mounted) {
-                  snackbar.success(
+                  toast.success(
                     context,
                     l10n.discoveringSettingsModifyPortCompletedTooltip,
                   );

@@ -7,7 +7,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:open_file_plus/open_file_plus.dart';
@@ -122,10 +122,10 @@ class TransferHistoryCard extends StatelessWidget {
   /// 打开本地文件，不存在时提示
   Future<void> _openFile(BuildContext context, File file) async {
     if (!file.existsSync()) {
-      snackbar.warn(context, l10n.fileNotFound);
+      toast.warn(context, l10n.fileNotFound);
       return;
     }
-    snackbar.success(context, l10n.openingFile);
+    toast.success(context, l10n.openingFile);
     await OpenFile.open(file.normalizePath);
   }
 

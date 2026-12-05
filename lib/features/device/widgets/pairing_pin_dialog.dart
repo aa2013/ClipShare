@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/services/device/events/device_lifecycle_event.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:pinput/pinput.dart';
 
@@ -82,7 +82,7 @@ class _PairingPinDialogState extends State<PairingPinDialog> {
   /// 处理对端配对结果。
   ///
   /// 结果为 [value].result：成功时取消等待并关闭弹窗；失败时取消等待计时并清空
-  /// 已输入的验证码，焦点归还输入框以便重新输入（配对错误提示通过 snackbar 反馈）。
+  /// 已输入的验证码，焦点归还输入框以便重新输入（配对错误提示通过 toast 反馈）。
   void _onPairingResult(DevicePaired value) {
     if (!mounted) {
       return;
@@ -99,7 +99,7 @@ class _PairingPinDialogState extends State<PairingPinDialog> {
     });
     _pinController.clear();
     _focusNode.requestFocus();
-    snackbar.error(context, l10n.devicePagePairingErrorText);
+    toast.error(context, l10n.devicePagePairingErrorText);
   }
 
   /// 配对取消

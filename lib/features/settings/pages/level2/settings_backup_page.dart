@@ -32,7 +32,7 @@ import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/radio_group.dart';
 import 'package:clipshare/shared/widgets/dialogs/multi_select_dialog.dart';
 import 'package:clipshare/shared/widgets/dialogs/single_select_dialog.dart';
@@ -276,7 +276,7 @@ Future<void> _startBackup(BuildContext context, WidgetRef ref) async {
     return;
   }
   if (backupTypes.isEmpty) {
-    snackbar.warn(context, l10n.userCancelled);
+    toast.warn(context, l10n.userCancelled);
     return;
   }
   final backupSource = await _showBackupSourceDialog(context, ref);
@@ -284,7 +284,7 @@ Future<void> _startBackup(BuildContext context, WidgetRef ref) async {
     return;
   }
   if (backupSource == null) {
-    snackbar.warn(context, l10n.userCancelled);
+    toast.warn(context, l10n.userCancelled);
     return;
   }
   //若为存储服务，文件写入临时位置，备份完毕后上传至存储服务
@@ -328,7 +328,7 @@ Future<void> _startBackup(BuildContext context, WidgetRef ref) async {
     loadingText: l10n.exporting,
     onCancel: () {
       backupNotifier.cancel();
-      snackbar.success(context, l10n.userCancelled);
+      toast.success(context, l10n.userCancelled);
     },
   );
   await Future.delayed(200.ms);
@@ -344,7 +344,7 @@ Future<void> _startBackup(BuildContext context, WidgetRef ref) async {
     if (!result.success) {
       final err = result.exception?.err;
       if (err is UserCancelBackup) {
-        snackbar.warn(context, l10n.cancelled);
+        toast.warn(context, l10n.cancelled);
       } else {
         dialogManager.tips(context, text: l10n.exportFailedAndViewLogs);
       }
@@ -402,7 +402,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
     return;
   }
   if (backupTypes.isEmpty) {
-    snackbar.warn(context, l10n.userCancelled);
+    toast.warn(context, l10n.userCancelled);
     return;
   }
   final backupSource = await _showBackupSourceDialog(context, ref);
@@ -410,7 +410,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
     return;
   }
   if (backupSource == null) {
-    snackbar.warn(context, l10n.userCancelled);
+    toast.warn(context, l10n.userCancelled);
     return;
   }
   String? localFilePath;
@@ -494,7 +494,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
       return;
     }
     if (selectedFile?.fullPath == null) {
-      snackbar.warn(context, l10n.userCancelled);
+      toast.warn(context, l10n.userCancelled);
       return;
     }
     final subPath = selectedFile!.fullPath!.replaceFirst(baseDir, '').replaceFirst(unixDirSeparate, '');
@@ -552,7 +552,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
         File(localFilePath).delete();
       }
       if (exInfo.err is UserCancelBackup) {
-        snackbar.warn(context, l10n.cancelled);
+        toast.warn(context, l10n.cancelled);
       } else {
         dialogManager.tips(context, title: l10n.importFailed, text: '$exInfo');
       }

@@ -15,7 +15,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:notification_listener_service/notification_listener_service.dart';
@@ -164,12 +164,12 @@ class SettingsPermissionPage extends SettingsSectionView {
             }
             // 自动授权无需离开页面，通过结果提示反馈已生效的权限。
             if (permissionInfo.hasAccessibilityPermission) {
-              snackbar.success(context, l10n.requestSuccess);
+              toast.success(context, l10n.requestSuccess);
             }
           } catch (err, stack) {
             logger.error(tag, err, stack);
             if (context.mounted) {
-              snackbar.warn(context, l10n.requestFailed);
+              toast.warn(context, l10n.requestFailed);
             }
           }
         },
@@ -236,9 +236,9 @@ class SettingsPermissionPage extends SettingsSectionView {
               final hasPermission = permissionInfo.hasClipboardPermission;
               if (context.mounted) {
                 if (hasPermission) {
-                  snackbar.success(context, l10n.requestSuccess);
+                  toast.success(context, l10n.requestSuccess);
                 } else {
-                  snackbar.warn(context, l10n.requestFailed);
+                  toast.warn(context, l10n.requestFailed);
                 }
               }
             } catch (err, stack) {

@@ -12,7 +12,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/multi_drawer.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -269,7 +269,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
   }
 
   void _showComingSoon(BuildContext context) {
-    snackbar.custom(context, l10n.featureComingSoon, Colors.blueGrey);
+    toast.info(context, l10n.featureComingSoon);
   }
 
   Widget _buildDrawer(BuildContext context, WidgetRef ref) {

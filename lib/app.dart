@@ -12,6 +12,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/routing/router.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/app_theme_switcher.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -110,7 +111,22 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
                       style: const TextStyle(fontSize: 12),
                     ),
                   ],
-                  child: AppUpdateListener(child: child ?? const SizedBox.shrink()),
+                  child: AppUpdateListener(
+                    child: Stack(
+                      children: [
+                        child ?? const SizedBox.shrink(),
+                        // 大屏顶部、小屏底部，随窗口尺寸切换。
+                        SafeArea(
+                          child: CToastHost(
+                            controller: toastController,
+                            alignment: context.isCompactScreen
+                                ? Alignment.bottomCenter
+                                : Alignment.topCenter,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

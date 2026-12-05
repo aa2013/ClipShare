@@ -14,7 +14,7 @@ import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -189,7 +189,7 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
       return;
     }
     if (result != null) {
-      snackbar.warn(context, result);
+      toast.warn(context, result);
       return;
     }
     final success = await rulesExecutor.saveScriptModule(widget.module, newLib);
@@ -197,10 +197,10 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
       return;
     }
     if (!success) {
-      snackbar.error(context, l10n.saveFailed);
+      toast.error(context, l10n.saveFailed);
       return;
     }
-    snackbar.success(context, l10n.saveSuccess);
+    toast.success(context, l10n.saveSuccess);
   }
 
   @override

@@ -13,7 +13,7 @@ import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/condition_widget.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
@@ -83,7 +83,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
       return;
     }
     if (cnt == 0) {
-      snackbar.success(context, l10n.noDataFromFilter);
+      toast.success(context, l10n.noDataFromFilter);
       return;
     }
     dialogManager.tips(

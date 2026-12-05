@@ -35,7 +35,7 @@ import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/network_util.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/base/loading_dots.dart';
 import 'package:clipshare/shared/widgets/base/tiny_segmented_control.dart';
@@ -577,7 +577,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                             icon: Icons.sync_rounded,
                             label: l10n.syncData,
                             onTap: () {
-                              snackbar.success(context, l10n.syncingData);
+                              toast.success(context, l10n.syncingData);
                               sessionNotifier.requestMissingData(device.guid);
                               Navigator.pop(sheetContext);
                             },
@@ -603,12 +603,12 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
     }
     final registry = deviceState.registry;
     if (registry.getProtocol(device.guid) != null) {
-      snackbar.success(
+      toast.success(
         context,
         l10n.deviceReconnectSuccess(device.displayName),
       );
     } else {
-      snackbar.error(
+      toast.error(
         context,
         l10n.deviceReconnectFailed(device.displayName),
       );

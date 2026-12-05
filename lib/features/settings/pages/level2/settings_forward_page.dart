@@ -28,7 +28,7 @@ import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/dot.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -74,7 +74,7 @@ class SettingsForwardPage extends SettingsSectionView {
 
   /// 提示用户根路径配置只能保存，不能作为中转工作目录。
   void _showRootPathForwardWarn(BuildContext context) {
-    snackbar.warn(
+    toast.warn(
       context,
       l10n.rootPathCannotEnableForward,
     );
@@ -362,7 +362,7 @@ class SettingsForwardPage extends SettingsSectionView {
                 final useServer = forwardSettings.way == ForwardWay.server;
                 //启用中转服务器前先校验是否填写服务器地址
                 if (useServer && forwardSettings.serverConfig == null) {
-                  snackbar.error(
+                  toast.error(
                     context,
                     l10n.forwardSettingsForwardEnableRequiredText,
                   );
@@ -370,7 +370,7 @@ class SettingsForwardPage extends SettingsSectionView {
                 }
                 final useWebdav = forwardSettings.way == .webdav;
                 if (useWebdav && forwardSettings.webdavConfig == null) {
-                  snackbar.error(
+                  toast.error(
                     context,
                     l10n.forwardSettingsForwardEnableRequiredWebDAVText,
                   );
@@ -378,7 +378,7 @@ class SettingsForwardPage extends SettingsSectionView {
                 }
                 final useS3 = forwardSettings.way == .s3;
                 if (useS3 && forwardSettings.s3Config == null) {
-                  snackbar.error(
+                  toast.error(
                     context,
                     l10n.forwardSettingsForwardEnableRequiredS3Text,
                   );

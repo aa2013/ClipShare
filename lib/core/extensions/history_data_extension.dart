@@ -6,7 +6,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:flutter/cupertino.dart';
@@ -80,12 +80,12 @@ extension HistoryDataExtension on History {
       return;
     }
     if (copyResult) {
-      snackbar.success(
+      toast.success(
         context,
         l10n.copySuccess,
       );
     } else {
-      snackbar.error(
+      toast.error(
         context,
         l10n.copyFailed,
       );

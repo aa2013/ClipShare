@@ -3,7 +3,7 @@ import 'package:clipshare/core/runtime/app_update/utils/app_update_installer.dar
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/loading/downloading_dialog.dart';
 import 'package:flutter/material.dart';
 
@@ -43,7 +43,7 @@ class _AppUpdateDownloadDialogState extends State<AppUpdateDownloadDialog> {
       final opened = await AppUpdateInstaller.install(widget.path,
         openFolder: openFolder, installerType: widget.installerType);
       if (!opened && host.mounted) {
-        snackbar.warn(host, l10n.openFailed);
+        toast.warn(host, l10n.openFailed);
       }
     } catch (error, stack) {
       await _showError(error, stack);

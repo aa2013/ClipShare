@@ -19,7 +19,7 @@ import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/radio_group.dart';
 import 'package:clipshare/shared/widgets/dialogs/single_select_dialog.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
@@ -263,7 +263,7 @@ class SettingsSecurityPage extends SettingsSectionView {
                       return;
                     }
                     if (result == null) {
-                      snackbar.warn(context, l10n.authFailed);
+                      toast.warn(context, l10n.authFailed);
                       return;
                     }
                     dialogManager.open(
@@ -290,7 +290,7 @@ class SettingsSecurityPage extends SettingsSectionView {
                                     if (!context.mounted) {
                                       return;
                                     }
-                                    snackbar.success(context, l10n.clearSuccess);
+                                    toast.success(context, l10n.clearSuccess);
                                   },
                                 ),
                               ),
@@ -300,7 +300,7 @@ class SettingsSecurityPage extends SettingsSectionView {
                             if (!context.mounted) {
                               return;
                             }
-                            snackbar.success(context, l10n.saveSuccess);
+                            toast.success(context, l10n.saveSuccess);
                           }
                         },
                       ),
