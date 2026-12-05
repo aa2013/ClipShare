@@ -5,6 +5,7 @@ import 'package:clipshare/shared/enums/rule/rule_trigger.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/rule/rule_item.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 class RuleCard extends StatelessWidget {
@@ -96,7 +97,7 @@ class RuleCard extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Tooltip(
+                            CTooltip(
                               message: tooltip,
                               child: Icon(
                                 icon,
@@ -155,14 +156,16 @@ class RuleCard extends StatelessWidget {
                           index: orderedIndex!,
                           child: Visibility(
                             visible: selectMode,
-                            replacement: IconButton(
-                              mouseCursor: disabledDrag ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
-                              onPressed: disabledDrag ? null : () {},
-                              tooltip: showDragTooltip
+                            replacement: CTooltip(
+                              message: showDragTooltip
                                   ? (disabledDrag ? l10n.ruleCardDragDisabledTooltip : l10n.ruleCardDragTooltip)
                                   : null,
-                              icon: const Icon(Icons.drag_indicator),
-                              padding: EdgeInsets.zero,
+                              child: IconButton(
+                                mouseCursor: disabledDrag ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
+                                onPressed: disabledDrag ? null : () {},
+                                icon: const Icon(Icons.drag_indicator),
+                                padding: EdgeInsets.zero,
+                              ),
                             ),
                             child: const SizedBox.shrink(),
                           ),

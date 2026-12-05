@@ -10,6 +10,7 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/snackbar.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,7 +121,7 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
                     ),
                   ),
                   //取消选择
-                  Tooltip(
+                  CTooltip(
                     message: l10n.deselect,
                     child: Container(
                       margin: const EdgeInsets.only(right: 10),
@@ -131,7 +132,7 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
                     ),
                   ),
                   //全选/取消全选
-                  Tooltip(
+                  CTooltip(
                     message: _allSelected ? l10n.cancelSelectAll : l10n.selectAll,
                     child: Container(
                       margin: const EdgeInsets.only(right: 10),
@@ -143,7 +144,7 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
                   ),
                   //删除
                   if (_selected.isNotEmpty)
-                    Tooltip(
+                    CTooltip(
                       message: l10n.delete,
                       child: FloatingActionButton(
                         onPressed: _showDeleteDialog,

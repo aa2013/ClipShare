@@ -16,6 +16,7 @@ import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -249,7 +250,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
         children: [
           Text(l10n.configureForwardServerDialogTitle),
           if (isMobile)
-            Tooltip(
+            CTooltip(
               message: l10n.scan,
               child: IconButton(
                     onPressed: detecting

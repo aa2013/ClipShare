@@ -10,6 +10,7 @@ import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/rule/rule_exec_result.dart';
 import 'package:clipshare/shared/widgets/base/tiny_segmented_control.dart';
 import 'package:clipshare/shared/widgets/dot.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 import 'rule_log_line_highlight.dart';
@@ -202,15 +203,17 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
                 children: [
                   ?widget.toolWidget?.call(context),
                   if (widget.showUnfoldButton)
-                    IconButton(
-                      onPressed: widget.onUnfoldButtonClicked,
-                      tooltip: l10n.scriptTestPanelCollapseTooltip,
-                      icon: const Icon(
-                        Icons.keyboard_arrow_down,
-                        size: 20,
-                        color: Colors.blueGrey,
+                    CTooltip(
+                      message: l10n.scriptTestPanelCollapseTooltip,
+                      child: IconButton(
+                        onPressed: widget.onUnfoldButtonClicked,
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down,
+                          size: 20,
+                          color: Colors.blueGrey,
+                        ),
+                        visualDensity: VisualDensity.compact,
                       ),
-                      visualDensity: VisualDensity.compact,
                     ),
                 ],
               ),

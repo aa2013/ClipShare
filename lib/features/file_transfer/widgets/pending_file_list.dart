@@ -2,6 +2,7 @@ import 'package:clipshare/core/services/transport/file/models/pending_transfer_f
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 /// 待发送文件列表：展示已加入队列的文件与操作（移除/清空/添加）
@@ -40,7 +41,7 @@ class PendingFileList extends StatelessWidget {
                       style: const TextStyle(fontSize: 17),
                     ),
                     const SizedBox(width: 5),
-                    Tooltip(
+                    CTooltip(
                       message: l10n.clearPendingFiles,
                       child: IconButton(
                         onPressed: onClearAll,
@@ -82,18 +83,20 @@ class PendingFileList extends StatelessWidget {
         const SizedBox(height: 5),
         Row(
           children: [
-            IconButton(
-              onPressed: onAddFiles,
-              tooltip: l10n.addFilesFromSystem,
-              icon: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.add,
-                    color: Colors.blueGrey,
-                  ),
-                  Text(l10n.add),
-                ],
+            CTooltip(
+              message: l10n.addFilesFromSystem,
+              child: IconButton(
+                onPressed: onAddFiles,
+                icon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.add,
+                      color: Colors.blueGrey,
+                    ),
+                    Text(l10n.add),
+                  ],
+                ),
               ),
             ),
           ],
@@ -149,7 +152,7 @@ class _PendingFileListItem extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Tooltip(
+              CTooltip(
                 message: l10n.removeFromPendingList,
                 child: IconButton(
                   onPressed: onRemove,

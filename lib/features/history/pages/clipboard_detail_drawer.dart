@@ -26,6 +26,7 @@ import 'package:clipshare/shared/utils/snackbar.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:clipshare/shared/widgets/base/condition_widget.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -92,7 +93,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
               children: [
                 Row(
                   children: [
-                    Tooltip(
+                    CTooltip(
                       message: l10n.fold,
                       child: IconButton(
                         onPressed: () {
@@ -116,7 +117,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
                     if (_history.isText)
                       Padding(
                         padding: const EdgeInsets.only(left: 5),
-                        child: Tooltip(
+                        child: CTooltip(
                           message: modifyMode
                               ? l10n.done
                               : l10n.modifyContent,
@@ -150,7 +151,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
                       ),
                   ],
                 ),
-                Tooltip(
+                CTooltip(
                   message: l10n.close,
                   child: IconButton(
                     visualDensity: VisualDensity.compact,
@@ -254,7 +255,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Tooltip(
+                  CTooltip(
                     message: showFullPage
                         ? l10n.fold
                         : l10n.unfold,

@@ -1,4 +1,5 @@
 import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 import '../extensions/theme_mode_extension.dart';
@@ -48,7 +49,7 @@ class _ThemeModeButton extends StatelessWidget {
     final iconColor = selected ? theme.colorScheme.primary : theme.colorScheme.onSurface.withValues(alpha: 0.62);
     return Padding(
       padding: const EdgeInsets.only(left: 4),
-      child: Tooltip(
+      child: CTooltip(
         message: mode.label,
         child: Material(
           color: selected ? selectedBg : Colors.transparent,

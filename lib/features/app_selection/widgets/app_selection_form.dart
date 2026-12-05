@@ -11,6 +11,7 @@ import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare/shared/widgets/memory_image_with_not_found.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:sliver_sticky_collapsable_panel/utils/sliver_sticky_collapsable_panel_controller.dart';
 import 'package:sliver_sticky_collapsable_panel/widgets/sliver_sticky_collapsable_panel.dart';
@@ -400,7 +401,7 @@ class _AppListItemState extends State<_AppListItem> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Tooltip(
+                          CTooltip(
                             message: app.name,
                             child: Text(
                               app.name,
@@ -414,7 +415,7 @@ class _AppListItemState extends State<_AppListItem> {
                             ),
                           ),
                           const SizedBox(height: 3),
-                          Tooltip(
+                          CTooltip(
                             message: app.appId,
                             child: Text(
                               app.appId,

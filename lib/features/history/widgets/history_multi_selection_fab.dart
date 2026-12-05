@@ -1,4 +1,5 @@
 import 'package:clipshare/shared/extensions/number_extension.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_expandable_fab/flutter_expandable_fab.dart';
 
@@ -108,13 +109,15 @@ class HistoryMultiSelectionFab extends StatelessWidget {
   }
 
   /// 禁用态统一使用灰色背景，避免不同页面的多选操作视觉反馈不一致。
-  FloatingActionButton _buildActionButton(HistoryMultiSelectionFabAction action) {
+  Widget _buildActionButton(HistoryMultiSelectionFabAction action) {
     final bgColor = action.onPressed == null ? Colors.grey[400] : null;
-    return FloatingActionButton(
-      onPressed: action.onPressed,
-      tooltip: action.tooltip,
-      backgroundColor: bgColor,
-      child: action.child,
+    return CTooltip(
+      message: action.tooltip,
+      child: FloatingActionButton(
+        onPressed: action.onPressed,
+        backgroundColor: bgColor,
+        child: action.child,
+      ),
     );
   }
 }

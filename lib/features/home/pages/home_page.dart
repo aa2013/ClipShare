@@ -29,6 +29,7 @@ import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/snackbar.dart';
 import 'package:clipshare/shared/widgets/base/blur_background.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -88,12 +89,14 @@ class _HomeState extends ConsumerState<HomePage> {
         .where((item) => item.showInCompact)
         .map(
           (item) => BottomNavigationBarItem(
-            icon: Icon(
-              item.icon,
-              size: navIconSize,
+            icon: CTooltip(
+              message: item.label,
+              child: Icon(
+                item.icon,
+                size: navIconSize,
+              ),
             ),
             label: item.label,
-            tooltip: item.label,
           ),
         )
         .toList();
@@ -166,28 +169,32 @@ class _HomeState extends ConsumerState<HomePage> {
                         visible: compose.overlayVisible && compose.files.isNotEmpty,
                         child: Container(
                           margin: const EdgeInsets.only(right: 10),
-                          child: FloatingActionButton(
-                            tooltip: l10n.sendFiles,
-                            onPressed: _sendPendingFiles,
-                            child: Transform.rotate(
-                              angle: -45 * (pi / 180),
-                              child: const Icon(Icons.send),
+                          child: CTooltip(
+                            message: l10n.sendFiles,
+                            child: FloatingActionButton(
+                              onPressed: _sendPendingFiles,
+                              child: Transform.rotate(
+                                angle: -45 * (pi / 180),
+                                child: const Icon(Icons.send),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                      FloatingActionButton(
-                        tooltip: compose.overlayVisible
+                      CTooltip(
+                        message: compose.overlayVisible
                             ? '${l10n.close}${context.isCompactScreen ? '' : '(ESC)'}'
                             : l10n.viewPendingFiles,
-                        onPressed: () {
-                          if (compose.overlayVisible) {
-                            composeNotifier.closeOverlay();
-                          } else {
-                            composeNotifier.openOverlay();
-                          }
-                        },
-                        child: Icon(compose.overlayVisible ? Icons.close : Icons.file_open_rounded),
+                        child: FloatingActionButton(
+                          onPressed: () {
+                            if (compose.overlayVisible) {
+                              composeNotifier.closeOverlay();
+                            } else {
+                              composeNotifier.openOverlay();
+                            }
+                          },
+                          child: Icon(compose.overlayVisible ? Icons.close : Icons.file_open_rounded),
+                        ),
                       ),
                     ],
                   ),

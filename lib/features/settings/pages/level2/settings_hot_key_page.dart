@@ -20,6 +20,7 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/hotkey_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/widgets/dialogs/hot_key_editor_dialog.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -140,7 +141,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
         value: hotkeySettings.historyWindowHotKeys,
         action: (v) {
           if (hotkeySettings.takeOverWinV) {
-            return Tooltip(
+            return CTooltip(
               message: l10n.hotKeySettingsHistoryTakeOverWinVTooltip,
               child: const Text(
                 winVHotKeyLabel,
@@ -184,7 +185,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
               child: Text(l10n.create),
             );
           }
-          return Tooltip(
+          return CTooltip(
             message: l10n.modify,
             child: TextButton(
               onPressed: () {
@@ -244,7 +245,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
               child: Text(l10n.create),
             );
           }
-          return Tooltip(
+          return CTooltip(
             message: l10n.modify,
             child: TextButton(
               onPressed: () {
@@ -297,7 +298,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
               child: Text(l10n.create),
             );
           }
-          return Tooltip(
+          return CTooltip(
             message: l10n.modify,
             child: TextButton(
               onPressed: () {
@@ -350,7 +351,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
               child: Text(l10n.create),
             );
           }
-          return Tooltip(
+          return CTooltip(
             message: l10n.modify,
             child: TextButton(
               onPressed: () {

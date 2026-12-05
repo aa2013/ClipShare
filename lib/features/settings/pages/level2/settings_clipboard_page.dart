@@ -19,6 +19,7 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/snackbar.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
@@ -60,7 +61,7 @@ class SettingsClipboardPage extends SettingsSectionView {
             if (isAndroid)
               Container(
                 margin: const EdgeInsets.only(left: 5),
-                child: Tooltip(
+                child: CTooltip(
                   message: l10n.clipboardSettingsSourceRecordTitleTooltip,
                   child: GestureDetector(
                     child: const MouseRegion(
@@ -158,7 +159,7 @@ class SettingsClipboardPage extends SettingsSectionView {
               maxLines: 1,
             ),
             const SizedBox(width: 5),
-            Tooltip(
+            CTooltip(
               message: l10n.explain,
               child: GestureDetector(
                 child: const MouseRegion(

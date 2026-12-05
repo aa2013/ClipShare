@@ -3,6 +3,7 @@ import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:clipshare/shared/widgets/memory_image_with_not_found.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,7 +38,7 @@ class _AppIconState extends ConsumerState<AppIcon> {
   }
 
   Widget get notFoundIcon {
-    return Tooltip(
+    return CTooltip(
       message: l10n.appIconLoadError(appInfo?.name ?? widget.appId),
       child: Icon(
         Icons.error_outline,
@@ -72,7 +73,7 @@ class _AppIconState extends ConsumerState<AppIcon> {
         onDeleted: widget.onDeleteClicked,
       );
     } else {
-      appIconImage = Tooltip(
+      appIconImage = CTooltip(
         message: appInfo.name,
         child: image,
       );

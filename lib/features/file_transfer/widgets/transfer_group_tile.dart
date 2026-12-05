@@ -3,6 +3,7 @@ import 'package:clipshare/features/file_transfer/widgets/transfer_progress_bar.d
 import 'package:clipshare/features/file_transfer/widgets/transfer_task_card.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 class _FolderNode {
@@ -113,7 +114,7 @@ class _TransferGroupTileState extends State<TransferGroupTile> {
                     ),
                   ),
                   if (cancellable && widget.onCancelGroup != null)
-                    Tooltip(
+                    CTooltip(
                       message: l10n.stop,
                       child: IconButton(
                         onPressed: widget.onCancelGroup,
@@ -253,7 +254,7 @@ class _SubFolderTileState extends State<_SubFolderTile> {
                       style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                     if (cancellable && widget.onTaskCancel != null)
-                      Tooltip(
+                      CTooltip(
                         message: l10n.stop,
                         child: IconButton(
                           visualDensity: VisualDensity.compact,

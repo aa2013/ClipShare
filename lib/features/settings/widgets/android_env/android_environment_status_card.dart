@@ -7,6 +7,7 @@ import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -153,10 +154,12 @@ class AndroidEnvironmentStatusCard extends ConsumerWidget {
 
   /// 切换工作模式入口
   Widget _buildAction(BuildContext context) {
-    return IconButton(
-      icon: const Icon(Icons.more_horiz_outlined),
-      tooltip: l10n.switchWorkingMode,
-      onPressed: () => context.pushNamed(AppRoutes.workingModeSelection.name),
+    return CTooltip(
+      message: l10n.switchWorkingMode,
+      child: IconButton(
+        icon: const Icon(Icons.more_horiz_outlined),
+        onPressed: () => context.pushNamed(AppRoutes.workingModeSelection.name),
+      ),
     );
   }
 }

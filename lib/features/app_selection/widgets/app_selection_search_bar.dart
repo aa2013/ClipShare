@@ -1,5 +1,6 @@
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 /// 应用选择页共享搜索栏：收起时展示标题（可选），展开时展示搜索输入框。
@@ -78,10 +79,12 @@ class _AppSelectionSearchBarState extends State<AppSelectionSearchBar> {
   Widget _buildCollapsed() {
     final placeholder = widget.placeholder;
     if (placeholder == null) {
-      return IconButton(
-        tooltip: l10n.search,
-        onPressed: _expand,
-        icon: const Icon(Icons.search),
+      return CTooltip(
+        message: l10n.search,
+        child: IconButton(
+          onPressed: _expand,
+          icon: const Icon(Icons.search),
+        ),
       );
     }
     return InkWell(
@@ -113,10 +116,12 @@ class _AppSelectionSearchBarState extends State<AppSelectionSearchBar> {
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _textController.text.isEmpty
               ? null
-              : IconButton(
-                  icon: const Icon(Icons.clear),
-                  tooltip: l10n.close,
-                  onPressed: _clearOnly,
+              : CTooltip(
+                  message: l10n.close,
+                  child: IconButton(
+                    icon: const Icon(Icons.clear),
+                    onPressed: _clearOnly,
+                  ),
                 ),
           border: _pillBorder(),
           enabledBorder: _pillBorder(),
@@ -139,10 +144,12 @@ class _AppSelectionSearchBarState extends State<AppSelectionSearchBar> {
         hintText: l10n.search,
         hintStyle: const TextStyle(fontSize: 13),
         border: InputBorder.none,
-        suffixIcon: IconButton(
-          onPressed: _collapseAndClear,
-          tooltip: l10n.close,
-          icon: const Icon(Icons.clear),
+        suffixIcon: CTooltip(
+          message: l10n.close,
+          child: IconButton(
+            onPressed: _collapseAndClear,
+            icon: const Icon(Icons.clear),
+          ),
         ),
       ),
       onChanged: widget.onSearchChanged,

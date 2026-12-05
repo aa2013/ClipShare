@@ -8,6 +8,7 @@ import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/widgets/base/loading_dots.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -132,12 +133,14 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
     final filter = ref.watch(searchProvider).filter;
     final searchActive = filter.content.isNotEmpty || filter.hasDetailCondition;
     return [
-      IconButton(
-        tooltip: l10n.search,
-        onPressed: () => context.pushNamed(AppRoutes.historySearch.name),
-        icon: Icon(
-          searchActive ? Icons.manage_search_rounded : Icons.search_rounded,
-          color: searchActive ? Colors.blueAccent : null,
+      CTooltip(
+        message: l10n.search,
+        child: IconButton(
+          onPressed: () => context.pushNamed(AppRoutes.historySearch.name),
+          icon: Icon(
+            searchActive ? Icons.manage_search_rounded : Icons.search_rounded,
+            color: searchActive ? Colors.blueAccent : null,
+          ),
         ),
       ),
     ];

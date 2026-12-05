@@ -30,6 +30,7 @@ import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/snackbar.dart';
 import 'package:clipshare/shared/widgets/dot.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_context_menu/flutter_context_menu.dart';
@@ -100,7 +101,7 @@ class SettingsForwardPage extends SettingsSectionView {
         title: Text(l10n.forwardWay),
         value: forwardSettings.way,
         action: (v) {
-          return Tooltip(
+          return CTooltip(
             message: l10n.modify,
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
@@ -251,7 +252,7 @@ class SettingsForwardPage extends SettingsSectionView {
                 maxLines: 1,
               ),
               if (forwardSettings.way != ForwardWay.server)
-                Tooltip(
+                CTooltip(
                   message: l10n.tips,
                   child: GestureDetector(
                     child: const MouseRegion(
@@ -330,7 +331,7 @@ class SettingsForwardPage extends SettingsSectionView {
               ),
               const SizedBox(width: 5),
               if (forwardSettings.way == ForwardWay.server)
-                Tooltip(
+                CTooltip(
                   message: l10n.forwardSettingsForwardDownloadTooltip,
                   child: GestureDetector(
                     child: const MouseRegion(

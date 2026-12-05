@@ -4,6 +4,7 @@ import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/hotkey_util.dart';
 import 'package:clipshare/shared/widgets/hotkey/hot_key_editor.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
 
@@ -62,7 +63,7 @@ class _HotKeyEditorDialogState extends State<HotKeyEditorDialog> {
           children: [
             Visibility(
               visible: widget.clearable,
-              child: Tooltip(
+              child: CTooltip(
                 message: l10n.clear,
                 child: TextButton(
                   onPressed: () {

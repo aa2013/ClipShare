@@ -17,6 +17,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -256,7 +257,7 @@ List<SettingEntry> buildSettingsAboutDetailEntries({
       ),
       value: null,
       action: (_) {
-        return Tooltip(
+        return CTooltip(
           message: l10n.editDb,
           child: IconButton(
             onPressed: onOpenDbEditor,

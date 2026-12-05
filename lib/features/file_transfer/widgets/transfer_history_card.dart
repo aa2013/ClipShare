@@ -8,6 +8,7 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 
@@ -91,7 +92,7 @@ class TransferHistoryCard extends StatelessWidget {
                       onPressed: onToggleSelected,
                     )
                   else
-                    Tooltip(
+                    CTooltip(
                       message: l10n.openFolder,
                       child: IconButton(
                         onPressed: () => _openFolder(file),

@@ -1,6 +1,7 @@
 import 'package:clipshare/features/settings/utils/settings_text_styles.dart';
 import 'package:clipshare/features/settings/widgets/section/settings_section_icon.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 class SettingsOverviewGroup extends StatelessWidget {
@@ -174,7 +175,7 @@ class _SettingsOverviewSubtitle extends StatelessWidget {
     if (tooltip == null || tooltip!.isEmpty) {
       return child;
     }
-    return Tooltip(
+    return CTooltip(
       message: tooltip!,
       child: child,
     );

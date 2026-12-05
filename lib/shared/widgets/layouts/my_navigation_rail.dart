@@ -1,3 +1,4 @@
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 class MyNavigationItem {
@@ -194,7 +195,7 @@ class _MyNavigationRailState extends State<MyNavigationRail> {
                 children: [
                   Visibility(
                     visible: widget.extended,
-                    replacement: Tooltip(
+                    replacement: CTooltip(
                       message: item.tooltip,
                       child: item.icon,
                     ),

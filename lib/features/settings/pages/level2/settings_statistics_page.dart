@@ -17,6 +17,7 @@ import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:clipshare/shared/widgets/dialogs/date_range_picker.dart';
 import 'package:clipshare/shared/widgets/dot.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:graphic/graphic.dart';
@@ -291,7 +292,7 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
                   child: Loading(width: 20),
                 )
               else
-                Tooltip(
+                CTooltip(
                   message: l10n.refresh,
                   child: IconButton(
                     onPressed: _refreshData,
