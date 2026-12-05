@@ -456,6 +456,8 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
       globalPosition: position,
       // 整页持有双击放大识别器，遮罩需拦截下层，点击空白才能立即关闭。
       barrierHitTestBehavior: HitTestBehavior.opaque,
+      // 遮罩拦截右键后，按新位置重开菜单。
+      onSecondaryTapDown: (details) => showMenu(imgPath, details.globalPosition),
       entries: [
         if (isPrivateStoreImage || (isIOS && !save2Pictures))
           CMenuEntry.item(
