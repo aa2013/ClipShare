@@ -29,6 +29,7 @@ import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/snackbar.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_expandable_fab/flutter_expandable_fab.dart';
@@ -170,7 +171,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
               isDense: true,
               contentPadding: 8.insetH,
               hintText: l10n.search,
-              suffixIcon: Tooltip(
+              suffixIcon: CTooltip(
                 message: l10n.search,
                 child: IconButton(
                   onPressed: () {
@@ -268,7 +269,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                       visible: tab == RulesPageTab.modules,
                       child: Container(
                         margin: 3.insetL,
-                        child: Tooltip(
+                        child: CTooltip(
                           message: l10n.tips,
                           child: GestureDetector(
                             onTap: () {
@@ -379,17 +380,37 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
     );
   }
 
-  FloatingActionButton _regularFab({
+  /// 普通尺寸的悬浮按钮，带气泡提示。
+  Widget _regularFab({
     required VoidCallback? onPressed,
     String? tooltip,
     Widget? child,
     Object? heroTag,
   }) {
-    return FloatingActionButton(
-      heroTag: heroTag,
-      onPressed: onPressed,
-      tooltip: tooltip,
-      child: child,
+    return CTooltip(
+      message: tooltip,
+      child: FloatingActionButton(
+        heroTag: heroTag,
+        onPressed: onPressed,
+        child: child,
+      ),
+    );
+  }
+
+  /// 小尺寸的悬浮按钮，带气泡提示。
+  Widget _smallFab({
+    required VoidCallback? onPressed,
+    String? tooltip,
+    Widget? child,
+    Object? heroTag,
+  }) {
+    return CTooltip(
+      message: tooltip,
+      child: FloatingActionButton.small(
+        heroTag: heroTag,
+        onPressed: onPressed,
+        child: child,
+      ),
     );
   }
 
@@ -398,7 +419,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
     _selectDefaultDesktopItem();
     final isSmallScreen = context.isCompactScreen;
     final fabSize = isSmallScreen ? ExpandableFabSize.regular : ExpandableFabSize.small;
-    final fabButtonFun = isSmallScreen ? _regularFab : FloatingActionButton.small;
+    final fabButtonFun = isSmallScreen ? _regularFab : _smallFab;
     double distance = isSmallScreen && multiSelectMode ? 145 : 100;
     return PopScope(
       canPop: !multiSelectMode,
@@ -441,14 +462,14 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
             overlayStyle: const ExpandableFabOverlayStyle(blur: 8),
             openButtonBuilder: RotateFloatingActionButtonBuilder(
               fabSize: fabSize,
-              child: Tooltip(
+              child: CTooltip(
                 message: l10n.moreFilter,
                 child: const Icon(Icons.menu),
               ),
             ),
             closeButtonBuilder: DefaultFloatingActionButtonBuilder(
               fabSize: fabSize,
-              child: Tooltip(
+              child: CTooltip(
                 message: l10n.close,
                 child: const Icon(Icons.close),
               ),

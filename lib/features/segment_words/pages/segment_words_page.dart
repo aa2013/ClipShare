@@ -22,6 +22,7 @@ import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -333,7 +334,7 @@ class _SegmentWordsPageState extends ConsumerState<SegmentWordsPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Tooltip(
+                      CTooltip(
                         message: l10n.copyContent,
                         child: IconButton(
                           onPressed: _copySelectedTokens,
@@ -341,7 +342,7 @@ class _SegmentWordsPageState extends ConsumerState<SegmentWordsPage> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Tooltip(
+                      CTooltip(
                         message: l10n.close,
                         child: IconButton(
                           onPressed: onClose,

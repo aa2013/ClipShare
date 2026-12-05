@@ -16,6 +16,13 @@ Widget _wrap(HistoryFilter filter) {
   );
 }
 
+/// 按文案查找气泡提示，不依赖提示面板是否已显示。
+Finder _findTooltip(String message) {
+  return find.byWidgetPredicate(
+    (widget) => widget is CTooltip && widget.message == message,
+  );
+}
+
 void main() {
   testWidgets('工具栏按钮与搜索框回调', (tester) async {
     var filter = SearchFilter();
@@ -43,10 +50,10 @@ void main() {
     );
 
     expect(find.text(l10n.historySearchPlaceholder), findsOneWidget);
-    expect(find.byTooltip(l10n.moreFilter), findsOneWidget);
-    expect(find.byTooltip(l10n.export2Excel), findsOneWidget);
-    expect(find.byTooltip(l10n.historySwitchToGrid), findsOneWidget);
-    expect(find.byTooltip(l10n.multiSelect), findsOneWidget);
+    expect(_findTooltip(l10n.moreFilter), findsOneWidget);
+    expect(_findTooltip(l10n.export2Excel), findsOneWidget);
+    expect(_findTooltip(l10n.historySwitchToGrid), findsOneWidget);
+    expect(_findTooltip(l10n.multiSelect), findsOneWidget);
     expect(
       tester.getCenter(find.text(l10n.historySearchPlaceholder)).dy,
       tester.getCenter(find.byIcon(Icons.search)).dy,
@@ -56,10 +63,10 @@ void main() {
       tester.getCenter(find.byIcon(Icons.search)).dy,
     );
 
-    await tester.tap(find.byTooltip(l10n.moreFilter));
-    await tester.tap(find.byTooltip(l10n.export2Excel));
-    await tester.tap(find.byTooltip(l10n.historySwitchToGrid));
-    await tester.tap(find.byTooltip(l10n.multiSelect));
+    await tester.tap(_findTooltip(l10n.moreFilter));
+    await tester.tap(_findTooltip(l10n.export2Excel));
+    await tester.tap(_findTooltip(l10n.historySwitchToGrid));
+    await tester.tap(_findTooltip(l10n.multiSelect));
     expect(shownDetail, 1);
     expect(exported, 1);
     expect(toggledLayout, 1);

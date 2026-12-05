@@ -16,6 +16,7 @@ import 'package:clipshare/shared/widgets/re-editor/code_edit_view.dart';
 import 'package:clipshare/theme/re-editor/highlight_sqlite.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:re_editor/re_editor.dart';
@@ -217,7 +218,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
       children: [
         Text(l10n.execSQL),
         const SizedBox(width: 5),
-        Tooltip(
+        CTooltip(
           message: l10n.execSQL,
           child: IconButton(
             visualDensity: VisualDensity.compact,
@@ -230,7 +231,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
                   ),
           ),
         ),
-        Tooltip(
+        CTooltip(
           message: l10n.toggleSQLLimitCheck,
           child: IconButton(
             visualDensity: VisualDensity.compact,

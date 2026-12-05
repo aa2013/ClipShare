@@ -3,6 +3,7 @@ import 'package:clipshare/features/file_transfer/widgets/transfer_progress_bar.d
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 /// 传输任务卡片：展示排队/传输中任务的进度、速度与终止操作
@@ -52,7 +53,7 @@ class TransferTaskCard extends StatelessWidget {
                   ),
                 ),
                 if (onCancel != null && task.cancellable)
-                  Tooltip(
+                  CTooltip(
                     message: l10n.stop,
                     child: IconButton(
                       onPressed: onCancel,

@@ -22,6 +22,7 @@ import 'package:clipshare/shared/utils/snackbar.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/dialogs/multi_select_dialog.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -206,7 +207,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
             const SizedBox(
               width: 5,
             ),
-            Tooltip(
+            CTooltip(
               message: l10n.discoveringSettingsHeartbeatIntervalTooltip,
               child: GestureDetector(
                 child: const MouseRegion(

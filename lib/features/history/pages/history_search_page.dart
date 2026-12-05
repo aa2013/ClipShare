@@ -5,6 +5,7 @@ import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/history/widgets/filter/filter_detail.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,15 +82,19 @@ class _HistorySearchPageState extends ConsumerState<HistorySearchPage> {
           onSubmitted: (_) => _submit(),
         ),
         actions: [
-          IconButton(
-            tooltip: l10n.search,
-            onPressed: _submit,
-            icon: const Icon(Icons.search_rounded, size: 25),
+          CTooltip(
+            message: l10n.search,
+            child: IconButton(
+              onPressed: _submit,
+              icon: const Icon(Icons.search_rounded, size: 25),
+            ),
           ),
-          IconButton(
-            tooltip: l10n.export2Excel,
-            onPressed: _export,
-            icon: const Icon(MdiIcons.export, size: 20),
+          CTooltip(
+            message: l10n.export2Excel,
+            child: IconButton(
+              onPressed: _export,
+              icon: const Icon(MdiIcons.export, size: 20),
+            ),
           ),
         ],
       ),
@@ -102,10 +107,12 @@ class _HistorySearchPageState extends ConsumerState<HistorySearchPage> {
         onChanged: (filter) => setState(() => _draft = filter),
         onConfirm: _submit,
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: l10n.confirm,
-        onPressed: _submit,
-        child: const Icon(Icons.check),
+      floatingActionButton: CTooltip(
+        message: l10n.confirm,
+        child: FloatingActionButton(
+          onPressed: _submit,
+          child: const Icon(Icons.check),
+        ),
       ),
     );
   }

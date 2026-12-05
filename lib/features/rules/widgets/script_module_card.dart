@@ -2,6 +2,7 @@ import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 class ScriptModuleCard extends StatelessWidget {
@@ -69,12 +70,14 @@ class ScriptModuleCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                IconButton(
-                  onPressed: onDeleteTap,
-                  tooltip: l10n.delete,
-                  icon: const Icon(
-                    Icons.delete_outline,
-                    color: Colors.red,
+                CTooltip(
+                  message: l10n.delete,
+                  child: IconButton(
+                    onPressed: onDeleteTap,
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: Colors.red,
+                    ),
                   ),
                 ),
               ],

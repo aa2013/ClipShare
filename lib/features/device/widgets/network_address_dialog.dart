@@ -8,6 +8,7 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -138,7 +139,7 @@ class NetworkAddressDialog extends ConsumerWidget {
                 },
               ),
               Expanded(
-                child: Tooltip(
+                child: CTooltip(
                   message: address.address,
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,

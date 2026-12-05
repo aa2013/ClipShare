@@ -2,6 +2,7 @@ import 'package:clipshare/features/tags/providers/tag_edit_controller.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -65,14 +66,16 @@ class _TagEditFormState extends ConsumerState<TagEditForm> {
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: _textController.text.isEmpty
                       ? null
-                      : IconButton(
-                          icon: const Icon(Icons.clear),
-                          tooltip: l10n.close,
-                          onPressed: () {
-                            _textController.clear();
-                            _controller.updateKeyword('');
-                            setState(() {});
-                          },
+                      : CTooltip(
+                          message: l10n.close,
+                          child: IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              _textController.clear();
+                              _controller.updateKeyword('');
+                              setState(() {});
+                            },
+                          ),
                         ),
                   border: _pillBorder(),
                   enabledBorder: _pillBorder(),

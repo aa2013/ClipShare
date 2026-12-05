@@ -15,6 +15,7 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/widgets/file_browser.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -251,7 +252,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
           children: [
             Text(l10n.configureS3Storage),
             if (isMobile)
-              Tooltip(
+              CTooltip(
                 message: l10n.scan,
                 child: IconButton(
                   onPressed: testingConnection
@@ -514,7 +515,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                   Row(
                     children: [
                       Expanded(
-                        child: Tooltip(
+                        child: CTooltip(
                           message: l10n.readonly,
                           child: TextField(
                             controller: baseDirEditor,

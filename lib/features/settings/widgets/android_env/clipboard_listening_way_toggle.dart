@@ -6,6 +6,7 @@ import 'package:clipshare/shared/extensions/clipboard_listener_way_extension.dar
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 /// Android 剪贴板监听方式切换。
@@ -96,7 +97,7 @@ class ClipboardListeningWayToggle extends StatelessWidget {
 
   /// 说明入口：桌面端悬停预览，移动端点击查看完整说明
   Widget _buildTips(BuildContext context) {
-    return Tooltip(
+    return CTooltip(
       message: l10n.clipboardListeningWayTips,
       child: GestureDetector(
         onTap: () => dialogManager.tips(

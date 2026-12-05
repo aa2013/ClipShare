@@ -6,6 +6,7 @@ import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/models/version.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 import 'device_platform_icon.dart';
@@ -347,21 +348,23 @@ class _DeviceCardState extends State<DeviceCard> {
         ),
         const SizedBox(width: 5),
         widget.isPaired
-            ? IconButton(
-                onPressed: () {
-                  widget.onRenameButtonClicked(widget.device!);
-                },
-                icon: const Icon(
-                  Icons.edit_note,
-                  size: 18,
+            ? CTooltip(
+                message: l10n.rename,
+                child: IconButton(
+                  onPressed: () {
+                    widget.onRenameButtonClicked(widget.device!);
+                  },
+                  icon: const Icon(
+                    Icons.edit_note,
+                    size: 18,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(
+                    minWidth: 28,
+                    minHeight: 28,
+                  ),
+                  padding: EdgeInsets.zero,
                 ),
-                tooltip: l10n.rename,
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints(
-                  minWidth: 28,
-                  minHeight: 28,
-                ),
-                padding: EdgeInsets.zero,
               )
             : const SizedBox.shrink(),
       ],

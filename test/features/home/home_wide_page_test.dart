@@ -40,6 +40,13 @@ class _FakeSearchNotifier extends SearchNotifier {
 }
 
 void main() {
+  /// 按文案查找气泡提示，不依赖提示面板是否已显示。
+  Finder findTooltip(String message) {
+    return find.byWidgetPredicate(
+      (widget) => widget is CTooltip && widget.message == message,
+    );
+  }
+
   Future<({ProviderContainer container, _FakeSearchNotifier search})> pumpPage(
     WidgetTester tester,
   ) async {
@@ -93,14 +100,14 @@ void main() {
     expect(find.text('History'), findsNothing);
     expect(find.text('Settings'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
-    expect(find.byTooltip(l10n.sidebarQuickAccessManage), findsOneWidget);
-    expect(find.byTooltip(l10n.sidebarQrConnect), findsOneWidget);
+    expect(findTooltip(l10n.sidebarQuickAccessManage), findsOneWidget);
+    expect(findTooltip(l10n.sidebarQrConnect), findsOneWidget);
     expect(find.byType(CDeviceTag), findsOneWidget);
     expect(tester.getTopLeft(find.byType(WideStatusBar)), const Offset(240, 768));
     expect(tester.getTopLeft(find.byType(CDeviceTag)).dx, 260);
 
     expect(tester.getTopLeft(find.text('ClipShare')).dx, 52);
-    expect(tester.getTopLeft(find.byTooltip(l10n.fold)).dy, 12);
+    expect(tester.getTopLeft(findTooltip(l10n.fold)).dy, 12);
     expect(tester.getTopLeft(find.text(l10n.sidebarQuickAccess)).dx, 40);
     expect(tester.getTopLeft(find.byIcon(Icons.settings)).dx, 16);
   });
@@ -122,7 +129,7 @@ void main() {
     await pumpPage(tester);
     expect(tester.getSize(find.byType(CSidebar)).width, 240);
 
-    await tester.tap(find.byTooltip(l10n.fold));
+    await tester.tap(findTooltip(l10n.fold));
     await tester.pumpAndSettle();
     expect(tester.getSize(find.byType(CSidebar)).width, 64);
 
@@ -133,7 +140,7 @@ void main() {
 
   testWidgets('暂缓功能点击给出提示', (tester) async {
     await pumpPage(tester);
-    await tester.tap(find.byTooltip(l10n.sidebarQuickAccessManage));
+    await tester.tap(findTooltip(l10n.sidebarQuickAccessManage));
     await tester.pumpAndSettle();
     expect(find.text(l10n.featureComingSoon), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));

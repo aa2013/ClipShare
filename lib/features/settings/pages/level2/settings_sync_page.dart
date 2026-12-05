@@ -21,6 +21,7 @@ import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -222,7 +223,7 @@ class SettingsSyncPage extends SettingsSectionView {
         description: Visibility(
           visible: isDesktop,
           replacement: Text(appPaths.fileStorePath),
-          child: Tooltip(
+          child: CTooltip(
             message: l10n.doubleClick2OpenPath,
             child: Text(appPaths.fileStorePath),
           ),

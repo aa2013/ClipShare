@@ -6,6 +6,7 @@ import 'package:clipshare/features/file_transfer/providers/external_file_entry_p
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/constants/assets.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -106,7 +107,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
           Wrap(
             children: [
               Text('Initialization failed! Error: $err'),
-              Tooltip(
+              CTooltip(
                 message: 'Copy error detail',
                 child: IconButton(
                   onPressed: () {

@@ -16,6 +16,7 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/snackbar.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -236,7 +237,7 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
             style: const TextStyle(color: Colors.blueGrey),
           ),
           const SizedBox(height: 5),
-          Tooltip(
+          CTooltip(
             message: widget.module.isNewData
                 ? l10n.scriptModuleDetailModuleNameImmutableTooltip
                 : l10n.readonly,
@@ -280,13 +281,15 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
               compileInfo: compileInfo,
               initialIndex: 0,
               toolWidget: (context) {
-                return IconButton(
-                  onPressed: shouldSave ? () => saveData(toNewModule()) : null,
-                  tooltip: l10n.save,
-                  visualDensity: VisualDensity.compact,
-                  icon: Icon(
-                    Icons.save,
-                    color: shouldSave ? Colors.blueGrey : Colors.grey,
+                return CTooltip(
+                  message: l10n.save,
+                  child: IconButton(
+                    onPressed: shouldSave ? () => saveData(toNewModule()) : null,
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(
+                      Icons.save,
+                      color: shouldSave ? Colors.blueGrey : Colors.grey,
+                    ),
                   ),
                 );
               },

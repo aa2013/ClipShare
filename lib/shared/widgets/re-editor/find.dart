@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:re_editor/re_editor.dart';
 
@@ -265,18 +266,20 @@ class CodeFindPanelView extends StatelessWidget implements PreferredSizeWidget {
     VoidCallback? onPressed,
     String? tooltip,
   }) {
-    return IconButton(
-      onPressed: onPressed,
-      icon: Icon(
-        icon,
-        size: iconSize,
+    return CTooltip(
+      message: tooltip,
+      child: IconButton(
+        onPressed: onPressed,
+        icon: Icon(
+          icon,
+          size: iconSize,
+        ),
+        constraints: const BoxConstraints(
+          maxWidth: _kDefaultFindIconWidth,
+          maxHeight: _kDefaultFindIconHeight,
+        ),
+        splashRadius: max(_kDefaultFindIconWidth, _kDefaultFindIconHeight) / 2,
       ),
-      constraints: const BoxConstraints(
-        maxWidth: _kDefaultFindIconWidth,
-        maxHeight: _kDefaultFindIconHeight,
-      ),
-      tooltip: tooltip,
-      splashRadius: max(_kDefaultFindIconWidth, _kDefaultFindIconHeight) / 2,
     );
   }
 }

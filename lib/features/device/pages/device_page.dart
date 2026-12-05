@@ -40,6 +40,7 @@ import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/base/loading_dots.dart';
 import 'package:clipshare/shared/widgets/base/tiny_segmented_control.dart';
 import 'package:clipshare/shared/widgets/dot.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
@@ -148,7 +149,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                             TinySegmentedControl(
                               initialSelected: DevicePairedStatusFilter.values.indexOf(filterStatus),
                               options: DevicePairedStatusFilter.values.map((status) {
-                                return Tooltip(
+                                return CTooltip(
                                   message: status.label,
                                   child: InkWell(
                                     mouseCursor: SystemMouseCursors.click,
@@ -214,27 +215,29 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  IconButton(
-                    tooltip: l10n.devicePageRediscoverTooltip,
-                    onPressed: () {
-                      final discovery = ref.read(discoveryProvider.notifier);
-                      if (discovering) {
-                        discovery.restartDiscoveryDevices();
-                      } else {
-                        discovery.startDiscoveryDevices(manual: true);
-                      }
-                    },
-                    icon: ExcludeSemantics(
-                      child: RotationTransition(
-                        turns: animation,
-                        child: const Icon(
-                          Icons.sync,
-                          size: 20,
+                  CTooltip(
+                    message: l10n.devicePageRediscoverTooltip,
+                    child: IconButton(
+                      onPressed: () {
+                        final discovery = ref.read(discoveryProvider.notifier);
+                        if (discovering) {
+                          discovery.restartDiscoveryDevices();
+                        } else {
+                          discovery.startDiscoveryDevices(manual: true);
+                        }
+                      },
+                      icon: ExcludeSemantics(
+                        child: RotationTransition(
+                          turns: animation,
+                          child: const Icon(
+                            Icons.sync,
+                            size: 20,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                  Tooltip(
+                  CTooltip(
                     message: l10n.devicePageManuallyTooltip,
                     child: IconButton(
                       onPressed: () {
@@ -248,7 +251,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                   ),
                   Visibility(
                     visible: discovering,
-                    child: Tooltip(
+                    child: CTooltip(
                       message: l10n.devicePageStopDiscoveringTooltip,
                       child: IconButton(
                         onPressed: () {

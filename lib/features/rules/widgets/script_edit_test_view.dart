@@ -3,6 +3,7 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/rule/rule_exec_result.dart';
 import 'package:clipshare/shared/utils/snackbar.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:multi_split_view/multi_split_view.dart';
 import 'package:re_editor/re_editor.dart';
@@ -117,70 +118,78 @@ class _ScriptEditTestViewState extends State<ScriptEditTestView> {
             ],
           ),
         ),
-        IconButton(
-          onPressed: widget.showSaveButton
-              ? () {
-                  final compileInfo = widget.compile();
-                  if (compileInfo != null) {
-                    snackbar.warn(
-                      context,
-                      compileInfo,
-                    );
-                    return;
+        CTooltip(
+          message: widget.showSaveButton ? l10n.save : l10n.saved,
+          child: IconButton(
+            onPressed: widget.showSaveButton
+                ? () {
+                    final compileInfo = widget.compile();
+                    if (compileInfo != null) {
+                      snackbar.warn(
+                        context,
+                        compileInfo,
+                      );
+                      return;
+                    }
+                    widget.onSaveTriggered();
                   }
-                  widget.onSaveTriggered();
-                }
-              : null,
-          tooltip: widget.showSaveButton ? l10n.save : l10n.saved,
-          icon: Icon(
-            Icons.save,
-            size: 20,
-            color: widget.showSaveButton ? Colors.blueGrey : Colors.grey,
+                : null,
+            icon: Icon(
+              Icons.save,
+              size: 20,
+              color: widget.showSaveButton ? Colors.blueGrey : Colors.grey,
+            ),
+            visualDensity: VisualDensity.compact,
           ),
-          visualDensity: VisualDensity.compact,
         ),
-        IconButton(
-          onPressed: () {
-            var area = splitViewController.getArea(1);
-            if ((area.size ?? 0) < 20) {
-              area.size = kPanelHeight;
-            } else {
-              area.size = 0;
-            }
-          },
-          tooltip: l10n.scriptEditTestViewPanelTooltip,
-          icon: const Icon(
-            Icons.dashboard,
-            size: 20,
-            color: Colors.blueGrey,
-          ),
-          visualDensity: VisualDensity.compact,
-        ),
-        IconButton(
-          onPressed: () async {
-            final result = await widget.onRunButtonClicked();
-            setState(() {
-              runningResult = result;
-            });
-          },
-          tooltip: l10n.scriptEditTestViewRunTooltip,
-          icon: const Icon(
-            Icons.play_arrow,
-            size: 20,
-            color: Colors.green,
-          ),
-          visualDensity: VisualDensity.compact,
-        ),
-        if (!context.isCompactScreen)
-          IconButton(
-            onPressed: widget.onExitFullScreen,
-            tooltip: l10n.scriptEditTestViewExitFullScreenTooltip,
+        CTooltip(
+          message: l10n.scriptEditTestViewPanelTooltip,
+          child: IconButton(
+            onPressed: () {
+              var area = splitViewController.getArea(1);
+              if ((area.size ?? 0) < 20) {
+                area.size = kPanelHeight;
+              } else {
+                area.size = 0;
+              }
+            },
             icon: const Icon(
-              Icons.fullscreen_exit,
+              Icons.dashboard,
               size: 20,
               color: Colors.blueGrey,
             ),
             visualDensity: VisualDensity.compact,
+          ),
+        ),
+        CTooltip(
+          message: l10n.scriptEditTestViewRunTooltip,
+          child: IconButton(
+            onPressed: () async {
+              final result = await widget.onRunButtonClicked();
+              setState(() {
+                runningResult = result;
+              });
+            },
+            icon: const Icon(
+              Icons.play_arrow,
+              size: 20,
+              color: Colors.green,
+            ),
+            visualDensity: VisualDensity.compact,
+          ),
+        ),
+        if (!context.isCompactScreen)
+          CTooltip(
+            message: l10n.scriptEditTestViewExitFullScreenTooltip,
+            child: IconButton(
+              onPressed: widget.onExitFullScreen,
+              icon: const Icon(
+                Icons.fullscreen_exit,
+                size: 20,
+                color: Colors.blueGrey,
+              ),
+              visualDensity: VisualDensity.compact,
+            ),
           ),
       ],
     );

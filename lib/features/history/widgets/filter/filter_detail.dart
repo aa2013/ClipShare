@@ -12,6 +12,7 @@ import 'package:clipshare/shared/widgets/base/condition_widget.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:clipshare/shared/widgets/dialogs/date_range_picker.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 /// 更多筛选详情面板：日期范围、设备、标签、来源筛选。
@@ -224,13 +225,15 @@ class FilterDetail extends StatelessWidget {
               child: SizedBox(
                 height: 25,
                 width: 25,
-                child: IconButton(
-                  padding: const EdgeInsets.all(2),
-                  tooltip: l10n.clear,
-                  iconSize: 13,
-                  color: Colors.blueGrey,
-                  onPressed: () => onChanged(value.copyWith(devIds: <String>{})),
-                  icon: const Icon(Icons.cleaning_services_sharp),
+                child: CTooltip(
+                  message: l10n.clear,
+                  child: IconButton(
+                    padding: const EdgeInsets.all(2),
+                    iconSize: 13,
+                    color: Colors.blueGrey,
+                    onPressed: () => onChanged(value.copyWith(devIds: <String>{})),
+                    icon: const Icon(Icons.cleaning_services_sharp),
+                  ),
                 ),
               ),
             ),
@@ -267,13 +270,15 @@ class FilterDetail extends StatelessWidget {
               child: SizedBox(
                 height: 25,
                 width: 25,
-                child: IconButton(
-                  padding: const EdgeInsets.all(2),
-                  tooltip: l10n.clear,
-                  iconSize: 13,
-                  color: Colors.blueGrey,
-                  onPressed: () => onChanged(value.copyWith(tags: <String>{})),
-                  icon: const Icon(Icons.cleaning_services_sharp),
+                child: CTooltip(
+                  message: l10n.clear,
+                  child: IconButton(
+                    padding: const EdgeInsets.all(2),
+                    iconSize: 13,
+                    color: Colors.blueGrey,
+                    onPressed: () => onChanged(value.copyWith(tags: <String>{})),
+                    icon: const Icon(Icons.cleaning_services_sharp),
+                  ),
                 ),
               ),
             ),
@@ -313,13 +318,15 @@ class FilterDetail extends StatelessWidget {
                     child: SizedBox(
                       height: 25,
                       width: 25,
-                      child: IconButton(
-                        padding: const EdgeInsets.all(2),
-                        tooltip: l10n.clear,
-                        iconSize: 13,
-                        color: Colors.blueGrey,
-                        onPressed: () => onChanged(value.copyWith(appIds: <String>{})),
-                        icon: const Icon(Icons.cleaning_services_sharp),
+                      child: CTooltip(
+                        message: l10n.clear,
+                        child: IconButton(
+                          padding: const EdgeInsets.all(2),
+                          iconSize: 13,
+                          color: Colors.blueGrey,
+                          onPressed: () => onChanged(value.copyWith(appIds: <String>{})),
+                          icon: const Icon(Icons.cleaning_services_sharp),
+                        ),
                       ),
                     ),
                   ),

@@ -11,6 +11,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/snackbar.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -122,18 +123,22 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> with Single
               if (showClearFab)
                 Container(
                   margin: const EdgeInsets.only(right: 5),
-                  child: FloatingActionButton(
-                    onPressed: () => board.clearFailed(currentDirection),
-                    tooltip: l10n.clearFailedTransfers,
-                    child: const Icon(Icons.clear_all_outlined),
+                  child: CTooltip(
+                    message: l10n.clearFailedTransfers,
+                    child: FloatingActionButton(
+                      onPressed: () => board.clearFailed(currentDirection),
+                      child: const Icon(Icons.clear_all_outlined),
+                    ),
                   ),
                 ),
               Visibility(
                 visible: showAddFab,
-                child: FloatingActionButton(
-                  onPressed: _pickFiles,
-                  tooltip: l10n.addFilesFromSystem,
-                  child: const Icon(Icons.add),
+                child: CTooltip(
+                  message: l10n.addFilesFromSystem,
+                  child: FloatingActionButton(
+                    onPressed: _pickFiles,
+                    child: const Icon(Icons.add),
+                  ),
                 ),
               ),
             ],

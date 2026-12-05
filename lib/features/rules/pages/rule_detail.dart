@@ -34,6 +34,7 @@ import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:clipshare/shared/widgets/base/tiny_segmented_control.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -457,35 +458,39 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             ),
             const Spacer(),
             if (isUseScript)
-              IconButton(
-                onPressed: () {
-                  setState(() {
-                    autoWrapText = !autoWrapText;
-                  });
-                },
-                tooltip: l10n.ruleDetailAutoWrapTooltip,
-                icon: Icon(
-                  Icons.wrap_text,
-                  size: 20,
-                  fontWeight: autoWrapText ? FontWeight.bold : null,
-                  color: autoWrapText ? Colors.blueGrey : Colors.grey,
+              CTooltip(
+                message: l10n.ruleDetailAutoWrapTooltip,
+                child: IconButton(
+                  onPressed: () {
+                    setState(() {
+                      autoWrapText = !autoWrapText;
+                    });
+                  },
+                  icon: Icon(
+                    Icons.wrap_text,
+                    size: 20,
+                    fontWeight: autoWrapText ? FontWeight.bold : null,
+                    color: autoWrapText ? Colors.blueGrey : Colors.grey,
+                  ),
+                  visualDensity: VisualDensity.compact,
                 ),
-                visualDensity: VisualDensity.compact,
               ),
             if (isUseScript)
-              IconButton(
-                onPressed: () {
-                  setState(() {
-                    isScriptFullScreen = true;
-                  });
-                },
-                tooltip: l10n.ruleDetailFullScreenTooltip,
-                icon: const Icon(
-                  Icons.fullscreen,
-                  size: 20,
-                  color: Colors.blueGrey,
+              CTooltip(
+                message: l10n.ruleDetailFullScreenTooltip,
+                child: IconButton(
+                  onPressed: () {
+                    setState(() {
+                      isScriptFullScreen = true;
+                    });
+                  },
+                  icon: const Icon(
+                    Icons.fullscreen,
+                    size: 20,
+                    color: Colors.blueGrey,
+                  ),
+                  visualDensity: VisualDensity.compact,
                 ),
-                visualDensity: VisualDensity.compact,
               ),
           ],
         ),
@@ -926,28 +931,32 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                       AnimatedScale(
                         duration: 200.ms,
                         scale: saveStatus ? 1 : 0,
-                        child: FloatingActionButton(
-                          heroTag: '$tag.save',
-                          onPressed: () {
-                            if (!saveStatus) {
-                              return;
-                            }
-                            saveData(newRule);
-                          },
-                          tooltip: l10n.save,
-                          child: const Icon(Icons.save_outlined),
+                        child: CTooltip(
+                          message: l10n.save,
+                          child: FloatingActionButton(
+                            heroTag: '$tag.save',
+                            onPressed: () {
+                              if (!saveStatus) {
+                                return;
+                              }
+                              saveData(newRule);
+                            },
+                            child: const Icon(Icons.save_outlined),
+                          ),
                         ),
                       ),
-                      FloatingActionButton(
-                        heroTag: '$tag.running-test',
-                        onPressed: () async {
-                          final result = await runningTest(newRule);
-                          setState(() {
-                            testResult = result;
-                          });
-                        },
-                        tooltip: l10n.ruleDetailRunTestTooltip,
-                        child: const Icon(Icons.play_arrow),
+                      CTooltip(
+                        message: l10n.ruleDetailRunTestTooltip,
+                        child: FloatingActionButton(
+                          heroTag: '$tag.running-test',
+                          onPressed: () async {
+                            final result = await runningTest(newRule);
+                            setState(() {
+                              testResult = result;
+                            });
+                          },
+                          child: const Icon(Icons.play_arrow),
+                        ),
                       ),
                     ].separateWith(const SizedBox(width: 10)),
                   ),
