@@ -1,5 +1,4 @@
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/widgets/base/dialog_actions_bar.dart';
@@ -35,7 +34,7 @@ class DialogFrameLayout extends StatelessWidget {
   /// 是否显示右上角关闭按钮。
   final bool showCloseButton;
 
-  /// 弹窗背景色；为空时取当前主题的表面色。
+  /// 弹窗背景色；为空时使用主题不透明渐变面板。
   final Color? backgroundColor;
 
   /// 底部通用区域；为空时不渲染。与 [actions] 可共存，位于 [actions] 上方。
@@ -92,34 +91,46 @@ class DialogFrameLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(!context.isCompactScreen, 'DialogFrameLayout is only supported on non-compact screens');
     final theme = context.currentTheme;
+    final colors = context.appColors;
+    final radii = context.cRadii;
+    final shadows = context.cShadows;
     final size = context.media.size;
     final resolvedWidth = (width ?? size.width * _defaultWidthRatio).clamp(_minWidth, _maxWidth).toDouble();
     final resolvedHeight = (height ?? size.height * _defaultHeightRatio).clamp(_minHeight, _maxHeight).toDouble();
     final footerWidget = _buildFooter();
+    // 面板使用不透明渐变底，不再叠加模糊。
+    final useCustomColor = backgroundColor != null;
     // 弹窗路由会给出铺满全屏的紧约束，必须用 Center 松开约束，SizedBox 才能按尺寸生效。
     return Center(
-      child: Material(
-        color: backgroundColor ?? theme.dialogTheme.backgroundColor ?? theme.colorScheme.surface,
-        elevation: 8,
-        borderRadius: BorderRadius.circular(dialogCornerRadius),
+      child: CGlassSurface(
+        useBlur: false,
+        borderRadius: radii.borderOverlay,
+        color: backgroundColor,
+        gradient: useCustomColor
+            ? null
+            : colors.resolveDialogGradient(),
+        boxShadow: shadows.overlay,
         clipBehavior: Clip.antiAlias,
-        child: SizedBox(
-          width: resolvedWidth,
-          height: fitContent ? null : resolvedHeight,
-          child: Column(
-            mainAxisSize: fitContent ? MainAxisSize.min : MainAxisSize.max,
-            children: [
-              _buildHeader(context),
-              _buildDivider(theme),
-              if (fitContent) _buildBody() else Expanded(child: _buildBody()),
-              if (footerWidget != null) ...[
+        child: Material(
+          type: MaterialType.transparency,
+          child: SizedBox(
+            width: resolvedWidth,
+            height: fitContent ? null : resolvedHeight,
+            child: Column(
+              mainAxisSize: fitContent ? MainAxisSize.min : MainAxisSize.max,
+              children: [
+                _buildHeader(context),
                 _buildDivider(theme),
-                Padding(
-                  padding: _footerPadding,
-                  child: footerWidget,
-                ),
+                if (fitContent) _buildBody() else Expanded(child: _buildBody()),
+                if (footerWidget != null) ...[
+                  _buildDivider(theme),
+                  Padding(
+                    padding: _footerPadding,
+                    child: footerWidget,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

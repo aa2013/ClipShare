@@ -9,6 +9,7 @@ import 'package:clipshare/shared/widgets/base/dialog_actions_bar.dart';
 import 'package:clipshare/shared/widgets/layouts/dialog_frame_layout.dart';
 import 'package:clipshare/shared/widgets/loading/downloading_dialog.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:synchronized/synchronized.dart';
 
@@ -21,12 +22,21 @@ class DialogManager {
   static final _displayingDialogs = <String>{};
   static final _dialogDisplayLock = Lock(); // 创建互斥锁
 
-  /// showGeneralDialog 的默认遮罩色，[open] 与 [frame] 未显式指定时使用。
-  static const Color _defaultBarrierColor = Color(0x8A000000);
+  /// 提示弹窗正文最大高度占屏幕比例，超出后正文滚动。
+  static const double _tipsMaxHeightRatio = 0.7;
 
   /// 提示弹窗抑制判定：返回 true 时提示弹窗直接取消。
   /// 由应用锁功能注册，验证期间避免弹窗遮挡验证页。
   static bool Function()? suppressTips;
+
+  /// 解析默认遮罩色：模糊可用时取 10% 黑，退化模式加深到 35% 保证可读性。
+  static Color _resolveBarrierColor(BuildContext context, Color? override) {
+    if (override != null) {
+      return override;
+    }
+    final material = context.cMaterial;
+    return context.appColors.resolveScrim(material.resolveBlur(null));
+  }
 
   /// 公共的弹窗进出场过渡：毛玻璃模糊 + 淡入淡出，各弹窗统一复用。
   static Widget _dialogTransition(
@@ -35,16 +45,27 @@ class DialogManager {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
+    final material = context.cMaterial;
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeInOut,
+      reverseCurve: Curves.easeInOut,
+    );
+    final fade = FadeTransition(
+      opacity: curved,
+      child: child,
+    );
+    if (!material.resolveBlur(null)) {
+      return fade;
+    }
+    final sigma = material.dialogSigma * curved.value;
     return ClipRRect(
       child: BackdropFilter(
         filter: ImageFilter.blur(
-          sigmaX: 5 * animation.value,
-          sigmaY: 5 * animation.value,
+          sigmaX: sigma,
+          sigmaY: sigma,
         ),
-        child: FadeTransition(
-          opacity: animation,
-          child: child,
-        ),
+        child: fade,
       ),
     );
   }
@@ -52,7 +73,7 @@ class DialogManager {
   /// 打开一个自定义 widget 的通用弹窗。
   ///
   /// [dismissible] 控制点击空白处或按返回键是否关闭弹窗；
-  /// [barrierColor] 为空时取 [showGeneralDialog] 的默认遮罩色。
+  /// [barrierColor] 为空时取主题遮罩色。
   DialogController open(
     BuildContext context,
     Widget widget, {
@@ -61,11 +82,13 @@ class DialogManager {
     Color? barrierColor,
   }) {
     final dlgCtl = DialogController(context);
+    final transitionDuration = context.cMotion.overlay;
     final future = showGeneralDialog(
       barrierDismissible: dismissible,
       barrierLabel: dismissible ? barrierLabel ?? '' : null,
-      barrierColor: barrierColor ?? _defaultBarrierColor,
+      barrierColor: _resolveBarrierColor(context, barrierColor),
       context: context,
+      transitionDuration: transitionDuration,
       transitionBuilder: _dialogTransition,
       pageBuilder: (context, animation, secondaryAnimation) => PopScope(
         canPop: dismissible,
@@ -81,10 +104,10 @@ class DialogManager {
   ///
   /// 头部由 [icon]/[title]/[showCloseButton] 决定，正文由 [content] 填充；
   /// [width]/[height] 为空时按屏幕尺寸自适应；[fitContent] 为 true 时高度由正文撑开；
-  /// [backgroundColor] 为空时取当前主题表面色；[footer] 为底部通用内容；
+  /// [backgroundColor] 为空时使用主题不透明渐变面板；[footer] 为底部通用内容；
   /// [actions] 为底部按钮组（neutral 左、cancel/confirm 右），与 [footer] 可共存；
   /// [scrollable] 控制正文是否由边框包裹滚动；[dismissible] 控制点击空白处或按返回键是否自动关闭；
-  /// [barrierColor] 为空时取 [showGeneralDialog] 的默认遮罩色；
+  /// [barrierColor] 为空时取主题遮罩色；
   /// [onClose] 覆盖取消/确认/右上角关闭时的关闭动作，用于调用方自行回传结果。
   DialogController frame(
     BuildContext context, {
@@ -106,11 +129,13 @@ class DialogManager {
     VoidCallback? onClose,
   }) {
     final dlgCtl = DialogController(context);
+    final transitionDuration = context.cMotion.overlay;
     final future = showGeneralDialog(
       barrierDismissible: dismissible,
       barrierLabel: dismissible ? barrierLabel ?? '' : null,
-      barrierColor: barrierColor ?? _defaultBarrierColor,
+      barrierColor: _resolveBarrierColor(context, barrierColor),
       context: context,
+      transitionDuration: transitionDuration,
       transitionBuilder: _dialogTransition,
       pageBuilder: (context, animation, secondaryAnimation) => PopScope(
         canPop: dismissible,
@@ -165,7 +190,7 @@ class DialogManager {
     Widget? customWidget,
     String? title,
     bool autoDismiss = true,
-    double maxWidth = 400,
+    double maxWidth = 480,
     DialogActions actions = const DialogActions(),
   }) async {
     var cancelDisplay = false;
@@ -188,34 +213,57 @@ class DialogManager {
     }
     title = title ?? l10n.tips;
     final dlgCtl = DialogController(context);
+    final transitionDuration = context.cMotion.overlay;
 
     final feature = showGeneralDialog(
       context: context,
       barrierDismissible: autoDismiss,
       barrierLabel: l10n.tips,
+      barrierColor: _resolveBarrierColor(context, null),
+      transitionDuration: transitionDuration,
       transitionBuilder: _dialogTransition,
       pageBuilder: (context, animation, secondaryAnimation) {
+        final sp = context.cSpacings;
+        final textStyle = TextStyle(
+          fontSize: 14,
+          color: context.appColors.ink2,
+        );
         return PopScope(
           canPop: autoDismiss,
           key: dlgCtl.key,
-          child: AlertDialog(
-            title: Text(title!),
-            content: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxWidth),
-              child: Column(
+          child: Semantics(
+            scopesRoute: true,
+            namesRoute: true,
+            explicitChildNodes: true,
+            label: title,
+            child: CDialogPanel(
+              title: title,
+              maxWidth: maxWidth,
+              maxHeight: MediaQuery.sizeOf(context).height * _tipsMaxHeightRatio,
+              insetPadding: EdgeInsets.symmetric(
+                horizontal: sp.sp5,
+                vertical: sp.sp6,
+              ),
+              padding: EdgeInsets.all(sp.sp6),
+              titleGap: sp.sp2,
+              bodyGap: sp.sp3,
+              actionsGap: sp.sp5,
+              body: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Flexible(
                     child: SingleChildScrollView(
-                      child: selectable ? SelectableText(text) : Text(text),
+                      child: selectable
+                          ? SelectableText(text, style: textStyle)
+                          : Text(text, style: textStyle),
                     ),
                   ),
                   ?customWidget,
                 ],
               ),
+              actions: _buildTipsActions(dlgCtl, autoDismiss, actions),
             ),
-            actions: _buildTipsActions(dlgCtl, autoDismiss, actions),
           ),
         );
       },
@@ -234,51 +282,58 @@ class DialogManager {
     LoadingProgressController? controller,
   }) {
     final dlgCtl = DialogController(context);
+    final transitionDuration = context.cMotion.overlay;
     final feature = showGeneralDialog(
       context: context,
       barrierDismissible: dismissible,
       barrierLabel: l10n.loading,
+      barrierColor: _resolveBarrierColor(context, null),
+      transitionDuration: transitionDuration,
       transitionBuilder: _dialogTransition,
       pageBuilder: (context, animation, secondaryAnimation) {
+        final sp = context.cSpacings;
         return PopScope(
           canPop: dismissible,
           key: dlgCtl.key,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              AlertDialog(
-                content: IntrinsicHeight(
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 80,
-                        child: Loading(
-                          width: 32,
-                          description: loadingText != null ? Text(loadingText) : null,
-                          controller: controller,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Visibility(
-                        visible: showCancel,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            TextButton(
-                              onPressed: () {
-                                dlgCtl.close();
-                                onCancel?.call();
-                              },
-                              child: Text(l10n.dialogCancelText),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+          child: Semantics(
+            scopesRoute: true,
+            namesRoute: true,
+            explicitChildNodes: true,
+            label: l10n.loading,
+            child: CDialogPanel(
+              maxWidth: 360,
+              insetPadding: EdgeInsets.symmetric(
+                horizontal: sp.sp5,
+                vertical: sp.sp6,
               ),
-            ],
+              padding: EdgeInsets.all(sp.sp6),
+              body: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    height: 80,
+                    child: Loading(
+                      width: 32,
+                      description: loadingText != null ? Text(loadingText) : null,
+                      controller: controller,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Visibility(
+                    visible: showCancel,
+                    child: CButton(
+                      label: l10n.dialogCancelText,
+                      tone: CButtonTone.plain,
+                      hoverColor: context.appColors.stateHover,
+                      onPressed: () {
+                        dlgCtl.close();
+                        onCancel?.call();
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         );
       },
@@ -298,10 +353,13 @@ class DialogManager {
     void Function()? onCancel,
   }) {
     final dlgCtl = DialogController(context);
+    final transitionDuration = context.cMotion.overlay;
     final feature = showGeneralDialog(
       context: context,
       barrierDismissible: false,
       barrierLabel: l10n.downloading,
+      barrierColor: _resolveBarrierColor(context, null),
+      transitionDuration: transitionDuration,
       transitionBuilder: _dialogTransition,
       pageBuilder: (context, animation, secondaryAnimation) {
         return PopScope(

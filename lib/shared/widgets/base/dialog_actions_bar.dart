@@ -1,5 +1,6 @@
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 /// 弹窗底部按钮条：neutral 居左，cancel/confirm 居右。
@@ -33,24 +34,34 @@ class DialogActionsBar extends StatelessWidget {
     };
   }
 
-  Widget _buildButton(BuildContext context, DialogAction action, String fallbackText) {
-    final child = Text(action.text ?? fallbackText);
+  /// 按语义色构建按钮；玻璃面板上 plain 按钮改用半透明 ink 悬浮底，
+  /// 避免实灰底色在渐变面板上显脏。
+  Widget _buildButton(
+    BuildContext context,
+    DialogAction action,
+    String fallbackText,
+    CButtonTone tone,
+  ) {
+    final hoverColor = tone == CButtonTone.plain
+        ? context.appColors.stateHover
+        : null;
+    Widget build(bool isEnabled) {
+      return CButton(
+        label: action.text ?? fallbackText,
+        tone: tone,
+        hoverColor: hoverColor,
+        onPressed: isEnabled ? _handlePress(context, action) : null,
+      );
+    }
+
     final enabled = action.enabled;
     if (enabled == null) {
-      return TextButton(
-        onPressed: _handlePress(context, action),
-        child: child,
-      );
+      return build(true);
     }
     // 监听 enabled 动态控制按钮是否可点。
     return ValueListenableBuilder<bool>(
       valueListenable: enabled,
-      builder: (context, isEnabled, _) {
-        return TextButton(
-          onPressed: isEnabled ? _handlePress(context, action) : null,
-          child: child,
-        );
-      },
+      builder: (context, isEnabled, _) => build(isEnabled),
     );
   }
 
@@ -59,19 +70,24 @@ class DialogActionsBar extends StatelessWidget {
     if (actions.isEmpty) {
       return const SizedBox.shrink();
     }
+    final sp = context.cSpacings;
     final confirm = actions.confirm;
     final cancel = actions.cancel;
     final neutral = actions.neutral;
 
     return Row(
       children: [
-        if (neutral != null) _buildButton(context, neutral, l10n.dialogNeutralText),
+        if (neutral != null)
+          _buildButton(context, neutral, l10n.dialogNeutralText, CButtonTone.plain),
         Expanded(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              if (cancel != null) _buildButton(context, cancel, l10n.dialogCancelText),
-              if (confirm != null) _buildButton(context, confirm, l10n.dialogConfirmText),
+              if (cancel != null)
+                _buildButton(context, cancel, l10n.dialogCancelText, CButtonTone.plain),
+              if (cancel != null && confirm != null) SizedBox(width: sp.sp2),
+              if (confirm != null)
+                _buildButton(context, confirm, l10n.dialogConfirmText, CButtonTone.brand),
             ],
           ),
         ),

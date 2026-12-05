@@ -1,5 +1,7 @@
 ﻿import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
+import 'package:clipshare/shared/widgets/layouts/dialog_frame_layout.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -271,7 +273,150 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('no actions'), findsOneWidget);
-      expect(find.byType(TextButton), findsNothing);
+      expect(find.byType(CButton), findsNothing);
+
+      await closeRemaining(tester);
+    });
+  });
+
+  group('样式对齐原型', () {
+    testWidgets('tips 使用不透明渐变面板与 300ms 过渡', (tester) async {
+      final state = await pumpHost(tester);
+      await dialogManager.tips(state.context, text: 'styled');
+      await tester.pumpAndSettle();
+
+      final panelFinder = find.byType(CDialogPanel);
+      expect(panelFinder, findsOneWidget);
+      expect(tester.widget<CDialogPanel>(panelFinder).maxWidth, 480);
+      expect(
+        find.descendant(
+          of: panelFinder,
+          matching: find.byType(BackdropFilter),
+        ),
+        findsNothing,
+      );
+      final panelSurface = find.descendant(
+        of: panelFinder,
+        matching: find.byType(CGlassSurface),
+      );
+      final panelGradient =
+          tester.widget<CGlassSurface>(panelSurface).gradient! as LinearGradient;
+      expect(panelGradient.colors.first, isNot(panelGradient.colors.last));
+      for (final color in panelGradient.colors) {
+        expect(color.toARGB32() >> 24, 0xFF);
+      }
+
+      final route = ModalRoute.of(tester.element(panelFinder))!;
+      expect(route.transitionDuration, const Duration(milliseconds: 300));
+
+      await closeRemaining(tester);
+    });
+
+    testWidgets('默认遮罩为主题 10% 黑', (tester) async {
+      final state = await pumpHost(tester);
+      await dialogManager.tips(state.context, text: 'barrier');
+      await tester.pumpAndSettle();
+
+      final barrier = tester.widget<ModalBarrier>(
+        find.byType(ModalBarrier).last,
+      );
+      expect(barrier.color, const Color(0x1A000000));
+
+      await closeRemaining(tester);
+    });
+
+    testWidgets('关闭模糊后退化为 35% 遮罩且无背景模糊', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(extensions: const [CMaterialConfig.degraded]),
+          home: const _DialogHost(),
+        ),
+      );
+      final state = tester.state<_DialogHostState>(find.byType(_DialogHost));
+      await dialogManager.tips(state.context, text: 'degraded');
+      await tester.pumpAndSettle();
+
+      final barrier = tester.widget<ModalBarrier>(
+        find.byType(ModalBarrier).last,
+      );
+      expect(barrier.color, const Color(0x59000000));
+      expect(find.byType(BackdropFilter), findsNothing);
+
+      await closeRemaining(tester);
+    });
+
+    testWidgets('按钮使用 CButton 并支持动态禁用', (tester) async {
+      final state = await pumpHost(tester);
+      final enabled = ValueNotifier<bool>(false);
+      addTearDown(enabled.dispose);
+      await dialogManager.tips(
+        state.context,
+        text: 'button',
+        actions: DialogActions(
+          confirm: DialogAction(text: 'DISABLED', enabled: enabled),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CButton), findsOneWidget);
+      expect(tester.widget<CButton>(find.byType(CButton)).onPressed, isNull);
+
+      enabled.value = true;
+      await tester.pump();
+      expect(tester.widget<CButton>(find.byType(CButton)).onPressed, isNotNull);
+
+      await closeRemaining(tester);
+    });
+
+    testWidgets('loading 使用不透明渐变面板且取消按钮可关闭', (tester) async {
+      final state = await pumpHost(tester);
+      var cancelled = false;
+      dialogManager.loading(
+        state.context,
+        showCancel: true,
+        onCancel: () => cancelled = true,
+      );
+      // Loading 内的进度圈持续动画，不能等待 settle。
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+
+      expect(find.byType(CDialogPanel), findsOneWidget);
+      await tester.tap(find.byType(CButton));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+
+      expect(cancelled, isTrue);
+      expect(find.byType(CDialogPanel), findsNothing);
+
+      await closeRemaining(tester);
+    });
+
+    testWidgets('frame 使用不透明渐变面板并保持尺寸区间', (tester) async {
+      final state = await pumpHost(tester);
+      dialogManager.frame(
+        state.context,
+        title: 'Frame',
+        content: const Text('frame-body'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DialogFrameLayout), findsOneWidget);
+      final surface = find.byType(CGlassSurface);
+      expect(surface, findsOneWidget);
+      expect(
+        find.descendant(of: surface, matching: find.byType(BackdropFilter)),
+        findsNothing,
+      );
+      final gradientColors =
+          (tester.widget<CGlassSurface>(surface).gradient! as LinearGradient)
+              .colors;
+      expect(gradientColors.first, isNot(gradientColors.last));
+      for (final color in gradientColors) {
+        expect(color.toARGB32() >> 24, 0xFF);
+      }
+      final size = tester.getSize(surface);
+      expect(size.width, 480);
+      expect(size.height, 420);
 
       await closeRemaining(tester);
     });
