@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
@@ -163,57 +162,51 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
   ) {
     final colors = context.appColors;
     final sp = context.cSpacings;
+    // 整行空白处也属于输入框点击区域，避免点击行内空隙导致搜索框失焦。
     return Padding(
       padding: EdgeInsets.only(bottom: sp.sp3),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final titleWidth = min(280.0, constraints.maxWidth * 0.4);
-          return Row(
+      child: Row(
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: titleWidth,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.historyPageTitle,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: colors.ink,
-                      ),
-                    ),
-                    SizedBox(height: sp.sp1),
-                    Text(
-                      l10n.historyPageDesc,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13, color: colors.muted),
-                    ),
-                  ],
+              Text(
+                l10n.historyPageTitle,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: colors.ink,
                 ),
               ),
-              SizedBox(width: sp.sp6),
-              Expanded(
-                child: HistoryFilter(
-                  value: search.filter,
-                  devices: search.devices,
-                  tags: search.tags,
-                  sources: search.sources,
-                  onChanged: searchNotifier.updateFilter,
-                  onSearch: searchNotifier.search,
-                  onExport: _exportAll,
-                  onShowDetail: (detail) =>
-                      ref.read(drawerProvider).controller.push(detail, null),
-                  selectionEnabled: _selectionController.enabled,
-                  onToggleSelection: _toggleSelection,
-                  grid: _grid,
-                  onToggleLayout: _toggleLayout,
-                ),
+              SizedBox(height: sp.sp1),
+              Text(
+                l10n.historyPageDesc,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13, color: colors.muted),
               ),
             ],
-          );
-        },
+          ),
+          SizedBox(width: sp.sp6),
+          Expanded(
+            child: HistoryFilter(
+              value: search.filter,
+              devices: search.devices,
+              tags: search.tags,
+              sources: search.sources,
+              onChanged: searchNotifier.updateFilter,
+              onSearch: searchNotifier.search,
+              onExport: _exportAll,
+              onShowDetail: (detail) =>
+                  ref.read(drawerProvider).controller.push(detail, null),
+              selectionEnabled: _selectionController.enabled,
+              onToggleSelection: _toggleSelection,
+              grid: _grid,
+              onToggleLayout: _toggleLayout,
+            ),
+          ),
+        ],
       ),
     );
   }
