@@ -41,7 +41,7 @@ class HistoryCardContent extends StatelessWidget {
     return Text(
       content,
       textAlign: TextAlign.left,
-      maxLines: 3,
+      maxLines: 2,
       overflow: TextOverflow.ellipsis,
     );
   }
