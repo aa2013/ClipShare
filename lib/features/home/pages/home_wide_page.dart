@@ -45,34 +45,40 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
   @override
   Widget build(BuildContext context) {
     final navItems = ref.watch(homeNavigationItemsProvider);
-    return Stack(
-      children: [
-        Row(
-          children: [
-            _buildSidebar(context, navItems),
-            Expanded(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: IndexedStack(
-                      index: index,
-                      children: [
-                        for (var i = 0; i < widget.pages.length; i++)
-                          TickerMode(
-                            enabled: i == index,
-                            child: widget.pages[i],
-                          ),
-                      ],
+    // 整页必须构成可命中区域：本页外层没有 Scaffold/Material，未被控件吸收的
+    // 点击会穿透到路由自带的 ModalBarrier，非可关闭路由会播放系统提示音。
+    // 用不参与手势竞技场的 Listener 承接，不影响页内控件的点击与拖拽。
+    return Listener(
+      behavior: HitTestBehavior.opaque,
+      child: Stack(
+        children: [
+          Row(
+            children: [
+              _buildSidebar(context, navItems),
+              Expanded(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: IndexedStack(
+                        index: index,
+                        children: [
+                          for (var i = 0; i < widget.pages.length; i++)
+                            TickerMode(
+                              enabled: i == index,
+                              child: widget.pages[i],
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const WideStatusBarHost(),
-                ],
+                    const WideStatusBarHost(),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
-        consumerWrapper(_buildDrawer),
-      ],
+            ],
+          ),
+          consumerWrapper(_buildDrawer),
+        ],
+      ),
     );
   }
 
