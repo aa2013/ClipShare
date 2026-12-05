@@ -153,19 +153,17 @@ class _HistoryFilterState extends State<HistoryFilter> {
   Widget _buildSearch(BuildContext context) {
     final colors = context.appColors;
     final hasText = _textController.text.isNotEmpty;
-    return Listener(
-      onPointerDown: (_) => windowManager.focus(),
-      child: CInput(
-        controller: _textController,
-        placeholder: l10n.historySearchPlaceholder,
-        prefixIcon: const Icon(Icons.search),
-        trailing: hasText ? _buildClearButton(colors) : null,
-        onChanged: (text) => widget.onChanged(widget.value.copyWith(content: text)),
-        onSubmitted: (text) {
-          widget.onChanged(widget.value.copyWith(content: text));
-          widget.onSearch();
-        },
-      ),
+    return CInput(
+      controller: _textController,
+      placeholder: l10n.historySearchPlaceholder,
+      prefixIcon: const Icon(Icons.search),
+      trailing: hasText ? _buildClearButton(colors) : null,
+      onTap: () => windowManager.focus(),
+      onChanged: (text) => widget.onChanged(widget.value.copyWith(content: text)),
+      onSubmitted: (text) {
+        widget.onChanged(widget.value.copyWith(content: text));
+        widget.onSearch();
+      },
     );
   }
 
