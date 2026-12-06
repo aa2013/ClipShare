@@ -1823,7 +1823,7 @@ abstract class AppLocalizations {
   /// translated key: sidebarQrConnect
   ///
   /// In en, this message translates to:
-  /// **'Scan to connect'**
+  /// **'Local IP Info'**
   String get sidebarQrConnect;
 
   /// translated key: featureComingSoon
@@ -2596,7 +2596,7 @@ abstract class AppLocalizations {
   /// translated key: localIpAddress
   ///
   /// In en, this message translates to:
-  /// **'Local IP Address'**
+  /// **'Local IP Info'**
   String get localIpAddress;
 
   /// translated key: syncAutoCloseSettingTitle

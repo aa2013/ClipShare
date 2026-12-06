@@ -120,6 +120,7 @@ class DialogFrameLayout extends StatelessWidget {
               mainAxisSize: fitContent ? MainAxisSize.min : MainAxisSize.max,
               children: [
                 _buildHeader(context),
+                if (footerWidget != null)
                 _buildDivider(theme),
                 if (fitContent) _buildBody() else Expanded(child: _buildBody()),
                 if (footerWidget != null) ...[

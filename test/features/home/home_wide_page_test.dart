@@ -10,7 +10,7 @@ import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/home/pages/home_wide_page.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/features/home/providers/navigation_provider.dart';
-import 'package:clipshare/features/home/widgets/wide_status_bar.dart';
+import 'package:clipshare/features/home/widgets/status_bar/wide_status_bar.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/models/search_filter.dart';

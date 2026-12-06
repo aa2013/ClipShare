@@ -1130,7 +1130,7 @@
   "@sidebarQuickAccessManage": {
     "description": "translated key: sidebarQuickAccessManage"
   },
-  "sidebarQrConnect": "扫码连接",
+  "sidebarQrConnect": "本机IP信息",
   "@sidebarQrConnect": {
     "description": "translated key: sidebarQrConnect"
   },
@@ -1661,7 +1661,7 @@
   "@showLocalIpAddress": {
     "description": "translated key: showLocalIpAddress"
   },
-  "localIpAddress": "本机IP",
+  "localIpAddress": "本机IP信息",
   "@localIpAddress": {
     "description": "translated key: localIpAddress"
   },

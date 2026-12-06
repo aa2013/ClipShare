@@ -1,4 +1,5 @@
 import 'package:clipshare/core/constants/app_constants.dart';
+import 'package:clipshare/features/device/widgets/network_address_dialog.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/history/utils/history_content_type_color.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
@@ -148,7 +149,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
             size: CIconButtonSize.md,
             icon: const Icon(Icons.qr_code_2),
             tooltip: l10n.sidebarQrConnect,
-            onPressed: () => _showComingSoon(context),
+            onPressed: () => showNetworkAddressDialog(context),
           ),
           SizedBox(width: sp.sp2),
           CIconButton(

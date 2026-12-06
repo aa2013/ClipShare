@@ -32,7 +32,6 @@ import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/utils/network_util.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/base/loading_dots.dart';
@@ -115,8 +114,10 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
         _buildPairedSection(context),
         SizedBox(height: sp.sp4),
         _buildDiscoverySection(context),
-        SizedBox(height: sp.sp3),
-        _buildLocalAddressEntry(context),
+        if (context.isCompactScreen) ...[
+          SizedBox(height: sp.sp3),
+          _buildLocalAddressEntry(context),
+        ],
       ],
     );
   }
@@ -366,27 +367,14 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
     );
   }
 
-  /// 查看本机 IP 入口。
+  /// 查看本机 IP 入口，仅小屏展示；大屏由侧栏二维码入口打开。
   Widget _buildLocalAddressEntry(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         TextButton(
-          onPressed: () async {
-            final interfaces = await NetworkUtil.listInterfaces();
-            for (var itf in interfaces) {
-              logger.debug(tag, "${itf.name} ${itf.addresses.join(',')}");
-            }
-            if (context.mounted) {
-              dialogManager.open(
-                context,
-                NetworkAddressDialog(
-                  interfaces: interfaces,
-                ),
-              );
-            }
-          },
+          onPressed: () => showNetworkAddressDialog(context),
           child: Row(
             children: [
               const Icon(

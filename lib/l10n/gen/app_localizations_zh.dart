@@ -912,7 +912,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sidebarQuickAccessManage => '管理快捷栏';
 
   @override
-  String get sidebarQrConnect => '扫码连接';
+  String get sidebarQrConnect => '本机IP信息';
 
   @override
   String get featureComingSoon => '功能暂未实现';
@@ -1309,7 +1309,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showLocalIpAddress => '查看本机IP';
 
   @override
-  String get localIpAddress => '本机IP';
+  String get localIpAddress => '本机IP信息';
 
   @override
   String get syncAutoCloseSettingTitle => '息屏自动断连';

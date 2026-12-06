@@ -1223,7 +1223,7 @@
   "@sidebarQuickAccessManage": {
     "description": "translated key: sidebarQuickAccessManage"
   },
-  "sidebarQrConnect": "Scan to connect",
+  "sidebarQrConnect": "Local IP Info",
   "@sidebarQrConnect": {
     "description": "translated key: sidebarQrConnect"
   },
@@ -1762,7 +1762,7 @@
   "@showLocalIpAddress": {
     "description": "translated key: showLocalIpAddress"
   },
-  "localIpAddress": "Local IP Address",
+  "localIpAddress": "Local IP Info",
   "@localIpAddress": {
     "description": "translated key: localIpAddress"
   },

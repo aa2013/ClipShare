@@ -953,7 +953,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sidebarQuickAccessManage => 'Manage quick bar';
 
   @override
-  String get sidebarQrConnect => 'Scan to connect';
+  String get sidebarQrConnect => 'Local IP Info';
 
   @override
   String get featureComingSoon => 'This feature is coming soon';
@@ -1364,7 +1364,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showLocalIpAddress => 'Show Local IP Address';
 
   @override
-  String get localIpAddress => 'Local IP Address';
+  String get localIpAddress => 'Local IP Info';
 
   @override
   String get syncAutoCloseSettingTitle => 'Screen-off Auto Disconnect';
