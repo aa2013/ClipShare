@@ -28,7 +28,7 @@ class HistoryPage extends ConsumerStatefulWidget {
 
 class _HistoryPageState extends ConsumerState<HistoryPage> {
   final _selectionController = HistoryMultiSelectionController();
-  var _grid = false;
+  var _grid = true;
 
   @override
   void initState() {
