@@ -1,7 +1,6 @@
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
-import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/models/version.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -9,6 +8,7 @@ import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 import '../utils/device_protocol_label.dart';
+import 'device_connection_badge.dart';
 import 'device_platform_icon.dart';
 
 /// 设备卡片：左侧平台图标、中间名称/平台名与状态、右侧协议连接信息。
@@ -146,12 +146,12 @@ class DeviceCard extends StatelessWidget {
         ),
         if (showConnectionBadge)
           if (isReconnecting)
-            _SpinningBadge(
+            DeviceConnectionBadge(
               label: l10n.devicePageReconnecting,
               color: colors.muted,
             )
           else if (isConnecting)
-            _SpinningBadge(
+            DeviceConnectionBadge(
               label: l10n.connecting,
               color: colors.muted,
             ),
@@ -249,63 +249,5 @@ class DeviceCard extends StatelessWidget {
       return l10n.disconnected;
     }
     return deviceProtocolLabel(protocol);
-  }
-}
-
-/// 平台名旁的"连接中/重连中"提示，同步图标约 3 秒一圈。
-class _SpinningBadge extends StatefulWidget {
-  /// 徽标文案
-  final String label;
-
-  /// 文案与图标颜色
-  final Color color;
-
-  const _SpinningBadge({required this.label, required this.color});
-
-  @override
-  State<StatefulWidget> createState() => _SpinningBadgeState();
-}
-
-class _SpinningBadgeState extends State<_SpinningBadge> with SingleTickerProviderStateMixin {
-  late final _rotationController = AnimationController(
-    vsync: this,
-    duration: 3.s,
-  )..repeat();
-
-  @override
-  void dispose() {
-    _rotationController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final color = widget.color;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RotationTransition(
-          turns: _rotationController,
-          child: Icon(
-            Icons.sync,
-            size: 12,
-            color: color,
-          ),
-        ),
-        const SizedBox(width: 3),
-        Flexible(
-          child: Text(
-            widget.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: color,
-              fontSize: 11,
-              height: 1.1,
-            ),
-          ),
-        ),
-      ],
-    );
   }
 }

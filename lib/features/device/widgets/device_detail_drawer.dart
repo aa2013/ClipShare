@@ -5,6 +5,7 @@ import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/reconnect_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
 import 'package:clipshare/features/device/utils/device_protocol_label.dart';
+import 'package:clipshare/features/device/widgets/device_connection_badge.dart';
 import 'package:clipshare/features/device/widgets/device_platform_icon.dart';
 import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
@@ -226,6 +227,7 @@ class _DeviceDetailDrawerState extends ConsumerState<DeviceDetailDrawer> {
     final reconnecting = ref.watch(reconnectProvider).contains(widget.deviceGuid);
     final connecting = ref.watch(deviceConnectingProvider).contains(widget.deviceGuid);
     final pending = reconnecting || connecting;
+    final pendingLabel = pending ? (reconnecting ? l10n.devicePageReconnecting : l10n.connecting) : null;
     final protocolLabel = connected ? deviceProtocolLabel(resolvedProtocol) : l10n.disconnected;
     final toggleTooltip = pending
         ? (reconnecting ? l10n.devicePageReconnecting : l10n.connecting)
@@ -262,7 +264,7 @@ class _DeviceDetailDrawerState extends ConsumerState<DeviceDetailDrawer> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHead(context, device, connected, protocolLabel),
+            _buildHead(context, device, connected, protocolLabel, pendingLabel),
             SizedBox(height: context.cSpacings.sp5),
             _buildInfoRows(context, device, connected, protocolLabel),
           ],
@@ -271,8 +273,14 @@ class _DeviceDetailDrawerState extends ConsumerState<DeviceDetailDrawer> {
     );
   }
 
-  /// 平台图标 + 名称（可内联编辑） + 平台与协议副行。
-  Widget _buildHead(BuildContext context, Device device, bool connected, String protocolLabel) {
+  /// 平台图标 + 名称（可内联编辑） + 平台/协议与实时连接状态。
+  Widget _buildHead(
+    BuildContext context,
+    Device device,
+    bool connected,
+    String protocolLabel,
+    String? pendingLabel,
+  ) {
     final colors = context.appColors;
     final sp = context.cSpacings;
     final offline = !connected;
@@ -291,14 +299,26 @@ class _DeviceDetailDrawerState extends ConsumerState<DeviceDetailDrawer> {
             children: [
               _editing ? _buildNameEditor(context, device, offline) : _buildNameRow(context, device, offline),
               SizedBox(height: sp.sp1 / 2),
-              Text(
-                '${device.type} · $protocolLabel',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: colors.muted,
-                ),
+              Wrap(
+                spacing: sp.sp1 + 2,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    '${device.type} · $protocolLabel',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colors.muted,
+                    ),
+                  ),
+                  if (pendingLabel != null)
+                    DeviceConnectionBadge(
+                      label: pendingLabel,
+                      color: colors.muted,
+                    ),
+                ],
               ),
             ],
           ),
@@ -464,6 +484,7 @@ class _DeviceDetailDrawerState extends ConsumerState<DeviceDetailDrawer> {
   Widget _buildCopyableValue(BuildContext context, String? value) {
     final theme = context.currentTheme;
     final colors = context.appColors;
+    final sp = context.cSpacings;
     if (value == null || value.isEmpty) {
       return Text(
         '—',
@@ -489,6 +510,7 @@ class _DeviceDetailDrawerState extends ConsumerState<DeviceDetailDrawer> {
             ),
           ),
         ),
+        SizedBox(width: sp.sp1),
         CopyIconButton(
           onClick: () {
             clipboardManager.copy(ClipboardContentType.text, value);
