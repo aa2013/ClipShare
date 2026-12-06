@@ -260,12 +260,16 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
     );
   }
 
-  /// 切到历史页并应用类型筛选。
+  /// 切到历史页并应用类型筛选；类型与当前条件一致时不重复触发搜索。
   void _selectQuickType(HistoryContentType type) {
     final pageIndexNotifier = ref.read(homePageIndexProvider.notifier);
     pageIndexNotifier.set(historyPageIndex);
     final searchNotifier = ref.read(searchProvider.notifier);
     final filter = ref.read(searchProvider).filter;
+    final currentType = filter.type;
+    if (currentType == type) {
+      return;
+    }
     searchNotifier.updateFilter(filter.copyWith(type: type));
   }
 
