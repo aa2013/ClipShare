@@ -22,6 +22,7 @@ import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/utils/settings_section_view_factory.dart';
 import 'package:clipshare/features/settings/widgets/android_env/android_environment_status_card.dart';
 import 'package:clipshare/features/settings/widgets/android_env/clipboard_listening_way_toggle.dart';
+import 'package:clipshare/features/settings/widgets/language_selector.dart';
 import 'package:clipshare/features/settings/widgets/search/settings_empty_search_tile.dart';
 import 'package:clipshare/features/settings/widgets/search/settings_search_field.dart';
 import 'package:clipshare/features/settings/widgets/search/settings_search_result_tile.dart';
@@ -37,6 +38,7 @@ import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:launch_at_startup/launch_at_startup.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -380,12 +382,10 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
           title: l10n.language,
           subtitle: '',
           tone: Colors.blueGrey,
-          trailing: const Icon(
-            Icons.chevron_right_rounded,
-            color: Colors.blueGrey,
+          trailing: LanguageSelector(
+            value: quickSettings.language,
+            onChanged: _setLanguage,
           ),
-          onTap: () => widget.onSectionTap(.language),
-          selected: widget.selectedSection == .language,
         ),
       ],
     );
@@ -481,6 +481,13 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
       return Icons.dark_mode_outlined;
     }
     return Icons.brightness_auto_outlined;
+  }
+
+  /// 切换应用语言并等待配置重建完成。
+  Future<void> _setLanguage(AppLanguage language) async {
+    await HapticFeedback.selectionClick();
+    await _configDao.addOrUpdate(.appLanguage, language.storageValue);
+    final _ = await ref.refresh(languageProvider.future);
   }
 
   Future<void> _setTheme(BuildContext context, ThemeMode mode) async {

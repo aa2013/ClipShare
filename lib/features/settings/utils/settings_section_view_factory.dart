@@ -7,7 +7,6 @@ import 'package:clipshare/features/settings/pages/level2/settings_discovery_page
 import 'package:clipshare/features/settings/pages/level2/settings_float_window_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_forward_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_hot_key_page.dart';
-import 'package:clipshare/features/settings/pages/level2/settings_language_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_log_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_notification_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_permission_page.dart';
@@ -23,8 +22,6 @@ SettingsSectionView? buildSettingsSectionView(
   bool embedded = false,
 }) {
   switch (section) {
-    case .language:
-      return SettingsLanguagePage(embedded: embedded);
     case .preference:
       return SettingsPreferencePage(embedded: embedded);
     case .notification:
