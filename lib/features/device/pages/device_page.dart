@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
@@ -20,7 +19,6 @@ import 'package:clipshare/core/settings/device/device_paried_filter_status.dart'
 import 'package:clipshare/core/settings/device/device_settings_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_server_status.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
-import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/features/device/widgets/network_address_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
@@ -39,7 +37,6 @@ import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/base/loading_dots.dart';
 import 'package:clipshare/shared/widgets/base/tiny_segmented_control.dart';
-import 'package:clipshare/shared/widgets/dot.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
@@ -47,9 +44,11 @@ import 'package:flutter_material_design_icons/flutter_material_design_icons.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
+import '../utils/device_grid.dart';
 import '../widgets/add_device_dialog.dart';
 import '../widgets/device_card.dart';
 import '../widgets/device_platform_icon.dart';
+import '../widgets/device_scan_card.dart';
 import '../widgets/pairing_pin_dialog.dart';
 
 class DevicePage extends ConsumerStatefulWidget {
@@ -109,204 +108,297 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.currentTheme;
-    final isDark = context.isDarkMode;
-    final dbProvider = ref.read(appDbProvider).requireValue;
-    final configDao = dbProvider.configDao;
-    final pairedList = ref.watch(deviceProvider.select((state) => state.requireValue.pairedList));
-    final discoveryList = ref.watch(deviceProvider.select((state) => state.requireValue.discoveryList));
-    final discovering = ref.watch(discoveryProvider);
-    final filterStatus = ref.watch(deviceSettingsProvider.select((state) => state.requireValue.pairedStatusFilter));
-    final forwardStatus = ref.watch(appStateProvider.select((state) => state.forwardServerStatus));
-    final forwardSettings = ref.watch(forwardSettingsProvider).requireValue;
-    final sktService = ref.read(discoveryProvider.notifier);
+    final sp = context.cSpacings;
     return ListView(
+      padding: EdgeInsets.fromLTRB(sp.sp4, sp.sp3, sp.sp4, sp.sp4),
       children: [
-        Column(
-          children: <Widget>[
-            //我的设备列表
-            Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(left: 12, top: 12),
-                  child: Visibility(
-                    visible: pairedList.isNotEmpty,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.devices_rounded),
-                            const SizedBox(width: 5),
-                            Text(
-                              l10n.devicePageMyDevicesText(pairedList.length.toString()),
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const SizedBox(width: 2),
-                            TinySegmentedControl(
-                              initialSelected: DevicePairedStatusFilter.values.indexOf(filterStatus),
-                              options: DevicePairedStatusFilter.values.map((status) {
-                                return CTooltip(
-                                  message: status.label,
-                                  child: InkWell(
-                                    mouseCursor: SystemMouseCursors.click,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Icon(status.icon, size: 15),
-                                    ),
-                                  ),
-                                );
-                              }).toList(),
-                              onSelected: (int index) async {
-                                final filter = DevicePairedStatusFilter.values[index];
-                                await configDao.addOrUpdate(ConfigKey.devicePairedStatusFilter, filter.name);
-                                ref.invalidate(deviceSettingsProvider);
-                              },
-                              contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
-                              segmentSpacing: 2,
-                              padding: EdgeInsets.zero,
-                              backgroundColor: isDark ? theme.cardTheme.color ?? theme.colorScheme.surfaceBright : null,
-                              selectedBackgroundColor: isDark ? theme.colorScheme.primary.withValues(alpha: 0.20) : null,
-                              selectedColor: isDark ? theme.colorScheme.onSurface : Colors.blue,
-                              unselectedColor: theme.colorScheme.onSurface.withValues(alpha: isDark ? 0.62 : 0.70),
-                            ),
-                          ],
-                        ),
-                        Offstage(
-                          offstage: !forwardSettings.enable,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Container(
-                                margin: const EdgeInsets.only(right: 5),
-                                child: Dot(
-                                  radius: 6.0,
-                                  color: forwardStatus.color,
-                                ),
-                              ),
-                              Text(l10n.devicePageForwardServerText),
-                              const SizedBox(width: 10),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (pairedList.isNotEmpty) consumerWrapper(renderPairedList),
-              ],
+        _buildPairedSection(context),
+        SizedBox(height: sp.sp4),
+        _buildDiscoverySection(context),
+        SizedBox(height: sp.sp3),
+        _buildLocalAddressEntry(context),
+      ],
+    );
+  }
+
+  /// 我的设备：分区标题 + 筛选 + 设备卡片网格。
+  Widget _buildPairedSection(BuildContext context) {
+    final sp = context.cSpacings;
+    final pairedList = ref.watch(deviceProvider.select((state) => state.requireValue.pairedList));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildPairedHeader(context, pairedList.length),
+        SizedBox(height: sp.sp2),
+        if (pairedList.isEmpty)
+          const EmptyContent()
+        else
+          consumerWrapper(renderPairedList),
+      ],
+    );
+  }
+
+  /// 我的设备分区头：标题与筛选始终同一行。
+  Widget _buildPairedHeader(BuildContext context, int count) {
+    final sp = context.cSpacings;
+    final title = _buildSectionTitle(
+      context,
+      icon: Icons.devices_rounded,
+      title: l10n.devicePageMyDevicesTitle,
+      count: count,
+    );
+    final filters = _buildFilterControl(context);
+    return Row(
+      children: [
+        title,
+        SizedBox(width: sp.sp2),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: filters,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 分区标题：图标 + 标题 + 小号计数；计数为 0 时不展示。
+  Widget _buildSectionTitle(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required int count,
+    Color? iconColor,
+  }) {
+    final theme = Theme.of(context);
+    final sp = context.cSpacings;
+    final colors = context.appColors;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          icon,
+          size: 18,
+          color: iconColor ?? colors.ink2,
+        ),
+        SizedBox(width: sp.sp1 + 1),
+        Text(
+          title,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: colors.ink,
+          ),
+        ),
+        if (count > 0) ...[
+          SizedBox(width: sp.sp2),
+          Text(
+            count.toString(),
+            style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// 已配对设备筛选：仅展示状态图标，文案走 Tooltip。
+  Widget _buildFilterControl(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = context.isDarkMode;
+    final filterStatus = ref.watch(deviceSettingsProvider.select((state) => state.requireValue.pairedStatusFilter));
+    final selectedIndex = DevicePairedStatusFilter.values.indexOf(filterStatus);
+    return TinySegmentedControl(
+      initialSelected: selectedIndex,
+      selectedIndex: selectedIndex,
+      options: DevicePairedStatusFilter.values.map((status) {
+        return CTooltip(
+          message: status.label,
+          child: InkWell(
+            mouseCursor: SystemMouseCursors.click,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Icon(status.icon, size: 15),
             ),
-            Padding(
-              padding: const EdgeInsets.only(left: 12),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.online_prediction_rounded,
-                    color: discovering ? Colors.blueGrey : null,
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    l10n.devicePageDiscoverDevicesText(discoveryList.length.toString()),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  CTooltip(
-                    message: l10n.devicePageRediscoverTooltip,
-                    child: IconButton(
-                      onPressed: () {
-                        final discovery = ref.read(discoveryProvider.notifier);
-                        if (discovering) {
-                          discovery.restartDiscoveryDevices();
-                        } else {
-                          discovery.startDiscoveryDevices(manual: true);
-                        }
-                      },
-                      icon: ExcludeSemantics(
-                        child: RotationTransition(
-                          turns: animation,
-                          child: const Icon(
-                            Icons.sync,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  CTooltip(
-                    message: l10n.devicePageManuallyTooltip,
-                    child: IconButton(
-                      onPressed: () {
-                        dialogManager.open(context, const AddDeviceDialog(), dismissible: false);
-                      },
-                      icon: const Icon(
-                        Icons.add,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                  Visibility(
-                    visible: discovering,
-                    child: CTooltip(
-                      message: l10n.devicePageStopDiscoveringTooltip,
-                      child: IconButton(
-                        onPressed: () {
-                          sktService.stopDiscoveryDevices();
-                        },
-                        icon: const Icon(
-                          Icons.stop,
-                          size: 20,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(child: consumerWrapper(renderDeviceDiscoveryStatus)),
-                ],
+          ),
+        );
+      }).toList(),
+      onSelected: (index) async {
+        await _setPairedFilter(DevicePairedStatusFilter.values[index]);
+      },
+      contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
+      segmentSpacing: 2,
+      padding: EdgeInsets.zero,
+      backgroundColor: isDark ? theme.cardTheme.color ?? theme.colorScheme.surfaceBright : null,
+      selectedBackgroundColor: isDark ? theme.colorScheme.primary.withValues(alpha: 0.20) : null,
+      selectedColor: isDark ? theme.colorScheme.onSurface : Colors.blue,
+      unselectedColor: theme.colorScheme.onSurface.withValues(alpha: isDark ? 0.62 : 0.70),
+    );
+  }
+
+  /// 保存筛选后等待异步配置重建完成，避免后续读取到旧值。
+  Future<void> _setPairedFilter(DevicePairedStatusFilter filter) async {
+    final db = ref.read(appDbProvider).requireValue;
+    await db.configDao.addOrUpdate(ConfigKey.devicePairedStatusFilter, filter.name);
+    final _ = await ref.refresh(deviceSettingsProvider.future);
+  }
+
+  /// 发现设备：分区标题/操作 + 发现卡片网格。
+  Widget _buildDiscoverySection(BuildContext context) {
+    final sp = context.cSpacings;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildDiscoveryHeader(context),
+        SizedBox(height: sp.sp2),
+        consumerWrapper(renderDiscoveryList),
+      ],
+    );
+  }
+
+  /// 发现分区头：宽屏单行，小屏拆成标题行与操作行。
+  Widget _buildDiscoveryHeader(BuildContext context) {
+    final sp = context.cSpacings;
+    final discovering = ref.watch(discoveryProvider);
+    final forwardStatus = ref.watch(appStateProvider.select((state) => state.forwardServerStatus));
+    final forwardEnabled = ref.watch(forwardSettingsProvider.select((state) => state.requireValue.enable));
+    final count = ref.watch(deviceProvider.select((state) => state.requireValue.discoveryList.length));
+    final title = _buildSectionTitle(
+      context,
+      icon: Icons.online_prediction_rounded,
+      iconColor: discovering ? Colors.blueGrey : null,
+      title: l10n.devicePageDiscoverDevicesTitle,
+      count: count,
+    );
+    final relayStatus = forwardEnabled
+        ? CTooltip(
+            message: '${l10n.devicePageForwardServerText} · ${forwardStatus.label}',
+            child: Icon(
+              Icons.hub_rounded,
+              size: 14,
+              color: forwardStatus.color,
+            ),
+          )
+        : null;
+    final actions = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildDiscoveryAction(
+          tooltip: l10n.devicePageRediscoverTooltip,
+          icon: ExcludeSemantics(
+            child: RotationTransition(
+              turns: animation,
+              child: const Icon(
+                Icons.sync,
+                size: 18,
               ),
             ),
-            consumerWrapper(renderDiscoveryList),
-
-            //查看本机IP
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                TextButton(
-                  onPressed: () async {
-                    final interfaces = await NetworkUtil.listInterfaces();
-                    for (var itf in interfaces) {
-                      // itf.addresses[0].type
-                      logger.debug(tag, "${itf.name} ${itf.addresses.join(',')}");
-                    }
-                    if (context.mounted) {
-                      dialogManager.open(
-                        context,
-                        NetworkAddressDialog(
-                          interfaces: interfaces,
-                        ),
-                      );
-                    }
-                  },
-                  child: Row(
-                    children: [
-                      const Icon(
-                        MdiIcons.web,
-                        size: 20,
-                      ),
-                      const SizedBox(
-                        width: 5,
-                      ),
-                      Text(l10n.showLocalIpAddress),
-                    ],
-                  ),
-                ),
-              ],
+          ),
+          onPressed: () {
+            final discovery = ref.read(discoveryProvider.notifier);
+            if (discovering) {
+              discovery.restartDiscoveryDevices();
+            } else {
+              discovery.startDiscoveryDevices(manual: true);
+            }
+          },
+        ),
+        _buildDiscoveryAction(
+          tooltip: l10n.devicePageManuallyTooltip,
+          icon: const Icon(
+            Icons.add,
+            size: 18,
+          ),
+          onPressed: () {
+            dialogManager.open(context, const AddDeviceDialog(), dismissible: false);
+          },
+        ),
+        if (discovering)
+          _buildDiscoveryAction(
+            tooltip: l10n.devicePageStopDiscoveringTooltip,
+            icon: const Icon(
+              Icons.stop,
+              size: 18,
             ),
-          ],
+            onPressed: () {
+              final discovery = ref.read(discoveryProvider.notifier);
+              discovery.stopDiscoveryDevices();
+            },
+          ),
+      ],
+    );
+    final status = Align(
+      alignment: Alignment.centerRight,
+      child: consumerWrapper(renderDeviceDiscoveryStatus),
+    );
+    return Row(
+      children: [
+        title,
+        if (relayStatus != null) ...[
+          SizedBox(width: sp.sp2),
+          relayStatus,
+        ],
+        SizedBox(width: sp.sp1),
+        actions,
+        SizedBox(width: sp.sp2),
+        Expanded(child: status),
+      ],
+    );
+  }
+
+  /// 发现分区头中的紧凑图标按钮。
+  Widget _buildDiscoveryAction({
+    required String tooltip,
+    required Widget icon,
+    required VoidCallback onPressed,
+  }) {
+    return CTooltip(
+      message: tooltip,
+      child: IconButton(
+        onPressed: onPressed,
+        icon: icon,
+        mouseCursor: SystemMouseCursors.click,
+        visualDensity: VisualDensity.compact,
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(
+          minWidth: 32,
+          minHeight: 32,
+        ),
+      ),
+    );
+  }
+
+  /// 查看本机 IP 入口。
+  Widget _buildLocalAddressEntry(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        TextButton(
+          onPressed: () async {
+            final interfaces = await NetworkUtil.listInterfaces();
+            for (var itf in interfaces) {
+              logger.debug(tag, "${itf.name} ${itf.addresses.join(',')}");
+            }
+            if (context.mounted) {
+              dialogManager.open(
+                context,
+                NetworkAddressDialog(
+                  interfaces: interfaces,
+                ),
+              );
+            }
+          },
+          child: Row(
+            children: [
+              const Icon(
+                MdiIcons.web,
+                size: 20,
+              ),
+              const SizedBox(
+                width: 5,
+              ),
+              Text(l10n.showLocalIpAddress),
+            ],
+          ),
         ),
       ],
     );
@@ -340,11 +432,12 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
     final connectingGuids = ref.watch(deviceConnectingProvider);
     final cards = filteredDevices
         .map((device) {
+          final connected = registry.getProtocol(device.guid) != null;
           final protocol = registry.getProtocol(device.guid) ?? .direct;
           return DeviceCard(
             device: device,
             isPaired: true,
-            isConnected: registry.getProtocol(device.guid) != null,
+            isConnected: connected,
             protocol: protocol,
             targetVersion: registry.getVersion(device.guid),
             minVersion: registry.getMinVersion(device.guid),
@@ -361,23 +454,13 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
     return renderGridView(cards);
   }
 
-  /// 渲染发现列表；发现为空时显示设备卡片的占位动画。
+  /// 渲染发现列表；发现为空时显示扫描占位卡。
   Widget renderDiscoveryList(BuildContext context, WidgetRef ref) {
     final discoveryList = ref.watch(deviceProvider.select((state) => state.requireValue.discoveryList));
-    final selfVersion = ref.read(localDeviceInfoProvider).requireValue.appVersion;
     if (discoveryList.isEmpty) {
-      return DeviceCard(
-        device: null,
-        isPaired: false,
-        isConnected: false,
-        minVersion: null,
-        targetVersion: null,
-        selfVersion: selfVersion,
-        selfMinVersion: minVersion,
-        protocol: TransportProtocol.direct,
-        onRenameButtonClicked: (_) {},
-      );
+      return renderGridView([const DeviceScanCard()]);
     }
+    final selfVersion = ref.read(localDeviceInfoProvider).requireValue.appVersion;
     final cards = discoveryList
         .map((devInfo) {
           final storedDevice = deviceState.getStoredById(devInfo.guid);
@@ -409,25 +492,22 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
     return renderGridView(cards);
   }
 
-  /// 根据屏幕宽度和用户偏好排列设备卡片。
-  Widget renderGridView(List<DeviceCard> list) {
+  /// 按可用宽度排列设备卡片，恒定多列。
+  Widget renderGridView(List<Widget> cards) {
     return LayoutBuilder(
-      builder: (context, constraints) => Consumer(
-        builder: (context, ref, child) {
-          const maxCardWidth = 395;
-          final showMoreItems = ref.watch(preferenceSettingsProvider.select((state) => state.requireValue.showMoreItemsInRow));
-          final showMore = showMoreItems && !context.isCompactScreen;
-          final columns = showMore && list.length >= 2 ? max(2, constraints.maxWidth ~/ maxCardWidth) : 1;
-          return MasonryGridView.count(
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: columns,
-            mainAxisSpacing: 4,
-            shrinkWrap: true,
-            itemCount: list.length,
-            itemBuilder: (context, index) => list[index],
-          );
-        },
-      ),
+      builder: (context, constraints) {
+        final columns = resolveDeviceGridColumns(constraints.maxWidth);
+        return MasonryGridView.count(
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: columns,
+          mainAxisSpacing: deviceCardGridGap,
+          crossAxisSpacing: deviceCardGridGap,
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
+          itemCount: cards.length,
+          itemBuilder: (context, index) => cards[index],
+        );
+      },
     );
   }
 

@@ -380,11 +380,11 @@ abstract class AppLocalizations {
   /// **'Pair'**
   String get devicePagePairingDialogConfirmText;
 
-  /// translated key: devicePageMyDevicesText
+  /// Device page section title for paired devices
   ///
   /// In en, this message translates to:
-  /// **'My Devices ({length})'**
-  String devicePageMyDevicesText(String length);
+  /// **'My Devices'**
+  String get devicePageMyDevicesTitle;
 
   /// translated key: devicePageForwardServerText
   ///
@@ -392,11 +392,11 @@ abstract class AppLocalizations {
   /// **'Forward Connection'**
   String get devicePageForwardServerText;
 
-  /// translated key: devicePageDiscoverDevicesText
+  /// Device page section title for discovered devices
   ///
   /// In en, this message translates to:
-  /// **'Discover Devices ({length})'**
-  String devicePageDiscoverDevicesText(String length);
+  /// **'Discover Devices'**
+  String get devicePageDiscoverDevicesTitle;
 
   /// translated key: devicePageRediscoverTooltip
   ///

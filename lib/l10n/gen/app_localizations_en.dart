@@ -168,17 +168,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devicePagePairingDialogConfirmText => 'Pair';
 
   @override
-  String devicePageMyDevicesText(String length) {
-    return 'My Devices ($length)';
-  }
+  String get devicePageMyDevicesTitle => 'My Devices';
 
   @override
   String get devicePageForwardServerText => 'Forward Connection';
 
   @override
-  String devicePageDiscoverDevicesText(String length) {
-    return 'Discover Devices ($length)';
-  }
+  String get devicePageDiscoverDevicesTitle => 'Discover Devices';
 
   @override
   String get devicePageRediscoverTooltip => 'Rediscover';

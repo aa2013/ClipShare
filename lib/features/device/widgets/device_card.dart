@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
@@ -11,18 +10,20 @@ import 'package:flutter/material.dart';
 
 import 'device_platform_icon.dart';
 
-class DeviceCard extends StatefulWidget {
-  final Device? device;
+/// 设备卡片：左侧平台图标、中间名称/平台名与状态、右侧协议连接信息。
+class DeviceCard extends StatelessWidget {
+  /// 卡片展示的设备，发现列表与已配对列表共用。
+  final Device device;
   final void Function(Device device, bool connected)? onTap;
   final void Function(Device device, bool connected)? onLongPress;
   final ValueChanged<Device> onRenameButtonClicked;
   final bool isPaired;
   final bool isConnected;
 
-  /// 是否正在重连；仅已配对卡片会在平台标记右侧展示"重连中"徽标。
+  /// 是否正在重连；仅已配对卡片会在平台名右侧展示"重连中"。
   final bool isReconnecting;
 
-  /// 是否正在建立连接；仅已配对卡片在非重连场景展示"连接中"徽标。
+  /// 是否正在建立连接；仅已配对卡片在非重连场景展示"连接中"。
   final bool isConnecting;
   final AppVersion? minVersion;
   final AppVersion? targetVersion;
@@ -47,133 +48,202 @@ class DeviceCard extends StatefulWidget {
     this.isConnecting = false,
   });
 
+  /// 版本区间是否覆盖本机版本；缺少任一端版本时视为兼容。
   bool get isVersionCompatible {
-    if (minVersion == null || targetVersion == null) {
+    final targetMin = minVersion;
+    final targetMax = targetVersion;
+    if (targetMin == null || targetMax == null) {
       return true;
     }
-    return minVersion! <= selfVersion && targetVersion! >= selfVersion;
+    return targetMin <= selfVersion && targetMax >= selfVersion;
   }
 
-  @override
-  State<StatefulWidget> createState() => _DeviceCardState();
-
-  DeviceCard copyWith({
-    Device? device,
-    void Function(Device device, bool connected)? onTap,
-    void Function(Device device, bool connected)? onLongPress,
-    ValueChanged<Device>? onRenameButtonClicked,
-    bool? isPaired,
-    bool? isConnected,
-    bool? isSelf,
-    AppVersion? minVersion,
-    AppVersion? targetVersion,
-    AppVersion? selfVersion,
-    AppVersion? selfMinVersion,
-    TransportProtocol? protocol,
-    bool? isReconnecting,
-    bool? isConnecting,
-  }) {
-    final connected = isConnected ?? this.isConnected;
-    return DeviceCard(
-      device: device ?? this.device,
-      isPaired: isPaired ?? this.isPaired,
-      isConnected: connected,
-      onTap: onTap ?? this.onTap,
-      onLongPress: onLongPress ?? this.onLongPress,
-      onRenameButtonClicked: onRenameButtonClicked ?? this.onRenameButtonClicked,
-      minVersion: !connected ? null : minVersion ?? this.minVersion,
-      targetVersion: !connected ? null : targetVersion ?? this.targetVersion,
-      selfVersion: selfVersion ?? this.selfVersion,
-      selfMinVersion: selfMinVersion ?? this.selfMinVersion,
-      protocol: protocol ?? this.protocol,
-      isReconnecting: isReconnecting ?? this.isReconnecting,
-      isConnecting: isConnecting ?? this.isConnecting,
-    );
+  /// 本机版本低于双方下限时提示的下限版本。
+  AppVersion get _effectiveMinVersion {
+    final selfMin = selfMinVersion;
+    final targetMin = minVersion!;
+    return selfMin > targetMin ? selfMin : targetMin;
   }
-}
 
-class _DeviceCardState extends State<DeviceCard> {
-  bool isEmpty = true;
-  IconData emptyIcon = Icons.laptop_windows_outlined;
-  int emptyIconIdx = 0;
-  Timer? timer;
-
-  bool get showConnectedAccent => !isEmpty && widget.isPaired && widget.isConnected;
-
-  AppVersion get minVersion {
-    if (widget.selfMinVersion > widget.minVersion!) {
-      return widget.selfMinVersion;
-    }
-    return widget.minVersion!;
-  }
+  /// 仅已配对且在线时用绿色平台图标表达在线态。
+  bool get showConnectedAccent => isPaired && isConnected;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final cardColor = theme.cardTheme.color ?? colorScheme.surface;
-    return Card(
-      color: cardColor,
-      elevation: 0,
-      margin: const EdgeInsets.all(8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: InkWell(
-        mouseCursor: SystemMouseCursors.basic,
-        onTap: () {
-          if (isEmpty) {
-            return;
-          }
-          widget.onTap?.call(widget.device!, widget.isConnected);
-        },
-        onLongPress: () {
-          if (isEmpty) {
-            return;
-          }
-          widget.onLongPress?.call(widget.device!, widget.isConnected);
-        },
-        borderRadius: BorderRadius.circular(18),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final compact = constraints.maxWidth < 360;
-            return Padding(
-              padding: EdgeInsets.fromLTRB(compact ? 14 : 16, 14, compact ? 14 : 16, 14),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 64),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: buildDeviceIcon(),
-                      ),
-                      SizedBox(width: compact ? 10 : 14),
-                      Expanded(
-                        child: buildDeviceInfo(colorScheme),
-                      ),
-                      SizedBox(width: compact ? 10 : 14),
-                      SizedBox(
-                        width: compact ? 46 : 52,
-                        child: buildStatusMark(context, colorScheme),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
+    final device = this.device;
+    final connected = isConnected;
+    return CCard(
+      onTap: onTap == null ? null : () => onTap!.call(device, connected),
+      onLongPress: onLongPress == null ? null : () => onLongPress!.call(device, connected),
+      child: Row(
+        children: [
+          DevicePlatformIcon(
+            platform: PlatformType(device.type),
+            isConnected: showConnectedAccent,
+          ),
+          SizedBox(width: context.cSpacings.sp3),
+          Expanded(child: _buildDeviceInfo(context)),
+          SizedBox(width: context.cSpacings.sp2),
+          _buildProtocolColumn(context),
+        ],
       ),
     );
   }
 
-  IconData getStatusIconData() {
-    if (isEmpty || !widget.isConnected) {
+  /// 名称行 + 平台名/状态副行。
+  Widget _buildDeviceInfo(BuildContext context) {
+    final colors = context.appColors;
+    final offline = isPaired && !isConnected;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Flexible(
+              child: Text(
+                device.displayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  height: 1.2,
+                  color: offline ? colors.muted : colors.ink,
+                ),
+              ),
+            ),
+            if (isPaired) ...[
+              SizedBox(width: context.cSpacings.sp1),
+              CTooltip(
+                message: l10n.rename,
+                child: IconButton(
+                  onPressed: () => onRenameButtonClicked(device),
+                  icon: const Icon(Icons.edit_note, size: 16),
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(
+                    minWidth: 24,
+                    minHeight: 24,
+                  ),
+                  padding: EdgeInsets.zero,
+                ),
+              ),
+            ],
+          ],
+        ),
+        SizedBox(height: context.cSpacings.sp1 / 2),
+        _buildMetaRow(context),
+      ],
+    );
+  }
+
+  /// 平台名与连接中/重连中、版本不兼容提示；空间不足时允许换行。
+  Widget _buildMetaRow(BuildContext context) {
+    final colors = context.appColors;
+    final showConnectionBadge = isPaired && !isConnected;
+    return Wrap(
+      spacing: context.cSpacings.sp1 + 2,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          device.type,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 12,
+            height: 1.2,
+            color: colors.muted,
+          ),
+        ),
+        if (showConnectionBadge)
+          if (isReconnecting)
+            _SpinningBadge(
+              label: l10n.devicePageReconnecting,
+              color: colors.muted,
+            )
+          else if (isConnecting)
+            _SpinningBadge(
+              label: l10n.connecting,
+              color: colors.muted,
+            ),
+        if (!isVersionCompatible) _buildIncompatibleMark(context),
+      ],
+    );
+  }
+
+  /// 版本不兼容提示：点击查看双方版本区间。
+  Widget _buildIncompatibleMark(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        dialogManager.tips(
+          context,
+          text: l10n.notCompatibleDialogText(
+            _effectiveMinVersion.name,
+            _effectiveMinVersion.code,
+            selfVersion.name,
+            selfVersion.code,
+          ),
+        );
+      },
+      borderRadius: BorderRadius.circular(4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.info_outline,
+            color: Colors.orange,
+            size: 14,
+          ),
+          const SizedBox(width: 2),
+          Flexible(
+            child: Text(
+              l10n.notCompatible,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.orange,
+                fontSize: 11,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 右侧协议连接列：上图标、下协议文案；发现卡与已配对卡均展示。
+  Widget _buildProtocolColumn(BuildContext context) {
+    final colors = context.appColors;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Icon(
+          _statusIconData,
+          color: colors.muted,
+          size: 16,
+        ),
+        SizedBox(height: context.cSpacings.sp1 + 2),
+        Text(
+          _statusLabel,
+          maxLines: 1,
+          style: TextStyle(
+            color: colors.muted,
+            fontSize: 12,
+            height: 1.1,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 未连接时统一显示离线图标，连接后按协议区分。
+  IconData get _statusIconData {
+    if (!isConnected) {
       return Icons.cloud_off_outlined;
     }
-    switch (widget.protocol) {
+    switch (protocol) {
       case TransportProtocol.server:
         return Icons.flash_on_rounded;
       case TransportProtocol.webdav:
@@ -185,11 +255,12 @@ class _DeviceCardState extends State<DeviceCard> {
     }
   }
 
-  String getStatusLabel() {
-    if (isEmpty || !widget.isConnected) {
+  /// 离线文案与协议名称。
+  String get _statusLabel {
+    if (!isConnected) {
       return l10n.disconnected;
     }
-    switch (widget.protocol) {
+    switch (protocol) {
       case TransportProtocol.server:
         return l10n.forward;
       case TransportProtocol.webdav:
@@ -200,245 +271,17 @@ class _DeviceCardState extends State<DeviceCard> {
         return l10n.directConnect;
     }
   }
-
-  /// 构建设备平台图标
-  Widget buildDeviceIcon() {
-    if (isEmpty) {
-      return DevicePlatformIcon(
-        iconData: emptyIcon,
-        isConnected: false,
-      );
-    }
-    return DevicePlatformIcon(
-      platform: PlatformType(widget.device!.type),
-      isConnected: showConnectedAccent,
-    );
-  }
-
-  Widget buildStatusMark(BuildContext context, ColorScheme colorScheme) {
-    if (isEmpty) {
-      return const SizedBox.shrink();
-    }
-    final accentColor = Theme.of(context).colorScheme.onSurfaceVariant;
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Icon(
-          getStatusIconData(),
-          color: accentColor,
-          size: 22,
-        ),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            getStatusLabel(),
-            style: TextStyle(
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.68),
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget buildTagChip(String text, ColorScheme colorScheme) {
-    final empty = isEmpty && text.trim().isEmpty;
-    if (empty) {
-      return Container(
-        width: 34,
-        height: 18,
-        decoration: BoxDecoration(
-          color: Colors.grey.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(9),
-        ),
-      );
-    }
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.64),
-        borderRadius: BorderRadius.circular(11),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Text(
-          text,
-          style: TextStyle(
-            color: colorScheme.onSurfaceVariant,
-            fontSize: 11,
-            height: 1,
-          ),
-        ),
-      ),
-    );
-  }
-
-  List<Widget> buildTagChips(ColorScheme colorScheme) {
-    return [
-      buildTagChip(isEmpty ? '    ' : widget.device!.type, colorScheme),
-      // 仅已配对卡片在平台标记右侧展示"重连中/连接中"徽标，'重连中' 优先。
-      if (widget.isPaired && !widget.isConnected)
-        if (widget.isReconnecting)
-          _SpinningBadge(
-            colorScheme: colorScheme,
-            label: l10n.devicePageReconnecting,
-          )
-        else if (widget.isConnecting)
-          _SpinningBadge(
-            colorScheme: colorScheme,
-            label: l10n.connecting,
-          ),
-      // if (widget.isSelf) buildTagChip(l10n.selfDeviceName, colorScheme),
-      if (!widget.isVersionCompatible)
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            InkWell(
-              onTap: () {
-                dialogManager.tips(
-                  context,
-                  text: l10n.notCompatibleDialogText(minVersion.name, minVersion.code, widget.selfVersion.name, widget.selfVersion.code),
-                );
-              },
-              child: const Icon(
-                Icons.info_outline,
-                color: Colors.orange,
-                size: 18,
-              ),
-            ),
-            Text(
-              l10n.notCompatible,
-              style: const TextStyle(
-                color: Colors.orange,
-                fontSize: 11,
-              ),
-            ),
-          ],
-        ),
-    ];
-  }
-
-  Widget buildNameRow() {
-    if (isEmpty) {
-      return Container(
-        width: 132,
-        height: 24,
-        decoration: BoxDecoration(
-          color: Colors.grey.withValues(alpha: 0.16),
-          borderRadius: BorderRadius.circular(12),
-        ),
-      );
-    }
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-          child: Text(
-            widget.device!.displayName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontWeight: FontWeight.w500,
-              fontSize: 18,
-            ),
-          ),
-        ),
-        const SizedBox(width: 5),
-        widget.isPaired
-            ? CTooltip(
-                message: l10n.rename,
-                child: IconButton(
-                  onPressed: () {
-                    widget.onRenameButtonClicked(widget.device!);
-                  },
-                  icon: const Icon(
-                    Icons.edit_note,
-                    size: 18,
-                  ),
-                  visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints(
-                    minWidth: 28,
-                    minHeight: 28,
-                  ),
-                  padding: EdgeInsets.zero,
-                ),
-              )
-            : const SizedBox.shrink(),
-      ],
-    );
-  }
-
-  Widget buildDeviceInfo(ColorScheme colorScheme) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        buildNameRow(),
-        const SizedBox(height: 4),
-        Wrap(
-          spacing: 5,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: buildTagChips(colorScheme),
-        ),
-      ],
-    );
-  }
-
-  /// 启动空设备占位卡的平台图标轮换计时器；已启动时不重复创建。
-  void setTimer() {
-    if (timer != null) {
-      return;
-    }
-    final platforms = devicePlatformIconData.keys.toList(growable: false);
-    timer = Timer.periodic(1200.ms, (timer) {
-      emptyIcon = devicePlatformIconData[platforms[emptyIconIdx % platforms.length]]!;
-      emptyIconIdx++;
-      setState(() {});
-    });
-  }
-
-  /// 停止平台图标轮换计时器并释放引用。
-  void _stopTimer() {
-    timer?.cancel();
-    timer = null;
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    isEmpty = widget.device == null;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // TickerMode 关闭表示所在页面处于离屏状态，此时停止计时器，避免持续调度帧
-    if (isEmpty && TickerMode.valuesOf(context).enabled) {
-      setTimer();
-    } else {
-      _stopTimer();
-    }
-  }
-
-  @override
-  void dispose() {
-    _stopTimer();
-    super.dispose();
-  }
 }
 
-/// "连接中/重连中"徽标
+/// 平台名旁的"连接中/重连中"提示，同步图标约 3 秒一圈。
 class _SpinningBadge extends StatefulWidget {
-  final ColorScheme colorScheme;
-
   /// 徽标文案
   final String label;
 
-  const _SpinningBadge({required this.colorScheme, required this.label});
+  /// 文案与图标颜色
+  final Color color;
+
+  const _SpinningBadge({required this.label, required this.color});
 
   @override
   State<StatefulWidget> createState() => _SpinningBadgeState();
@@ -458,37 +301,32 @@ class _SpinningBadgeState extends State<_SpinningBadge> with SingleTickerProvide
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = widget.colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.64),
-        borderRadius: BorderRadius.circular(11),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            RotationTransition(
-              turns: _rotationController,
-              child: Icon(
-                Icons.sync,
-                size: 11,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(width: 3),
-            Text(
-              widget.label,
-              style: TextStyle(
-                color: colorScheme.onSurfaceVariant,
-                fontSize: 11,
-                height: 1,
-              ),
-            ),
-          ],
+    final color = widget.color;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RotationTransition(
+          turns: _rotationController,
+          child: Icon(
+            Icons.sync,
+            size: 12,
+            color: color,
+          ),
         ),
-      ),
+        const SizedBox(width: 3),
+        Flexible(
+          child: Text(
+            widget.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              height: 1.1,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

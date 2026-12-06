@@ -160,17 +160,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get devicePagePairingDialogConfirmText => '配对！';
 
   @override
-  String devicePageMyDevicesText(String length) {
-    return '我的设备($length)';
-  }
+  String get devicePageMyDevicesTitle => '我的设备';
 
   @override
   String get devicePageForwardServerText => '中转连接';
 
   @override
-  String devicePageDiscoverDevicesText(String length) {
-    return '发现设备($length)';
-  }
+  String get devicePageDiscoverDevicesTitle => '发现设备';
 
   @override
   String get devicePageRediscoverTooltip => '重新发现设备';

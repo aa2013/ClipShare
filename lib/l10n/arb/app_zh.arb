@@ -203,27 +203,17 @@
   "@devicePagePairingDialogConfirmText": {
     "description": "translated key: devicePagePairingDialogConfirmText"
   },
-  "devicePageMyDevicesText": "我的设备({length})",
-  "@devicePageMyDevicesText": {
-    "description": "translated key: devicePageMyDevicesText",
-    "placeholders": {
-      "length": {
-        "type": "String"
-      }
-    }
+  "devicePageMyDevicesTitle": "我的设备",
+  "@devicePageMyDevicesTitle": {
+    "description": "设备页「我的设备」分区标题"
   },
   "devicePageForwardServerText": "中转连接",
   "@devicePageForwardServerText": {
     "description": "translated key: devicePageForwardServerText"
   },
-  "devicePageDiscoverDevicesText": "发现设备({length})",
-  "@devicePageDiscoverDevicesText": {
-    "description": "translated key: devicePageDiscoverDevicesText",
-    "placeholders": {
-      "length": {
-        "type": "String"
-      }
-    }
+  "devicePageDiscoverDevicesTitle": "发现设备",
+  "@devicePageDiscoverDevicesTitle": {
+    "description": "设备页「发现设备」分区标题"
   },
   "devicePageRediscoverTooltip": "重新发现设备",
   "@devicePageRediscoverTooltip": {

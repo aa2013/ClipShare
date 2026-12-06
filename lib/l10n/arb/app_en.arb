@@ -203,27 +203,17 @@
   "@devicePagePairingDialogConfirmText": {
     "description": "translated key: devicePagePairingDialogConfirmText"
   },
-  "devicePageMyDevicesText": "My Devices ({length})",
-  "@devicePageMyDevicesText": {
-    "description": "translated key: devicePageMyDevicesText",
-    "placeholders": {
-      "length": {
-        "type": "String"
-      }
-    }
+  "devicePageMyDevicesTitle": "My Devices",
+  "@devicePageMyDevicesTitle": {
+    "description": "Device page section title for paired devices"
   },
   "devicePageForwardServerText": "Forward Connection",
   "@devicePageForwardServerText": {
     "description": "translated key: devicePageForwardServerText"
   },
-  "devicePageDiscoverDevicesText": "Discover Devices ({length})",
-  "@devicePageDiscoverDevicesText": {
-    "description": "translated key: devicePageDiscoverDevicesText",
-    "placeholders": {
-      "length": {
-        "type": "String"
-      }
-    }
+  "devicePageDiscoverDevicesTitle": "Discover Devices",
+  "@devicePageDiscoverDevicesTitle": {
+    "description": "Device page section title for discovered devices"
   },
   "devicePageRediscoverTooltip": "Rediscover",
   "@devicePageRediscoverTooltip": {
