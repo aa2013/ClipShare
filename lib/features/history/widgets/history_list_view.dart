@@ -173,8 +173,6 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     return HistoryMultiSelectionFab(
       distance: 145,
       selectMode: selectMode,
-      selectedCount: _selectionController.selectedCount,
-      totalCount: widget.list.length,
       showBackToTopButton: _showBackToTopButton,
       onBackToTop: () async {
         await Future.delayed(100.ms);

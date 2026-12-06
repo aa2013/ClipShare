@@ -54,15 +54,8 @@ class HistoryCard extends StatefulWidget {
 }
 
 class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin {
-  static const borderWidth = 2.0;
-  static const borderRadius = 12.0;
-  static final selectedBorder = BoxDecoration(
-    border: Border.all(
-      color: Colors.blue,
-      width: borderWidth,
-    ),
-    borderRadius: BorderRadius.circular(borderRadius),
-  );
+  /// 选中卡片品牌淡底透明度，与原型 `brand-soft 55%` 对齐。
+  static const selectedBackgroundAlpha = 0.55;
 
   var slided = false;
   late final DoubleTapWrapper leftTapWrapper;
@@ -118,41 +111,58 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
       child = HistoryNativeDragItemWrapper(history: widget.history, child: card);
     }
     return GestureDetector(
+      // 多选态禁用单卡右键菜单，交互统一为点选
+      onSecondaryTapDown: widget.selectMode
+          ? null
+          : (details) {
+              rightTapWrapper.call(details);
+            },
       child: ClipRRect(child: child),
-      onSecondaryTapDown: (details) {
-        rightTapWrapper.call(details);
-      },
     );
   }
 
   Widget _buildCard() {
-    //todo glass 应该是可空参数，若空则根据主题来决定
-    return CCard(
-      tone: .glass,
-      onTap: leftTapWrapper.wrapperTap,
-      onLongPress: () {
-        widget.onLongPress?.call();
-      },
-      child: Container(
-        margin: widget.selected ? null : const EdgeInsets.all(borderWidth),
-        decoration: widget.selected ? selectedBorder : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            HistoryCardHeader(
-              history: widget.history,
-              showOriginData: showOriginData,
-              onOriginButtonClicked: () {
-                setState(() {
-                  showOriginData = !showOriginData;
-                });
-              },
-            ),
-            buildContent(context),
-            HistoryCardFooter(history: widget.history),
-          ],
+    final colors = context.appColors;
+    final material = context.cMaterial;
+    // 未选中回落玻璃卡默认底色，选中铺品牌淡底；在两者之间插值做微过渡
+    final targetColor = widget.selected
+        ? colors.brandSoft.withValues(alpha: selectedBackgroundAlpha)
+        : colors.resolveCardGlassBg(material.resolveBlur(null));
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        HistoryCardHeader(
+          history: widget.history,
+          showOriginData: showOriginData,
+          selectMode: widget.selectMode,
+          selected: widget.selected,
+          onOriginButtonClicked: () {
+            setState(() {
+              showOriginData = !showOriginData;
+            });
+          },
         ),
-      ),
+        buildContent(context),
+        HistoryCardFooter(history: widget.history),
+      ],
+    );
+    return TweenAnimationBuilder<Color?>(
+      tween: ColorTween(end: targetColor),
+      duration: context.cMotion.micro,
+      curve: context.cMotion.ease,
+      builder: (context, color, child) {
+        //todo glass 应该是可空参数，若空则根据主题来决定
+        return CCard(
+          tone: .glass,
+          color: color,
+          onTap: leftTapWrapper.wrapperTap,
+          onLongPress: () {
+            widget.onLongPress?.call();
+          },
+          child: child!,
+        );
+      },
+      child: content,
     );
   }
 
@@ -197,7 +207,7 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
           backgroundColor: Colors.blueGrey,
           foregroundColor: Colors.white,
           icon: Icons.menu,
-          borderRadius: BorderRadius.circular(borderRadius),
+          borderRadius: context.cRadii.borderMd,
           label: l10n.moreActions,
         ),
       ],

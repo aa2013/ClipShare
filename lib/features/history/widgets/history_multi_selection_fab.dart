@@ -20,12 +20,10 @@ class HistoryMultiSelectionFabAction {
 
 /// 多选模式通用 FAB。
 ///
-/// 统一渲染计数徽标、回到顶部按钮以及扇形动作区，
+/// 统一渲染回到顶部按钮以及扇形动作区，
 /// 让不同列表只关心自身动作与滚动回调。
 class HistoryMultiSelectionFab extends StatelessWidget {
   final bool selectMode;
-  final int selectedCount;
-  final int totalCount;
   final bool showBackToTopButton;
   final double distance;
   final VoidCallback onBackToTop;
@@ -35,8 +33,6 @@ class HistoryMultiSelectionFab extends StatelessWidget {
     super.key,
     required this.selectMode,
     required this.distance,
-    required this.selectedCount,
-    required this.totalCount,
     required this.showBackToTopButton,
     required this.onBackToTop,
     required this.actions,
@@ -45,34 +41,7 @@ class HistoryMultiSelectionFab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const fabSize = ExpandableFabSize.regular;
-    final colorScheme = Theme.of(context).colorScheme;
     final children = <Widget>[
-      Visibility(
-        visible: selectMode,
-        child: Positioned(
-          right: 85,
-          bottom: 15,
-          child: Container(
-            height: 48,
-            decoration: BoxDecoration(
-              color: colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
-                  '$selectedCount / $totalCount',
-                  style: TextStyle(
-                    fontSize: 20,
-                    color: colorScheme.onPrimaryContainer,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
       Visibility(
         visible: showBackToTopButton,
         child: AnimatedPositioned(

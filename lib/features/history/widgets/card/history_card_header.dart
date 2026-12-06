@@ -11,18 +11,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app_icon.dart';
+import 'history_card_select_mark.dart';
 import 'history_tag_row.dart';
 
 ///历史记录中的卡片显示的额外信息部分，如时间，大小等
 class HistoryCardHeader extends ConsumerWidget {
   final History history;
   final bool showOriginData;
+
+  /// 是否处于多选模式：多选时右侧操作钮让位勾选标记。
+  final bool selectMode;
+
+  /// 当前卡片是否已选中，仅在多选模式下有意义。
+  final bool selected;
   final VoidCallback? onOriginButtonClicked;
 
   const HistoryCardHeader({
     super.key,
     required this.history,
     this.showOriginData = false,
+    this.selectMode = false,
+    this.selected = false,
     this.onOriginButtonClicked,
   });
 
@@ -48,30 +57,31 @@ class HistoryCardHeader extends ConsumerWidget {
             child: consumerWrapper((context, ref) => _buildTagsRow(history, context, ref)),
           ),
         ),
-        Visibility(
-          visible: history.extracted != null,
-          child: CIconButton(
-            tooltip: showOriginData ? l10n.displayExtractedContent : l10n.displayOriginContent,
-            size: .sm,
-            onPressed: onOriginButtonClicked,
-            icon: Icon(
-              showOriginData ? Icons.zoom_in_map : Icons.zoom_out_map,
-              size: 16,
-              color: Colors.blueGrey,
+        //多选态：勾选标记占右侧操作钮位
+        if (selectMode)
+          HistoryCardSelectMark(selected: selected)
+        else ...[
+          if (history.extracted != null)
+            CIconButton(
+              tooltip: showOriginData ? l10n.displayExtractedContent : l10n.displayOriginContent,
+              size: .sm,
+              onPressed: onOriginButtonClicked,
+              icon: Icon(
+                showOriginData ? Icons.zoom_in_map : Icons.zoom_out_map,
+                size: 16,
+                color: Colors.blueGrey,
+              ),
             ),
-          ),
-        ),
-        Visibility(
-          visible: history.canCopy,
-          child: CopyIconButton(
-            onClick: () {
-              history.copyContent(
-                context: context,
-                showFeedback: true,
-              );
-            },
-          ),
-        ),
+          if (history.canCopy)
+            CopyIconButton(
+              onClick: () {
+                history.copyContent(
+                  context: context,
+                  showFeedback: true,
+                );
+              },
+            ),
+        ],
       ],
     );
   }
