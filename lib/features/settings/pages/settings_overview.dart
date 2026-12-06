@@ -35,6 +35,7 @@ import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:launch_at_startup/launch_at_startup.dart';
@@ -335,7 +336,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
           title: l10n.commonSettingsRunAtStartup,
           subtitle: '',
           tone: Colors.blueGrey,
-          trailing: Switch(
+          trailing: CSwitch(
             value: quickSettings.launchAtStartup,
             onChanged: _toggleLaunchAtStartup,
           ),
@@ -517,7 +518,8 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
     final _ = await ref.refresh(appThemeProvider.future);
   }
 
-  Future<void> _toggleLaunchAtStartup(bool checked) async {
+  /// 切换开机启动并回读实际生效状态；返回是否与目标一致，供 CSwitch 展示加载与失败回退。
+  Future<bool> _toggleLaunchAtStartup(bool checked) async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
     final appName = packageInfo.appName;
     final appPath = startupExecutablePath;
@@ -530,7 +532,9 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
     } else {
       await launchAtStartup.disable();
     }
-    final _ = await ref.refresh(appLaunchAtStartupProvider.future);
+    final applied = await ref.refresh(appLaunchAtStartupProvider.future);
+    await Future.delayed(1.s);
+    return applied == checked;
   }
 
   Widget _buildAndroidEnvironmentCards() {
