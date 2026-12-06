@@ -1,12 +1,16 @@
+import 'package:clipshare/features/home/widgets/status_bar/wide_status_devices_popover.dart';
+import 'package:clipshare/features/home/widgets/status_bar/wide_status_tap.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
+
+import 'wide_status_device.dart';
 
 /// 宽屏主区底部状态条。
 class WideStatusBar extends StatelessWidget {
   const WideStatusBar({
     super.key,
-    required this.onlineCount,
+    required this.devices,
     required this.syncing,
     required this.syncSeq,
     required this.syncTotal,
@@ -14,11 +18,12 @@ class WideStatusBar extends StatelessWidget {
     required this.transferPercent,
     this.transferSpeed,
     this.version,
-    this.onOnlineTap,
+    this.onManageDevices,
     this.onTransferTap,
   });
 
-  final int onlineCount;
+  /// 在线设备清单；数量与弹层内容共用同一数据源。
+  final List<WideStatusDevice> devices;
   final bool syncing;
   final int syncSeq;
   final int syncTotal;
@@ -26,7 +31,9 @@ class WideStatusBar extends StatelessWidget {
   final int transferPercent;
   final String? transferSpeed;
   final String? version;
-  final VoidCallback? onOnlineTap;
+
+  /// 设备弹层底部「管理设备」入口。
+  final VoidCallback? onManageDevices;
   final VoidCallback? onTransferTap;
 
   @override
@@ -41,12 +48,9 @@ class WideStatusBar extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: sp.sp5),
         child: Row(
           children: [
-            CTooltip(
-              message: l10n.onlineDevices,
-              child: _StatusTap(
-                onTap: onOnlineTap,
-                child: CDeviceTag(count: onlineCount),
-              ),
+            WideStatusDevicesPopover(
+              devices: devices,
+              onManageDevices: onManageDevices,
             ),
             if (syncing) ...[
               SizedBox(width: sp.sp2),
@@ -62,7 +66,7 @@ class WideStatusBar extends StatelessWidget {
             AnimatedSwitcher(
               duration: motion.micro,
               child: transferring
-                  ? _StatusTap(
+                  ? WideStatusTap(
                       key: const ValueKey('transferring'),
                       onTap: onTransferTap,
                       child: CProgressStatus(
@@ -82,29 +86,6 @@ class WideStatusBar extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// 状态条可点击区域，悬停显示手型光标。
-class _StatusTap extends StatelessWidget {
-  const _StatusTap({super.key, required this.child, this.onTap});
-
-  final Widget child;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    if (onTap == null) {
-      return child;
-    }
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: child,
       ),
     );
   }

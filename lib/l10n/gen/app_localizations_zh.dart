@@ -1464,6 +1464,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onlineDevices => '在线设备';
 
   @override
+  String get deviceProtocolRelay => '中转同步';
+
+  @override
+  String get deviceProtocolWebdav => 'WebDAV';
+
+  @override
+  String get deviceProtocolS3 => 'S3 存储';
+
+  @override
+  String get manageDevices => '管理设备';
+
+  @override
   String get noOnlineDevices => '无在线设备';
 
   @override

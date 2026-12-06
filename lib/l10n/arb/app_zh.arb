@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "zh",
   "unitWord": "字",
   "@unitWord": {
@@ -1963,6 +1963,22 @@
   "onlineDevices": "在线设备",
   "@onlineDevices": {
     "description": "translated key: onlineDevices"
+  },
+  "deviceProtocolRelay": "中转同步",
+  "@deviceProtocolRelay": {
+    "description": "translated key: deviceProtocolRelay"
+  },
+  "deviceProtocolWebdav": "WebDAV",
+  "@deviceProtocolWebdav": {
+    "description": "translated key: deviceProtocolWebdav"
+  },
+  "deviceProtocolS3": "S3 存储",
+  "@deviceProtocolS3": {
+    "description": "translated key: deviceProtocolS3"
+  },
+  "manageDevices": "管理设备",
+  "@manageDevices": {
+    "description": "translated key: manageDevices"
   },
   "noOnlineDevices": "无在线设备",
   "@noOnlineDevices": {

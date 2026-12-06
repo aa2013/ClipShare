@@ -4,10 +4,10 @@ import 'package:clipshare/features/history/utils/history_content_type_color.dart
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/features/home/providers/navigation_provider.dart';
-import 'package:clipshare/features/home/widgets/wide_sidebar_footer_item.dart';
-import 'package:clipshare/features/home/widgets/wide_sidebar_rail_button.dart';
-import 'package:clipshare/features/home/widgets/wide_sidebar_type_swatch.dart';
-import 'package:clipshare/features/home/widgets/wide_status_bar_host.dart';
+import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_footer_item.dart';
+import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_rail_button.dart';
+import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_type_swatch.dart';
+import 'package:clipshare/features/home/widgets/status_bar/wide_status_bar_host.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';

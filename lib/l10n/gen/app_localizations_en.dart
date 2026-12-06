@@ -1527,6 +1527,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onlineDevices => 'Online devices';
 
   @override
+  String get deviceProtocolRelay => 'Relay sync';
+
+  @override
+  String get deviceProtocolWebdav => 'WebDAV';
+
+  @override
+  String get deviceProtocolS3 => 'S3 storage';
+
+  @override
+  String get manageDevices => 'Manage devices';
+
+  @override
   String get noOnlineDevices => 'No online devices';
 
   @override

@@ -1,10 +1,13 @@
+import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/history/missing_data_sync_progress_provider.dart';
 import 'package:clipshare/core/services/transport/file/file_transfer_provider.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
-import 'package:clipshare/features/home/widgets/wide_status_bar.dart';
+import 'package:clipshare/features/home/widgets/status_bar/wide_status_bar.dart';
+import 'package:clipshare/features/home/widgets/status_bar/wide_status_device.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
+import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,7 +18,15 @@ class WideStatusBarHost extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final deviceState = ref.watch(deviceProvider).value;
-    final onlineCount = deviceState?.onlineAndPairedList.length ?? 0;
+    final registry = deviceState?.registry;
+    final devices = [
+      for (final device in deviceState?.onlineAndPairedList ?? const <Device>[])
+        WideStatusDevice(
+          name: device.displayName,
+          platform: PlatformType(device.type),
+          protocol: registry?.getProtocol(device.guid) ?? .direct,
+        ),
+    ];
     final syncProgress = ref.watch(missingDataSyncProgressProvider);
     final transfers = ref.watch(fileTransferProvider);
     final version = ref.watch(localDeviceInfoProvider).value?.appVersion;
@@ -38,7 +49,7 @@ class WideStatusBarHost extends ConsumerWidget {
       (sum, task) => sum + task.speed,
     );
     return WideStatusBar(
-      onlineCount: onlineCount,
+      devices: devices,
       syncing: syncProgress.syncing,
       syncSeq: syncProgress.sumSeq,
       syncTotal: syncProgress.sumTotal,
@@ -46,7 +57,7 @@ class WideStatusBarHost extends ConsumerWidget {
       transferPercent: transferPercent,
       transferSpeed: speed > 0 ? '${speed.sizeStr}/s' : null,
       version: version == null ? null : 'v${version.name}',
-      onOnlineTap: () => _goPage(ref, devicePageIndex),
+      onManageDevices: () => _goPage(ref, devicePageIndex),
       onTransferTap: () => _goPage(ref, fileTransferPageIndex),
     );
   }

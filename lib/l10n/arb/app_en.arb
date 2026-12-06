@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "en",
   "unitWord": "words",
   "@unitWord": {
@@ -1963,6 +1963,22 @@
   "onlineDevices": "Online devices",
   "@onlineDevices": {
     "description": "translated key: onlineDevices"
+  },
+  "deviceProtocolRelay": "Relay sync",
+  "@deviceProtocolRelay": {
+    "description": "translated key: deviceProtocolRelay"
+  },
+  "deviceProtocolWebdav": "WebDAV",
+  "@deviceProtocolWebdav": {
+    "description": "translated key: deviceProtocolWebdav"
+  },
+  "deviceProtocolS3": "S3 storage",
+  "@deviceProtocolS3": {
+    "description": "translated key: deviceProtocolS3"
+  },
+  "manageDevices": "Manage devices",
+  "@manageDevices": {
+    "description": "translated key: manageDevices"
   },
   "noOnlineDevices": "No online devices",
   "@noOnlineDevices": {

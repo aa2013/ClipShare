@@ -2881,6 +2881,30 @@ abstract class AppLocalizations {
   /// **'Online devices'**
   String get onlineDevices;
 
+  /// translated key: deviceProtocolRelay
+  ///
+  /// In en, this message translates to:
+  /// **'Relay sync'**
+  String get deviceProtocolRelay;
+
+  /// translated key: deviceProtocolWebdav
+  ///
+  /// In en, this message translates to:
+  /// **'WebDAV'**
+  String get deviceProtocolWebdav;
+
+  /// translated key: deviceProtocolS3
+  ///
+  /// In en, this message translates to:
+  /// **'S3 storage'**
+  String get deviceProtocolS3;
+
+  /// translated key: manageDevices
+  ///
+  /// In en, this message translates to:
+  /// **'Manage devices'**
+  String get manageDevices;
+
   /// translated key: noOnlineDevices
   ///
   /// In en, this message translates to:
