@@ -40,17 +40,13 @@ class HistoryTagRow extends ConsumerWidget {
           ),
           ConditionWidget(
             visible: showAddIcon == true,
-            child: IconButton(
-              visualDensity: VisualDensity.compact,
+            child: CButton(
+              size: .md,
+              label: l10n.tag,
+              trailing: const Icon(Icons.add),
               onPressed: () {
                 unawaited(showTagEdit(context, ref, hisId));
               },
-              icon: Row(
-                children: [
-                  Text(l10n.tag),
-                  const Icon(Icons.add, size: 22),
-                ],
-              ),
             ),
           ),
         ],

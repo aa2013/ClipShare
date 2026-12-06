@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:re_editor/re_editor.dart';
@@ -10,7 +8,6 @@ const double _kDefaultFindPanelHeight = 36;
 const double _kDefaultReplacePanelHeight = _kDefaultFindPanelHeight * 2;
 const double _kDefaultFindIconSize = 16;
 const double _kDefaultFindIconWidth = 30;
-const double _kDefaultFindIconHeight = 30;
 const double _kDefaultFindInputFontSize = 13;
 const double _kDefaultFindResultFontSize = 12;
 const EdgeInsetsGeometry _kDefaultFindPadding =
@@ -266,19 +263,13 @@ class CodeFindPanelView extends StatelessWidget implements PreferredSizeWidget {
     VoidCallback? onPressed,
     String? tooltip,
   }) {
-    return CTooltip(
-      message: tooltip,
-      child: IconButton(
-        onPressed: onPressed,
-        icon: Icon(
-          icon,
-          size: iconSize,
-        ),
-        constraints: const BoxConstraints(
-          maxWidth: _kDefaultFindIconWidth,
-          maxHeight: _kDefaultFindIconHeight,
-        ),
-        splashRadius: max(_kDefaultFindIconWidth, _kDefaultFindIconHeight) / 2,
+    return CIconButton(
+      tooltip: tooltip,
+      size: .sm,
+      onPressed: onPressed,
+      icon: Icon(
+        icon,
+        size: iconSize,
       ),
     );
   }

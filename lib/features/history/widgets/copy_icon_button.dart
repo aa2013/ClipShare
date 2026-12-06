@@ -22,29 +22,27 @@ class _CopyIconButtonState extends State<CopyIconButton> {
 
   @override
   Widget build(BuildContext context) {
-    return CTooltip(
-      message: widget.tooltip ?? l10n.copyContent,
-      child: IconButton(
-        visualDensity: VisualDensity.compact,
-        icon: Icon(
-          copy ? Icons.check : Icons.copy,
-          color: Colors.blueGrey,
-          size: 16,
-        ),
-        onPressed: () async {
-          if (copy) {
-            return;
-          }
-          widget.onClick();
-          setState(() {
-            copy = true;
-          });
-          await Future.delayed(300.ms);
-          setState(() {
-            copy = false;
-          });
-        },
+    return CIconButton(
+      tooltip: widget.tooltip ?? l10n.copyContent,
+      size: .sm,
+      icon: Icon(
+        copy ? Icons.check : Icons.copy,
+        color: Colors.blueGrey,
+        size: 16,
       ),
+      onPressed: () async {
+        if (copy) {
+          return;
+        }
+        widget.onClick();
+        setState(() {
+          copy = true;
+        });
+        await Future.delayed(300.ms);
+        setState(() {
+          copy = false;
+        });
+      },
     );
   }
 }

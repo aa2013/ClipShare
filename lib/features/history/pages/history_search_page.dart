@@ -82,19 +82,15 @@ class _HistorySearchPageState extends ConsumerState<HistorySearchPage> {
           onSubmitted: (_) => _submit(),
         ),
         actions: [
-          CTooltip(
-            message: l10n.search,
-            child: IconButton(
-              onPressed: _submit,
-              icon: const Icon(Icons.search_rounded, size: 25),
-            ),
+          CIconButton(
+            tooltip: l10n.search,
+            onPressed: _submit,
+            icon: const Icon(Icons.search_rounded, size: 25),
           ),
-          CTooltip(
-            message: l10n.export2Excel,
-            child: IconButton(
-              onPressed: _export,
-              icon: const Icon(MdiIcons.export, size: 20),
-            ),
+          CIconButton(
+            tooltip: l10n.export2Excel,
+            onPressed: _export,
+            icon: const Icon(MdiIcons.export, size: 20),
           ),
         ],
       ),

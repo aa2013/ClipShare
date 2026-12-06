@@ -146,14 +146,14 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
             ),
           ),
           CIconButton(
-            size: CIconButtonSize.md,
+            size: .md,
             icon: const Icon(Icons.qr_code_2),
             tooltip: l10n.sidebarQrConnect,
             onPressed: () => showNetworkAddressDialog(context),
           ),
           SizedBox(width: sp.sp2),
           CIconButton(
-            size: CIconButtonSize.md,
+            size: .md,
             icon: const Icon(Icons.chevron_left),
             tooltip: l10n.fold,
             onPressed: () => setState(() => extended = false),
@@ -200,7 +200,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
         title: l10n.sidebarQuickAccess,
         icon: const Icon(Icons.bolt),
         action: CIconButton(
-          size: CIconButtonSize.sm,
+          size: .sm,
           icon: const Icon(Icons.tune),
           tooltip: l10n.sidebarQuickAccessManage,
           onPressed: () => _showComingSoon(context),

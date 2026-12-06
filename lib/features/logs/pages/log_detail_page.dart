@@ -10,6 +10,7 @@ import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare/shared/widgets/re-editor/code_editor_theme.dart';
 import 'package:clipshare/shared/widgets/re-editor/large_text.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:re_editor/re_editor.dart';
@@ -52,7 +53,8 @@ class _LogDetailState extends ConsumerState<LogDetailPage> {
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            IconButton(
+            CIconButton(
+              size: .md,
               onPressed: () {
                 setState(() {
                   _findMode = !_findMode;
@@ -64,7 +66,8 @@ class _LogDetailState extends ConsumerState<LogDetailPage> {
               ),
             ),
             if (isMobile)
-              IconButton(
+              CIconButton(
+                size: .md,
                 onPressed: () {
                   Share.shareXFiles([XFile(filePath)], text: l10n.shareFile);
                 },

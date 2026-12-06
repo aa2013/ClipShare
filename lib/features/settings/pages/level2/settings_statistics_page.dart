@@ -292,12 +292,10 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
                   child: Loading(width: 20),
                 )
               else
-                CTooltip(
-                  message: l10n.refresh,
-                  child: IconButton(
-                    onPressed: _refreshData,
-                    icon: const Icon(Icons.refresh),
-                  ),
+                CIconButton(
+                  tooltip: l10n.refresh,
+                  onPressed: _refreshData,
+                  icon: const Icon(Icons.refresh),
                 ),
             ],
           ),

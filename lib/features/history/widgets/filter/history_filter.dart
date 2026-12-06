@@ -128,19 +128,19 @@ class _HistoryFilterState extends State<HistoryFilter> {
         _buildFilterButton(context),
         if (widget.onExport != null)
           CIconButton(
-            size: CIconButtonSize.md,
+            size: .md,
             icon: const Icon(Icons.download_outlined),
             tooltip: l10n.export2Excel,
             onPressed: widget.onExport,
           ),
         CIconButton(
-          size: CIconButtonSize.md,
+          size: .md,
           icon: Icon(widget.grid ? Icons.filter_list : Icons.grid_view),
           tooltip: widget.grid ? l10n.historySwitchToList : l10n.historySwitchToGrid,
           onPressed: widget.onToggleLayout,
         ),
         CIconButton(
-          size: CIconButtonSize.md,
+          size: .md,
           icon: const Icon(Icons.checklist),
           tooltip: l10n.multiSelect,
           selected: widget.selectionEnabled,
@@ -188,7 +188,7 @@ class _HistoryFilterState extends State<HistoryFilter> {
       clipBehavior: Clip.none,
       children: [
         CIconButton(
-          size: CIconButtonSize.md,
+          size: .md,
           icon: const Icon(Icons.filter_alt_outlined),
           tooltip: l10n.moreFilter,
           onPressed: () => _openFilterDetail(context),

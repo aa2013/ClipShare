@@ -9,6 +9,7 @@ import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/base/dialog_actions_bar.dart';
 import 'package:clipshare/shared/widgets/layouts/dialog_frame_layout.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -306,7 +307,6 @@ class MonthRangePickerState extends State<MonthRangePicker> {
   static const double _headerCornerRadius = 8;
   static const double _headerTextSize = 24;
   static const double _arrowIconSize = 20;
-  static const double _arrowButtonSize = 32;
   static const double _headerGap = 8;
   static const double _rangeLightness = 0.7;
 
@@ -476,11 +476,9 @@ class MonthRangePickerState extends State<MonthRangePicker> {
 
   /// 头部翻页箭头。
   Widget _buildArrow(IconData icon, int delta) {
-    return IconButton(
+    return CIconButton(
       color: Theme.of(context).primaryIconTheme.color,
       iconSize: _arrowIconSize,
-      padding: EdgeInsets.zero,
-      constraints: const BoxConstraints.tightFor(width: _arrowButtonSize, height: _arrowButtonSize),
       onPressed: () => _shiftPage(delta),
       icon: Icon(icon),
     );

@@ -114,14 +114,14 @@ class _TransferGroupTileState extends State<TransferGroupTile> {
                     ),
                   ),
                   if (cancellable && widget.onCancelGroup != null)
-                    CTooltip(
-                      message: l10n.stop,
-                      child: IconButton(
-                        onPressed: widget.onCancelGroup,
-                        icon: const Icon(
-                          color: Colors.red,
-                          Icons.stop_circle_outlined,
-                        ),
+                    CIconButton(
+                      size: .md,
+                      tone: .danger,
+                      tooltip: l10n.stop,
+                      onPressed: widget.onCancelGroup,
+                      icon: const Icon(
+                        color: Colors.red,
+                        Icons.stop_circle_outlined,
                       ),
                     ),
                   Icon(
@@ -254,22 +254,21 @@ class _SubFolderTileState extends State<_SubFolderTile> {
                       style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                     if (cancellable && widget.onTaskCancel != null)
-                      CTooltip(
-                        message: l10n.stop,
-                        child: IconButton(
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () {
-                            for (final task in subtreeTasks) {
-                              if (task.cancellable) {
-                                widget.onTaskCancel!(task);
-                              }
+                      CIconButton(
+                        size: .sm,
+                        tone: .danger,
+                        tooltip: l10n.stop,
+                        onPressed: () {
+                          for (final task in subtreeTasks) {
+                            if (task.cancellable) {
+                              widget.onTaskCancel!(task);
                             }
-                          },
-                          icon: const Icon(
-                            color: Colors.red,
-                            Icons.stop_circle_outlined,
-                            size: 20,
-                          ),
+                          }
+                        },
+                        icon: const Icon(
+                          color: Colors.red,
+                          Icons.stop_circle_outlined,
+                          size: 20,
                         ),
                       ),
                     Icon(

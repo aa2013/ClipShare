@@ -203,20 +203,18 @@ class _BackupSourceOptionBody extends ConsumerWidget {
         ),
         Visibility(
           visible: configName != null,
-          child: CTooltip(
-            message: l10n.modify,
-            child: IconButton(
-              onPressed: () {
-                if (isS3) {
-                  _configS3(context, ref);
-                } else {
-                  _configWebdav(context, ref);
-                }
-              },
-              icon: const Icon(
-                Icons.edit_note,
-                color: Colors.blueGrey,
-              ),
+          child: CIconButton(
+            tooltip: l10n.modify,
+            onPressed: () {
+              if (isS3) {
+                _configS3(context, ref);
+              } else {
+                _configWebdav(context, ref);
+              }
+            },
+            icon: const Icon(
+              Icons.edit_note,
+              color: Colors.blueGrey,
             ),
           ),
         ),

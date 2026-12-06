@@ -79,12 +79,10 @@ class _AppSelectionSearchBarState extends State<AppSelectionSearchBar> {
   Widget _buildCollapsed() {
     final placeholder = widget.placeholder;
     if (placeholder == null) {
-      return CTooltip(
-        message: l10n.search,
-        child: IconButton(
-          onPressed: _expand,
-          icon: const Icon(Icons.search),
-        ),
+      return CIconButton(
+        tooltip: l10n.search,
+        onPressed: _expand,
+        icon: const Icon(Icons.search),
       );
     }
     return InkWell(
@@ -116,12 +114,11 @@ class _AppSelectionSearchBarState extends State<AppSelectionSearchBar> {
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _textController.text.isEmpty
               ? null
-              : CTooltip(
-                  message: l10n.close,
-                  child: IconButton(
-                    icon: const Icon(Icons.clear),
-                    onPressed: _clearOnly,
-                  ),
+              : CIconButton(
+                  tooltip: l10n.close,
+                  size: .sm,
+                  icon: const Icon(Icons.clear),
+                  onPressed: _clearOnly,
                 ),
           border: _pillBorder(),
           enabledBorder: _pillBorder(),
@@ -144,12 +141,11 @@ class _AppSelectionSearchBarState extends State<AppSelectionSearchBar> {
         hintText: l10n.search,
         hintStyle: const TextStyle(fontSize: 13),
         border: InputBorder.none,
-        suffixIcon: CTooltip(
-          message: l10n.close,
-          child: IconButton(
-            onPressed: _collapseAndClear,
-            icon: const Icon(Icons.clear),
-          ),
+        suffixIcon: CIconButton(
+          tooltip: l10n.close,
+          size: .sm,
+          onPressed: _collapseAndClear,
+          icon: const Icon(Icons.clear),
         ),
       ),
       onChanged: widget.onSearchChanged,

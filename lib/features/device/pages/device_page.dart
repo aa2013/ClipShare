@@ -352,19 +352,11 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
     required Widget icon,
     required VoidCallback onPressed,
   }) {
-    return CTooltip(
-      message: tooltip,
-      child: IconButton(
-        onPressed: onPressed,
-        icon: icon,
-        mouseCursor: SystemMouseCursors.click,
-        visualDensity: VisualDensity.compact,
-        padding: EdgeInsets.zero,
-        constraints: const BoxConstraints(
-          minWidth: 32,
-          minHeight: 32,
-        ),
-      ),
+    return CIconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: icon,
+      mouseCursor: SystemMouseCursors.click,
     );
   }
 

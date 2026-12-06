@@ -203,16 +203,14 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
                 children: [
                   ?widget.toolWidget?.call(context),
                   if (widget.showUnfoldButton)
-                    CTooltip(
-                      message: l10n.scriptTestPanelCollapseTooltip,
-                      child: IconButton(
-                        onPressed: widget.onUnfoldButtonClicked,
-                        icon: const Icon(
-                          Icons.keyboard_arrow_down,
-                          size: 20,
-                          color: Colors.blueGrey,
-                        ),
-                        visualDensity: VisualDensity.compact,
+                    CIconButton(
+                      size: .md,
+                      tooltip: l10n.scriptTestPanelCollapseTooltip,
+                      onPressed: widget.onUnfoldButtonClicked,
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down,
+                        size: 20,
+                        color: Colors.blueGrey,
                       ),
                     ),
                 ],

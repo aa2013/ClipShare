@@ -84,7 +84,8 @@ class TransferHistoryCard extends StatelessWidget {
                     color: isSent ? Colors.green : Colors.blue,
                   ),
                   if (selectMode)
-                    IconButton(
+                    CIconButton(
+                      size: .md,
                       icon: Icon(
                         selected ? Icons.check_box : Icons.check_box_outline_blank,
                         color: const Color(0xFF33A0E3),
@@ -92,14 +93,13 @@ class TransferHistoryCard extends StatelessWidget {
                       onPressed: onToggleSelected,
                     )
                   else
-                    CTooltip(
-                      message: l10n.openFolder,
-                      child: IconButton(
-                        onPressed: () => _openFolder(file),
-                        icon: const Icon(
-                          color: Colors.blueGrey,
-                          Icons.folder_copy_outlined,
-                        ),
+                    CIconButton(
+                      size: .md,
+                      tooltip: l10n.openFolder,
+                      onPressed: () => _openFolder(file),
+                      icon: const Icon(
+                        color: Colors.blueGrey,
+                        Icons.folder_copy_outlined,
                       ),
                     ),
                 ],

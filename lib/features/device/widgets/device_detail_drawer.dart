@@ -275,7 +275,7 @@ class DeviceDetailDrawer extends ConsumerWidget {
       tooltip: tooltip,
       onPressed: onPressed,
       size: .md,
-      tone: danger ? CButtonTone.danger : CButtonTone.plain,
+      tone: danger ? .danger : .plain,
     );
   }
 }

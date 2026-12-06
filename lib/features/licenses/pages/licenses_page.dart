@@ -39,7 +39,7 @@ class LicensesPage extends StatelessWidget {
               ),
               value: item.url,
               action: (url) {
-                return IconButton(
+                return CIconButton(
                   onPressed: () {
                     if (isDesktop) {
                       url.openUrl();

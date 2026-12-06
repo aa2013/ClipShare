@@ -51,16 +51,14 @@ class HistoryCardHeader extends ConsumerWidget {
         ),
         Visibility(
           visible: history.extracted != null,
-          child: CTooltip(
-            message: showOriginData ? l10n.displayExtractedContent : l10n.displayOriginContent,
-            child: IconButton(
-              onPressed: onOriginButtonClicked,
-              icon: Icon(
-                showOriginData ? Icons.zoom_in_map : Icons.zoom_out_map,
-                size: 16,
-                color: Colors.blueGrey,
-              ),
-              visualDensity: VisualDensity.compact,
+          child: CIconButton(
+            tooltip: showOriginData ? l10n.displayExtractedContent : l10n.displayOriginContent,
+            size: .sm,
+            onPressed: onOriginButtonClicked,
+            icon: Icon(
+              showOriginData ? Icons.zoom_in_map : Icons.zoom_out_map,
+              size: 16,
+              color: Colors.blueGrey,
             ),
           ),
         ),

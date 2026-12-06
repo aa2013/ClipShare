@@ -189,40 +189,40 @@ class LogClearButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return CTooltip(
-      message: l10n.clear,
-      child: IconButton(
-        onPressed: () {
-          late DialogController dialog;
-          dialog = dialogManager.open(
-            context,
-            AlertDialog(
-              title: Text(l10n.tips),
-              content: Text(l10n.logSettingsDeleteLogFilesDialogContent),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    dialog.close();
-                  },
-                  child: Text(l10n.dialogCancelText),
-                ),
-                TextButton(
-                  onPressed: () async {
-                    final logs = ref.read(logsProvider.notifier);
-                    await logs.clear();
-                    await dialog.close();
-                  },
-                  child: Text(l10n.dialogConfirmText),
-                ),
-              ],
-            ),
-          );
-        },
-        icon: const Icon(
-          Icons.cleaning_services_rounded,
-          color: Colors.blueGrey,
-          size: 17,
-        ),
+    return CIconButton(
+      size: .md,
+      tone: .danger,
+      tooltip: l10n.clear,
+      onPressed: () {
+        late DialogController dialog;
+        dialog = dialogManager.open(
+          context,
+          AlertDialog(
+            title: Text(l10n.tips),
+            content: Text(l10n.logSettingsDeleteLogFilesDialogContent),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  dialog.close();
+                },
+                child: Text(l10n.dialogCancelText),
+              ),
+              TextButton(
+                onPressed: () async {
+                  final logs = ref.read(logsProvider.notifier);
+                  await logs.clear();
+                  await dialog.close();
+                },
+                child: Text(l10n.dialogConfirmText),
+              ),
+            ],
+          ),
+        );
+      },
+      icon: const Icon(
+        Icons.cleaning_services_rounded,
+        color: Colors.blueGrey,
+        size: 17,
       ),
     );
   }

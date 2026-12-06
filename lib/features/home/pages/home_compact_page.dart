@@ -133,14 +133,13 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
     final filter = ref.watch(searchProvider).filter;
     final searchActive = filter.content.isNotEmpty || filter.hasDetailCondition;
     return [
-      CTooltip(
-        message: l10n.search,
-        child: IconButton(
-          onPressed: () => context.pushNamed(AppRoutes.historySearch.name),
-          icon: Icon(
-            searchActive ? Icons.manage_search_rounded : Icons.search_rounded,
-            color: searchActive ? Colors.blueAccent : null,
-          ),
+      CIconButton(
+        size: .md,
+        tooltip: l10n.search,
+        onPressed: () => context.pushNamed(AppRoutes.historySearch.name),
+        icon: Icon(
+          searchActive ? Icons.manage_search_rounded : Icons.search_rounded,
+          color: searchActive ? Colors.blueAccent : null,
         ),
       ),
     ];

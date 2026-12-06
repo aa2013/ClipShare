@@ -190,7 +190,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
         child: Row(
           children: [
             const SizedBox(width: 15),
-            IconButton(
+            CIconButton(
               hoverColor: Colors.white12,
               onPressed: () => context.pop(),
               icon: const Icon(Icons.arrow_back_outlined, color: Colors.white),
@@ -233,7 +233,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
             // 小屏下仅保留返回按钮，避免顶栏拥挤
             if (!isCompactScreen) const SizedBox(width: 5),
             if (!isCompactScreen)
-              IconButton(
+              CIconButton(
                 hoverColor: Colors.white12,
                 onPressed: () => context.pop(),
                 icon: const Icon(Icons.close, color: Colors.white),
@@ -261,7 +261,8 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
               ),
             ),
             if (!isLinux)
-              IconButton(
+              CIconButton(
+                size: .sm,
                 onPressed: () {
                   Share.shareXFiles(
                     [XFile(_currentImage.content)],
@@ -370,7 +371,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                                         alpha: 0.4,
                                       ),
                                     ),
-                                    child: IconButton(
+                                    child: CIconButton(
                                       hoverColor: Colors.white12,
                                       icon: const Icon(
                                         Icons.chevron_left,
@@ -406,7 +407,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                                         alpha: 0.4,
                                       ),
                                     ),
-                                    child: IconButton(
+                                    child: CIconButton(
                                       hoverColor: Colors.white12,
                                       icon: const Icon(
                                         Icons.chevron_right,

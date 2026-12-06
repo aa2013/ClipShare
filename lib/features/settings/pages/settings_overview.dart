@@ -533,7 +533,6 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
       await launchAtStartup.disable();
     }
     final applied = await ref.refresh(appLaunchAtStartupProvider.future);
-    await Future.delayed(1.s);
     return applied == checked;
   }
 

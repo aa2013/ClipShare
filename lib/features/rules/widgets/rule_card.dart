@@ -156,16 +156,14 @@ class RuleCard extends StatelessWidget {
                           index: orderedIndex!,
                           child: Visibility(
                             visible: selectMode,
-                            replacement: CTooltip(
-                              message: showDragTooltip
+                            replacement: CIconButton(
+                              size: .sm,
+                              tooltip: showDragTooltip
                                   ? (disabledDrag ? l10n.ruleCardDragDisabledTooltip : l10n.ruleCardDragTooltip)
                                   : null,
-                              child: IconButton(
-                                mouseCursor: disabledDrag ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
-                                onPressed: disabledDrag ? null : () {},
-                                icon: const Icon(Icons.drag_indicator),
-                                padding: EdgeInsets.zero,
-                              ),
+                              mouseCursor: disabledDrag ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
+                              onPressed: disabledDrag ? null : () {},
+                              icon: const Icon(Icons.drag_indicator),
                             ),
                             child: const SizedBox.shrink(),
                           ),

@@ -334,20 +334,18 @@ class _SegmentWordsPageState extends ConsumerState<SegmentWordsPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      CTooltip(
-                        message: l10n.copyContent,
-                        child: IconButton(
-                          onPressed: _copySelectedTokens,
-                          icon: const Icon(Icons.copy, color: Colors.blueGrey),
-                        ),
+                      CIconButton(
+                        size: .md,
+                        tooltip: l10n.copyContent,
+                        onPressed: _copySelectedTokens,
+                        icon: const Icon(Icons.copy, color: Colors.blueGrey),
                       ),
                       const SizedBox(width: 10),
-                      CTooltip(
-                        message: l10n.close,
-                        child: IconButton(
-                          onPressed: onClose,
-                          icon: const Icon(Icons.close, color: Colors.blueGrey),
-                        ),
+                      CIconButton(
+                        size: .md,
+                        tooltip: l10n.close,
+                        onPressed: onClose,
+                        icon: const Icon(Icons.close, color: Colors.blueGrey),
                       ),
                     ],
                   ),

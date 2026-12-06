@@ -70,14 +70,14 @@ class ScriptModuleCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                CTooltip(
-                  message: l10n.delete,
-                  child: IconButton(
-                    onPressed: onDeleteTap,
-                    icon: const Icon(
-                      Icons.delete_outline,
-                      color: Colors.red,
-                    ),
+                CIconButton(
+                  size: .md,
+                  tone: .danger,
+                  tooltip: l10n.delete,
+                  onPressed: onDeleteTap,
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: Colors.red,
                   ),
                 ),
               ],

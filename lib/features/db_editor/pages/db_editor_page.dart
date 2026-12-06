@@ -218,29 +218,25 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
       children: [
         Text(l10n.execSQL),
         const SizedBox(width: 5),
-        CTooltip(
-          message: l10n.execSQL,
-          child: IconButton(
-            visualDensity: VisualDensity.compact,
-            onPressed: _onExecPressed,
-            icon: state.loading
-                ? const Loading(width: execRowIconSize)
-                : const Icon(
-                    Icons.play_arrow,
-                    color: Colors.orange,
-                  ),
-          ),
+        CIconButton(
+          tooltip: l10n.execSQL,
+          size: .sm,
+          onPressed: _onExecPressed,
+          icon: state.loading
+              ? const Loading(width: execRowIconSize)
+              : const Icon(
+                  Icons.play_arrow,
+                  color: Colors.orange,
+                ),
         ),
-        CTooltip(
-          message: l10n.toggleSQLLimitCheck,
-          child: IconButton(
-            visualDensity: VisualDensity.compact,
-            onPressed: notifier.toggleLimitCheck,
-            icon: Icon(
-              Icons.not_interested,
-              size: execRowIconSize,
-              color: state.showLimitTips ? Colors.orange : Colors.grey,
-            ),
+        CIconButton(
+          tooltip: l10n.toggleSQLLimitCheck,
+          size: .sm,
+          onPressed: notifier.toggleLimitCheck,
+          icon: Icon(
+            Icons.not_interested,
+            size: execRowIconSize,
+            color: state.showLimitTips ? Colors.orange : Colors.grey,
           ),
         ),
       ],

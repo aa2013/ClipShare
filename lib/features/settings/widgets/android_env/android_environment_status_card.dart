@@ -154,12 +154,10 @@ class AndroidEnvironmentStatusCard extends ConsumerWidget {
 
   /// 切换工作模式入口
   Widget _buildAction(BuildContext context) {
-    return CTooltip(
-      message: l10n.switchWorkingMode,
-      child: IconButton(
-        icon: const Icon(Icons.more_horiz_outlined),
-        onPressed: () => context.pushNamed(AppRoutes.workingModeSelection.name),
-      ),
+    return CIconButton(
+      tooltip: l10n.switchWorkingMode,
+      icon: const Icon(Icons.more_horiz_outlined),
+      onPressed: () => context.pushNamed(AppRoutes.workingModeSelection.name),
     );
   }
 }

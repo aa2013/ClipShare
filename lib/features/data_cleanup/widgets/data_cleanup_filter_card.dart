@@ -18,6 +18,7 @@ import 'package:clipshare/shared/widgets/base/condition_widget.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:clipshare/shared/widgets/dialogs/date_range_picker.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
@@ -135,8 +136,8 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                   l10n.filter,
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: sectionColor),
                 ),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
+                CIconButton(
+                  size: .sm,
                   onPressed: () {
                     dialogManager.tips(context, text: l10n.filterTips);
                   },

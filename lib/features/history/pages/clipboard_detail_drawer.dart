@@ -93,15 +93,13 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
               children: [
                 Row(
                   children: [
-                    CTooltip(
-                      message: l10n.fold,
-                      child: IconButton(
-                        onPressed: () {
-                          drawer.controller.popWithAnimation();
-                        },
-                        icon: const Icon(
-                          Icons.keyboard_double_arrow_right,
-                        ),
+                    CIconButton(
+                      tooltip: l10n.fold,
+                      onPressed: () {
+                        drawer.controller.popWithAnimation();
+                      },
+                      icon: const Icon(
+                        Icons.keyboard_double_arrow_right,
                       ),
                     ),
                     Padding(
@@ -117,49 +115,44 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
                     if (_history.isText)
                       Padding(
                         padding: const EdgeInsets.only(left: 5),
-                        child: CTooltip(
-                          message: modifyMode
+                        child: CIconButton(
+                          tooltip: modifyMode
                               ? l10n.done
                               : l10n.modifyContent,
-                          child: IconButton(
-                            onPressed: () {
-                              if (modifyMode) {
-                                dialogManager.tips(
-                                  context,
-                                  text: l10n.confirmModifyContent,
-                                  actions: DialogActions(
-                                    confirm: DialogAction(
-                                      onPressed: _confirmModify,
-                                    ),
-                                    cancel: const DialogAction(),
+                          onPressed: () {
+                            if (modifyMode) {
+                              dialogManager.tips(
+                                context,
+                                text: l10n.confirmModifyContent,
+                                actions: DialogActions(
+                                  confirm: DialogAction(
+                                    onPressed: _confirmModify,
                                   ),
-                                );
-                              } else {
-                                setState(() {
-                                  modifyMode = true;
-                                });
-                              }
-                            },
-                            icon: Icon(
-                              modifyMode ? Icons.check : Icons.edit_note,
-                              color: modifyMode
-                                  ? Colors.blueAccent
-                                  : Colors.blueGrey,
-                            ),
+                                  cancel: const DialogAction(),
+                                ),
+                              );
+                            } else {
+                              setState(() {
+                                modifyMode = true;
+                              });
+                            }
+                          },
+                          icon: Icon(
+                            modifyMode ? Icons.check : Icons.edit_note,
+                            color: modifyMode
+                                ? Colors.blueAccent
+                                : Colors.blueGrey,
                           ),
                         ),
                       ),
                   ],
                 ),
-                CTooltip(
-                  message: l10n.close,
-                  child: IconButton(
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () {
-                      drawer.controller.popWithAnimation();
-                    },
-                    icon: const Icon(Icons.close),
-                  ),
+                CIconButton(
+                  tooltip: l10n.close,
+                  onPressed: () {
+                    drawer.controller.popWithAnimation();
+                  },
+                  icon: const Icon(Icons.close),
                 ),
               ],
             ),
@@ -255,22 +248,20 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  CTooltip(
-                    message: showFullPage
+                  CIconButton(
+                    tooltip: showFullPage
                         ? l10n.fold
                         : l10n.unfold,
-                    child: IconButton(
-                      onPressed: () {
-                        final drawer = ref.read(drawerProvider.notifier);
-                        drawer.resetWidth(
-                          showFullPage ? defaultDrawerWidth : fullPageWidth,
-                        );
-                      },
-                      icon: Icon(
-                        showFullPage
-                            ? Icons.keyboard_double_arrow_right
-                            : Icons.keyboard_double_arrow_left,
-                      ),
+                    onPressed: () {
+                      final drawer = ref.read(drawerProvider.notifier);
+                      drawer.resetWidth(
+                        showFullPage ? defaultDrawerWidth : fullPageWidth,
+                      );
+                    },
+                    icon: Icon(
+                      showFullPage
+                          ? Icons.keyboard_double_arrow_right
+                          : Icons.keyboard_double_arrow_left,
                     ),
                   ),
                   Text(_history.timeStr),

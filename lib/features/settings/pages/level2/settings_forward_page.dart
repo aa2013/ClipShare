@@ -427,7 +427,7 @@ class SettingsForwardPage extends SettingsSectionView {
             return Row(
               children: [
                 if (forwardSettings.serverConfig != null)
-                  IconButton(
+                  CIconButton(
                     onPressed: () {
                       dialogManager.open(
                         context,
@@ -478,7 +478,7 @@ class SettingsForwardPage extends SettingsSectionView {
             return Row(
               children: [
                 if (forwardSettings.webdavConfig != null)
-                  IconButton(
+                  CIconButton(
                     onPressed: () {
                       dialogManager.open(
                         context,
@@ -543,7 +543,7 @@ class SettingsForwardPage extends SettingsSectionView {
             return Row(
               children: [
                 if (forwardSettings.s3Config != null)
-                  IconButton(
+                  CIconButton(
                     onPressed: () {
                       dialogManager.open(
                         context,

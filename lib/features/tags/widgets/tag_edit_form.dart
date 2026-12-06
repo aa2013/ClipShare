@@ -66,16 +66,15 @@ class _TagEditFormState extends ConsumerState<TagEditForm> {
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: _textController.text.isEmpty
                       ? null
-                      : CTooltip(
-                          message: l10n.close,
-                          child: IconButton(
-                            icon: const Icon(Icons.clear),
-                            onPressed: () {
-                              _textController.clear();
-                              _controller.updateKeyword('');
-                              setState(() {});
-                            },
-                          ),
+                      : CIconButton(
+                          tooltip: l10n.close,
+                          size: .sm,
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _textController.clear();
+                            _controller.updateKeyword('');
+                            setState(() {});
+                          },
                         ),
                   border: _pillBorder(),
                   enabledBorder: _pillBorder(),

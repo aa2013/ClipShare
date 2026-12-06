@@ -118,77 +118,69 @@ class _ScriptEditTestViewState extends State<ScriptEditTestView> {
             ],
           ),
         ),
-        CTooltip(
-          message: widget.showSaveButton ? l10n.save : l10n.saved,
-          child: IconButton(
-            onPressed: widget.showSaveButton
-                ? () {
-                    final compileInfo = widget.compile();
-                    if (compileInfo != null) {
-                      toast.warn(
-                        context,
-                        compileInfo,
-                      );
-                      return;
-                    }
-                    widget.onSaveTriggered();
+        CIconButton(
+          size: .md,
+          tooltip: widget.showSaveButton ? l10n.save : l10n.saved,
+          onPressed: widget.showSaveButton
+              ? () {
+                  final compileInfo = widget.compile();
+                  if (compileInfo != null) {
+                    toast.warn(
+                      context,
+                      compileInfo,
+                    );
+                    return;
                   }
-                : null,
-            icon: Icon(
-              Icons.save,
-              size: 20,
-              color: widget.showSaveButton ? Colors.blueGrey : Colors.grey,
-            ),
-            visualDensity: VisualDensity.compact,
+                  widget.onSaveTriggered();
+                }
+              : null,
+          icon: Icon(
+            Icons.save,
+            size: 20,
+            color: widget.showSaveButton ? Colors.blueGrey : Colors.grey,
           ),
         ),
-        CTooltip(
-          message: l10n.scriptEditTestViewPanelTooltip,
-          child: IconButton(
-            onPressed: () {
-              var area = splitViewController.getArea(1);
-              if ((area.size ?? 0) < 20) {
-                area.size = kPanelHeight;
-              } else {
-                area.size = 0;
-              }
-            },
-            icon: const Icon(
-              Icons.dashboard,
-              size: 20,
-              color: Colors.blueGrey,
-            ),
-            visualDensity: VisualDensity.compact,
+        CIconButton(
+          size: .md,
+          tooltip: l10n.scriptEditTestViewPanelTooltip,
+          onPressed: () {
+            var area = splitViewController.getArea(1);
+            if ((area.size ?? 0) < 20) {
+              area.size = kPanelHeight;
+            } else {
+              area.size = 0;
+            }
+          },
+          icon: const Icon(
+            Icons.dashboard,
+            size: 20,
+            color: Colors.blueGrey,
           ),
         ),
-        CTooltip(
-          message: l10n.scriptEditTestViewRunTooltip,
-          child: IconButton(
-            onPressed: () async {
-              final result = await widget.onRunButtonClicked();
-              setState(() {
-                runningResult = result;
-              });
-            },
-            icon: const Icon(
-              Icons.play_arrow,
-              size: 20,
-              color: Colors.green,
-            ),
-            visualDensity: VisualDensity.compact,
+        CIconButton(
+          size: .md,
+          tooltip: l10n.scriptEditTestViewRunTooltip,
+          onPressed: () async {
+            final result = await widget.onRunButtonClicked();
+            setState(() {
+              runningResult = result;
+            });
+          },
+          icon: const Icon(
+            Icons.play_arrow,
+            size: 20,
+            color: Colors.green,
           ),
         ),
         if (!context.isCompactScreen)
-          CTooltip(
-            message: l10n.scriptEditTestViewExitFullScreenTooltip,
-            child: IconButton(
-              onPressed: widget.onExitFullScreen,
-              icon: const Icon(
-                Icons.fullscreen_exit,
-                size: 20,
-                color: Colors.blueGrey,
-              ),
-              visualDensity: VisualDensity.compact,
+          CIconButton(
+            size: .md,
+            tooltip: l10n.scriptEditTestViewExitFullScreenTooltip,
+            onPressed: widget.onExitFullScreen,
+            icon: const Icon(
+              Icons.fullscreen_exit,
+              size: 20,
+              color: Colors.blueGrey,
             ),
           ),
       ],

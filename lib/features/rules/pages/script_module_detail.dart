@@ -281,15 +281,13 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
               compileInfo: compileInfo,
               initialIndex: 0,
               toolWidget: (context) {
-                return CTooltip(
-                  message: l10n.save,
-                  child: IconButton(
-                    onPressed: shouldSave ? () => saveData(toNewModule()) : null,
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(
-                      Icons.save,
-                      color: shouldSave ? Colors.blueGrey : Colors.grey,
-                    ),
+                return CIconButton(
+                  size: .md,
+                  tooltip: l10n.save,
+                  onPressed: shouldSave ? () => saveData(toNewModule()) : null,
+                  icon: Icon(
+                    Icons.save,
+                    color: shouldSave ? Colors.blueGrey : Colors.grey,
                   ),
                 );
               },

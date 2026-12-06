@@ -99,7 +99,7 @@ class _CompactNetworkAddressDialog extends StatelessWidget {
       actions: [
         CButton(
           label: l10n.close,
-          tone: CButtonTone.plain,
+          tone: .plain,
           onPressed: () => Navigator.of(context).pop(),
         ),
       ],

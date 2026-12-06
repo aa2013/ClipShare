@@ -225,15 +225,13 @@ class FilterDetail extends StatelessWidget {
               child: SizedBox(
                 height: 25,
                 width: 25,
-                child: CTooltip(
-                  message: l10n.clear,
-                  child: IconButton(
-                    padding: const EdgeInsets.all(2),
-                    iconSize: 13,
-                    color: Colors.blueGrey,
-                    onPressed: () => onChanged(value.copyWith(devIds: <String>{})),
-                    icon: const Icon(Icons.cleaning_services_sharp),
-                  ),
+                child: CIconButton(
+                  tooltip: l10n.clear,
+                  size: .sm,
+                  iconSize: 13,
+                  color: Colors.blueGrey,
+                  onPressed: () => onChanged(value.copyWith(devIds: <String>{})),
+                  icon: const Icon(Icons.cleaning_services_sharp),
                 ),
               ),
             ),
@@ -270,15 +268,13 @@ class FilterDetail extends StatelessWidget {
               child: SizedBox(
                 height: 25,
                 width: 25,
-                child: CTooltip(
-                  message: l10n.clear,
-                  child: IconButton(
-                    padding: const EdgeInsets.all(2),
-                    iconSize: 13,
-                    color: Colors.blueGrey,
-                    onPressed: () => onChanged(value.copyWith(tags: <String>{})),
-                    icon: const Icon(Icons.cleaning_services_sharp),
-                  ),
+                child: CIconButton(
+                  tooltip: l10n.clear,
+                  size: .sm,
+                  iconSize: 13,
+                  color: Colors.blueGrey,
+                  onPressed: () => onChanged(value.copyWith(tags: <String>{})),
+                  icon: const Icon(Icons.cleaning_services_sharp),
                 ),
               ),
             ),
@@ -318,15 +314,13 @@ class FilterDetail extends StatelessWidget {
                     child: SizedBox(
                       height: 25,
                       width: 25,
-                      child: CTooltip(
-                        message: l10n.clear,
-                        child: IconButton(
-                          padding: const EdgeInsets.all(2),
-                          iconSize: 13,
-                          color: Colors.blueGrey,
-                          onPressed: () => onChanged(value.copyWith(appIds: <String>{})),
-                          icon: const Icon(Icons.cleaning_services_sharp),
-                        ),
+                      child: CIconButton(
+                        tooltip: l10n.clear,
+                        size: .sm,
+                        iconSize: 13,
+                        color: Colors.blueGrey,
+                        onPressed: () => onChanged(value.copyWith(appIds: <String>{})),
+                        icon: const Icon(Icons.cleaning_services_sharp),
                       ),
                     ),
                   ),

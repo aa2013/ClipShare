@@ -53,14 +53,14 @@ class TransferTaskCard extends StatelessWidget {
                   ),
                 ),
                 if (onCancel != null && task.cancellable)
-                  CTooltip(
-                    message: l10n.stop,
-                    child: IconButton(
-                      onPressed: onCancel,
-                      icon: const Icon(
-                        color: Colors.red,
-                        Icons.stop_circle_outlined,
-                      ),
+                  CIconButton(
+                    size: .md,
+                    tone: .danger,
+                    tooltip: l10n.stop,
+                    onPressed: onCancel,
+                    icon: const Icon(
+                      color: Colors.red,
+                      Icons.stop_circle_outlined,
                     ),
                   ),
               ],

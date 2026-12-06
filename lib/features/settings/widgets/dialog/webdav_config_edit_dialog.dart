@@ -194,61 +194,59 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
           children: [
             Text(l10n.configureWebDAVServer),
             if (isMobile)
-              CTooltip(
-                message: l10n.scan,
-                child: IconButton(
-                  onPressed: testingConnection
-                      ? null
-                      : () async {
-                          var hasPerm = await PermissionHelper.testCameraPerm();
+              CIconButton(
+                tooltip: l10n.scan,
+                onPressed: testingConnection
+                    ? null
+                    : () async {
+                        var hasPerm = await PermissionHelper.testCameraPerm();
+                        if (!hasPerm) {
+                          await PermissionHelper.reqCameraPerm();
+                          hasPerm = await PermissionHelper.testCameraPerm();
                           if (!hasPerm) {
-                            await PermissionHelper.reqCameraPerm();
-                            hasPerm = await PermissionHelper.testCameraPerm();
-                            if (!hasPerm) {
-                              if (!context.mounted) {
-                                return;
-                              }
-                              await dialogManager.tips(
-                                context,
-                                text: l10n.noCameraPermission,
-                                actions: const DialogActions(
-                                  confirm: DialogAction(
-                                    onPressed: openAppSettings
-                                  ),
-                                ),
-                              );
-                              return;
-                            }
-                          }
-                          if (!context.mounted) {
-                            return;
-                          }
-                          final json = await context.pushNamed<Map<String, dynamic>>(AppRoutes.qrScanner.name);
-                          if (!context.mounted) {
-                            return;
-                          }
-                          try {
-                            if (json != null) {
-                              final result = WebDAVConfig.fromJson(json);
-                              setState(() {
-                                reset(result);
-                              });
-                            } else {
-                              dialogManager.tips( context, text: l10n.qrCodeScanError);
-                              logger.warn(tag, 'scan result is null');
-                            }
-                          } catch (err, stack) {
-                            logger.error(tag, err, stack);
                             if (!context.mounted) {
                               return;
                             }
-                            dialogManager.tips( context, text: l10n.qrCodeScanError);
+                            await dialogManager.tips(
+                              context,
+                              text: l10n.noCameraPermission,
+                              actions: const DialogActions(
+                                confirm: DialogAction(
+                                  onPressed: openAppSettings
+                                ),
+                              ),
+                            );
+                            return;
                           }
-                        },
-                  icon: const Icon(
-                    Icons.qr_code_scanner,
-                    color: Colors.blueGrey,
-                  ),
+                        }
+                        if (!context.mounted) {
+                          return;
+                        }
+                        final json = await context.pushNamed<Map<String, dynamic>>(AppRoutes.qrScanner.name);
+                        if (!context.mounted) {
+                          return;
+                        }
+                        try {
+                          if (json != null) {
+                            final result = WebDAVConfig.fromJson(json);
+                            setState(() {
+                              reset(result);
+                            });
+                          } else {
+                            dialogManager.tips( context, text: l10n.qrCodeScanError);
+                            logger.warn(tag, 'scan result is null');
+                          }
+                        } catch (err, stack) {
+                          logger.error(tag, err, stack);
+                          if (!context.mounted) {
+                            return;
+                          }
+                          dialogManager.tips( context, text: l10n.qrCodeScanError);
+                        }
+                      },
+                icon: const Icon(
+                  Icons.qr_code_scanner,
+                  color: Colors.blueGrey,
                 ),
               ),
           ],
@@ -309,7 +307,8 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                     labelText: l10n.password,
                     errorText: passwordErrText,
                     border: const OutlineInputBorder(),
-                    suffixIcon: IconButton(
+                    suffixIcon: CIconButton(
+                      size: .sm,
                       icon: Icon(
                         _obscurePassword ? Icons.visibility : Icons.visibility_off,
                       ),

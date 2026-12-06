@@ -252,61 +252,59 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
           children: [
             Text(l10n.configureS3Storage),
             if (isMobile)
-              CTooltip(
-                message: l10n.scan,
-                child: IconButton(
-                  onPressed: testingConnection
-                      ? null
-                      : () async {
-                          var hasPerm = await PermissionHelper.testCameraPerm();
+              CIconButton(
+                tooltip: l10n.scan,
+                onPressed: testingConnection
+                    ? null
+                    : () async {
+                        var hasPerm = await PermissionHelper.testCameraPerm();
+                        if (!hasPerm) {
+                          await PermissionHelper.reqCameraPerm();
+                          hasPerm = await PermissionHelper.testCameraPerm();
                           if (!hasPerm) {
-                            await PermissionHelper.reqCameraPerm();
-                            hasPerm = await PermissionHelper.testCameraPerm();
-                            if (!hasPerm) {
-                              if (!context.mounted) {
-                                return;
-                              }
-                              await dialogManager.tips(
-                                context,
-                                text: l10n.noCameraPermission,
-                                actions: const DialogActions(
-                                  confirm: DialogAction(
-                                    onPressed: openAppSettings
-                                  ),
-                                ),
-                              );
-                              return;
-                            }
-                          }
-                          if (!context.mounted) {
-                            return;
-                          }
-                          final json = await context.pushNamed<Map<String,dynamic>>(AppRoutes.qrScanner.name);
-                          if (!context.mounted) {
-                            return;
-                          }
-                          try {
-                            if (json != null) {
-                              final result = S3Config.fromJson(json);
-                              setState(() {
-                                reset(result);
-                              });
-                            } else {
-                              dialogManager.tips( context, text: l10n.qrCodeScanError);
-                              logger.warn(tag, 'scan result is null');
-                            }
-                          } catch (err, stack) {
-                            logger.error(tag, err, stack);
                             if (!context.mounted) {
                               return;
                             }
-                            dialogManager.tips( context, text: l10n.qrCodeScanError);
+                            await dialogManager.tips(
+                              context,
+                              text: l10n.noCameraPermission,
+                              actions: const DialogActions(
+                                confirm: DialogAction(
+                                  onPressed: openAppSettings
+                                ),
+                              ),
+                            );
+                            return;
                           }
-                        },
-                  icon: const Icon(
-                    Icons.qr_code_scanner,
-                    color: Colors.blueGrey,
-                  ),
+                        }
+                        if (!context.mounted) {
+                          return;
+                        }
+                        final json = await context.pushNamed<Map<String,dynamic>>(AppRoutes.qrScanner.name);
+                        if (!context.mounted) {
+                          return;
+                        }
+                        try {
+                          if (json != null) {
+                            final result = S3Config.fromJson(json);
+                            setState(() {
+                              reset(result);
+                            });
+                          } else {
+                            dialogManager.tips( context, text: l10n.qrCodeScanError);
+                            logger.warn(tag, 'scan result is null');
+                          }
+                        } catch (err, stack) {
+                          logger.error(tag, err, stack);
+                          if (!context.mounted) {
+                            return;
+                          }
+                          dialogManager.tips( context, text: l10n.qrCodeScanError);
+                        }
+                      },
+                icon: const Icon(
+                  Icons.qr_code_scanner,
+                  color: Colors.blueGrey,
                 ),
               ),
           ],
@@ -350,7 +348,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                                 },
                         ),
                       ),
-                      IconButton(
+                      CIconButton(
                         icon: const Icon(Icons.info_outline, color: Colors.blueGrey),
                         onPressed: () {
                           dialogManager.tips( context, text: l10n.s3TypeTips);
@@ -400,7 +398,8 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                       labelText: l10n.s3AccessKey,
                       errorText: accessKeyErrText,
                       border: const OutlineInputBorder(),
-                      suffixIcon: IconButton(
+                      suffixIcon: CIconButton(
+                        size: .sm,
                         icon: Icon(
                           _obscureAccessKey ? Icons.visibility : Icons.visibility_off,
                         ),
@@ -426,7 +425,8 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                       labelText: l10n.s3SecretKey,
                       errorText: secretKeyErrText,
                       border: const OutlineInputBorder(),
-                      suffixIcon: IconButton(
+                      suffixIcon: CIconButton(
+                        size: .sm,
                         icon: Icon(
                           _obscureSecretKey ? Icons.visibility : Icons.visibility_off,
                         ),

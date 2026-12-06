@@ -257,14 +257,12 @@ List<SettingEntry> buildSettingsAboutDetailEntries({
       ),
       value: null,
       action: (_) {
-        return CTooltip(
-          message: l10n.editDb,
-          child: IconButton(
-            onPressed: onOpenDbEditor,
-            icon: const Icon(
-              Icons.search_outlined,
-              color: Colors.blueGrey,
-            ),
+        return CIconButton(
+          tooltip: l10n.editDb,
+          onPressed: onOpenDbEditor,
+          icon: const Icon(
+            Icons.search_outlined,
+            color: Colors.blueGrey,
           ),
         );
       },

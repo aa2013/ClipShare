@@ -108,17 +108,16 @@ class _SplashPageState extends ConsumerState<SplashPage> {
           Wrap(
             children: [
               Text('Initialization failed! Error: $err'),
-              CTooltip(
-                message: 'Copy error detail',
-                child: IconButton(
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(text: '$err\n$stack'));
-                  },
-                  icon: const Icon(
-                    Icons.copy,
-                    color: Colors.blueGrey,
-                    size: 15,
-                  ),
+              CIconButton(
+                tooltip: 'Copy error detail',
+                size: .sm,
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: '$err\n$stack'));
+                },
+                icon: const Icon(
+                  Icons.copy,
+                  color: Colors.blueGrey,
+                  size: 15,
                 ),
               ),
             ],

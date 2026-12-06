@@ -72,14 +72,12 @@ class _AppSelectionPageState extends State<AppSelectionPage> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 8),
-            child: CTooltip(
-              message: l10n.confirm,
-              child: ValueListenableBuilder<bool>(
-                valueListenable: _canConfirm,
-                builder: (context, enabled, _) => IconButton(
-                  onPressed: enabled ? _confirm : null,
-                  icon: const Icon(Icons.check),
-                ),
+            child: ValueListenableBuilder<bool>(
+              valueListenable: _canConfirm,
+              builder: (context, enabled, _) => CIconButton(
+                tooltip: l10n.confirm,
+                onPressed: enabled ? _confirm : null,
+                icon: const Icon(Icons.check),
               ),
             ),
           ),

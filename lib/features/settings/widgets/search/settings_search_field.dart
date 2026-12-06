@@ -21,12 +21,11 @@ class SettingsSearchField extends StatelessWidget {
         prefixIcon: const Icon(Icons.search_rounded),
         suffixIcon: controller.text.isEmpty
             ? null
-            : CTooltip(
-                message: l10n.clear,
-                child: IconButton(
-                  onPressed: controller.clear,
-                  icon: const Icon(Icons.close_rounded),
-                ),
+            : CIconButton(
+                tooltip: l10n.clear,
+                size: .sm,
+                onPressed: controller.clear,
+                icon: const Icon(Icons.close_rounded),
               ),
         filled: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

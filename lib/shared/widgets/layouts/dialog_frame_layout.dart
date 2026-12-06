@@ -214,13 +214,11 @@ class DialogFrameLayout extends StatelessWidget {
               ),
             ),
             if (showCloseButton)
-              CTooltip(
-                message: l10n.close,
-                child: IconButton(
-                  onPressed: onClose ?? () => Navigator.of(context).pop(),
-                  mouseCursor: SystemMouseCursors.click,
-                  icon: const Icon(Icons.close, size: _headerIconSize),
-                ),
+              CIconButton(
+                tooltip: l10n.close,
+                onPressed: onClose ?? () => Navigator.of(context).pop(),
+                mouseCursor: SystemMouseCursors.click,
+                icon: const Icon(Icons.close, size: _headerIconSize),
               ),
           ],
         ),

@@ -171,18 +171,17 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
               isDense: true,
               contentPadding: 8.insetH,
               hintText: l10n.search,
-              suffixIcon: CTooltip(
-                message: l10n.search,
-                child: IconButton(
-                  onPressed: () {
-                    setState(() {
-                      updateSearchResult();
-                    });
-                  },
-                  icon: const Icon(
-                    Icons.search_rounded,
-                    size: 25,
-                  ),
+              suffixIcon: CIconButton(
+                size: .md,
+                tooltip: l10n.search,
+                onPressed: () {
+                  setState(() {
+                    updateSearchResult();
+                  });
+                },
+                icon: const Icon(
+                  Icons.search_rounded,
+                  size: 25,
                 ),
               ),
             ),

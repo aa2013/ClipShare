@@ -458,38 +458,34 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             ),
             const Spacer(),
             if (isUseScript)
-              CTooltip(
-                message: l10n.ruleDetailAutoWrapTooltip,
-                child: IconButton(
-                  onPressed: () {
-                    setState(() {
-                      autoWrapText = !autoWrapText;
-                    });
-                  },
-                  icon: Icon(
-                    Icons.wrap_text,
-                    size: 20,
-                    fontWeight: autoWrapText ? FontWeight.bold : null,
-                    color: autoWrapText ? Colors.blueGrey : Colors.grey,
-                  ),
-                  visualDensity: VisualDensity.compact,
+              CIconButton(
+                size: .md,
+                tooltip: l10n.ruleDetailAutoWrapTooltip,
+                onPressed: () {
+                  setState(() {
+                    autoWrapText = !autoWrapText;
+                  });
+                },
+                icon: Icon(
+                  Icons.wrap_text,
+                  size: 20,
+                  fontWeight: autoWrapText ? FontWeight.bold : null,
+                  color: autoWrapText ? Colors.blueGrey : Colors.grey,
                 ),
               ),
             if (isUseScript)
-              CTooltip(
-                message: l10n.ruleDetailFullScreenTooltip,
-                child: IconButton(
-                  onPressed: () {
-                    setState(() {
-                      isScriptFullScreen = true;
-                    });
-                  },
-                  icon: const Icon(
-                    Icons.fullscreen,
-                    size: 20,
-                    color: Colors.blueGrey,
-                  ),
-                  visualDensity: VisualDensity.compact,
+              CIconButton(
+                size: .md,
+                tooltip: l10n.ruleDetailFullScreenTooltip,
+                onPressed: () {
+                  setState(() {
+                    isScriptFullScreen = true;
+                  });
+                },
+                icon: const Icon(
+                  Icons.fullscreen,
+                  size: 20,
+                  color: Colors.blueGrey,
                 ),
               ),
           ],

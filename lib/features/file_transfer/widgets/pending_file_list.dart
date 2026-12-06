@@ -41,13 +41,11 @@ class PendingFileList extends StatelessWidget {
                       style: const TextStyle(fontSize: 17),
                     ),
                     const SizedBox(width: 5),
-                    CTooltip(
-                      message: l10n.clearPendingFiles,
-                      child: IconButton(
-                        onPressed: onClearAll,
-                        icon: const Icon(Icons.clear_all_outlined),
-                        visualDensity: VisualDensity.compact,
-                      ),
+                    CIconButton(
+                      size: .sm,
+                      tooltip: l10n.clearPendingFiles,
+                      onPressed: onClearAll,
+                      icon: const Icon(Icons.clear_all_outlined),
                     ),
                   ],
                 ),
@@ -85,18 +83,10 @@ class PendingFileList extends StatelessWidget {
           children: [
             CTooltip(
               message: l10n.addFilesFromSystem,
-              child: IconButton(
+              child: CButton(
+                label: l10n.add,
+                leading: const Icon(Icons.add),
                 onPressed: onAddFiles,
-                icon: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.add,
-                      color: Colors.blueGrey,
-                    ),
-                    Text(l10n.add),
-                  ],
-                ),
               ),
             ),
           ],
@@ -152,12 +142,12 @@ class _PendingFileListItem extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              CTooltip(
-                message: l10n.removeFromPendingList,
-                child: IconButton(
-                  onPressed: onRemove,
-                  icon: const Icon(Icons.delete),
-                ),
+              CIconButton(
+                size: .sm,
+                tone: .danger,
+                tooltip: l10n.removeFromPendingList,
+                onPressed: onRemove,
+                icon: const Icon(Icons.delete),
               ),
             ],
           ),
