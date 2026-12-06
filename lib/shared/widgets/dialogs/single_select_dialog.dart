@@ -1,5 +1,6 @@
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 import '../base/radio_group.dart' as rg;
@@ -38,7 +39,7 @@ class SingleSelectDialog<T> extends StatelessWidget {
         actions:
             actions ??
             [
-              TextButton(
+              CButton(
                 onPressed: () {
                   if (onCancel == null) {
                     Navigator.pop(context);
@@ -46,7 +47,7 @@ class SingleSelectDialog<T> extends StatelessWidget {
                     onCancel.call();
                   }
                 },
-                child: Text(cancelText ?? l10n.dialogCancelText),
+                label: cancelText ?? l10n.dialogCancelText,
               ),
             ],
       ),

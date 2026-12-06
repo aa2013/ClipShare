@@ -10,6 +10,7 @@ import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -182,11 +183,9 @@ class _UserGuidePageState extends ConsumerState<UserGuidePage> with WidgetsBindi
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        TextButton(
+        CButton(
           onPressed: guideState.showSkip ? _handleForward : null,
-          child: Text(
-            guideState.showSkip ? l10n.skipGuide : '',
-          ),
+          label: guideState.showSkip ? l10n.skipGuide : '',
         ),
       ],
     );
@@ -196,9 +195,9 @@ class _UserGuidePageState extends ConsumerState<UserGuidePage> with WidgetsBindi
   Widget _buildBottomBar(GuideState guideState) {
     return Row(
       children: [
-        TextButton(
+        CButton(
           onPressed: guideState.currentIndex == 0 ? null : _handleBackward,
-          child: Text(l10n.previousGuide),
+          label: l10n.previousGuide,
         ),
         Expanded(
           child: GuideProgressIndicator(
@@ -208,11 +207,9 @@ class _UserGuidePageState extends ConsumerState<UserGuidePage> with WidgetsBindi
         ),
         SizedBox(
           width: _forwardButtonWidth,
-          child: TextButton(
+          child: CButton(
             onPressed: guideState.canAdvance ? _handleForward : null,
-            child: Text(
-              guideState.isLastStep ? l10n.finishGuide : l10n.nextGuide,
-            ),
+            label: guideState.isLastStep ? l10n.finishGuide : l10n.nextGuide,
           ),
         ),
       ],

@@ -1,6 +1,7 @@
 import 'package:clipshare/features/guide/models/guide_step.dart';
 import 'package:clipshare/features/guide/widgets/guide_step_scaffold.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 /// 引导结束步骤的内容。
@@ -21,10 +22,10 @@ class FinishGuideBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return GuideStepScaffold(
       step: step,
-      footer: TextButton.icon(
+      footer: CButton(
         onPressed: onEnterApp,
-        icon: const Icon(Icons.arrow_circle_right, color: Colors.blue),
-        label: Text(l10n.enterSoftware),
+        leading: const Icon(Icons.arrow_circle_right, color: Colors.blue),
+        label: l10n.enterSoftware,
       ),
     );
   }

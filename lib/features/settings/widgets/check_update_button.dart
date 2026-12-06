@@ -1,8 +1,8 @@
 import 'package:clipshare/core/runtime/app_update/app_update_provider.dart';
-import 'package:clipshare/core/runtime/app_update/enums/app_update_check_status.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,7 +19,7 @@ class _CheckUpdateButtonState extends ConsumerState<CheckUpdateButton> {
 
   @override
   Widget build(BuildContext context) {
-    return TextButton(
+    return CButton(
       onPressed: loading ? null : _checkUpdate,
       child: Visibility(
         replacement: Text(l10n.checkUpdate),

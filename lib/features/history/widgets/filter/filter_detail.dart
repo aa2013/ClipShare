@@ -142,9 +142,9 @@ class FilterDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final confirmBtn = TextButton(
+    final confirmBtn = CButton(
       onPressed: onConfirm,
-      child: Text(l10n.confirm),
+      label: l10n.confirm,
     );
     final header = Row(
       children: [
@@ -161,9 +161,9 @@ class FilterDetail extends StatelessWidget {
           children: [
             Row(
               children: [
-                TextButton.icon(
-                  icon: Icon(value.onlyNoSync ? Icons.check_box : Icons.check_box_outline_blank_sharp),
-                  label: Text(l10n.onlyNotSync),
+                CButton(
+                  leading: Icon(value.onlyNoSync ? Icons.check_box : Icons.check_box_outline_blank_sharp),
+                  label: l10n.onlyNotSync,
                   onPressed: () => onChanged(value.copyWith(onlyNoSync: !value.onlyNoSync)),
                 ),
               ],

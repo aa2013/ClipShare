@@ -51,7 +51,6 @@ import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/models/storage/s3_config.dart';
 import 'package:clipshare/shared/models/storage/web_dav_config.dart';
 import 'package:clipshare/shared/models/version.dart';

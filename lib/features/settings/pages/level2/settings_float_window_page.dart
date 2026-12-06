@@ -308,7 +308,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
                   width: double.maxFinite,
                   child: Row(
                     children: [
-                      TextButton(
+                      CButton(
                         onPressed: () {
                           setState(() {
                             // Restore the shared default preview without persisting until confirm.
@@ -316,23 +316,23 @@ class SettingsFloatWindowPage extends SettingsSectionView {
                           });
                           syncNativeColor(_defaultHandleColor);
                         },
-                        child: Text(l10n.dialogRestoreDefaultText),
+                        label: l10n.dialogRestoreDefaultText,
                       ),
                       const Spacer(),
-                      TextButton(
+                      CButton(
                         onPressed: () {
                           dialogController?.close();
                         },
-                        child: Text(l10n.dialogCancelText),
+                        label: l10n.dialogCancelText,
                       ),
-                      TextButton(
+                      CButton(
                         onPressed: () async {
                           finalColorValue = pickerColor.toARGB32();
                           await configDao.addOrUpdate(ConfigKey.historyFloatHandleColor, finalColorValue.toString());
                           final _ = await ref.refresh(floatWindowSettingsProvider.future);
                           await dialogController?.close();
                         },
-                        child: Text(l10n.dialogConfirmText),
+                        label: l10n.dialogConfirmText,
                       ),
                     ],
                   ),

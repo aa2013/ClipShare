@@ -256,18 +256,12 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
 
             //region 操作按钮
             const SizedBox(height: 8),
-            TextButton(
+            CButton(
               onPressed: () {
                 notifier.saveAutoCleanConfig(context);
               },
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.save, size: 16),
-                  const SizedBox(width: 5),
-                  Text(l10n.saveAutoCleanConfig),
-                ],
-              ),
+              leading: const Icon(Icons.save, size: 16),
+              label: l10n.saveAutoCleanConfig,
             ),
 
             //endregion

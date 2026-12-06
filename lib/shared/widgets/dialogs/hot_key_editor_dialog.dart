@@ -65,11 +65,11 @@ class _HotKeyEditorDialogState extends State<HotKeyEditorDialog> {
               visible: widget.clearable,
               child: CTooltip(
                 message: l10n.clear,
-                child: TextButton(
+                child: CButton(
                   onPressed: () {
                     widget.onClear?.call();
                   },
-                  child: Text(l10n.clear),
+                  label: l10n.clear,
                 ),
               ),
             ),
@@ -77,13 +77,13 @@ class _HotKeyEditorDialogState extends State<HotKeyEditorDialog> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  TextButton(
+                  CButton(
                     onPressed: () {
                       Navigator.pop(context);
                     },
-                    child: Text(l10n.dialogCancelText),
+                    label: l10n.dialogCancelText,
                   ),
-                  TextButton(
+                  CButton(
                     onPressed: () {
                       final verify = verifyInput();
                       if (verify) {
@@ -95,7 +95,7 @@ class _HotKeyEditorDialogState extends State<HotKeyEditorDialog> {
                         );
                       }
                     },
-                    child: Text(l10n.dialogConfirmText),
+                    label: l10n.dialogConfirmText,
                   ),
                 ],
               ),

@@ -366,20 +366,13 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        TextButton(
+        CButton(
           onPressed: () => showNetworkAddressDialog(context),
-          child: Row(
-            children: [
-              const Icon(
-                MdiIcons.web,
-                size: 20,
-              ),
-              const SizedBox(
-                width: 5,
-              ),
-              Text(l10n.showLocalIpAddress),
-            ],
+          leading: const Icon(
+            MdiIcons.web,
+            size: 20,
           ),
+          label: l10n.showLocalIpAddress,
         ),
       ],
     );
@@ -923,13 +916,13 @@ class _DeviceRenameDialogState extends State<_DeviceRenameDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        CButton(
           onPressed: _saving ? null : widget.onClose,
-          child: Text(l10n.dialogCancelText),
+          label: l10n.dialogCancelText,
         ),
-        TextButton(
+        CButton(
           onPressed: _saving ? null : _save,
-          child: Text(l10n.save),
+          label: l10n.save,
         ),
       ],
     );

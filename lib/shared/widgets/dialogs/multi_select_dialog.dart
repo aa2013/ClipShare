@@ -1,4 +1,5 @@
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 class CheckboxData<T> {
@@ -131,13 +132,13 @@ class _MultiSelectDialogContentState<T> extends State<MultiSelectDialogContent<T
         ),
       ),
       actions: [
-        TextButton(
+        CButton(
           onPressed: _cancel,
-          child: Text(widget.cancelText ?? l10n.dialogCancelText),
+          label: widget.cancelText ?? l10n.dialogCancelText,
         ),
-        TextButton(
+        CButton(
           onPressed: _confirmSelection,
-          child: Text(widget.confirmText ?? l10n.dialogConfirmText),
+          label: widget.confirmText ?? l10n.dialogConfirmText,
         ),
       ],
     );

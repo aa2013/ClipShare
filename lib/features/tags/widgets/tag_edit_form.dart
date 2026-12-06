@@ -93,17 +93,9 @@ class _TagEditFormState extends ConsumerState<TagEditForm> {
                 padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                 child: SizedBox(
                   width: double.infinity,
-                  child: TextButton(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.add),
-                        const SizedBox(width: 5),
-                        Text(
-                          l10n.tagEditPageCrateTagItem(state.keyword),
-                        ),
-                      ],
-                    ),
+                  child: CButton(
+                    leading: const Icon(Icons.add),
+                    label: l10n.tagEditPageCrateTagItem(state.keyword),
                     onPressed: () {
                       _controller.createTag(state.keyword);
                       _textController.clear();

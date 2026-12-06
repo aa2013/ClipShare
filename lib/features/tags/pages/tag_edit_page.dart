@@ -1,6 +1,7 @@
 import 'package:clipshare/features/tags/providers/tag_edit_controller.dart';
 import 'package:clipshare/features/tags/widgets/tag_edit_form.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -51,12 +52,12 @@ class TagEditPage extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          TextButton(
+          CButton(
             onPressed: saving ? null : () => context.pop(),
-            child: Text(l10n.dialogCancelText),
+            label: l10n.dialogCancelText,
           ),
           const SizedBox(width: 8),
-          TextButton(
+          CButton(
             onPressed: saving ? null : () => _save(context, ref),
             child: saving
                 ? const SizedBox(

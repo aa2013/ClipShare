@@ -6,6 +6,7 @@ import 'package:clipshare/core/runtime/app_update/models/app_update_check_result
 import 'package:clipshare/features/settings/widgets/check_update_button.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,16 +40,16 @@ void main() {
       overrides: [appUpdateProvider.overrideWith(() => updater)],
       child: const MaterialApp(home: Scaffold(body: CheckUpdateButton())),
     ));
-    await tester.tap(find.byType(TextButton));
+    await tester.tap(find.byType(CButton));
     await tester.pump();
     expect(updater.requestedForce, isTrue);
     expect(updater.calls, 1);
-    expect(tester.widget<TextButton>(find.byType(TextButton)).onPressed, isNull);
+    expect(tester.widget<CButton>(find.byType(CButton)).onPressed, isNull);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    updater.response.complete(AppUpdateCheckResult(status: AppUpdateCheckStatus.upToDate));
+    updater.response.complete(const AppUpdateCheckResult(status: AppUpdateCheckStatus.upToDate));
     await tester.pumpAndSettle();
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(tester.widget<TextButton>(find.byType(TextButton)).onPressed, isNotNull);
+    expect(tester.widget<CButton>(find.byType(CButton)).onPressed, isNotNull);
     // 成功提示有独立的三秒寿命，等待真实关闭计时器完成。
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
@@ -61,10 +62,10 @@ void main() {
       overrides: [appUpdateProvider.overrideWith(() => updater)],
       child: const MaterialApp(home: Scaffold(body: CheckUpdateButton())),
     ));
-    await tester.tap(find.byType(TextButton));
+    await tester.tap(find.byType(CButton));
     await tester.pump();
     await tester.pumpWidget(const SizedBox());
-    updater.response.complete(AppUpdateCheckResult(status: AppUpdateCheckStatus.upToDate));
+    updater.response.complete(const AppUpdateCheckResult(status: AppUpdateCheckStatus.upToDate));
     await tester.pump();
     expect(tester.takeException(), isNull);
   });

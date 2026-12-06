@@ -366,8 +366,8 @@ class SettingsDiscoveryPage extends SettingsSectionView {
         description: Text(l10n.noDiscoveryIfsSettingDesc),
         value: discoverySettings.noDiscoveryIfs,
         action: (v) {
-          return TextButton(
-            child: Text(l10n.configure),
+          return CButton(
+            label: l10n.configure,
             onPressed: () async {
               final interfaces = await NetworkUtil.listInterfaces();
               if (!context.mounted) {
@@ -387,11 +387,11 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                       ),
                     ),
                     actions: [
-                      TextButton(
+                      CButton(
                         onPressed: () {
                           dialog.close();
                         },
-                        child: Text(l10n.dialogConfirmText),
+                        label: l10n.dialogConfirmText,
                       ),
                     ],
                   ),

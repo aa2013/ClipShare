@@ -428,36 +428,24 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
             Row(
               children: [
                 Expanded(
-                  child: TextButton(
+                  child: CButton(
                     onPressed: () {
                       notifier.saveFilterConfig(context);
                     },
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.save, size: 16),
-                        const SizedBox(width: 5),
-                        Text(l10n.saveFilterConfig),
-                      ],
-                    ),
+                    leading: const Icon(Icons.save, size: 16),
+                    label: l10n.saveFilterConfig,
                   ),
                 ),
                 Expanded(
-                  child: TextButton(
+                  child: CButton(
                     onPressed: _confirmAndClean,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.clear_all_outlined),
-                        const SizedBox(width: 5),
-                        Text(l10n.dataCleanup),
-                      ],
-                    ),
+                    leading: const Icon(Icons.clear_all_outlined),
+                    label: l10n.dataCleanup,
                   ),
                 ),
               ],
             ),
-            TextButton(
+            CButton(
               onPressed: () {
                 dialogManager.tips(
                   context,
@@ -480,7 +468,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                 ],
               ),
             ),
-            TextButton(
+            CButton(
               onPressed: () {
                 dialogManager.tips(
                   context,

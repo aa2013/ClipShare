@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:clipshare/core/runtime/app_update/enums/app_update_check_status.dart';
 import 'package:clipshare/core/runtime/app_update/models/app_update_check_result.dart';
 import 'package:clipshare/core/services/notify/notify_provider.dart';
 import 'package:clipshare/features/app_update/widgets/app_update_dialog.dart';

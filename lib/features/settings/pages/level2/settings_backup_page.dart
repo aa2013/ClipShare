@@ -71,9 +71,9 @@ class SettingsBackupPage extends SettingsSectionView {
         description: Text(l10n.backupSettingDesc),
         value: null,
         action: (v) {
-          return TextButton(
+          return CButton(
             onPressed: () => _startBackup(context, ref),
-            child: Text(l10n.startUp),
+            label: l10n.startUp,
           );
         },
       ),
@@ -86,9 +86,9 @@ class SettingsBackupPage extends SettingsSectionView {
         description: Text(l10n.restoreSettingDesc),
         value: null,
         action: (v) {
-          return TextButton(
+          return CButton(
             onPressed: () => _restore(context, ref),
-            child: Text(l10n.selection),
+            label: l10n.selection,
           );
         },
       ),
@@ -182,7 +182,7 @@ class _BackupSourceOptionBody extends ConsumerWidget {
     final theme = Theme.of(context);
     final textStyle = theme.textTheme.labelMedium?.copyWith(
       fontWeight: FontWeight.w400,
-      color: theme.colorScheme.onSurface.withOpacity(0.8),
+      color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
     );
     final forwardSettings = ref.watch(forwardSettingsProvider).requireValue;
     final isS3 = source == BackupSource.s3;
@@ -476,9 +476,9 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
             ),
           ),
           actions: [
-            TextButton(
+            CButton(
               onPressed: () => fileBrowserDialog.close(),
-              child: Text(l10n.dialogCancelText),
+              label: l10n.dialogCancelText,
             ),
           ],
         ),

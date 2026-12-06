@@ -22,7 +22,7 @@ class SingleGroupChip extends StatelessWidget {
       borderRadius: _borderRadius,
       child: Container(
         decoration: BoxDecoration(
-          color: isSelected ? colorScheme.primary.withOpacity(0.15) : theme.dialogTheme.backgroundColor,
+          color: isSelected ? colorScheme.primary.withValues(alpha: 0.15) : theme.dialogTheme.backgroundColor,
           borderRadius: _borderRadius,
           border: Border.all(
             color: isSelected ? colorScheme.primary : theme.dividerColor,

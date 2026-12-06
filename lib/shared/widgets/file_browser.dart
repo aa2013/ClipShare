@@ -117,7 +117,7 @@ class _FileBrowserState extends State<FileBrowser> {
               ),
             ),
             if (widget.onCreateDirectory != null)
-              TextButton(
+              CButton(
                 onPressed: () {
                   dialogManager.open(
                     context,
@@ -170,16 +170,11 @@ class _FileBrowserState extends State<FileBrowser> {
                     ),
                   );
                 },
-                child: Row(
-                  children: [
-                    const Icon(
+                leading: const Icon(
                       Icons.create_new_folder_outlined,
                       color: Colors.blueGrey,
                     ),
-                    const SizedBox(width: 5),
-                    Text(l10n.create),
-                  ],
-                ),
+                label: l10n.create,
               ),
           ],
         ),

@@ -17,7 +17,6 @@ import 'package:clipshare/core/services/transport/file/sender/forward_send_chann
 import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/models/version.dart';
-import 'package:clipshare/shared/utils/parallerl_task.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -91,7 +90,7 @@ void main() {
         localDeviceInfoProvider.overrideWith(
           (ref) async => LocalDeviceInfo(
             baseDeviceInfo: BaseDeviceInfo(guid: 'self', name: 'self', type: PlatformType('Windows')),
-            appVersion: AppVersion('1.0.0', '100'),
+            appVersion: const AppVersion('1.0.0', '100'),
             androidOsVersion: 0,
             localName: 'self',
             self: unknownDevice(),
@@ -103,7 +102,7 @@ void main() {
               storedDevices: {
                 for (final guid in ['dev-1', 'dev-2']) guid: _device(guid),
               },
-              discoveryDevices: {},
+              discoveryDevices: const {},
               registry: registry,
               self: _device('self'),
               selfId: 'self',
@@ -127,12 +126,12 @@ void main() {
   });
 
   /// 等待异步调度链传播
-  Future<void> _settle() async {
+  Future<void> settle() async {
     await container.read(deviceProvider.future);
     await Future<void>.delayed(const Duration(milliseconds: 250));
   }
 
-  PendingTransferFile _pending(String name, {List<String> dirs = const []}) {
+  PendingTransferFile pending(String name, {List<String> dirs = const []}) {
     return PendingTransferFile(
       filePath: '/tmp/$name',
       fileName: name,
@@ -143,12 +142,12 @@ void main() {
 
   test('入队即创建任务并携带协议文件名与分组键', () async {
     final baseDev = BaseDeviceInfo.fromDevice(_device('dev-1'));
-    registry.addDevice(baseDev, TransportProtocol.direct, AppVersion('1.0.0', '100'), AppVersion('1.0.0', '100'));
+    registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
     await container.read(fileTransferProvider.notifier).sendFiles(baseDev, [
-      _pending('a.png', dirs: ['photos']),
-      _pending('b.png'),
+      pending('a.png', dirs: ['photos']),
+      pending('b.png'),
     ]);
-    await _settle();
+    await settle();
 
     final tasks = container.read(fileTransferProvider);
     expect(tasks.length, 2);
@@ -162,12 +161,12 @@ void main() {
 
   test('同一设备的发送严格串行，完成后自动推进下一个', () async {
     final baseDev = BaseDeviceInfo.fromDevice(_device('dev-1'));
-    registry.addDevice(baseDev, TransportProtocol.direct, AppVersion('1.0.0', '100'), AppVersion('1.0.0', '100'));
+    registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
     await container.read(fileTransferProvider.notifier).sendFiles(baseDev, [
-      _pending('a.txt'),
-      _pending('b.txt'),
+      pending('a.txt'),
+      pending('b.txt'),
     ]);
-    await _settle();
+    await settle();
 
     //第一个任务开始传输，第二个仍在排队
     expect(directChannel.sent.length, 1);
@@ -177,7 +176,7 @@ void main() {
 
     //释放第一个任务后第二个自动开始，完成的任务立即移除
     directChannel.releaseAt(0);
-    await _settle();
+    await settle();
     expect(directChannel.sent.length, 2);
     tasks = container.read(fileTransferProvider);
     expect(tasks.any((task) => task.fileName == 'a.txt'), isFalse);
@@ -186,14 +185,14 @@ void main() {
 
   test('取消排队中的任务直接置为已取消，不影响进行中的任务', () async {
     final baseDev = BaseDeviceInfo.fromDevice(_device('dev-1'));
-    registry.addDevice(baseDev, TransportProtocol.direct, AppVersion('1.0.0', '100'), AppVersion('1.0.0', '100'));
+    registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
     final notifier = container.read(fileTransferProvider.notifier);
-    await notifier.sendFiles(baseDev, [_pending('a.txt'), _pending('b.txt')]);
-    await _settle();
+    await notifier.sendFiles(baseDev, [pending('a.txt'), pending('b.txt')]);
+    await settle();
 
     final pendingTask = container.read(fileTransferProvider).firstWhere((task) => task.fileName == 'b.txt');
     notifier.cancelTask(pendingTask.id);
-    await _settle();
+    await settle();
 
     final tasks = container.read(fileTransferProvider);
     expect(tasks.firstWhere((task) => task.fileName == 'b.txt').state, FileTransferState.canceled);
@@ -202,32 +201,32 @@ void main() {
 
   test('取消传输中的任务经取消令牌中断后置为已取消', () async {
     final baseDev = BaseDeviceInfo.fromDevice(_device('dev-1'));
-    registry.addDevice(baseDev, TransportProtocol.direct, AppVersion('1.0.0', '100'), AppVersion('1.0.0', '100'));
+    registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
     final notifier = container.read(fileTransferProvider.notifier);
-    await notifier.sendFiles(baseDev, [_pending('a.txt')]);
-    await _settle();
+    await notifier.sendFiles(baseDev, [pending('a.txt')]);
+    await settle();
 
     final task = container.read(fileTransferProvider).firstWhere((task) => task.fileName == 'a.txt');
     notifier.cancelTask(task.id);
     directChannel.releaseAt(0);
-    await _settle();
+    await settle();
 
     expect(container.read(fileTransferProvider).first.state, FileTransferState.canceled);
   });
 
   test('组级终止作用于同组全部任务', () async {
     final baseDev = BaseDeviceInfo.fromDevice(_device('dev-1'));
-    registry.addDevice(baseDev, TransportProtocol.direct, AppVersion('1.0.0', '100'), AppVersion('1.0.0', '100'));
+    registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
     final notifier = container.read(fileTransferProvider.notifier);
     await notifier.sendFiles(baseDev, [
-      _pending('a.png', dirs: ['photos']),
-      _pending('b.png', dirs: ['photos']),
+      pending('a.png', dirs: ['photos']),
+      pending('b.png', dirs: ['photos']),
     ]);
-    await _settle();
+    await settle();
 
     notifier.cancelGroup(.send, 'dev-1', 'photos');
     directChannel.releaseAt(0);
-    await _settle();
+    await settle();
 
     final tasks = container.read(fileTransferProvider);
     expect(tasks.every((task) => task.state == .canceled || task.state == .done), isTrue);
@@ -238,12 +237,12 @@ void main() {
   test('不同设备并行发送，互不阻塞', () async {
     for (final guid in ['dev-1', 'dev-2']) {
       final baseDev = BaseDeviceInfo.fromDevice(_device(guid));
-      registry.addDevice(baseDev, TransportProtocol.direct, AppVersion('1.0.0', '100'), AppVersion('1.0.0', '100'));
+      registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
     }
     final notifier = container.read(fileTransferProvider.notifier);
-    await notifier.sendFiles(BaseDeviceInfo.fromDevice(_device('dev-1')), [_pending('a.txt')]);
-    await notifier.sendFiles(BaseDeviceInfo.fromDevice(_device('dev-2')), [_pending('b.txt')]);
-    await _settle();
+    await notifier.sendFiles(BaseDeviceInfo.fromDevice(_device('dev-1')), [pending('a.txt')]);
+    await notifier.sendFiles(BaseDeviceInfo.fromDevice(_device('dev-2')), [pending('b.txt')]);
+    await settle();
 
     //两个设备各有任务同时在传输
     expect(directChannel.sent.length, 2);
@@ -253,8 +252,8 @@ void main() {
 
   test('协议未知的设备不创建任务', () async {
     final baseDev = BaseDeviceInfo.fromDevice(_device('dev-x'));
-    await container.read(fileTransferProvider.notifier).sendFiles(baseDev, [_pending('a.txt')]);
-    await _settle();
+    await container.read(fileTransferProvider.notifier).sendFiles(baseDev, [pending('a.txt')]);
+    await settle();
 
     expect(container.read(fileTransferProvider), isEmpty);
     expect(directChannel.sent, isEmpty);
@@ -262,20 +261,20 @@ void main() {
 
   test('清除仅移除已取消与失败的任务', () async {
     final baseDev = BaseDeviceInfo.fromDevice(_device('dev-1'));
-    registry.addDevice(baseDev, TransportProtocol.direct, AppVersion('1.0.0', '100'), AppVersion('1.0.0', '100'));
+    registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
     final notifier = container.read(fileTransferProvider.notifier);
-    await notifier.sendFiles(baseDev, [_pending('a.txt'), _pending('b.txt')]);
-    await _settle();
+    await notifier.sendFiles(baseDev, [pending('a.txt'), pending('b.txt')]);
+    await settle();
 
     notifier.clearFailed(.send);
-    await _settle();
+    await settle();
     //全部仍在排队/传输中，无可清除项
     expect(container.read(fileTransferProvider).length, 2);
 
     final pendingTask = container.read(fileTransferProvider).firstWhere((task) => task.fileName == 'b.txt');
     notifier.cancelTask(pendingTask.id);
     notifier.clearFailed(.send);
-    await _settle();
+    await settle();
     //已取消的 b 被清除，进行中的 a 保留
     final remaining = container.read(fileTransferProvider);
     expect(remaining.length, 1);

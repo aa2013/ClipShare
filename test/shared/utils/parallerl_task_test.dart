@@ -1,4 +1,3 @@
-import 'dart:async';
 
 import 'package:clipshare/shared/utils/parallerl_task.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,7 +94,7 @@ void main() {
     test('removes only its own registration', () {
       final source = CancelTokenSource();
       var count = 0;
-      final callback = () => count++;
+      int callback() => count++;
       final first = source.token.register(callback);
       source.token.register(callback);
 

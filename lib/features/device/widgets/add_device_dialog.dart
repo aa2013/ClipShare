@@ -11,6 +11,7 @@ import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -92,7 +93,7 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
           Text(l10n.addDeviceDialogTitle),
           Visibility(
             visible: isMobile,
-            child: TextButton(
+            child: CButton(
               onPressed: () async {
                 var hasPerm = await PermissionHelper.testCameraPerm();
                 if (!hasPerm) {
@@ -249,15 +250,15 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
         IntrinsicWidth(
           child: Row(
             children: [
-              TextButton(
+              CButton(
                 // 连接中禁用取消，等待超时或连接结果
                 onPressed: _connecting ? null : () => Navigator.pop(context),
-                child: Text(l10n.dialogCancelText),
+                label: l10n.dialogCancelText,
               ),
               const SizedBox(
                 width: 10,
               ),
-              TextButton(
+              CButton(
                 onPressed: _connecting
                     ? null
                     : () async {

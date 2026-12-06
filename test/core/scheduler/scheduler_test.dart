@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fake_async/fake_async.dart';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/scheduler/enums/task_run_status.dart';
 import 'package:clipshare/core/scheduler/enums/task_trigger_type.dart';
@@ -14,6 +13,7 @@ import 'package:clipshare/core/scheduler/task_handler.dart';
 import 'package:clipshare/core/scheduler/task_state_store.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 内存版状态存储，替代真实数据库持久化，便于直接断言状态推进结果。

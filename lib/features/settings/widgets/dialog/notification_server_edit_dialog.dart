@@ -3,6 +3,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/exception_info.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 class NotificationServerEditDialog extends StatefulWidget {
@@ -135,9 +136,9 @@ class _NotificationServerEditDialogState extends State<NotificationServerEditDia
           children: [
             Visibility(
               visible: testingConnection,
-              replacement: TextButton(
+              replacement: CButton(
                 onPressed: _testConnection,
-                child: Text(l10n.checkConnection),
+                label: l10n.checkConnection,
               ),
               child: const Loading(),
             ),
@@ -145,13 +146,13 @@ class _NotificationServerEditDialogState extends State<NotificationServerEditDia
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  TextButton(
+                  CButton(
                     onPressed: () {
                       Navigator.of(context).pop();
                     },
-                    child: Text(l10n.dialogCancelText),
+                    label: l10n.dialogCancelText,
                   ),
-                  TextButton(
+                  CButton(
                     onPressed: testingConnection
                         ? null
                         : () {
@@ -161,7 +162,7 @@ class _NotificationServerEditDialogState extends State<NotificationServerEditDia
                             Navigator.of(context).pop();
                             widget.onOk.call(_editor.text);
                           },
-                    child: Text(widget.okText ?? l10n.dialogConfirmText),
+                    label: widget.okText ?? l10n.dialogConfirmText,
                   ),
                 ],
               ),

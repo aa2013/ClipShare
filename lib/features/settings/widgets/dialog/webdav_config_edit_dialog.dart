@@ -185,7 +185,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
     final theme = Theme.of(context);
     final textStyle = theme.textTheme.labelMedium?.copyWith(
       fontWeight: FontWeight.w400,
-      color: theme.colorScheme.onSurface.withOpacity(0.8),
+      color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
     );
     return SafeArea(
       child: AlertDialog(
@@ -356,7 +356,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    TextButton(
+                    CButton(
                       onPressed: testingConnection
                           ? null
                           : () {
@@ -386,24 +386,24 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                                       ),
                                     ),
                                     actions: [
-                                      TextButton(
+                                      CButton(
                                         onPressed: () => dialog?.close(),
-                                        child: Text(l10n.dialogCancelText),
+                                        label: l10n.dialogCancelText,
                                       ),
-                                      TextButton(
+                                      CButton(
                                         onPressed: () {
                                           baseDirEditor.text = selectedPath;
                                           dialog?.close();
                                           validateFields();
                                         },
-                                        child: Text(l10n.dialogConfirmText),
+                                        label: l10n.dialogConfirmText,
                                       ),
                                     ],
                                   ),
                                 ),
                               );
                             },
-                      child: Text(l10n.selection),
+                      label: l10n.selection,
                     ),
                   ],
                 ),
@@ -422,9 +422,9 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
             children: [
               Visibility(
                 visible: testingConnection,
-                replacement: TextButton(
+                replacement: CButton(
                   onPressed: _testConnection,
-                  child: Text(l10n.checkConnection),
+                  label: l10n.checkConnection,
                 ),
                 child: const Loading(),
               ),
@@ -432,7 +432,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    TextButton(
+                    CButton(
                       onPressed: () {
                         if (testingConnection) {
                           setState(() {
@@ -442,9 +442,9 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                         }
                         Navigator.of(context).pop();
                       },
-                      child: Text(l10n.dialogCancelText),
+                      label: l10n.dialogCancelText,
                     ),
-                    TextButton(
+                    CButton(
                       onPressed: testingConnection
                           ? null
                           : () {
@@ -454,7 +454,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                               }
                             },
 
-                      child: Text(l10n.save),
+                      label: l10n.save,
                     ),
                   ],
                 ),

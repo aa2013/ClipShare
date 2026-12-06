@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 
 import 'package:desktop_drop/desktop_drop.dart';
 
@@ -11,17 +10,14 @@ class DropItemFileUri extends DropItem {
     this.uri,
     this.fileName,
     this.size, {
-    Uint8List? bytes,
-    DateTime? lastModified,
-    Uint8List? extraAppleBookmark,
+    super.bytes,
+    super.lastModified,
+    super.extraAppleBookmark,
   }) : super(
           uri,
           mimeType: 'uri',
           name: fileName,
           length: size,
-          bytes: bytes,
-          lastModified: lastModified,
-          extraAppleBookmark: extraAppleBookmark,
         );
 
   @override

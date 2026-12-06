@@ -10,6 +10,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -113,9 +114,9 @@ class _AppUpdateDialogState extends ConsumerState<AppUpdateDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: _busy ? null : _ignoreVersion, child: Text(l10n.newVersionDialogSkipText)),
-        TextButton(onPressed: _busy ? null : widget.onClose, child: Text(l10n.dialogCancelText)),
-        TextButton(onPressed: _busy ? null : _download, child: Text(l10n.newVersionDialogOkText)),
+        CButton(onPressed: _busy ? null : _ignoreVersion, label: l10n.newVersionDialogSkipText),
+        CButton(onPressed: _busy ? null : widget.onClose, label: l10n.dialogCancelText),
+        CButton(onPressed: _busy ? null : _download, label: l10n.newVersionDialogOkText),
       ],
     );
   }

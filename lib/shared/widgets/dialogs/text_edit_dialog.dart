@@ -1,4 +1,5 @@
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 class TextEditDialog extends StatefulWidget {
@@ -61,13 +62,13 @@ class _TextEditDialogState extends State<TextEditDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        CButton(
           onPressed: () {
             Navigator.of(context).pop();
           },
-          child: Text(l10n.dialogCancelText),
+          label: l10n.dialogCancelText,
         ),
-        TextButton(
+        CButton(
           onPressed: () {
             if (widget.verify != null) {
               var valid = widget.verify!(_editor.text);
@@ -81,7 +82,7 @@ class _TextEditDialogState extends State<TextEditDialog> {
             Navigator.of(context).pop();
             widget.onOk.call(_editor.text);
           },
-          child: Text(widget.okText ?? l10n.dialogConfirmText),
+          label: widget.okText ?? l10n.dialogConfirmText,
         ),
       ],
     );

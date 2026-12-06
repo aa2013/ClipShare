@@ -132,11 +132,11 @@ Future<void> _showPairingRequestDialog(SessionNotifier self, BuildContext contex
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        CButton(
           onPressed: () {
             unawaited(self.cancelPairing(dev));
           },
-          child: Text(l10n.cancelCurrentPairing),
+          label: l10n.cancelCurrentPairing,
         ),
       ],
     ),

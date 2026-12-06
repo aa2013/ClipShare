@@ -1,6 +1,5 @@
 import 'package:clipshare/core/services/transport/file/enums/file_transfer_state.dart';
 import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
-import 'package:clipshare/core/services/transport/file/models/pending_transfer_file.dart';
 import 'package:clipshare/core/services/transport/file/models/protocol/direct_file_msg.dart';
 import 'package:clipshare/core/services/transport/file/models/protocol/file_name_codec.dart';
 import 'package:clipshare/core/services/transport/file/models/protocol/forward_receiver_ready_msg.dart';

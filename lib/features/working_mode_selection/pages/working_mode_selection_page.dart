@@ -7,6 +7,7 @@ import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/widgets/env/environment_selections.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -101,7 +102,7 @@ class _WorkingModeSelectionPageState extends ConsumerState<WorkingModeSelectionP
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          TextButton(
+          CButton(
             onPressed: context.pop,
             child: Text(
               l10n.dialogCancelText,
@@ -109,7 +110,7 @@ class _WorkingModeSelectionPageState extends ConsumerState<WorkingModeSelectionP
             ),
           ),
           const SizedBox(width: _actionGap),
-          TextButton(
+          CButton(
             onPressed: confirmable ? _confirm : null,
             child: Text(
               l10n.dialogConfirmText,

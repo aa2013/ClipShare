@@ -3,6 +3,7 @@ import 'package:clipshare/features/guide/providers/guide_controller_provider.dar
 import 'package:clipshare/features/guide/providers/guide_step_handler_provider.dart';
 import 'package:clipshare/features/guide/widgets/guide_step_scaffold.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -32,15 +33,13 @@ class PermissionGuideBody extends ConsumerWidget {
     final handler = ref.watch(guideStepHandlerProvider(step)).asData?.value;
     return GuideStepScaffold(
       step: step,
-      footer: TextButton.icon(
+      footer: CButton(
         // 已授权后不再重复拉起授权入口。
         onPressed: completed ? null : () => handler?.request(context),
-        icon: completed
+        leading: completed
             ? const Icon(_completedIcon, color: Colors.blue)
             : const SizedBox.shrink(),
-        label: Text(
-          completed ? l10n.done : l10n.goAuthorize,
-        ),
+        label: completed ? l10n.done : l10n.goAuthorize,
       ),
     );
   }

@@ -417,25 +417,25 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
               replacement: const Loading(
                 width: 20,
               ),
-              child: TextButton(
+              child: CButton(
                 onPressed: () {
                   checkConn();
                 },
-                child: Text(l10n.checkConnection),
+                label: l10n.checkConnection,
               ),
             ),
             IntrinsicWidth(
               child: Row(
                 children: [
-                  TextButton(
+                  CButton(
                     onPressed: detecting
                         ? null
                         : () {
                             Navigator.of(context).pop();
                           },
-                    child: Text(l10n.dialogCancelText),
+                    label: l10n.dialogCancelText,
                   ),
-                  TextButton(
+                  CButton(
                     onPressed: detecting
                         ? null
                         : () {
@@ -451,7 +451,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
                             );
                             Navigator.of(context).pop();
                           },
-                    child: Text(l10n.dialogConfirmText),
+                    label: l10n.dialogConfirmText,
                   ),
                 ],
               ),

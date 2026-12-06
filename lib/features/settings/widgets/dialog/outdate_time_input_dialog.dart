@@ -1,5 +1,6 @@
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/time_span_unit.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -107,13 +108,13 @@ class _OutdateTimeInputDialogState extends State<OutdateTimeInputDialog> {
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            TextButton(onPressed: context.pop, child: Text(l10n.dialogCancelText)),
-            TextButton(
+            CButton(onPressed: context.pop, label: l10n.dialogCancelText),
+            CButton(
               onPressed: () {
                 widget.onConfirm(numericValue * _selectedUnit.magnification);
                 context.pop();
               },
-              child: Text(l10n.dialogConfirmText),
+              label: l10n.dialogConfirmText,
             ),
           ],
         ),

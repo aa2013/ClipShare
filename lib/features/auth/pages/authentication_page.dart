@@ -138,7 +138,7 @@ class _AuthenticationPageState extends ConsumerState<AuthenticationPage> {
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: TextButton(
+                    child: CButton(
                       child: Text(
                         l10n.authenticationPageUsePassword,
                         style: const TextStyle(
@@ -167,9 +167,9 @@ class _AuthenticationPageState extends ConsumerState<AuthenticationPage> {
                           size: 100,
                         ),
                       ),
-                      TextButton(
+                      CButton(
                         onPressed: authenticate,
-                        child: Text(l10n.authenticationPageStartVerification),
+                        label: l10n.authenticationPageStartVerification,
                       ),
                     ],
                   ),

@@ -258,7 +258,7 @@ class SettingsForwardPage extends SettingsSectionView {
             if (isForwardServer) {
               return const SizedBox.shrink();
             }
-            return TextButton(
+            return CButton(
               onPressed: () {
                 dialogManager.open(
                   context,
@@ -280,7 +280,7 @@ class SettingsForwardPage extends SettingsSectionView {
                   ),
                 );
               },
-              child: Text(l10n.configure),
+              label: l10n.configure,
             );
           },
         ),
@@ -408,7 +408,7 @@ class SettingsForwardPage extends SettingsSectionView {
                     },
                     icon: const Icon(Icons.qr_code, color: Colors.blueGrey),
                   ),
-                TextButton(
+                CButton(
                   onPressed: () {
                     dialogManager.open(
                       context,
@@ -421,7 +421,7 @@ class SettingsForwardPage extends SettingsSectionView {
                       ),
                     );
                   },
-                  child: Text(text),
+                  label: text,
                 ),
               ],
             );
@@ -459,7 +459,7 @@ class SettingsForwardPage extends SettingsSectionView {
                     },
                     icon: const Icon(Icons.qr_code, color: Colors.blueGrey),
                   ),
-                TextButton(
+                CButton(
                   onPressed: () {
                     dialogManager.open(
                       context,
@@ -485,7 +485,7 @@ class SettingsForwardPage extends SettingsSectionView {
                       dismissible: false,
                     );
                   },
-                  child: Text(text),
+                  label: text,
                 ),
               ],
             );
@@ -524,7 +524,7 @@ class SettingsForwardPage extends SettingsSectionView {
                     },
                     icon: const Icon(Icons.qr_code, color: Colors.blueGrey),
                   ),
-                TextButton(
+                CButton(
                   onPressed: () {
                     dialogManager.open(
                       context,
@@ -549,7 +549,7 @@ class SettingsForwardPage extends SettingsSectionView {
                       dismissible: false,
                     );
                   },
-                  child: Text(text),
+                  label: text,
                 ),
               ],
             );

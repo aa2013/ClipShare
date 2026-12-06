@@ -243,7 +243,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
     final theme = Theme.of(context);
     final textStyle = theme.textTheme.labelMedium?.copyWith(
       fontWeight: FontWeight.w400,
-      color: theme.colorScheme.onSurface.withOpacity(0.8),
+      color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
     );
     return SafeArea(
       child: AlertDialog(
@@ -531,7 +531,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      TextButton(
+                      CButton(
                         onPressed: testingConnection
                             ? null
                             : () {
@@ -563,24 +563,24 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                                         ),
                                       ),
                                       actions: [
-                                        TextButton(
+                                        CButton(
                                           onPressed: () => dialog?.close(),
-                                          child: Text(l10n.dialogCancelText),
+                                          label: l10n.dialogCancelText,
                                         ),
-                                        TextButton(
+                                        CButton(
                                           onPressed: () {
                                             baseDirEditor.text = selectedPath;
                                             dialog?.close();
                                             validateFields();
                                           },
-                                          child: Text(l10n.dialogConfirmText),
+                                          label: l10n.dialogConfirmText,
                                         ),
                                       ],
                                     ),
                                   ),
                                 );
                               },
-                        child: Text(l10n.selection),
+                        label: l10n.selection,
                       ),
                     ],
                   ),
@@ -600,9 +600,9 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
             children: [
               Visibility(
                 visible: testingConnection,
-                replacement: TextButton(
+                replacement: CButton(
                   onPressed: _testConnection,
-                  child: Text(l10n.checkConnection),
+                  label: l10n.checkConnection,
                 ),
                 child: const Loading(),
               ),
@@ -610,7 +610,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    TextButton(
+                    CButton(
                       onPressed: () {
                         if (testingConnection) {
                           setState(() {
@@ -620,9 +620,9 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                         }
                         Navigator.of(context).pop();
                       },
-                      child: Text(l10n.dialogCancelText),
+                      label: l10n.dialogCancelText,
                     ),
-                    TextButton(
+                    CButton(
                       onPressed: testingConnection
                           ? null
                           : () {
@@ -631,7 +631,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                                 Navigator.of(context).pop();
                               }
                             },
-                      child: Text(l10n.save),
+                      label: l10n.save,
                     ),
                   ],
                 ),

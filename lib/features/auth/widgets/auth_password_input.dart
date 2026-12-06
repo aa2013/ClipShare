@@ -5,6 +5,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
 import 'package:clipshare/shared/extensions/list_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -338,9 +339,9 @@ class _AuthPasswordInputState extends State<AuthPasswordInput> {
                               Positioned(
                                 right: 30,
                                 bottom: 15,
-                                child: TextButton(
+                                child: CButton(
                                   onPressed: () => Navigator.of(context).pop(),
-                                  child: Text(l10n.dialogCancelText),
+                                  label: l10n.dialogCancelText,
                                 ),
                               ),
                           ],

@@ -51,16 +51,10 @@ class LogListView extends ConsumerWidget {
             if (Platform.isAndroid)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 5),
-                child: TextButton(
+                child: CButton(
                   onPressed: () => _generateAndroidLog(context, ref),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.article, color: Colors.blueGrey),
-                      const SizedBox(width: 5),
-                      Text(l10n.generateTodayAndroidLog),
-                    ],
-                  ),
+                  leading: const Icon(Icons.article, color: Colors.blueGrey),
+                  label: l10n.generateTodayAndroidLog,
                 ),
               ),
             Expanded(
@@ -201,19 +195,19 @@ class LogClearButton extends ConsumerWidget {
             title: Text(l10n.tips),
             content: Text(l10n.logSettingsDeleteLogFilesDialogContent),
             actions: [
-              TextButton(
+              CButton(
                 onPressed: () {
                   dialog.close();
                 },
-                child: Text(l10n.dialogCancelText),
+                label: l10n.dialogCancelText,
               ),
-              TextButton(
+              CButton(
                 onPressed: () async {
                   final logs = ref.read(logsProvider.notifier);
                   await logs.clear();
                   await dialog.close();
                 },
-                child: Text(l10n.dialogConfirmText),
+                label: l10n.dialogConfirmText,
               ),
             ],
           ),

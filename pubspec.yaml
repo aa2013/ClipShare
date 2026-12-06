@@ -218,6 +218,11 @@ dependencies:
   clipshare_ui:
     path: ../clipshare_ui
 
+  super_clipboard: any
+  local_auth_android: any
+  re_highlight: any
+  uni_platform: any
+  archive: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -227,6 +232,8 @@ dev_dependencies:
   flutter_launcher_icons: ^0.13.1
   flutter_lints: ^3.0.2
 
+  fake_async: any
+  wakelock_plus_platform_interface: any
 flutter_launcher_icons:
   ios: true
   android: "launcher_icon"

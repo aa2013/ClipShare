@@ -205,20 +205,20 @@ class SettingsHotKeyPage extends SettingsSectionView {
             },
           );
           if (desc == null) {
-            return TextButton(
+            return CButton(
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
               },
-              child: Text(l10n.create),
+              label: l10n.create,
             );
           }
           return CTooltip(
             message: l10n.modify,
-            child: TextButton(
+            child: CButton(
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
               },
-              child: Text(desc),
+              label: desc,
             ),
           );
         },
@@ -265,20 +265,20 @@ class SettingsHotKeyPage extends SettingsSectionView {
             },
           );
           if (desc == null) {
-            return TextButton(
+            return CButton(
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
               },
-              child: Text(l10n.create),
+              label: l10n.create,
             );
           }
           return CTooltip(
             message: l10n.modify,
-            child: TextButton(
+            child: CButton(
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
               },
-              child: Text(desc),
+              label: desc,
             ),
           );
         },
@@ -318,20 +318,20 @@ class SettingsHotKeyPage extends SettingsSectionView {
             },
           );
           if (desc == null) {
-            return TextButton(
+            return CButton(
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
               },
-              child: Text(l10n.create),
+              label: l10n.create,
             );
           }
           return CTooltip(
             message: l10n.modify,
-            child: TextButton(
+            child: CButton(
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
               },
-              child: Text(desc),
+              label: desc,
             ),
           );
         },
@@ -371,20 +371,20 @@ class SettingsHotKeyPage extends SettingsSectionView {
             },
           );
           if (desc == null) {
-            return TextButton(
+            return CButton(
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
               },
-              child: Text(l10n.create),
+              label: l10n.create,
             );
           }
           return CTooltip(
             message: l10n.modify,
-            child: TextButton(
+            child: CButton(
               onPressed: () {
                 editorController = dialogManager.open(context, dialog);
               },
-              child: Text(desc),
+              label: desc,
             ),
           );
         },

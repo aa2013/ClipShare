@@ -4,6 +4,7 @@ import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/services/device/events/device_lifecycle_event.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:pinput/pinput.dart';
 
@@ -158,16 +159,16 @@ class _PairingPinDialogState extends State<PairingPinDialog> {
         ],
       ),
       actions: [
-        TextButton(
+        CButton(
           onPressed: _submitting
               ? null
               : () {
                   widget.onCancel();
                   widget.onClose();
                 },
-          child: Text(l10n.dialogCancelText),
+          label: l10n.dialogCancelText,
         ),
-        TextButton(
+        CButton(
           onPressed: _pinController.text.length == 6 && !_submitting ? _submit : null,
           child: _submitting
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))

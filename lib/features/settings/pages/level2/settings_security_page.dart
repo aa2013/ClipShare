@@ -163,7 +163,7 @@ class SettingsSecurityPage extends SettingsSectionView {
         description: Text(appPassword == null ? l10n.createAppPwd : l10n.changeAppPwd),
         value: appPassword,
         action: (v) {
-          return TextButton(
+          return CButton(
             onPressed: () {
               if (appPassword == null) {
                 _gotoSetPwd(context, ref);
@@ -171,7 +171,7 @@ class SettingsSecurityPage extends SettingsSectionView {
                 _changeAppPassword(context, ref);
               }
             },
-            child: Text(appPassword == null ? l10n.create : l10n.change),
+            label: appPassword == null ? l10n.create : l10n.change,
           );
         },
       ),
@@ -238,8 +238,8 @@ class SettingsSecurityPage extends SettingsSectionView {
         description: Text(l10n.dhKeySettingDesc),
         value: securitySettings.dhEncryptKey,
         action: (v) {
-          return TextButton(
-            child: Text(v.isNullOrEmpty ? l10n.configure : l10n.change),
+          return CButton(
+            label: v.isNullOrEmpty ? l10n.configure : l10n.change,
             onPressed: () {
               if (appPassword == null) {
                 dialogManager.tips(

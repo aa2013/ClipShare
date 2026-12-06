@@ -348,7 +348,7 @@ class SettingsSyncPage extends SettingsSectionView {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        TextButton(
+        CButton(
           onPressed: () async {
             final result = await FileUtil.pickWritableDirectory();
             if (result.isUnwritable) {

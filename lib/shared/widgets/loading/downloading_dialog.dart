@@ -1,5 +1,6 @@
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
@@ -111,7 +112,7 @@ class _DownloadDialogState extends State<DownloadDialog> {
             IntrinsicWidth(
               child: Row(
                 children: [
-                  TextButton(
+                  CButton(
                     onPressed: () {
                       cancel = true;
                       _closeOwnRoute();
@@ -122,9 +123,9 @@ class _DownloadDialogState extends State<DownloadDialog> {
                       }
                       widget.onCancel?.call();
                     },
-                    child: Text(l10n.dialogCancelText),
+                    label: l10n.dialogCancelText,
                   ),
-                  TextButton(
+                  CButton(
                     onPressed: downloading
                         ? null
                         : () {
