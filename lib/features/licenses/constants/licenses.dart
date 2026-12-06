@@ -50,7 +50,6 @@ final licenseInfos = <LicenseInfo>[
   const LicenseInfo(name: 'device_info_plus', license: 'BSD-3-Clause', url: 'https://pub.dev/packages/device_info_plus'),
   const LicenseInfo(name: 'package_info_plus', license: 'BSD-3-Clause', url: 'https://pub.dev/packages/package_info_plus'),
   const LicenseInfo(name: 'flutter_linkify', license: 'MIT', url: 'https://pub.dev/packages/flutter_linkify'),
-  const LicenseInfo(name: 'flutter_context_menu', license: 'BSD-3-Clause', url: 'https://pub.dev/packages/flutter_context_menu'),
   const LicenseInfo(name: 'url_launcher', license: 'BSD-3-Clause', url: 'https://pub.dev/packages/url_launcher'),
   const LicenseInfo(name: 'desktop_multi_window', license: 'Apache-2.0', url: 'https://pub.dev/packages/desktop_multi_window'),
   const LicenseInfo(name: 'resolve_windows_shortcut', license: 'MIT', url: 'https://pub.dev/packages/resolve_windows_shortcut'),

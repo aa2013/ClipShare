@@ -462,14 +462,6 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "1.1.0"
-  flutter_context_menu:
-    dependency: "direct main"
-    description:
-      name: flutter_context_menu
-      sha256: "31fd331e1ca2c0136940294ac26f641e4377aa4413ad823d198719feaebc9b83"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "0.2.5"
   flutter_embed_lua:
     dependency: "direct main"
     description:

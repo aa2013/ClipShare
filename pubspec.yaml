@@ -63,8 +63,6 @@ dependencies:
   package_info_plus: ^8.0.2
   # 链接可点击
   flutter_linkify: ^6.0.0
-  # 右键菜单
-  flutter_context_menu: ^0.2.5
   # 打开链接
   url_launcher: ^6.2.5
   # 多窗口

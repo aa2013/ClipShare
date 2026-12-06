@@ -6,14 +6,10 @@ import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/features/history/pages/preview_page.dart';
 import 'package:clipshare/features/history/widgets/card/history_card_content.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
-import 'package:clipshare/shared/widgets/menu/my_menu.dart';
-import 'package:clipshare/shared/widgets/menu/my_menu_item.dart';
 import 'package:clipshare/shared/widgets/re-editor/large_text.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_context_menu/flutter_context_menu.dart';
-import 'package:flutter_context_menu/src/widgets/menu_entry_widget.dart';
 import 'package:flutter_linkify/flutter_linkify.dart';
 
 class HistoryDrawerContentView extends StatefulWidget {
@@ -97,33 +93,46 @@ class _HistoryDrawerContentViewState extends State<HistoryDrawerContentView> {
           (TextSelection selection, SelectionChangedCause? cause) {
         hasSelection = selection.extentOffset != selection.baseOffset;
       },
-      contextMenuBuilder: (context, editableTextState) {
+      contextMenuBuilder: (toolbarContext, editableTextState) {
         if (isDesktop) {
-          final menus = [
+          final anchor = editableTextState.contextMenuAnchors.primaryAnchor;
+          final entries = [
             if (hasSelection)
-              MyMenuItem(
+              CMenuEntry.item(
                 label: l10n.copyContent,
-                icon: Icons.copy,
-                onSelected: () async {
+                icon: const Icon(Icons.copy),
+                onTap: () {
                   editableTextState.copySelection(
                     SelectionChangedCause.toolbar,
                   );
                 },
               ),
-            MyMenuItem(
+            CMenuEntry.item(
               label: l10n.selectAll,
-              icon: Icons.select_all,
-              onSelected: () async {
+              icon: const Icon(Icons.select_all),
+              onTap: () {
                 editableTextState.selectAll(
                   SelectionChangedCause.toolbar,
                 );
               },
             ),
           ];
-          return MyMenu(
-              menus: menus,
-              position: editableTextState.contextMenuAnchors.primaryAnchor
-          );
+          // 框架同步取用本 builder 的返回值，UI 库菜单依赖 Overlay 异步弹出：
+          // 这里先返回空占位，帧末再收回框架工具栏并打开自定义菜单。
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) {
+              return;
+            }
+            // 用 State 上下文而不是 builder 上下文：工具栏随后会被收回，
+            // builder 上下文可能随之失效。
+            CContextMenuPanel.show(
+              context,
+              globalPosition: anchor,
+              entries: entries,
+            );
+            editableTextState.hideToolbar();
+          });
+          return const SizedBox.shrink();
         }
         return AdaptiveTextSelectionToolbar.buttonItems(
           anchors: editableTextState.contextMenuAnchors,
@@ -186,57 +195,4 @@ class _HistoryDrawerContentViewState extends State<HistoryDrawerContentView> {
     );
   }
 
-  /// Builds the context menu view.
-  Widget _buildMenuView(BuildContext context, ContextMenuState state) {
-    // final parentItem = state.parentItem;
-    // if (parentItem?.isSubmenuItem == true) {
-    //   print(parentItem?.debugLabel);
-    // }
-
-    var boxDecoration = BoxDecoration(
-      color: Theme.of(context).colorScheme.surface,
-      boxShadow: [
-        BoxShadow(
-          color: Theme.of(context).shadowColor.withOpacity(0.5),
-          offset: const Offset(0.0, 2.0),
-          blurRadius: 10,
-          spreadRadius: -1,
-        ),
-      ],
-      borderRadius: state.borderRadius ?? BorderRadius.circular(4.0),
-    );
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween(
-        begin: 0.8,
-        end: 1.0,
-      ),
-      duration: 60.ms,
-      builder: (context, value, child) {
-        return Transform.scale(
-          alignment: state.spawnAnchor,
-          scale: value,
-          child: Container(
-            padding: state.padding,
-            constraints: BoxConstraints(
-              maxWidth: state.maxWidth,
-            ),
-            clipBehavior: state.clipBehavior,
-            decoration: state.boxDecoration ?? boxDecoration,
-            child: Material(
-              type: MaterialType.transparency,
-              child: IntrinsicWidth(
-                child: Column(
-                  children: [
-                    for (final item in state.entries)
-                      MenuEntryWidget(entry: item)
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
 }

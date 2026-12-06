@@ -4,6 +4,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 import 'base/empty_content.dart';
@@ -193,22 +194,22 @@ class _FileBrowserState extends State<FileBrowser> {
                   itemBuilder: (context, index) {
                     // 第一项显示".."返回上一级
                     if (widget.shouldShowUpLevel(_currentPath) && index == 0) {
-                      return ListTile(
-                        leading: const Icon(Icons.folder),
-                        title: const Text('..'),
+                      return CListRow(
+                        icon: const Icon(Icons.folder),
                         onTap: _onUpLevelTap,
+                        child: const Text('..'),
                       );
                     }
 
                     // 调整索引，因为第一项是".."
                     final fileIndex = widget.shouldShowUpLevel(_currentPath) ? index - 1 : index;
                     final file = _files[fileIndex];
-                    return ListTile(
-                      leading: Icon(
+                    return CListRow(
+                      icon: Icon(
                         file.isDirectory ? Icons.folder : Icons.insert_drive_file,
                       ),
-                      title: Text(file.name),
                       onTap: () => _onItemTap(file),
+                      child: Text(file.name),
                     );
                   },
                 ),

@@ -18,6 +18,10 @@ class SettingCard<T> extends StatefulWidget implements SettingEntry {
   final void Function(TapDownDetails details)? onTapDown;
   final void Function()? onDoubleTap;
   final EdgeInsetsGeometry? padding;
+
+  /// 整行是否响应点击；为 false 时不显示 hover 底色与水波纹，
+  /// 适用于只有 action 控件可交互的设置行。
+  final bool tappable;
   @override
   final List<SettingsSearchKey> searchKeys;
   @override
@@ -36,6 +40,7 @@ class SettingCard<T> extends StatefulWidget implements SettingEntry {
     this.onTapDown,
     this.onDoubleTap,
     this.padding,
+    this.tappable = true,
     this.searchKeys = const [],
     this.searchAliases = const [],
     String? searchId,
@@ -109,10 +114,10 @@ class _SettingCardState<T> extends State<SettingCard<T>> with SingleTickerProvid
 
     final row = CListRow(
       padding: widget.padding,
-      hoverable: true,
-      ripple: true,
-      onTap: _handleTap,
-      onTapDown: widget.onTapDown == null ? null : _handleTapDown,
+      hoverable: widget.tappable,
+      ripple: widget.tappable,
+      onTap: widget.tappable ? _handleTap : null,
+      onTapDown: widget.tappable && widget.onTapDown != null ? _handleTapDown : null,
       action: widget.action?.call(widget.value),
       child: Column(
         mainAxisSize: MainAxisSize.min,

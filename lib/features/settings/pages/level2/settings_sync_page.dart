@@ -348,7 +348,7 @@ class SettingsSyncPage extends SettingsSectionView {
           ),
         ),
         if (customized)
-          IconButton(
+          CIconButton(
             tooltip: l10n.dialogRestoreDefaultText,
             icon: const Icon(MdiIcons.restore),
             onPressed: () async {

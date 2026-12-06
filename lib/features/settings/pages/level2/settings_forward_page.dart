@@ -22,8 +22,6 @@ import 'package:clipshare/features/settings/widgets/dialog/qr_image_dialog.dart'
 import 'package:clipshare/features/settings/widgets/dialog/s3_config_edit_dialog.dart';
 import 'package:clipshare/features/settings/widgets/dialog/webdav_config_edit_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
@@ -33,7 +31,6 @@ import 'package:clipshare/shared/widgets/dot.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_context_menu/flutter_context_menu.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../settings_section_view_base.dart';
@@ -87,6 +84,100 @@ class SettingsForwardPage extends SettingsSectionView {
     await _setEnableForward(ref, false);
   }
 
+  /// 用户选择新的转发方式后，按目标方式准备存储与转发服务，必要时先弹切换确认。
+  ///
+  /// 各方式的启停顺序不同：服务器转发只依赖本机；WebDAV/S3 要先断开旧中转
+  /// 再启动存储服务；关闭中转则要在写库后断开连接与存储。
+  void _onForwardWayPicked(
+    BuildContext context,
+    WidgetRef ref,
+    ForwardSettings settings,
+    ForwardWay way,
+  ) {
+    final storageService = ref.read(storageProvider.notifier);
+    final forwardServer = ref.read(forwardServerProvider.notifier);
+    switch (way) {
+      case .server:
+        Future<void> setup() async {
+          // 切换配置前先停止旧存储中转。
+          await storageService.stop();
+          await _setForwardWay(ref, .server);
+          if (!settings.enable || settings.serverConfig == null) {
+            //若无配置，关闭中转
+            await _setEnableForward(ref, false);
+            return;
+          }
+          unawaited(forwardServer.connectForwardServer(true));
+        }
+
+        _confirmForwardWayChangeIfNeeded(context, settings, setup);
+      case .webdav:
+        Future<void> setup() async {
+          final shouldDisableForRootPath = settings.enable
+              && settings.webdavConfig != null
+              && _usesRootStorageBaseDir(settings, .webdav);
+          if (shouldDisableForRootPath) {
+            _showRootPathForwardWarn(context);
+          }
+          // 无论目标是否已配置，都先停止旧中转。
+          await forwardServer.disConnectForwardServer();
+          await storageService.stop();
+          await _setForwardWay(ref, .webdav);
+          if (!settings.enable || settings.webdavConfig == null) {
+            //若无配置，关闭中转
+            await _setEnableForward(ref, false);
+            return;
+          }
+          if (shouldDisableForRootPath) {
+            await _disableStorageForwardForRootPath(ref);
+            return;
+          }
+          unawaited(storageService.start());
+        }
+
+        _confirmForwardWayChangeIfNeeded(context, settings, setup);
+      case .s3:
+        Future<void> setup() async {
+          final shouldDisableForRootPath = settings.enable
+              && settings.s3Config != null
+              && _usesRootStorageBaseDir(settings, .s3);
+          if (shouldDisableForRootPath) {
+            _showRootPathForwardWarn(context);
+          }
+          // 无论目标是否已配置，都先停止旧中转。
+          await forwardServer.disConnectForwardServer();
+          await storageService.stop();
+          await _setForwardWay(ref, .s3);
+          if (!settings.enable || settings.s3Config == null) {
+            //若无配置，关闭中转
+            await _setEnableForward(ref, false);
+            return;
+          }
+          if (shouldDisableForRootPath) {
+            await _disableStorageForwardForRootPath(ref);
+            return;
+          }
+          unawaited(storageService.start());
+        }
+
+        _confirmForwardWayChangeIfNeeded(context, settings, setup);
+      case .none:
+        Future<void> setup() async {
+          await _setEnableForward(ref, false);
+          await _setForwardWay(ref, .none);
+          await forwardServer.disConnectForwardServer();
+          await storageService.stop();
+        }
+
+        _confirmForwardWayChangeIfNeeded(
+          context,
+          settings,
+          setup,
+          confirmWhenCurrentWayNone: true,
+        );
+    }
+  }
+
   @override
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) {
     final forwardSettings = ref.watch(forwardSettingsProvider).requireValue;
@@ -100,142 +191,19 @@ class SettingsForwardPage extends SettingsSectionView {
         searchAliases: const ['WebDAV', 'S3'],
         title: Text(l10n.forwardWay),
         value: forwardSettings.way,
-        action: (v) {
-          return CTooltip(
-            message: l10n.modify,
-            child: MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    forwardWayIcon(v),
-                    color: Colors.blueGrey,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    forwardWayLabel(v),
-                    style: const TextStyle(color: Colors.blueGrey),
-                  ),
-                ],
+        tappable: false,
+        action: (v) => CSelect<ForwardWay>(
+          value: v,
+          options: [
+            for (final way in ForwardWay.values)
+              CSelectOption(
+                value: way,
+                label: forwardWayLabel(way),
+                icon: Icon(forwardWayIcon(way)),
               ),
-            ),
-          );
-        },
-        onTapDown: (details) {
-          final v = forwardSettings.way;
-          final menu = ContextMenu(
-            entries: [
-              MenuItem(
-                label: forwardWayLabel(ForwardWay.server),
-                icon: forwardWayIcon(ForwardWay.server),
-                enabled: v != .server,
-                onSelected: () async {
-                  Future<void> setup() async {
-                    // 切换配置前先停止旧存储中转。
-                    await storageService.stop();
-                    await _setForwardWay(ref, .server);
-                    if (!forwardSettings.enable || forwardSettings.serverConfig == null) {
-                      //若无配置，关闭中转
-                      await _setEnableForward(ref, false);
-                      return;
-                    }
-                    unawaited(forwardServer.connectForwardServer(true));
-                  }
-
-                  _confirmForwardWayChangeIfNeeded(context, forwardSettings, setup);
-                },
-              ),
-              MenuItem(
-                label: forwardWayLabel(ForwardWay.webdav),
-                icon: forwardWayIcon(ForwardWay.webdav),
-                enabled: v != .webdav,
-                onSelected: () {
-                  Future<void> setup() async {
-                    final shouldDisableForRootPath = forwardSettings.enable
-                        && forwardSettings.webdavConfig != null
-                        && _usesRootStorageBaseDir(forwardSettings, .webdav);
-                    if (shouldDisableForRootPath) {
-                      _showRootPathForwardWarn(context);
-                    }
-                    // 无论目标是否已配置，都先停止旧中转。
-                    await forwardServer.disConnectForwardServer();
-                    await storageService.stop();
-                    await _setForwardWay(ref, .webdav);
-                    if (!forwardSettings.enable || forwardSettings.webdavConfig == null) {
-                      //若无配置，关闭中转
-                      await _setEnableForward(ref, false);
-                      return;
-                    }
-                    if (shouldDisableForRootPath) {
-                      await _disableStorageForwardForRootPath(ref);
-                      return;
-                    }
-                    unawaited(storageService.start());
-                  }
-
-                  _confirmForwardWayChangeIfNeeded(context, forwardSettings, setup);
-                },
-              ),
-              MenuItem(
-                label: forwardWayLabel(ForwardWay.s3),
-                icon: forwardWayIcon(ForwardWay.s3),
-                enabled: v != .s3,
-                onSelected: () async {
-                  Future<void> setup() async {
-                    final shouldDisableForRootPath = forwardSettings.enable
-                        && forwardSettings.s3Config != null
-                        && _usesRootStorageBaseDir(forwardSettings, .s3);
-                    if (shouldDisableForRootPath) {
-                      _showRootPathForwardWarn(context);
-                    }
-                    // 无论目标是否已配置，都先停止旧中转。
-                    await forwardServer.disConnectForwardServer();
-                    await storageService.stop();
-                    await _setForwardWay(ref, .s3);
-                    if (!forwardSettings.enable || forwardSettings.s3Config == null) {
-                      //若无配置，关闭中转
-                      await _setEnableForward(ref, false);
-                      return;
-                    }
-                    if (shouldDisableForRootPath) {
-                      await _disableStorageForwardForRootPath(ref);
-                      return;
-                    }
-                    unawaited(storageService.start());
-                  }
-
-                  _confirmForwardWayChangeIfNeeded(context, forwardSettings, setup);
-                },
-              ),
-              MenuItem(
-                label: forwardWayLabel(ForwardWay.none),
-                icon: forwardWayIcon(ForwardWay.none),
-                enabled: v != .none,
-                onSelected: () async {
-                  Future<void> setup() async {
-                    await _setEnableForward(ref, false);
-                    await _setForwardWay(ref, .none);
-                    await forwardServer.disConnectForwardServer();
-                    await storageService.stop();
-                  }
-
-                  _confirmForwardWayChangeIfNeeded(
-                    context,
-                    forwardSettings,
-                    setup,
-                    confirmWhenCurrentWayNone: true,
-                  );
-                },
-              ),
-            ],
-            position: Offset(context.media.size.width, details.globalPosition.dy - 50),
-            padding: 8.insetAll,
-            borderRadius: BorderRadius.circular(8),
-          );
-          menu.show(context);
-        },
+          ],
+          onChanged: (way) => _onForwardWayPicked(context, ref, forwardSettings, way),
+        ),
       ),
       //服务状态/通知服务配置
       if (forwardSettings.way != .none)
