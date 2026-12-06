@@ -245,7 +245,9 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       builder: (ctx, constraints) {
         final isImageMode = widget.imageMode;
         final maxWidth = isImageMode ? 200.0 : 240.0;
-        final count = widget.grid || isImageMode
+        // 小屏宽度不足以容纳多列，多列会挤压卡片内容，固定单列
+        final wantMultiColumn = widget.grid || isImageMode;
+        final count = !context.isCompactScreen && wantMultiColumn
             ? max(2, constraints.maxWidth ~/ maxWidth)
             : 1;
         return Listener(

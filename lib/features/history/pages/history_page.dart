@@ -113,8 +113,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildTypeChips(context, search, searchNotifier),
-          if (_selectionController.enabled)
-            _buildSelectionCount(context, list.length),
+          if (_selectionController.enabled) _buildSelectionCount(context, list.length),
           Expanded(child: listContent),
         ],
       );
@@ -128,8 +127,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildHeader(context, search, searchNotifier),
-          if (_selectionController.enabled)
-            _buildSelectionCount(context, list.length),
+          if (_selectionController.enabled) _buildSelectionCount(context, list.length),
           Expanded(child: listContent),
         ],
       ),
@@ -198,8 +196,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
               onChanged: searchNotifier.updateFilter,
               onSearch: searchNotifier.search,
               onExport: _exportAll,
-              onShowDetail: (detail) =>
-                  ref.read(drawerProvider).controller.push(detail, null),
+              onShowDetail: (detail) => ref.read(drawerProvider).controller.push(detail, null),
               selectionEnabled: _selectionController.enabled,
               onToggleSelection: _toggleSelection,
               grid: _grid,
