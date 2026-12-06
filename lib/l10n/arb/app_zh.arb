@@ -227,6 +227,26 @@
   "@devicePageStopDiscoveringTooltip": {
     "description": "translated key: devicePageStopDiscoveringTooltip"
   },
+  "deviceDetailTitle": "设备详情",
+  "@deviceDetailTitle": {
+    "description": "设备详情抽屉标题"
+  },
+  "deviceStatusLabel": "状态",
+  "@deviceStatusLabel": {
+    "description": "设备详情中的状态字段"
+  },
+  "deviceProtocolLabel": "协议",
+  "@deviceProtocolLabel": {
+    "description": "设备详情中的协议字段"
+  },
+  "deviceCurrentAddressLabel": "当前地址",
+  "@deviceCurrentAddressLabel": {
+    "description": "设备详情中的当前连接地址字段"
+  },
+  "deviceInternalAddressLabel": "内网地址",
+  "@deviceInternalAddressLabel": {
+    "description": "设备详情中的内网直连地址字段"
+  },
   "sms": "短信",
   "@sms": {
     "description": "translated key: sms"

@@ -8,6 +8,7 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
+import '../utils/device_protocol_label.dart';
 import 'device_platform_icon.dart';
 
 /// 设备卡片：左侧平台图标、中间名称/平台名与状态、右侧协议连接信息。
@@ -16,7 +17,9 @@ class DeviceCard extends StatelessWidget {
   final Device device;
   final void Function(Device device, bool connected)? onTap;
   final void Function(Device device, bool connected)? onLongPress;
-  final ValueChanged<Device> onRenameButtonClicked;
+
+  /// 右键按下回调；已配对卡片用于弹出操作菜单。
+  final GestureTapDownCallback? onSecondaryTapDown;
   final bool isPaired;
   final bool isConnected;
 
@@ -36,7 +39,7 @@ class DeviceCard extends StatelessWidget {
     required this.device,
     this.onTap,
     this.onLongPress,
-    required this.onRenameButtonClicked,
+    this.onSecondaryTapDown,
     required this.isPaired,
     required this.isConnected,
     required this.minVersion,
@@ -75,6 +78,7 @@ class DeviceCard extends StatelessWidget {
     return CCard(
       onTap: onTap == null ? null : () => onTap!.call(device, connected),
       onLongPress: onLongPress == null ? null : () => onLongPress!.call(device, connected),
+      onSecondaryTapDown: onSecondaryTapDown,
       child: Row(
         children: [
           DevicePlatformIcon(
@@ -113,22 +117,6 @@ class DeviceCard extends StatelessWidget {
                 ),
               ),
             ),
-            if (isPaired) ...[
-              SizedBox(width: context.cSpacings.sp1),
-              CTooltip(
-                message: l10n.rename,
-                child: IconButton(
-                  onPressed: () => onRenameButtonClicked(device),
-                  icon: const Icon(Icons.edit_note, size: 16),
-                  visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints(
-                    minWidth: 24,
-                    minHeight: 24,
-                  ),
-                  padding: EdgeInsets.zero,
-                ),
-              ),
-            ],
           ],
         ),
         SizedBox(height: context.cSpacings.sp1 / 2),
@@ -260,16 +248,7 @@ class DeviceCard extends StatelessWidget {
     if (!isConnected) {
       return l10n.disconnected;
     }
-    switch (protocol) {
-      case TransportProtocol.server:
-        return l10n.forward;
-      case TransportProtocol.webdav:
-        return TransportProtocol.webdav.name.toUpperCase();
-      case TransportProtocol.s3:
-        return TransportProtocol.s3.name.toUpperCase();
-      case TransportProtocol.direct:
-        return l10n.directConnect;
-    }
+    return deviceProtocolLabel(protocol);
   }
 }
 

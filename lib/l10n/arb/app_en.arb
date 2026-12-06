@@ -227,6 +227,26 @@
   "@devicePageStopDiscoveringTooltip": {
     "description": "translated key: devicePageStopDiscoveringTooltip"
   },
+  "deviceDetailTitle": "Device Details",
+  "@deviceDetailTitle": {
+    "description": "Device detail drawer title"
+  },
+  "deviceStatusLabel": "Status",
+  "@deviceStatusLabel": {
+    "description": "Status field in device details"
+  },
+  "deviceProtocolLabel": "Protocol",
+  "@deviceProtocolLabel": {
+    "description": "Protocol field in device details"
+  },
+  "deviceCurrentAddressLabel": "Current Address",
+  "@deviceCurrentAddressLabel": {
+    "description": "Current connection address field in device details"
+  },
+  "deviceInternalAddressLabel": "LAN Address",
+  "@deviceInternalAddressLabel": {
+    "description": "Internal direct address field in device details"
+  },
   "sms": "SMS",
   "@sms": {
     "description": "translated key: sms"

@@ -416,6 +416,36 @@ abstract class AppLocalizations {
   /// **'Stop Discovering'**
   String get devicePageStopDiscoveringTooltip;
 
+  /// Device detail drawer title
+  ///
+  /// In en, this message translates to:
+  /// **'Device Details'**
+  String get deviceDetailTitle;
+
+  /// Status field in device details
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get deviceStatusLabel;
+
+  /// Protocol field in device details
+  ///
+  /// In en, this message translates to:
+  /// **'Protocol'**
+  String get deviceProtocolLabel;
+
+  /// Current connection address field in device details
+  ///
+  /// In en, this message translates to:
+  /// **'Current Address'**
+  String get deviceCurrentAddressLabel;
+
+  /// Internal direct address field in device details
+  ///
+  /// In en, this message translates to:
+  /// **'LAN Address'**
+  String get deviceInternalAddressLabel;
+
   /// translated key: sms
   ///
   /// In en, this message translates to:

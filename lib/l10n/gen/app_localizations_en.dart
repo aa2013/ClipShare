@@ -186,6 +186,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devicePageStopDiscoveringTooltip => 'Stop Discovering';
 
   @override
+  String get deviceDetailTitle => 'Device Details';
+
+  @override
+  String get deviceStatusLabel => 'Status';
+
+  @override
+  String get deviceProtocolLabel => 'Protocol';
+
+  @override
+  String get deviceCurrentAddressLabel => 'Current Address';
+
+  @override
+  String get deviceInternalAddressLabel => 'LAN Address';
+
+  @override
   String get sms => 'SMS';
 
   @override

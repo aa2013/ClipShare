@@ -52,7 +52,6 @@ DeviceCard _card({
     selfVersion: _selfVersion,
     selfMinVersion: _selfVersion,
     protocol: protocol,
-    onRenameButtonClicked: (_) {},
   );
 }
 
@@ -64,7 +63,7 @@ void main() {
       expect(find.text('Pixel'), findsOneWidget);
       expect(find.text('Android'), findsOneWidget);
       expect(find.text(l10n.directConnect), findsOneWidget);
-      expect(find.byIcon(Icons.edit_note), findsOneWidget);
+      expect(find.byIcon(Icons.edit_note), findsNothing);
     });
 
     testWidgets('离线卡协议列显示离线图标与文案', (tester) async {
@@ -83,7 +82,7 @@ void main() {
       expect(find.text(l10n.connecting), findsNothing);
     });
 
-    testWidgets('发现卡同样渲染协议列，但不展示重命名按钮', (tester) async {
+    testWidgets('发现卡同样渲染协议列', (tester) async {
       await tester.pumpWidget(
         _wrap(_card(isPaired: false, isConnected: true, protocol: TransportProtocol.server)),
       );

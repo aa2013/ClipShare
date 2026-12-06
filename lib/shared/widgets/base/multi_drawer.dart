@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:ui';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 //返回 true 则正常关闭，否则阻止关闭
@@ -83,7 +84,6 @@ class MultiDrawerController extends ValueNotifier<_MultiDrawerChangedValue> {
 class MultiDrawer extends StatefulWidget {
   final MultiDrawerController controller;
   final double width;
-  final double blurSigma;
   final EdgeInsets? padding;
   final Duration? duration;
 
@@ -91,7 +91,6 @@ class MultiDrawer extends StatefulWidget {
     super.key,
     required this.controller,
     this.width = 400,
-    this.blurSigma = 10,
     this.padding,
     this.duration,
   });
@@ -213,6 +212,11 @@ class _MultiDrawerState extends State<MultiDrawer> with TickerProviderStateMixin
       return const SizedBox.shrink();
     }
     final drawers = controller.children;
+    // 抽屉遮罩固定启用，不受模糊开关影响；颜色与强度直接取主题 token。
+    final material = context.cMaterial;
+    final colors = context.appColors;
+    final scrimColor = colors.scrim;
+    final scrimSigma = material.scrimSigma;
     return Positioned.fill(
       child: Stack(
         children: [
@@ -220,21 +224,27 @@ class _MultiDrawerState extends State<MultiDrawer> with TickerProviderStateMixin
             animation: _overlayController,
             builder: (context, child) {
               final animation = _overlayAnimation;
-              final sigma = animation.value * widget.blurSigma;
-              final filter = BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-                child: GestureDetector(
-                  onTap: pop,
-                  child: Container(
-                    color: Colors.black.withOpacity(animation.value * 0.1),
+              final progress = animation.value;
+              Widget scrim = GestureDetector(
+                onTap: pop,
+                child: SizedBox.expand(
+                  child: ColoredBox(
+                    color: scrimColor.withValues(alpha: scrimColor.a * progress),
                   ),
                 ),
+              );
+              scrim = BackdropFilter(
+                filter: ImageFilter.blur(
+                  sigmaX: progress * scrimSigma,
+                  sigmaY: progress * scrimSigma,
+                ),
+                child: scrim,
               );
               return ClipRect(
                 child: IgnorePointer(
                   // 遮罩已复位（弹出最后一个抽屉后）时不再拦截指针，让点击穿透到下层
                   ignoring: _overlayController.isDismissed,
-                  child: filter,
+                  child: scrim,
                 ),
               );
             },

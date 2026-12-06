@@ -20,9 +20,9 @@ import 'package:clipshare/core/settings/device/device_settings_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_server_status.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/features/device/widgets/network_address_dialog.dart';
+import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
-import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
@@ -46,6 +46,7 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import '../utils/device_grid.dart';
 import '../widgets/add_device_dialog.dart';
 import '../widgets/device_card.dart';
+import '../widgets/device_detail_drawer.dart';
 import '../widgets/device_platform_icon.dart';
 import '../widgets/device_scan_card.dart';
 import '../widgets/pairing_pin_dialog.dart';
@@ -433,9 +434,9 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
             selfMinVersion: minVersion,
             isReconnecting: reconnectingGuids.contains(device.guid),
             isConnecting: connectingGuids.contains(device.guid),
-            onTap: (value, connected) => _onDeviceCardTap(value, connected, protocol),
-            onLongPress: (value, connected) => _onDeviceCardLongPress(value, connected, protocol),
-            onRenameButtonClicked: (value) => _showRenameDialog(context, value),
+            onTap: (value, _) => _onDeviceCardTap(value),
+            onLongPress: (value, connected) => _onDeviceCardLongPress(value, connected),
+            onSecondaryTapDown: (details) => _showDeviceMenu(device, details.globalPosition),
           );
         })
         .toList(growable: false);
@@ -473,7 +474,6 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
             selfVersion: selfVersion,
             selfMinVersion: minVersion,
             onTap: (_, __) => _requestPairing(devInfo, context),
-            onRenameButtonClicked: (_) {},
           );
         })
         .toList(growable: false);
@@ -529,27 +529,149 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
     await dlgCtl.future;
   }
 
-  /// 桌面端点击设备卡片时显示操作面板。
-  void _onDeviceCardTap(Device device, bool isConnected, TransportProtocol protocol) {
+  /// 桌面端点击设备卡片打开详情抽屉。
+  void _onDeviceCardTap(Device device) {
     if (!isDesktop || !mounted) return;
-    _showBottomDetailSheet(device, isConnected, protocol);
+    _openDeviceDrawer(device.guid);
   }
 
-  /// 移动端长按设备卡片时显示操作面板。
-  void _onDeviceCardLongPress(Device device, bool isConnected, TransportProtocol protocol) {
+  /// 移动端长按设备卡片时显示底部操作面板。
+  void _onDeviceCardLongPress(Device device, bool isConnected) {
     if (!isMobile || !mounted) return;
-    _showBottomDetailSheet(device, isConnected, protocol);
+    _showBottomDetailSheet(device, isConnected);
   }
 
-  /// 显示设备连接、同步和取消配对操作。
-  Future<void> _showBottomDetailSheet(Device device, bool isConnected, TransportProtocol protocol) async {
-    final storage = ref.read(storageProvider.notifier);
+  /// 将设备详情推入现有抽屉栈；关闭时恢复默认抽屉宽度。
+  void _openDeviceDrawer(String guid) {
+    final drawer = ref.read(drawerProvider);
+    final drawerNotifier = ref.read(drawerProvider.notifier);
+    drawer.controller.push(
+      DeviceDetailDrawer(
+        deviceGuid: guid,
+        onRename: (device) => unawaited(_showRenameDialog(context, device)),
+        onToggleConnection: (device) => unawaited(_toggleDeviceConnection(device)),
+        onSync: _syncDevice,
+        onUnpair: (device) => unawaited(_unpairDevice(device, onCompleted: _closeDrawer)),
+      ),
+      () {
+        drawerNotifier.resetWidth();
+        return true;
+      },
+    );
+  }
+
+  /// 关闭当前设备抽屉。
+  void _closeDrawer() {
+    final controller = ref.read(drawerProvider).controller;
+    if (controller.isEmpty) {
+      return;
+    }
+    unawaited(controller.popWithAnimation());
+  }
+
+  /// 已配对卡片右键菜单：动作与抽屉底栏保持一致。
+  void _showDeviceMenu(Device device, Offset globalPosition) {
+    final state = deviceState;
+    final protocol = state.registry.getProtocol(device.guid);
+    final connected = protocol != null;
+    final entries = <CMenuEntry>[
+      CMenuEntry.item(
+        label: l10n.rename,
+        icon: const Icon(Icons.edit_note),
+        onTap: () => unawaited(_showRenameDialog(context, device)),
+      ),
+      CMenuEntry.item(
+        label: connected ? l10n.devicePageDisconnect : l10n.devicePageReconnect,
+        icon: Icon(connected ? Icons.link_off : Icons.link),
+        onTap: () => unawaited(_toggleDeviceConnection(device)),
+      ),
+      CMenuEntry.item(
+        label: l10n.devicePageUnpairedButtonText,
+        icon: const Icon(Icons.block_flipped),
+        danger: true,
+        onTap: () => unawaited(_unpairDevice(device)),
+      ),
+      if (connected) const CMenuEntry.separator(),
+      if (connected)
+        CMenuEntry.item(
+          label: l10n.syncData,
+          icon: const Icon(Icons.sync_rounded),
+          onTap: () => _syncDevice(device),
+        ),
+    ];
+    unawaited(CContextMenuPanel.show(context, globalPosition: globalPosition, entries: entries));
+  }
+
+  /// 切换连接状态：在线断开，离线重连或连接。
+  Future<void> _toggleDeviceConnection(Device device, {VoidCallback? onCompleted}) async {
+    final state = deviceState;
+    final protocol = state.registry.getProtocol(device.guid);
+    final connected = protocol != null;
+    final resolvedProtocol = protocol ?? .direct;
+    final baseInfo = BaseDeviceInfo.fromDevice(device);
+    if (connected) {
+      if (resolvedProtocol.isSocket) {
+        await sessionNotifier.disconnectDevice(baseInfo, true, manual: true);
+      } else {
+        ref.read(storageProvider.notifier).disconnectDevice(device.guid, manual: true);
+      }
+    } else if (resolvedProtocol.isSocket) {
+      unawaited(_reconnectWithFeedback(device));
+    } else {
+      ref.read(storageProvider.notifier).connectDevice(device.guid);
+    }
+    if (mounted) {
+      onCompleted?.call();
+    }
+  }
+
+  /// 请求补数同步，保持现有提示与行为。
+  void _syncDevice(Device device) {
+    toast.success(context, l10n.syncingData);
+    sessionNotifier.requestMissingData(device.guid);
+  }
+
+  /// 取消配对；网络类协议同时通知对端。
+  Future<void> _unpairDevice(Device device, {VoidCallback? onCompleted}) async {
+    final confirmed = await _confirmForget(context);
+    if (!confirmed || !mounted) {
+      return;
+    }
+    final state = deviceState;
+    final protocol = state.registry.getProtocol(device.guid);
+    final connected = protocol != null;
+    final resolvedProtocol = protocol ?? .direct;
+    final baseInfo = BaseDeviceInfo.fromDevice(device);
+    if (resolvedProtocol.isSocket) {
+      await sessionNotifier.forgetDevice(baseInfo);
+      if (connected) {
+        try {
+          await sessionNotifier.sendData(baseInfo, MsgType.forgetDev, {}, false);
+        } catch (err, stack) {
+          logger.debug(tag, 'send forgetDev failed. device=${baseInfo.guid}, $err $stack');
+        }
+      }
+    } else {
+      await deviceNotifier.confirmPairingState(
+        device: device,
+        localIsPaired: false,
+        remoteIsPaired: false,
+        protocol: resolvedProtocol,
+        manual: true,
+      );
+    }
+    if (mounted) {
+      onCompleted?.call();
+    }
+  }
+
+  /// 小屏底部弹窗：展示设备信息与重命名、连接切换、取消配对、同步操作。
+  Future<void> _showBottomDetailSheet(Device device, bool isConnected) async {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       clipBehavior: Clip.antiAlias,
       builder: (sheetContext) {
-        final baseInfo = BaseDeviceInfo.fromDevice(device);
         return SafeArea(
           child: SizedBox(
             height: 200,
@@ -595,18 +717,14 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                           icon: isConnected ? Icons.link_off : Icons.link,
                           label: isConnected ? l10n.devicePageDisconnect : l10n.devicePageReconnect,
                           onTap: () async {
-                            if (isConnected) {
-                              if (protocol.isSocket) {
-                                await sessionNotifier.disconnectDevice(baseInfo, true, manual: true);
-                              } else {
-                                storage.disconnectDevice(device.guid, manual: true);
-                              }
-                            } else if (protocol.isSocket) {
-                              unawaited(_reconnectWithFeedback(device));
-                            } else {
-                              storage.connectDevice(device.guid);
-                            }
-                            if (sheetContext.mounted) Navigator.pop(sheetContext);
+                            await _toggleDeviceConnection(
+                              device,
+                              onCompleted: () {
+                                if (sheetContext.mounted) {
+                                  Navigator.pop(sheetContext);
+                                }
+                              },
+                            );
                           },
                         ),
                       ),
@@ -615,27 +733,14 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                           icon: Icons.block_flipped,
                           label: l10n.devicePageUnpairedButtonText,
                           onTap: () async {
-                            final confirmed = await _confirmForget(sheetContext);
-                            if (!confirmed) return;
-                            if (protocol.isSocket) {
-                              await sessionNotifier.forgetDevice(baseInfo);
-                              if (isConnected) {
-                                try {
-                                  await sessionNotifier.sendData(baseInfo, MsgType.forgetDev, {}, false);
-                                } catch (err, stack) {
-                                  logger.debug(tag, 'send forgetDev failed. device=${baseInfo.guid}, $err $stack');
+                            await _unpairDevice(
+                              device,
+                              onCompleted: () {
+                                if (sheetContext.mounted) {
+                                  Navigator.pop(sheetContext);
                                 }
-                              }
-                            } else {
-                              await deviceNotifier.confirmPairingState(
-                                device: device,
-                                localIsPaired: false,
-                                remoteIsPaired: false,
-                                protocol: protocol,
-                                manual: true,
-                              );
-                            }
-                            if (sheetContext.mounted) Navigator.pop(sheetContext);
+                              },
+                            );
                           },
                         ),
                       ),
@@ -645,9 +750,10 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                             icon: Icons.sync_rounded,
                             label: l10n.syncData,
                             onTap: () {
-                              toast.success(context, l10n.syncingData);
-                              sessionNotifier.requestMissingData(device.guid);
-                              Navigator.pop(sheetContext);
+                              _syncDevice(device);
+                              if (sheetContext.mounted) {
+                                Navigator.pop(sheetContext);
+                              }
                             },
                           ),
                         ),

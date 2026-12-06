@@ -178,6 +178,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get devicePageStopDiscoveringTooltip => '停止发现';
 
   @override
+  String get deviceDetailTitle => '设备详情';
+
+  @override
+  String get deviceStatusLabel => '状态';
+
+  @override
+  String get deviceProtocolLabel => '协议';
+
+  @override
+  String get deviceCurrentAddressLabel => '当前地址';
+
+  @override
+  String get deviceInternalAddressLabel => '内网地址';
+
+  @override
   String get sms => '短信';
 
   @override
