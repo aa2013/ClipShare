@@ -397,11 +397,12 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(l10n.saveTopData, style: const TextStyle(fontSize: 16)),
-                Switch(
+                CSwitch(
                   value: state.saveTopData,
                   onChanged: (checked) {
                     HapticFeedback.mediumImpact();
                     notifier.setSaveTopData(checked);
+                    return true;
                   },
                 ),
               ],
@@ -410,11 +411,12 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(l10n.removeLocalFiles, style: const TextStyle(fontSize: 16)),
-                Switch(
+                CSwitch(
                   value: state.removeFiles,
                   onChanged: (checked) {
                     HapticFeedback.mediumImpact();
                     notifier.setRemoveFiles(checked);
+                    return true;
                   },
                 ),
               ],

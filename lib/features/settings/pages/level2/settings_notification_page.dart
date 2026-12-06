@@ -10,6 +10,7 @@ import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,7 +41,7 @@ class SettingsNotificationPage extends SettingsSectionView {
         searchKeys: const [SettingsSearchKey.recordNotification],
         title: Text(l10n.recordNotification),
         value: notificationSettings.enableRecordNotification,
-        action: (v) => Switch(
+        action: (v) => CSwitch(
           value: v,
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
@@ -54,20 +55,17 @@ class SettingsNotificationPage extends SettingsSectionView {
                   // ignored
                 }
                 isGranted = await NotificationListenerService.isPermissionGranted();
-                if (isGranted) {
-                  await configDao.addOrUpdate(.enableRecordNotification, checked.toString());
-                  final _ = await ref.refresh(notificationSettingsProvider.future);
-                  androidNotificationListener.startListening();
+                if (!isGranted) {
+                  return false;
                 }
-                return;
-              } else {
-                androidNotificationListener.startListening();
               }
+              androidNotificationListener.startListening();
             } else {
               androidNotificationListener.stopListening();
             }
             await configDao.addOrUpdate(.enableRecordNotification, checked.toString());
             final _ = await ref.refresh(notificationSettingsProvider.future);
+            return true;
           },
         ),
         show: (v) => isAndroid,
@@ -78,12 +76,13 @@ class SettingsNotificationPage extends SettingsSectionView {
           l10n.preferenceSettingsDevConnNotification,
         ),
         value: notificationSettings.notifyOnDevConn,
-        action: (v) => Switch(
+        action: (v) => CSwitch(
           value: v,
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
             await configDao.addOrUpdate(.notifyOnDevConn, checked.toString());
             final _ = await ref.refresh(notificationSettingsProvider.future);
+            return true;
           },
         ),
       ),
@@ -93,12 +92,13 @@ class SettingsNotificationPage extends SettingsSectionView {
           l10n.preferenceSettingsDevDisconnNotification,
         ),
         value: notificationSettings.notifyOnDevDisconn,
-        action: (v) => Switch(
+        action: (v) => CSwitch(
           value: v,
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
             await configDao.addOrUpdate(.notifyOnDevDisconn, checked.toString());
             final _ = await ref.refresh(notificationSettingsProvider.future);
+            return true;
           },
         ),
       ),
@@ -111,12 +111,13 @@ class SettingsNotificationPage extends SettingsSectionView {
         description: Text(l10n.useTrayFlashingForConnectionDesc),
         value: preferenceSettings.useTrayFlashingForConnection,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               await HapticFeedback.mediumImpact();
               await configDao.addOrUpdate(.useTrayFlashingForConnection, checked.toString());
               final _ = await ref.refresh(preferenceSettingsProvider.future);
+              return true;
             },
           );
         },
@@ -130,12 +131,13 @@ class SettingsNotificationPage extends SettingsSectionView {
         title: Text(l10n.preferenceSettingsShowMobileNotificationTitle),
         description: Text(l10n.preferenceSettingsShowMobileNotificationDesc),
         value: notificationSettings.enableShowMobileNotification,
-        action: (v) => Switch(
+        action: (v) => CSwitch(
           value: v,
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
             await configDao.addOrUpdate(.enableShowMobileNotification, checked.toString());
             final _ = await ref.refresh(notificationSettingsProvider.future);
+            return true;
           },
         ),
         show: (v) => isDesktop,
@@ -148,12 +150,13 @@ class SettingsNotificationPage extends SettingsSectionView {
         title: Text(l10n.preferenceSettingsNotifyOnReceivedFile),
         description: Text(l10n.preferenceSettingsNotifyOnReceivedFileDesc),
         value: notificationSettings.notifyOnReceivedFile,
-        action: (v) => Switch(
+        action: (v) => CSwitch(
           value: v,
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
             await configDao.addOrUpdate(.notifyOnReceivedFile, checked.toString());
             final _ = await ref.refresh(notificationSettingsProvider.future);
+            return true;
           },
         ),
       ),

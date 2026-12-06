@@ -17,6 +17,7 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
@@ -55,15 +56,15 @@ class SettingsFloatWindowPage extends SettingsSectionView {
         title: Text(l10n.commonSettingsEnhanceBackgroundKeepAliveTitle),
         description: Text(l10n.commonSettingsEnhanceBackgroundKeepAliveDesc),
         value: floatWindowSettings.enhanceBackgroundKeepAlive,
-        action: (v) => Switch(
-          value: floatWindowSettings.enhanceBackgroundKeepAlive,
+        action: (v) => CSwitch(
+          value: v,
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
             if (checked) {
               final hasPermission = await androidChannel.checkAlertWindowPermission();
               if (!hasPermission) {
                 await androidChannel.grantAlertWindowPermission();
-                return;
+                return false;
               }
               await androidChannel.showKeepAliveFloatWindow();
             } else {
@@ -71,6 +72,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
             }
             await configDao.addOrUpdate(ConfigKey.enhanceBackgroundKeepAlive, checked.toString());
             final _ = await ref.refresh(floatWindowSettingsProvider.future);
+            return true;
           },
         ),
         show: (v) => isAndroid,
@@ -137,7 +139,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
           ],
         ),
         value: floatWindowSettings.showHistoryFloat,
-        action: (v) => Switch(
+        action: (v) => CSwitch(
           value: v,
           onChanged: (checked) async {
             if (checked) {
@@ -152,6 +154,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
             await HapticFeedback.mediumImpact();
             await configDao.addOrUpdate(ConfigKey.showHistoryFloat, checked.toString());
             final _ = await ref.refresh(floatWindowSettingsProvider.future);
+            return true;
           },
         ),
         show: (v) => isAndroid,
@@ -186,8 +189,8 @@ class SettingsFloatWindowPage extends SettingsSectionView {
           l10n.commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandleTips,
         ),
         value: floatWindowSettings.historyFloatHandleApplyAlphaToWholeHandle,
-        action: (v) => Switch(
-          value: floatWindowSettings.historyFloatHandleApplyAlphaToWholeHandle,
+        action: (v) => CSwitch(
+          value: v,
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
             await configDao.addOrUpdate(ConfigKey.historyFloatHandleApplyAlphaToWholeHandle, checked.toString());
@@ -195,6 +198,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
               checked,
             );
             final _ = await ref.refresh(floatWindowSettingsProvider.future);
+            return true;
           },
         ),
         show: (v) => isAndroid && floatWindowSettings.showHistoryFloat,
@@ -207,13 +211,14 @@ class SettingsFloatWindowPage extends SettingsSectionView {
           l10n.commonSettingsLockHistoriesFloatWindowPosition,
         ),
         value: floatWindowSettings.lockHistoryFloatLoc,
-        action: (v) => Switch(
-          value: floatWindowSettings.lockHistoryFloatLoc,
+        action: (v) => CSwitch(
+          value: v,
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
             await androidChannel.lockHistoryFloatLoc(checked);
             await configDao.addOrUpdate(ConfigKey.lockHistoryFloatLoc, checked.toString());
             final _ = await ref.refresh(floatWindowSettingsProvider.future);
+            return true;
           },
         ),
         show: (v) => isAndroid && floatWindowSettings.showHistoryFloat,
@@ -228,8 +233,8 @@ class SettingsFloatWindowPage extends SettingsSectionView {
         value: floatWindowSettings.enablePIP,
         padding: const EdgeInsets.all(16),
         action: (v) {
-          return Switch(
-            value: floatWindowSettings.enablePIP,
+          return CSwitch(
+            value: v,
             onChanged: (checked) async {
               await HapticFeedback.mediumImpact();
               await configDao.addOrUpdate(ConfigKey.enablePIP, checked.toString());
@@ -242,6 +247,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
                 logger.debug(tag, 'stop pip $result');
               }
               final _ = await ref.refresh(floatWindowSettingsProvider.future);
+              return true;
             },
           );
         },

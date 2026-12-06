@@ -23,6 +23,7 @@ import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/radio_group.dart';
 import 'package:clipshare/shared/widgets/dialogs/single_select_dialog.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -121,7 +122,7 @@ class SettingsSecurityPage extends SettingsSectionView {
         description: Text(l10n.securitySettingsEnableSecurityDesc),
         value: securitySettings.useAuthentication,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               HapticFeedback.mediumImpact();
@@ -137,11 +138,14 @@ class SettingsSecurityPage extends SettingsSectionView {
                     ),
                   ),
                 );
+                // 未设置密码时开关无法开启，写回 false 并让开关回退
                 await configDao.addOrUpdate(ConfigKey.useAuthentication, false.toString());
-              } else {
-                await configDao.addOrUpdate(ConfigKey.useAuthentication, checked.toString());
+                final _ = await ref.refresh(securitySettingsProvider.future);
+                return false;
               }
+              await configDao.addOrUpdate(ConfigKey.useAuthentication, checked.toString());
               final _ = await ref.refresh(securitySettingsProvider.future);
+              return true;
             },
           );
         },

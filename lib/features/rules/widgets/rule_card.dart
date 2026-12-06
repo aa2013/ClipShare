@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 class RuleCard extends StatelessWidget {
   final RuleItem rule;
   final int? orderedIndex;
-  final ValueChanged<bool> onEnabledChanged;
+  final CSwitchChanged onEnabledChanged;
   final ValueChanged<bool>? onSelectedChanged;
   final GestureTapCallback onTap;
   final GestureLongPressCallback? onLongPress;
@@ -143,13 +143,9 @@ class RuleCard extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      Transform.scale(
-                        scale: 0.8,
-                        child: Switch(
-                          value: rule.enabled,
-                          padding: EdgeInsets.zero,
-                          onChanged: selectMode ? null : (checked) => onEnabledChanged(checked),
-                        ),
+                      CSwitch(
+                        value: rule.enabled,
+                        onChanged: selectMode ? null : onEnabledChanged,
                       ),
                       if (orderedIndex != null)
                         ReorderableDragStartListener(

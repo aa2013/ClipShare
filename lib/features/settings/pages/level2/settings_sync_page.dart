@@ -68,12 +68,13 @@ class SettingsSyncPage extends SettingsSectionView {
         value: syncSettings.autoSyncMissingData,
         show: (v) => true,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               await HapticFeedback.mediumImpact();
               await configDao.addOrUpdate(.autoSyncMissingData, checked.toString());
               final _ = await ref.refresh(syncSettingsProvider.future);
+              return true;
             },
           );
         },
@@ -91,12 +92,13 @@ class SettingsSyncPage extends SettingsSectionView {
         value: syncSettings.reCopyOnScreenUnlocked,
         show: (v) => isAndroid,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               await HapticFeedback.mediumImpact();
               await configDao.addOrUpdate(.recopyOnScreenUnlocked, checked.toString());
               final _ = await ref.refresh(syncSettingsProvider.future);
+              return true;
             },
           );
         },
@@ -113,7 +115,7 @@ class SettingsSyncPage extends SettingsSectionView {
         description: Text(l10n.syncSettingsStoreImg2PicturesDesc(appName)),
         value: syncSettings.saveToPictures,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               await HapticFeedback.mediumImpact();
@@ -123,43 +125,56 @@ class SettingsSyncPage extends SettingsSectionView {
                   var res = await PermissionHelper.testAndroidStoragePerm(rootStorePath, androidOsVersion, path);
                   if (res) {
                     await _setSaveToPictures(ref, configDao, true);
-                    return;
+                    return true;
                   }
                   if (!context.mounted) {
-                    return;
+                    return false;
                   }
+                  final decision = Completer<bool>();
                   DialogController? dialog;
                   dialog = await dialogManager.tips(
                     context,
                     text: l10n.syncSettingsStoreImg2PicturesNoPermText,
+                    autoDismiss: false,
                     actions: DialogActions(
-                      cancel: const DialogAction(),
+                      cancel: DialogAction(
+                        onPressed: () async {
+                          await dialog?.close();
+                          if (!decision.isCompleted) {
+                            decision.complete(false);
+                          }
+                        },
+                      ),
                       confirm: DialogAction(
                         text: l10n.dialogAuthorizationButtonText,
                         onPressed: () async {
-                          await dialog!.close();
+                          await dialog?.close();
                           await PermissionHelper.reqAndroidStoragePerm(rootStorePath, androidOsVersion, path);
-                          if (!await PermissionHelper.testAndroidStoragePerm(rootStorePath, androidOsVersion, path)) {
-                            await _setSaveToPictures(ref, configDao, false);
-                            if (!context.mounted) {
-                              return;
-                            }
+                          final granted = await PermissionHelper.testAndroidStoragePerm(rootStorePath, androidOsVersion, path);
+                          await _setSaveToPictures(ref, configDao, granted);
+                          if (!granted && context.mounted) {
                             await dialogManager.tips(
                               context,
                               text: l10n.syncSettingsStoreImg2PicturesCancelPerm,
                             );
-                          } else {
-                            await _setSaveToPictures(ref, configDao, true);
+                          }
+                          if (!decision.isCompleted) {
+                            decision.complete(granted);
                           }
                         },
                       ),
                     ),
                   );
+                  if (dialog == null) {
+                    return false;
+                  }
+                  // 开关保持 loading 直到用户完成授权，最终状态取实际权限结果
+                  return decision.future;
                 } else {
                   if (!await PermissionHelper.checkIOSPhotoPermission() && !await PermissionHelper.reqIOSPhotoPermission()) {
                     await _setSaveToPictures(ref, configDao, false);
                     if (!context.mounted) {
-                      return;
+                      return false;
                     }
                     await dialogManager.tips(
                       context,
@@ -170,12 +185,15 @@ class SettingsSyncPage extends SettingsSectionView {
                         ),
                       ),
                     );
+                    return false;
                   } else {
                     await _setSaveToPictures(ref, configDao, true);
+                    return true;
                   }
                 }
               } else {
                 await _setSaveToPictures(ref, configDao, false);
+                return true;
               }
             },
           );
@@ -246,7 +264,7 @@ class SettingsSyncPage extends SettingsSectionView {
         show: (v) => true,
         value: syncSettings.autoCopyImageAfterSync,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               await configDao.addOrUpdate(
@@ -254,6 +272,7 @@ class SettingsSyncPage extends SettingsSectionView {
                 checked.toString(),
               );
               final _ = await ref.refresh(syncSettingsProvider.future);
+              return true;
             },
           );
         },
@@ -271,7 +290,7 @@ class SettingsSyncPage extends SettingsSectionView {
         show: (v) => isAndroid,
         value: syncSettings.autoCopyImageAfterScreenShot,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               await configDao.addOrUpdate(
@@ -285,6 +304,7 @@ class SettingsSyncPage extends SettingsSectionView {
               } else {
                 screenshotDetector.stopListenScreenshot();
               }
+              return true;
             },
           );
         },

@@ -11,6 +11,7 @@ import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/size_extension.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/src/core.dart';
@@ -64,7 +65,7 @@ class SettingsPreferencePage extends SettingsSectionView {
           "${preference.rememberWindowSize ? "${l10n.preferenceSettingsWindowSizeRecordValue}: ${preference.windowSize.str}，" : ""}${l10n.preferenceSettingsWindowSizeDefaultValue}: ${defaultWindowSize.str}",
         ),
         value: preference.rememberWindowSize,
-        action: (v) => Switch(
+        action: (v) => CSwitch(
           value: v,
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
@@ -73,6 +74,7 @@ class SettingsPreferencePage extends SettingsSectionView {
             await configDao.addOrUpdate(.windowSize, size.str);
             final _ = await ref.refresh(preferenceSettingsProvider.future);
             //todo linux是否有效？
+            return true;
           },
         ),
         show: (v) => isWindows || isMacOS,
@@ -86,17 +88,18 @@ class SettingsPreferencePage extends SettingsSectionView {
         description: Text(l10n.showOnRecentTasksDesc),
         value: preference.showOnRecentTasks,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
-            onChanged: (checked) {
-              HapticFeedback.mediumImpact();
+            onChanged: (checked) async {
+              await HapticFeedback.mediumImpact();
               final androidChannel = ref.read(androidChannelProvider.notifier);
-              androidChannel.showOnRecentTasks(checked).then((v) async {
-                if (v) {
-                  await configDao.addOrUpdate(.showOnRecentTasks, checked.toString());
-                  final _ = await ref.refresh(preferenceSettingsProvider.future);
-                }
-              });
+              final applied = await androidChannel.showOnRecentTasks(checked);
+              if (!applied) {
+                return false;
+              }
+              await configDao.addOrUpdate(.showOnRecentTasks, checked.toString());
+              final _ = await ref.refresh(preferenceSettingsProvider.future);
+              return true;
             },
           );
         },
@@ -111,12 +114,13 @@ class SettingsPreferencePage extends SettingsSectionView {
         description: Text(l10n.showMoreItemsInRowDesc),
         value: preference.showMoreItemsInRow,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               await HapticFeedback.mediumImpact();
               await configDao.addOrUpdate(.showMoreItemsInRow, checked.toString());
               final _ = await ref.refresh(preferenceSettingsProvider.future);
+              return true;
             },
           );
         },
@@ -140,7 +144,7 @@ class SettingsPreferencePage extends SettingsSectionView {
         ),
         description: Text('${l10n.current}: ${preference.recordHistoryDialogPosition ? l10n.rememberLastPos : l10n.followMousePos}'),
         value: preference.recordHistoryDialogPosition,
-        action: (v) => Switch(
+        action: (v) => CSwitch(
           value: v,
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
@@ -149,6 +153,7 @@ class SettingsPreferencePage extends SettingsSectionView {
               await configDao.addOrUpdate(.historyDialogPosition, '');
             }
             final _ = await ref.refresh(preferenceSettingsProvider.future);
+            return true;
           },
         ),
         show: (v) => isDesktop,
@@ -162,12 +167,13 @@ class SettingsPreferencePage extends SettingsSectionView {
           l10n.preferenceSettingsRecordsDialogSize,
         ),
         value: preference.rememberPopupWindowSize,
-        action: (v) => Switch(
+        action: (v) => CSwitch(
           value: v,
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
             await configDao.addOrUpdate(.rememberPopupWindowSize, checked.toString());
             final _ = await ref.refresh(preferenceSettingsProvider.future);
+            return true;
           },
         ),
         show: (v) => isDesktop,
@@ -180,12 +186,13 @@ class SettingsPreferencePage extends SettingsSectionView {
         title: Text(l10n.preferenceSettingsAutoClosePopupOnBlurTitle),
         description: Text(l10n.preferenceSettingsAutoClosePopupOnBlurDesc),
         value: preference.autoClosePopupOnBlur,
-        action: (v) => Switch(
+        action: (v) => CSwitch(
           value: v,
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
             await configDao.addOrUpdate(.autoClosePopupOnBlur, checked.toString());
             final _ = await ref.refresh(preferenceSettingsProvider.future);
+            return true;
           },
         ),
         show: (v) => isDesktop,
@@ -199,12 +206,13 @@ class SettingsPreferencePage extends SettingsSectionView {
         description: Text(l10n.closeOnSameHotKeyDesc),
         value: preference.closeOnSameHotKey,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               await HapticFeedback.mediumImpact();
               await configDao.addOrUpdate(.closeOnSameHotKey, checked.toString());
               final _ = await ref.refresh(preferenceSettingsProvider.future);
+              return true;
             },
           );
         },
@@ -220,12 +228,13 @@ class SettingsPreferencePage extends SettingsSectionView {
         description: Text(preference.clickToPaste ? l10n.clickToPasteDescSingle : l10n.clickToPasteDescDouble),
         value: preference.clickToPaste,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               await HapticFeedback.mediumImpact();
               await configDao.addOrUpdate(.clickToPaste, checked.toString());
               final _ = await ref.refresh(preferenceSettingsProvider.future);
+              return true;
             },
           );
         },

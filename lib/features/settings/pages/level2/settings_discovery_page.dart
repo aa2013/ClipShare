@@ -157,7 +157,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
         ),
         description: Text(l10n.discoveringSettingsAllowDiscoveringDesc),
         value: discoverySettings.allowDiscovery,
-        action: (v) => Switch(
+        action: (v) => CSwitch(
           value: v,
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
@@ -165,6 +165,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
             final _ = await ref.refresh(discoverySettingsProvider.future);
             final sessionNotifier = ref.read(sessionProvider.notifier);
             sessionNotifier.disconnectAllConnections(true);
+            return true;
           },
         ),
       ),
@@ -179,15 +180,18 @@ class SettingsDiscoveryPage extends SettingsSectionView {
         ),
         description: Text(l10n.discoveringSettingsOnlyForwardDiscoveringDesc),
         value: discoverySettings.onlyForwardMode,
-        action: (v) => Switch(
+        action: (v) => CSwitch(
           value: v,
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
             await configDao.addOrUpdate(.onlyForwardMode, checked.toString());
             final _ = await ref.refresh(discoverySettingsProvider.future);
-            if (!checked) return;
+            if (!checked) {
+              return true;
+            }
             final sessionNotifier = ref.read(sessionProvider.notifier);
-            return sessionNotifier.disconnectAllConnections();
+            sessionNotifier.disconnectAllConnections();
+            return true;
           },
         ),
         show: (v) => !kReleaseMode,
@@ -266,7 +270,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
         value: discoverySettings.autoCloseConnAfterScreenOff,
         show: (v) => Platform.isAndroid,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               await HapticFeedback.mediumImpact();
@@ -275,6 +279,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                 checked.toString(),
               );
               final _ = await ref.refresh(discoverySettingsProvider.future);
+              return true;
             },
           );
         },
@@ -292,12 +297,13 @@ class SettingsDiscoveryPage extends SettingsSectionView {
         value: discoverySettings.enableAutoSyncOnScreenOpened,
         show: (v) => Platform.isAndroid,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               await HapticFeedback.mediumImpact();
               await configDao.addOrUpdate(.enableAutoSyncOnScreenOpened, checked.toString());
               final _ = await ref.refresh(discoverySettingsProvider.future);
+              return true;
             },
           );
         },
@@ -314,12 +320,13 @@ class SettingsDiscoveryPage extends SettingsSectionView {
         description: Text(l10n.keepConnectionsOnNetworkSwitchDesc),
         value: discoverySettings.keepConnectionsOnNetworkSwitch,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               await HapticFeedback.mediumImpact();
               await configDao.addOrUpdate(.keepConnectionsOnNetworkSwitch, checked.toString());
               final _ = await ref.refresh(discoverySettingsProvider.future);
+              return true;
             },
           );
         },
@@ -336,12 +343,13 @@ class SettingsDiscoveryPage extends SettingsSectionView {
         description: Text(l10n.onlyManualDiscoverySubNetSettingDesc),
         value: discoverySettings.onlyManualDiscoverySubNet,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               await HapticFeedback.mediumImpact();
               await configDao.addOrUpdate(.onlyManualDiscoverySubNet, checked.toString());
               final _ = await ref.refresh(discoverySettingsProvider.future);
+              return true;
             },
           );
         },

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
@@ -65,29 +67,53 @@ class SettingsHotKeyPage extends SettingsSectionView {
         description: Text(l10n.clipboardSettingsTakeOverWinVDesc),
         value: hotkeySettings.takeOverWinV,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               await HapticFeedback.mediumImpact();
               if (!context.mounted) {
-                return;
+                return false;
               }
               if (checked) {
-                await dialogManager.tips(
+                final decision = Completer<bool>();
+                DialogController? dialog;
+                dialog = await dialogManager.tips(
                   context,
                   text: l10n.clipboardSettingsTakeOverWinVDialogContent,
+                  autoDismiss: false,
                   actions: DialogActions(
-                    cancel: const DialogAction(),
+                    cancel: DialogAction(
+                      onPressed: () async {
+                        await dialog?.close();
+                        if (!decision.isCompleted) {
+                          decision.complete(false);
+                        }
+                      },
+                    ),
                     confirm: DialogAction(
                       onPressed: () async {
-                        await _enableWinVTakeover(context, ref);
+                        await dialog?.close();
+                        if (!context.mounted) {
+                          if (!decision.isCompleted) {
+                            decision.complete(false);
+                          }
+                          return;
+                        }
+                        final applied = await _enableWinVTakeover(context, ref);
+                        if (!decision.isCompleted) {
+                          decision.complete(applied);
+                        }
                       },
                     ),
                   ),
                 );
-                return;
+                if (dialog == null) {
+                  return false;
+                }
+                // 开关保持 loading 直到用户确认，最终状态取实际写入结果
+                return decision.future;
               }
-              await _disableWinVTakeover(context, ref);
+              return _disableWinVTakeover(context, ref);
             },
           );
         },
@@ -107,13 +133,14 @@ class SettingsHotKeyPage extends SettingsSectionView {
         action: (v) {
           // 只有实际接管 Win+V 后才允许配置退出恢复
           final canConfigureRestore = hotkeySettings.takeOverWinV;
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: canConfigureRestore
                 ? (checked) async {
                     await HapticFeedback.mediumImpact();
                     await configDao.addOrUpdate(ConfigKey.restoreWinVOnExit, checked.toString());
                     final _ = await ref.refresh(hotkeySettingsProvider.future);
+                    return true;
                   }
                 : null,
           );
@@ -452,7 +479,9 @@ class SettingsHotKeyPage extends SettingsSectionView {
   }
 
   /// 开启 Win+V 接管后立即写入注册表，并注册固定的历史弹窗快捷键。
-  Future<void> _enableWinVTakeover(BuildContext context, WidgetRef ref) async {
+  ///
+  /// 返回配置是否真正写入成功，供开关决定保留还是回退。
+  Future<bool> _enableWinVTakeover(BuildContext context, WidgetRef ref) async {
     final configDao = ref.read(appDbProvider).requireValue.configDao;
     final dialog = dialogManager.loading(context, loadingText: l10n.applyingSettings);
     try {
@@ -465,23 +494,27 @@ class SettingsHotKeyPage extends SettingsSectionView {
       await hotKeyService.registerHistoryWindow(hotKey);
       await configDao.addOrUpdate(ConfigKey.takeOverWinV, true.toString());
       final _ = await ref.refresh(hotkeySettingsProvider.future);
+      return true;
     } catch (err, stack) {
       logger.error(_tag, err, stack);
       if (!context.mounted) {
-        return;
+        return false;
       }
       dialogManager.tips(
         context,
         title: l10n.errorDialogTitle,
         text: err.toString(),
       );
+      return false;
     } finally {
       dialog.close();
     }
   }
 
   /// 关闭 Win+V 接管后恢复注册表，并回到用户原本保存的历史弹窗快捷键。
-  Future<void> _disableWinVTakeover(BuildContext context, WidgetRef ref) async {
+  ///
+  /// 返回配置是否真正写入成功，供开关决定保留还是回退。
+  Future<bool> _disableWinVTakeover(BuildContext context, WidgetRef ref) async {
     final configDao = ref.read(appDbProvider).requireValue.configDao;
     final dialog = dialogManager.loading(context, loadingText: l10n.applyingSettings);
     try {
@@ -499,16 +532,18 @@ class SettingsHotKeyPage extends SettingsSectionView {
       }
       await configDao.addOrUpdate(ConfigKey.takeOverWinV, false.toString());
       final _ = await ref.refresh(hotkeySettingsProvider.future);
+      return true;
     } catch (err, stack) {
       logger.error(_tag, err, stack);
       if (!context.mounted) {
-        return;
+        return false;
       }
       dialogManager.tips(
         context,
         title: l10n.errorDialogTitle,
         text: err.toString(),
       );
+      return false;
     } finally {
       dialog.close();
     }

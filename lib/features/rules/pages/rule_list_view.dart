@@ -207,7 +207,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
         final validateResult = rule.validate();
         if (validateResult != null) {
           toast.warn(context, validateResult);
-          return;
+          return false;
         }
         setState(() {
           rule.enabled = enabled;
@@ -215,6 +215,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
           rule.dirty = true;
         });
         widget.onRuleItemChanged(rule);
+        return true;
       },
       onTap: () async {
         if (multiSelectMode) {

@@ -8,6 +8,7 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/base/radio_group.dart';
 import 'package:clipshare/shared/widgets/base/tiny_segmented_control.dart';
 import 'package:clipshare/shared/widgets/dialogs/single_select_dialog.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,11 +116,12 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
                     ),
                   ],
                 ),
-                Switch(
+                CSwitch(
                   value: state.autoClean,
                   onChanged: (checked) {
                     HapticFeedback.mediumImpact();
                     notifier.setAutoClean(checked);
+                    return true;
                   },
                 ),
               ],

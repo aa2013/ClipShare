@@ -312,7 +312,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Switch(
+                    CSwitch(
                       value: forwardSettings.enable,
                       onChanged: (checked) => _toggleForward(context, checked),
                     ),
@@ -350,12 +350,13 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
           title: l10n.commonSettingsRunMinimize,
           subtitle: '',
           tone: Colors.blueGrey,
-          trailing: Switch(
+          trailing: CSwitch(
             value: quickSettings.startMini,
             onChanged: (v) async {
               final db = ref.read(appDbProvider).requireValue;
               await db.configDao.addOrUpdate(.startMini, v.toString());
               final _ = await ref.refresh(startMiniProvider.future);
+              return true;
             },
           ),
           onTap: () => {},
@@ -430,7 +431,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
     return l10n.settingsOverviewPermissionIssueCount(count.toString());
   }
 
-  Future<void> _toggleForward(BuildContext context, bool checked) async {
+  Future<bool> _toggleForward(BuildContext context, bool checked) async {
     final forwardWay = _forwardSettings.way;
     final useServer = forwardWay == .server;
     if (checked && useServer && _forwardSettings.serverConfig == null) {
@@ -438,7 +439,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
         context,
         l10n.forwardSettingsForwardEnableRequiredText,
       );
-      return;
+      return false;
     }
     final useWebdav = forwardWay == .webdav;
     if (checked && useWebdav && _forwardSettings.webdavConfig == null) {
@@ -446,7 +447,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
         context,
         l10n.forwardSettingsForwardEnableRequiredWebDAVText,
       );
-      return;
+      return false;
     }
     final useS3 = forwardWay == .s3;
     if (checked && useS3 && _forwardSettings.s3Config == null) {
@@ -454,7 +455,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
         context,
         l10n.forwardSettingsForwardEnableRequiredS3Text,
       );
-      return;
+      return false;
     }
     await _configDao.addOrUpdate(.enableForward, checked.toString());
     final _ = await ref.refresh(forwardSettingsProvider.future);
@@ -471,6 +472,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
         await _storageService.stop();
       }
     }
+    return true;
   }
 
   IconData _themeIcon(ThemeMode mode) {

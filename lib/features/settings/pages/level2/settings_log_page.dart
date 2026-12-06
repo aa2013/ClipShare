@@ -123,7 +123,7 @@ class SettingsLogPage extends SettingsSectionView {
         value: logSettings.enableLogsRecord,
         onTap: () => _toggleLogsRecord(ref, !logSettings.enableLogsRecord),
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) => _toggleLogsRecord(ref, checked),
           );
@@ -158,7 +158,7 @@ class SettingsLogPage extends SettingsSectionView {
         value: logSettings.enableAutoUploadCrashLogs,
         onTap: () => _toggleAutoUploadCrashLogs(ref, !logSettings.enableAutoUploadCrashLogs),
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) => _toggleAutoUploadCrashLogs(ref, checked),
           );
@@ -168,20 +168,22 @@ class SettingsLogPage extends SettingsSectionView {
     ];
   }
 
-  Future<void> _toggleLogsRecord(WidgetRef ref, bool checked) async {
+  Future<bool> _toggleLogsRecord(WidgetRef ref, bool checked) async {
     await HapticFeedback.mediumImpact();
     final configDao = ref.read(appDbProvider).requireValue.configDao;
     await configDao.addOrUpdate(.enableLogsRecord, checked.toString());
     final _ = await ref.refresh(logSettingsProvider.future);
+    return true;
   }
 
-  Future<void> _toggleAutoUploadCrashLogs(WidgetRef ref, bool checked) async {
+  Future<bool> _toggleAutoUploadCrashLogs(WidgetRef ref, bool checked) async {
     await HapticFeedback.mediumImpact();
     final configDao = ref.read(appDbProvider).requireValue.configDao;
     final androidChannel = ref.read(androidChannelProvider.notifier);
     await configDao.addOrUpdate(.enableAutoUploadCrashLogs, checked.toString());
     await androidChannel.setAutoReportCrashes(checked);
     final _ = await ref.refresh(logSettingsProvider.future);
+    return true;
   }
 }
 

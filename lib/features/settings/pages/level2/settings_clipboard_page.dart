@@ -86,20 +86,20 @@ class SettingsClipboardPage extends SettingsSectionView {
         description: isAndroid ? Text(l10n.clipboardSettingsSourceRecordAndroidDesc) : null,
         value: clipboardSettings.sourceRecord,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               await configDao.addOrUpdate(.sourceRecord, checked.toString());
               final _ = await ref.refresh(clipboardSettingsProvider.future);
               if (!isAndroid) {
-                return;
+                return true;
               }
               if (!checked) {
-                return;
+                return true;
               }
               final appState = ref.read(appStateProvider);
               if (appState.ignoreAccessibility) {
-                return;
+                return true;
               }
               await HapticFeedback.mediumImpact();
               final permission = ref.read(permissionInfoProvider).requireValue;
@@ -141,6 +141,7 @@ class SettingsClipboardPage extends SettingsSectionView {
                   ),
                 );
               }
+              return true;
             },
           );
         },
@@ -184,15 +185,16 @@ class SettingsClipboardPage extends SettingsSectionView {
         description: Text(l10n.sendBroadcastOnAddDataDesc),
         value: clipboardSettings.sendBroadcastOnAdd,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               if (!isAndroid) {
-                return;
+                return false;
               }
               await HapticFeedback.mediumImpact();
               await configDao.addOrUpdate(.sendBroadcastOnAdd, checked.toString());
               final _ = await ref.refresh(clipboardSettingsProvider.future);
+              return true;
             },
           );
         },
@@ -232,16 +234,17 @@ class SettingsClipboardPage extends SettingsSectionView {
         description: Text(l10n.excludePrivateFormatDesc),
         value: clipboardSettings.isExcludeFormat,
         action: (v) {
-          return Switch(
+          return CSwitch(
             value: v,
             onChanged: (checked) async {
               if (!isWindows) {
-                return;
+                return false;
               }
               await HapticFeedback.mediumImpact();
               await configDao.addOrUpdate(.excludeFormat, checked.toString());
               final clipboardService = ref.read(clipboardProvider.notifier);
               await clipboardService.setExcludeFormat(checked);
+              return true;
             },
           );
         },

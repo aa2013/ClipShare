@@ -320,12 +320,12 @@ class SettingsForwardPage extends SettingsSectionView {
           description: Text(l10n.forwardSettingsForwardDesc),
           value: forwardSettings.enable,
           action: (v) {
-            return Switch(
+            return CSwitch(
               value: v,
               onChanged: (checked) async {
                 await HapticFeedback.mediumImpact();
                 if (!context.mounted) {
-                  return;
+                  return false;
                 }
                 final useServer = forwardSettings.way == ForwardWay.server;
                 //启用中转服务器前先校验是否填写服务器地址
@@ -334,7 +334,7 @@ class SettingsForwardPage extends SettingsSectionView {
                     context,
                     l10n.forwardSettingsForwardEnableRequiredText,
                   );
-                  return;
+                  return false;
                 }
                 final useWebdav = forwardSettings.way == .webdav;
                 if (useWebdav && forwardSettings.webdavConfig == null) {
@@ -342,7 +342,7 @@ class SettingsForwardPage extends SettingsSectionView {
                     context,
                     l10n.forwardSettingsForwardEnableRequiredWebDAVText,
                   );
-                  return;
+                  return false;
                 }
                 final useS3 = forwardSettings.way == .s3;
                 if (useS3 && forwardSettings.s3Config == null) {
@@ -350,11 +350,11 @@ class SettingsForwardPage extends SettingsSectionView {
                     context,
                     l10n.forwardSettingsForwardEnableRequiredS3Text,
                   );
-                  return;
+                  return false;
                 }
                 if (checked && _usesRootStorageBaseDir(forwardSettings, forwardSettings.way)) {
                   _showRootPathForwardWarn(context);
-                  return;
+                  return false;
                 }
                 await _setEnableForward(ref, checked);
                 if (checked) {
@@ -370,6 +370,7 @@ class SettingsForwardPage extends SettingsSectionView {
                     await storageService.stop();
                   }
                 }
+                return true;
               },
             );
           },
