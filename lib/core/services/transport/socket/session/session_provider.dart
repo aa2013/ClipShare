@@ -99,12 +99,14 @@ class SessionNotifier extends _$SessionNotifier implements MessageSender {
       processor: processCandidate,
       idleTtl: const Duration(seconds: 15),
     );
+    // onDispose 内禁止再使用 ref.read，心跳入口需提前取好。
+    final heartbeat = _heartbeatNotifier;
     registerHeartbeatTask();
     startHeartbeatTest();
     ref.onDispose(() {
       _disposed = true;
       connectionQueue.close();
-      _heartbeatNotifier.unregisterTask(_socketHeartbeatTaskName);
+      heartbeat.unregisterTask(_socketHeartbeatTaskName);
     });
   }
 
@@ -557,6 +559,8 @@ class SessionNotifier extends _$SessionNotifier implements MessageSender {
   }
 
   /// 记录连接成功后的地址、在线状态和设备生命周期事件。
+  /// 地址落库包含异步写库，期间连接可能已被关闭并走完 [closeSession] 清理；
+  /// 此时会话已不是当前连接，不能再登记在线状态，否则注册表/发现列表与会话表永久漂移。
   Future<void> onDeviceConnected(BaseDeviceInfo dev, SecureSocketClient client, AppVersion minVersion, AppVersion version) async {
     final port = client.isForwardMode ? _forwardServer.forwardServerPort : client.port;
     final address = '${client.ip}:$port';
@@ -564,6 +568,10 @@ class SessionNotifier extends _$SessionNotifier implements MessageSender {
       await _deviceDao.updateDeviceInternalAddress(dev.guid, address);
     }
     await _deviceDao.updateDeviceAddress(dev.guid, address);
+    if (!sessions.isCurrent(dev.guid, client)) {
+      logger.debug(tag, 'Skip device registration because session is gone. device=${dev.guid}');
+      return;
+    }
     _deviceState.registry.addDevice(dev, client.isForwardMode ? .server : .direct, version, minVersion);
     _deviceNotifier.emitLifecycleEvent(
       DeviceConnected(
