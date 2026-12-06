@@ -929,19 +929,19 @@ abstract class AppLocalizations {
   /// translated key: themeAuto
   ///
   /// In en, this message translates to:
-  /// **'Follow System'**
+  /// **'System'**
   String get themeAuto;
 
   /// translated key: themeLight
   ///
   /// In en, this message translates to:
-  /// **'Light Mode'**
+  /// **'Light'**
   String get themeLight;
 
   /// translated key: themeDark
   ///
   /// In en, this message translates to:
-  /// **'Dark Mode'**
+  /// **'Dark'**
   String get themeDark;
 
   /// translated key: permissionSettingsGroupName

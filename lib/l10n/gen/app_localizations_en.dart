@@ -459,13 +459,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectLanguage => 'Select Language';
 
   @override
-  String get themeAuto => 'Follow System';
+  String get themeAuto => 'System';
 
   @override
-  String get themeLight => 'Light Mode';
+  String get themeLight => 'Light';
 
   @override
-  String get themeDark => 'Dark Mode';
+  String get themeDark => 'Dark';
 
   @override
   String get permissionSettingsGroupName => 'Permissions';

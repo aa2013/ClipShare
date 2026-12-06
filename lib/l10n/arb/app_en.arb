@@ -582,15 +582,15 @@
   "@selectLanguage": {
     "description": "translated key: selectLanguage"
   },
-  "themeAuto": "Follow System",
+  "themeAuto": "System",
   "@themeAuto": {
     "description": "translated key: themeAuto"
   },
-  "themeLight": "Light Mode",
+  "themeLight": "Light",
   "@themeLight": {
     "description": "translated key: themeLight"
   },
-  "themeDark": "Dark Mode",
+  "themeDark": "Dark",
   "@themeDark": {
     "description": "translated key: themeDark"
   },
