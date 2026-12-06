@@ -422,6 +422,12 @@ abstract class AppLocalizations {
   /// **'Device Details'**
   String get deviceDetailTitle;
 
+  /// Confirm saving after the device name field loses focus
+  ///
+  /// In en, this message translates to:
+  /// **'Save the new device name?'**
+  String get confirmRenameText;
+
   /// Status field in device details
   ///
   /// In en, this message translates to:

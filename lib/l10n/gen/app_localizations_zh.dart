@@ -181,6 +181,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceDetailTitle => '设备详情';
 
   @override
+  String get confirmRenameText => '是否保存设备名称修改？';
+
+  @override
   String get deviceStatusLabel => '状态';
 
   @override

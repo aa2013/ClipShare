@@ -231,6 +231,10 @@
   "@deviceDetailTitle": {
     "description": "Device detail drawer title"
   },
+  "confirmRenameText": "Save the new device name?",
+  "@confirmRenameText": {
+    "description": "Confirm saving after the device name field loses focus"
+  },
   "deviceStatusLabel": "Status",
   "@deviceStatusLabel": {
     "description": "Status field in device details"

@@ -534,13 +534,13 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
   }
 
   /// 将设备详情推入现有抽屉栈；关闭时恢复默认抽屉宽度。
-  void _openDeviceDrawer(String guid) {
+  void _openDeviceDrawer(String guid, {bool startEditingName = false}) {
     final drawer = ref.read(drawerProvider);
     final drawerNotifier = ref.read(drawerProvider.notifier);
     drawer.controller.push(
       DeviceDetailDrawer(
         deviceGuid: guid,
-        onRename: (device) => unawaited(_showRenameDialog(context, device)),
+        startEditingName: startEditingName,
         onToggleConnection: (device) => unawaited(_toggleDeviceConnection(device)),
         onSync: _syncDevice,
         onUnpair: (device) => unawaited(_unpairDevice(device, onCompleted: _closeDrawer)),
@@ -570,7 +570,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
       CMenuEntry.item(
         label: l10n.rename,
         icon: const Icon(Icons.edit_note),
-        onTap: () => unawaited(_showRenameDialog(context, device)),
+        onTap: () => _openDeviceDrawer(device.guid, startEditingName: true),
       ),
       CMenuEntry.item(
         label: connected ? l10n.devicePageDisconnect : l10n.devicePageReconnect,

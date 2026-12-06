@@ -231,6 +231,10 @@
   "@deviceDetailTitle": {
     "description": "设备详情抽屉标题"
   },
+  "confirmRenameText": "是否保存设备名称修改？",
+  "@confirmRenameText": {
+    "description": "设备名称输入失焦后的保存确认"
+  },
   "deviceStatusLabel": "状态",
   "@deviceStatusLabel": {
     "description": "设备详情中的状态字段"

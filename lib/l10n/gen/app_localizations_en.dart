@@ -189,6 +189,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceDetailTitle => 'Device Details';
 
   @override
+  String get confirmRenameText => 'Save the new device name?';
+
+  @override
   String get deviceStatusLabel => 'Status';
 
   @override
