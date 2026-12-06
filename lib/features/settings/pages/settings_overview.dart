@@ -374,7 +374,6 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
               await _setTheme(context, mode);
             },
           ),
-          onTap: () {},
         ),
         SettingsOverviewTile(
           icon: Icons.language_rounded,
