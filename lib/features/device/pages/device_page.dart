@@ -24,7 +24,6 @@ import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
@@ -44,6 +43,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 import '../utils/device_grid.dart';
+import '../utils/discovery_rotation_animation.dart';
 import '../widgets/add_device_dialog.dart';
 import '../widgets/device_card.dart';
 import '../widgets/device_detail_drawer.dart';
@@ -60,9 +60,7 @@ class DevicePage extends ConsumerStatefulWidget {
 
 class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStateMixin {
   static const tag = 'DevicePage';
-  late AnimationController rotationController;
-  var rotationReverse = false;
-  late Animation<double> animation;
+  late final DiscoveryRotationAnimation _rotation;
   StreamSubscription<DeviceDiscoveryEvent>? _discoveryEventsSubscription;
   DeviceNotifier get deviceNotifier => ref.read(deviceProvider.notifier);
   SessionNotifier get sessionNotifier => ref.read(sessionProvider.notifier);
@@ -70,24 +68,10 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
 
   @override
   void initState() {
-    rotationController = AnimationController(
-      vsync: this,
-      duration: 4.s,
-    );
-
-    setRotationAnimation();
+    _rotation = DiscoveryRotationAnimation(vsync: this);
     // 通过设备发现生命周期事件驱动动画，避免页面状态与发现令牌状态分叉。
     _discoveryEventsSubscription = deviceNotifier.discoveryEvents.listen(_onDiscoveryEvent);
     super.initState();
-  }
-
-  /// 根据当前方向更新发现按钮的旋转动画。
-  void setRotationAnimation() {
-    final anim = Tween<double>(
-      begin: 0.0,
-      end: 1 * (rotationReverse ? -1 : 1),
-    ).animate(rotationController);
-    animation = anim;
   }
 
   /// 根据发现生命周期事件启动或停止按钮动画。
@@ -96,13 +80,11 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
       return;
     }
     if (event is DeviceDiscoveryStarted) {
-      rotationReverse = !rotationReverse;
-      setRotationAnimation();
-      rotationController.repeat();
+      // start 会替换 turns 动画对象，需要重建让 RotationTransition 绑定新动画。
+      setState(() => _rotation.start());
     }
     else if (event is DeviceDiscoveryFinished) {
-      rotationController.stop();
-      rotationController.reset();
+      _rotation.stop();
     }
   }
 
@@ -286,7 +268,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
           tooltip: l10n.devicePageRediscoverTooltip,
           icon: ExcludeSemantics(
             child: RotationTransition(
-              turns: animation,
+              turns: _rotation.animation,
               // 小尺寸图标旋转时按最近邻采样会出现像素级抖动，改用线性采样平滑。
               filterQuality: FilterQuality.medium,
               child: const Icon(
@@ -848,7 +830,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
   @override
   void dispose() {
     _discoveryEventsSubscription?.cancel();
-    rotationController.dispose();
+    _rotation.dispose();
     super.dispose();
   }
 }
