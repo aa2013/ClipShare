@@ -49,6 +49,43 @@ void main() {
     expect(find.byType(CDeviceTag), findsOneWidget);
   });
 
+  testWidgets('Beta 版本在右下角展示 Beta 标识', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const WideStatusBar(
+          devices: [],
+          syncing: false,
+          syncSeq: 0,
+          syncTotal: 0,
+          transferring: false,
+          transferPercent: 0,
+          version: 'v1.5.5',
+        ),
+      ),
+    );
+
+    expect(find.text('Beta'), findsOneWidget);
+  });
+
+  testWidgets('非 Beta 版本不展示 Beta 标识', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const WideStatusBar(
+          devices: [],
+          syncing: false,
+          syncSeq: 0,
+          syncTotal: 0,
+          transferring: false,
+          transferPercent: 0,
+          version: 'v1.5.5',
+          beta: false,
+        ),
+      ),
+    );
+
+    expect(find.text('Beta'), findsNothing);
+  });
+
   testWidgets('同步进行中显示同步计数', (tester) async {
     await tester.pumpWidget(
       _wrap(
@@ -86,5 +123,6 @@ void main() {
     expect(find.text(l10n.fileTransferring), findsOneWidget);
     expect(find.text('· 1.2 MB/s'), findsOneWidget);
     expect(find.text('v1.5.5'), findsNothing);
+    expect(find.text('Beta'), findsOneWidget);
   });
 }

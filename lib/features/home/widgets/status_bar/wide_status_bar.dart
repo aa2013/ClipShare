@@ -1,3 +1,4 @@
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_devices_popover.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_tap.dart';
 import 'package:clipshare/l10n/l10n.dart';
@@ -18,6 +19,7 @@ class WideStatusBar extends StatelessWidget {
     required this.transferPercent,
     this.transferSpeed,
     this.version,
+    this.beta = isBeta,
     this.onManageDevices,
     this.onTransferTap,
   });
@@ -31,6 +33,9 @@ class WideStatusBar extends StatelessWidget {
   final int transferPercent;
   final String? transferSpeed;
   final String? version;
+
+  /// 是否在右下角展示 Beta 标识；默认跟随全局 [isBeta] 标记。
+  final bool beta;
 
   /// 设备弹层底部「管理设备」入口。
   final VoidCallback? onManageDevices;
@@ -84,7 +89,46 @@ class WideStatusBar extends StatelessWidget {
                       ),
                     ),
             ),
+            if (beta) ...[
+              SizedBox(width: sp.sp1),
+              const _BetaBadge(),
+            ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 底栏右下角的 Beta 标识：16 高、8 圆角胶囊，品牌色低透明度着色做底，
+/// 随舞台背景自适应深浅，有标签轮廓又不显白块；文字用同色系深色。
+/// 与版本号同处一行且不随版本号/传输状态切换。
+class _BetaBadge extends StatelessWidget {
+  const _BetaBadge();
+
+  /// 胶囊底色的品牌色透明度
+  static const double _tintAlpha = 0.14;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final radii = context.cRadii;
+    return Container(
+      height: 16,
+      padding: const EdgeInsets.symmetric(horizontal: 5),
+      decoration: BoxDecoration(
+        color: colors.brand.withValues(alpha: _tintAlpha),
+        borderRadius: radii.borderMd,
+      ),
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          'Beta',
+          style: TextStyle(
+            fontSize: 11,
+            height: 1.0,
+            color: colors.brandSoftInk,
+          ),
         ),
       ),
     );
