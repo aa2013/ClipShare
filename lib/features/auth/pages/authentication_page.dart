@@ -202,7 +202,8 @@ class _AuthenticationPageState extends ConsumerState<AuthenticationPage> {
               }
             },
       child: Scaffold(
-        backgroundColor: context.appColors.bg,
+        // 透明背景复用根级 CMeshBackground，避免重复绘制一层底色。
+        backgroundColor: Colors.transparent,
         body: AuthPasswordInput(
           onFinished: (String input, String? second) {
             return CryptoUtil.toMD5(input) == appPassword;

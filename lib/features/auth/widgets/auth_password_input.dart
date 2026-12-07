@@ -181,7 +181,8 @@ class _AuthPasswordInputState extends State<AuthPasswordInput> {
       child: SafeArea(
         maintainBottomViewPadding: isAndroid,
         child: Material(
-          color: currentTheme.scaffoldBackgroundColor,
+          // 透明背景复用根级 CMeshBackground，避免重复绘制一层底色。
+          color: Colors.transparent,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
