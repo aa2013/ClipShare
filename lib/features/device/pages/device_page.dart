@@ -287,6 +287,8 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
           icon: ExcludeSemantics(
             child: RotationTransition(
               turns: animation,
+              // 小尺寸图标旋转时按最近邻采样会出现像素级抖动，改用线性采样平滑。
+              filterQuality: FilterQuality.medium,
               child: const Icon(
                 Icons.sync,
                 size: 18,
