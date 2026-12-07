@@ -62,7 +62,7 @@ class _DeviceScanCardState extends State<DeviceScanCard> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // TickerMode 关闭表示页面离屏，停止计时器避免持续调度帧。
+    // 页面离屏或窗口不可见时停止计时器，避免持续调度帧。
     if (TickerMode.valuesOf(context).enabled) {
       _startTimer();
     } else {

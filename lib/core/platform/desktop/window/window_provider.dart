@@ -5,6 +5,7 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/platform/desktop/hotkey/hot_key_provider.dart';
+import 'package:clipshare/core/platform/desktop/window/main_window_visibility_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/size_extension.dart';
@@ -21,7 +22,15 @@ part 'window_provider.g.dart';
 class WindowNotifier extends _$WindowNotifier with WindowListener {
   static const tag = 'WindowNotifier';
 
+  /// 原生窗口显示事件，window_manager 未提供对应常量。
+  static const _windowEventShow = 'show';
+
+  /// 原生窗口隐藏事件，window_manager 未提供对应常量。
+  static const _windowEventHide = 'hide';
+
   HotKeyNotifier get _hotKeyService => ref.read(hotKeyProvider.notifier);
+
+  MainWindowVisibility get _windowVisibility => ref.read(mainWindowVisibilityProvider.notifier);
 
   AppDatabase get _db => ref.read(appDbProvider).requireValue;
 
@@ -82,6 +91,35 @@ class WindowNotifier extends _$WindowNotifier with WindowListener {
       windowManager.setSkipTaskbar(true);
     }
     logger.debug(tag, 'main window close intercepted and hidden to tray');
+  }
+
+  @override
+  void onWindowEvent(String eventName) {
+    // Windows 上窗口隐藏不会上报 AppLifecycleState.hidden，只能以原生窗口事件作为可见性来源。
+    switch (eventName) {
+      case _windowEventShow:
+        _windowVisibility.update(visible: true);
+        break;
+      case _windowEventHide:
+        _windowVisibility.update(visible: false);
+        break;
+    }
+  }
+
+  @override
+  void onWindowMinimize() {
+    _windowVisibility.update(visible: false);
+  }
+
+  @override
+  void onWindowRestore() {
+    _windowVisibility.update(visible: true);
+  }
+
+  /// 窗口能获得焦点时一定处于显示且未最小化状态，用于兜底恢复可见性。
+  @override
+  void onWindowFocus() {
+    _windowVisibility.update(visible: true);
   }
 
   @override

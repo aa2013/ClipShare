@@ -4,6 +4,7 @@ import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
+import 'package:clipshare/core/platform/desktop/window/main_window_visibility_provider.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
@@ -14,6 +15,7 @@ import 'package:clipshare/routing/router.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/app_theme_switcher.dart';
+import 'package:clipshare/shared/widgets/base/app_ticker_gate.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -85,6 +87,8 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
     required String title,
     required ThemeMode initialThemeMode,
   }) {
+    // 主窗口可见性由原生窗口事件维护；隐藏或最小化时全局停掉 Ticker。
+    final windowVisible = ref.watch(mainWindowVisibilityProvider);
     return ThemeProvider(
       initTheme: _resolveInitialTheme(context, initialThemeMode),
       child: MaterialApp.router(
@@ -98,49 +102,53 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
         darkTheme: darkThemeData,
         scrollBehavior: _ScrollBehavior(),
         builder: (BuildContext context, Widget? child) {
-          return AppThemeSwitcher(
-            child: RepaintBoundary(
-              child: CMeshBackground(
-                child: AppTitleBarLayout(
-                  title: [
-                    const SizedBox(width: 5),
-                    logoImg,
-                    const SizedBox(width: 5),
-                    Text(
-                      title,
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  ],
-                  child: AppUpdateListener(
-                    child: Stack(
-                      children: [
-                        child ?? const SizedBox.shrink(),
-                        // 大屏顶部、小屏底部，随窗口尺寸切换。
-                        SafeArea(
-                          child: CToastHost(
-                            controller: toastController,
-                            alignment: context.isCompactScreen
-                                ? Alignment.bottomCenter
-                                : Alignment.topCenter,
+          // 窗口隐藏/最小化时统一关闭 Ticker，停掉全应用无限动画与依赖 TickerMode 的计时器。
+          return AppTickerGate(
+            windowVisible: windowVisible,
+            child: AppThemeSwitcher(
+              child: RepaintBoundary(
+                child: CMeshBackground(
+                  child: AppTitleBarLayout(
+                    title: [
+                      const SizedBox(width: 5),
+                      logoImg,
+                      const SizedBox(width: 5),
+                      Text(
+                        title,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ],
+                    child: AppUpdateListener(
+                      child: Stack(
+                        children: [
+                          child ?? const SizedBox.shrink(),
+                          // 大屏顶部、小屏底部，随窗口尺寸切换。
+                          SafeArea(
+                            child: CToastHost(
+                              controller: toastController,
+                              alignment: context.isCompactScreen
+                                  ? Alignment.bottomCenter
+                                  : Alignment.topCenter,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
+              onThemeChanged: () async {
+                final appTheme = await ref.read(appThemeProvider.future);
+                if (appTheme != ThemeMode.system) {
+                  return;
+                }
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  context.updateTheme(context.isPlatformDarkMode);
+                  final androidChannel = ref.read(androidChannelProvider.notifier);
+                  androidChannel.setHistoryFloatThemeMode(ThemeMode.system);
+                });
+              },
             ),
-            onThemeChanged: () async {
-              final appTheme = await ref.read(appThemeProvider.future);
-              if (appTheme != ThemeMode.system) {
-                return;
-              }
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                context.updateTheme(context.isPlatformDarkMode);
-                final androidChannel = ref.read(androidChannelProvider.notifier);
-                androidChannel.setHistoryFloatThemeMode(ThemeMode.system);
-              });
-            },
           );
         },
       ),
