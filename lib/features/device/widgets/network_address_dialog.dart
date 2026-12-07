@@ -204,10 +204,12 @@ class NetworkAddressContent extends ConsumerWidget {
               ),
               SizedBox(width: sp.sp1),
               Expanded(
-                child: CTooltip(
-                  message: address,
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
+                // 锚点只包住地址文本：气泡按锚点框居中，若包住整行会居中到行宽中心，
+                // 偏离地址并压到下一个网卡标题上。
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: CTooltip(
+                    message: address,
                     child: Text(
                       address,
                       style: theme.textTheme.bodyMedium,
