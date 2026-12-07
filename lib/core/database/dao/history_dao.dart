@@ -36,6 +36,7 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
     String startTime,
     String endTime,
     bool onlyNoSync,
+    bool onlySynced,
     bool ignoreTop,
   ) {
     final query = select(histories);
@@ -68,6 +69,9 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
     if (onlyNoSync) {
       query.where((tbl) => tbl.sync.equals(false));
     }
+    if (onlySynced) {
+      query.where((tbl) => tbl.sync.equals(true));
+    }
     query
       ..orderBy([
         if (!ignoreTop) (tbl) => OrderingTerm.desc(tbl.top),
@@ -89,6 +93,7 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
       filter.startDate,
       filter.endDate,
       filter.onlyNoSync,
+      filter.onlySynced,
       ignoreTop,
     );
   }

@@ -1,8 +1,7 @@
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/database/tables/device.dart';
-import 'package:clipshare/features/history/widgets/filter/filter_detail.dart';
+import 'package:clipshare/features/history/widgets/filter/filter_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +16,6 @@ class HistoryFilter extends StatefulWidget {
   final ValueChanged<SearchFilter> onChanged;
   final VoidCallback onSearch;
   final VoidCallback? onExport;
-  final void Function(Widget detail)? onShowDetail;
   final bool selectionEnabled;
   final VoidCallback onToggleSelection;
   final bool grid;
@@ -36,7 +34,6 @@ class HistoryFilter extends StatefulWidget {
     required this.grid,
     required this.onToggleLayout,
     this.onExport,
-    this.onShowDetail,
   });
 
   @override
@@ -80,35 +77,16 @@ class _HistoryFilterState extends State<HistoryFilter> {
   /// 是否存在搜索框以外的筛选条件。
   bool get _hasMoreCondition => widget.value.hasDetailCondition;
 
-  /// 打开更多筛选面板：宽屏走外部注入的 [HistoryFilter.onShowDetail]，
-  /// 否则弹出底部弹窗。
+  /// 打开更多筛选弹窗（桌面与小屏统一为居中弹窗）。
   void _openFilterDetail(BuildContext context) {
-    final detail = FilterDetailSheet(
+    showHistoryFilterDialog(
+      context,
       value: widget.value,
       devices: widget.devices,
       tags: widget.tags,
       sources: widget.sources,
-      onChanged: widget.onChanged,
-      onConfirm: widget.onSearch,
-      onClose: null,
-    );
-    if (!context.isCompactScreen) {
-      widget.onShowDetail?.call(detail);
-      return;
-    }
-    showModalBottomSheet(
-      isScrollControlled: true,
-      clipBehavior: Clip.antiAlias,
-      context: context,
-      builder: (sheetContext) => FilterDetailSheet(
-        value: widget.value,
-        devices: widget.devices,
-        tags: widget.tags,
-        sources: widget.sources,
-        onChanged: widget.onChanged,
-        onConfirm: widget.onSearch,
-        onClose: () => Navigator.of(sheetContext).pop(),
-      ),
+      onApply: widget.onChanged,
+      onSearch: widget.onSearch,
     );
   }
 

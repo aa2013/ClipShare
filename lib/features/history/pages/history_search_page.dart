@@ -94,14 +94,19 @@ class _HistorySearchPageState extends ConsumerState<HistorySearchPage> {
           ),
         ],
       ),
-      body: FilterDetail(
-        value: _draft,
-        devices: search.devices,
-        tags: search.tags,
-        sources: search.sources,
-        embedded: true,
-        onChanged: (filter) => setState(() => _draft = filter),
-        onConfirm: _submit,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(context.cSpacings.sp4),
+          child: CCard(
+            child: FilterDetail(
+              value: _draft,
+              devices: search.devices,
+              tags: search.tags,
+              sources: search.sources,
+              onChanged: (filter) => setState(() => _draft = filter),
+            ),
+          ),
+        ),
       ),
       floatingActionButton: CTooltip(
         message: l10n.confirm,

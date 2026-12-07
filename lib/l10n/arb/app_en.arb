@@ -4022,5 +4022,54 @@
   "targetIntegrityHigher": "Paste failed: elevated privileges may be required.",
   "@targetIntegrityHigher": {
     "description": "translated key: targetIntegrityHigher"
+  },
+  "dateRange": "Date range",
+  "@dateRange": {
+    "description": "translated key: dateRange"
+  },
+  "syncStatus": "Sync status",
+  "@syncStatus": {
+    "description": "translated key: syncStatus"
+  },
+  "synced": "Synced",
+  "@synced": {
+    "description": "translated key: synced"
+  },
+  "unsynced": "Unsynced",
+  "@unsynced": {
+    "description": "translated key: unsynced"
+  },
+  "more": "More",
+  "@more": {
+    "description": "translated key: more"
+  },
+  "reset": "Reset",
+  "@reset": {
+    "description": "translated key: reset"
+  },
+  "pickSource": "Select source",
+  "@pickSource": {
+    "description": "translated key: pickSource"
+  },
+  "pickTags": "Select tags",
+  "@pickTags": {
+    "description": "translated key: pickTags"
+  },
+  "pickDevices": "Select devices",
+  "@pickDevices": {
+    "description": "translated key: pickDevices"
+  },
+  "noMatch": "No matches",
+  "@noMatch": {
+    "description": "translated key: noMatch"
+  },
+  "createNamed": "Create \"{name}\"",
+  "@createNamed": {
+    "description": "Create-row label, name is the new item name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

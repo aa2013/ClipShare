@@ -5887,6 +5887,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paste failed: elevated privileges may be required.'**
   String get targetIntegrityHigher;
+
+  /// translated key: dateRange
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get dateRange;
+
+  /// translated key: syncStatus
+  ///
+  /// In en, this message translates to:
+  /// **'Sync status'**
+  String get syncStatus;
+
+  /// translated key: synced
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get synced;
+
+  /// translated key: unsynced
+  ///
+  /// In en, this message translates to:
+  /// **'Unsynced'**
+  String get unsynced;
+
+  /// translated key: more
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// translated key: reset
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// translated key: pickSource
+  ///
+  /// In en, this message translates to:
+  /// **'Select source'**
+  String get pickSource;
+
+  /// translated key: pickTags
+  ///
+  /// In en, this message translates to:
+  /// **'Select tags'**
+  String get pickTags;
+
+  /// translated key: pickDevices
+  ///
+  /// In en, this message translates to:
+  /// **'Select devices'**
+  String get pickDevices;
+
+  /// translated key: noMatch
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get noMatch;
+
+  /// Create-row label, name is the new item name
+  ///
+  /// In en, this message translates to:
+  /// **'Create \"{name}\"'**
+  String createNamed(String name);
 }
 
 class _AppLocalizationsDelegate

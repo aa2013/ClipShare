@@ -9,7 +9,12 @@ class SearchFilter {
   Set<String> tags = {};
   Set<String> devIds = {};
   Set<String> appIds = {};
+
+  /// 仅看未同步记录。
   bool onlyNoSync;
+
+  /// 仅看已同步记录；与 [onlyNoSync] 互斥使用。
+  bool onlySynced;
   HistoryContentType type;
 
   SearchFilter({
@@ -20,6 +25,7 @@ class SearchFilter {
     Set<String>? devIds,
     Set<String>? appIds,
     this.onlyNoSync = false,
+    this.onlySynced = false,
     this.type = HistoryContentType.all,
   }) {
     this.tags = tags ?? {};
@@ -36,15 +42,17 @@ class SearchFilter {
       ..devIds = (json['devIds'] as List<dynamic>? ?? []).map((e) => e.toString()).toSet()
       ..appIds = (json['appIds'] as List<dynamic>? ?? []).map((e) => e.toString()).toSet()
       ..onlyNoSync = json['onlyNoSync']
+      ..onlySynced = json['onlySynced'] ?? false
       ..type = HistoryContentType.parse(json['type']);
   }
 
-  /// 是否存在搜索框与内容类型以外的详细筛选条件（日期、设备、标签、来源、仅未同步）。
+  /// 是否存在搜索框与内容类型以外的详细筛选条件（日期、设备、标签、来源、同步状态）。
   bool get hasDetailCondition {
     return tags.isNotEmpty ||
         devIds.isNotEmpty ||
         appIds.isNotEmpty ||
         onlyNoSync ||
+        onlySynced ||
         startDate.isNotEmpty ||
         endDate.isNotEmpty;
   }
@@ -58,6 +66,7 @@ class SearchFilter {
     Set<String>? devIds,
     Set<String>? appIds,
     bool? onlyNoSync,
+    bool? onlySynced,
     HistoryContentType? type,
   }) {
     return SearchFilter(
@@ -68,6 +77,7 @@ class SearchFilter {
       devIds: devIds ?? Set.of(this.devIds),
       appIds: appIds ?? Set.of(this.appIds),
       onlyNoSync: onlyNoSync ?? this.onlyNoSync,
+      onlySynced: onlySynced ?? this.onlySynced,
       type: type ?? this.type,
     );
   }
@@ -86,6 +96,7 @@ class SearchFilter {
       'devIds': devIds.toList(),
       'appIds': appIds.toList(),
       'onlyNoSync': onlyNoSync,
+      'onlySynced': onlySynced,
       'type': type.value,
     };
   }

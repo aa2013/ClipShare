@@ -4014,5 +4014,54 @@
   "targetIntegrityHigher": "粘贴失败，可能需要提升权限",
   "@targetIntegrityHigher": {
     "description": "translated key: targetIntegrityHigher"
+  },
+  "dateRange": "日期范围",
+  "@dateRange": {
+    "description": "translated key: dateRange"
+  },
+  "syncStatus": "同步状态",
+  "@syncStatus": {
+    "description": "translated key: syncStatus"
+  },
+  "synced": "已同步",
+  "@synced": {
+    "description": "translated key: synced"
+  },
+  "unsynced": "未同步",
+  "@unsynced": {
+    "description": "translated key: unsynced"
+  },
+  "more": "更多",
+  "@more": {
+    "description": "translated key: more"
+  },
+  "reset": "重置",
+  "@reset": {
+    "description": "translated key: reset"
+  },
+  "pickSource": "选择来源",
+  "@pickSource": {
+    "description": "translated key: pickSource"
+  },
+  "pickTags": "选择标签",
+  "@pickTags": {
+    "description": "translated key: pickTags"
+  },
+  "pickDevices": "选择设备",
+  "@pickDevices": {
+    "description": "translated key: pickDevices"
+  },
+  "noMatch": "无匹配结果",
+  "@noMatch": {
+    "description": "translated key: noMatch"
+  },
+  "createNamed": "创建「{name}」",
+  "@createNamed": {
+    "description": "创建行文案，name 为新建名称",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -3009,4 +3009,39 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get targetIntegrityHigher => '粘贴失败，可能需要提升权限';
+
+  @override
+  String get dateRange => '日期范围';
+
+  @override
+  String get syncStatus => '同步状态';
+
+  @override
+  String get synced => '已同步';
+
+  @override
+  String get unsynced => '未同步';
+
+  @override
+  String get more => '更多';
+
+  @override
+  String get reset => '重置';
+
+  @override
+  String get pickSource => '选择来源';
+
+  @override
+  String get pickTags => '选择标签';
+
+  @override
+  String get pickDevices => '选择设备';
+
+  @override
+  String get noMatch => '无匹配结果';
+
+  @override
+  String createNamed(String name) {
+    return '创建「$name」';
+  }
 }

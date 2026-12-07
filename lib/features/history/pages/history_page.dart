@@ -10,7 +10,6 @@ import 'package:clipshare/features/history/utils/history_content_type_color.dart
 import 'package:clipshare/features/history/widgets/filter/history_filter.dart';
 import 'package:clipshare/features/history/widgets/history_list_view.dart';
 import 'package:clipshare/features/history/widgets/history_multi_selection_controller.dart';
-import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
@@ -196,7 +195,6 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
               onChanged: searchNotifier.updateFilter,
               onSearch: searchNotifier.search,
               onExport: _exportAll,
-              onShowDetail: (detail) => ref.read(drawerProvider).controller.push(detail, null),
               selectionEnabled: _selectionController.enabled,
               onToggleSelection: _toggleSelection,
               grid: _grid,

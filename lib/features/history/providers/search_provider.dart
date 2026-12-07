@@ -8,7 +8,6 @@ import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
-import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:synchronized/synchronized.dart';
@@ -138,8 +137,6 @@ class SearchNotifier extends _$SearchNotifier {
   void updateFilter(SearchFilter filter) {
     final searching = filter.toString() != SearchFilter().toString();
     state = state.copyWith(filter: filter, searching: searching);
-    final drawer = ref.read(drawerProvider);
-    drawer.controller.popWithAnimation();
     if (searching) {
       unawaited(search());
     } else {

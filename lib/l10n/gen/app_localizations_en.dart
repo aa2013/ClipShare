@@ -3134,4 +3134,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get targetIntegrityHigher =>
       'Paste failed: elevated privileges may be required.';
+
+  @override
+  String get dateRange => 'Date range';
+
+  @override
+  String get syncStatus => 'Sync status';
+
+  @override
+  String get synced => 'Synced';
+
+  @override
+  String get unsynced => 'Unsynced';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get pickSource => 'Select source';
+
+  @override
+  String get pickTags => 'Select tags';
+
+  @override
+  String get pickDevices => 'Select devices';
+
+  @override
+  String get noMatch => 'No matches';
+
+  @override
+  String createNamed(String name) {
+    return 'Create \"$name\"';
+  }
 }

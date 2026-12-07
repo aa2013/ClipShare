@@ -24,12 +24,11 @@ Finder _findTooltip(String message) {
 }
 
 void main() {
-  testWidgets('工具栏按钮与搜索框回调', (tester) async {
+  testWidgets('工具栏按钮、搜索框回调与筛选弹窗', (tester) async {
     var filter = SearchFilter();
     var toggledSelection = 0;
     var toggledLayout = 0;
     var exported = 0;
-    var shownDetail = 0;
     await tester.pumpWidget(
       _wrap(
         HistoryFilter(
@@ -40,7 +39,6 @@ void main() {
           onChanged: (value) => filter = value,
           onSearch: () {},
           onExport: () => exported++,
-          onShowDetail: (_) => shownDetail++,
           selectionEnabled: false,
           onToggleSelection: () => toggledSelection++,
           grid: false,
@@ -63,14 +61,28 @@ void main() {
       tester.getCenter(find.byIcon(Icons.search)).dy,
     );
 
-    await tester.tap(_findTooltip(l10n.moreFilter));
     await tester.tap(_findTooltip(l10n.export2Excel));
     await tester.tap(_findTooltip(l10n.historySwitchToGrid));
     await tester.tap(_findTooltip(l10n.multiSelect));
-    expect(shownDetail, 1);
     expect(exported, 1);
     expect(toggledLayout, 1);
     expect(toggledSelection, 1);
+
+    // 筛选按钮打开居中弹窗，表单五维条件与重置/确定按钮齐备。
+    await tester.tap(_findTooltip(l10n.moreFilter));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.moreFilter), findsOneWidget);
+    expect(find.text(l10n.dateRange), findsOneWidget);
+    expect(find.text(l10n.syncStatus), findsOneWidget);
+    expect(find.text(l10n.device), findsOneWidget);
+    expect(find.text(l10n.tags), findsOneWidget);
+    expect(find.text(l10n.source), findsOneWidget);
+    expect(find.text(l10n.reset), findsOneWidget);
+    expect(find.text(l10n.confirm), findsOneWidget);
+
+    await tester.tap(find.text(l10n.confirm).last);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.dateRange), findsNothing);
 
     await tester.enterText(find.byType(EditableText), 'abc');
     await tester.pump();
