@@ -44,13 +44,15 @@ class _AuthenticationPageState extends ConsumerState<AuthenticationPage> {
 
   String? _localizedReason;
 
-  AppStateNotifier get _appStateNotifier => ref.read(appStateProvider.notifier);
+  /// 全局验证状态；dispose 阶段不能再通过 ref 访问 provider，初始化时缓存。
+  late final AppStateNotifier _appStateNotifier;
 
   AppState get _appState => ref.read(appStateProvider);
 
   @override
   void initState() {
     super.initState();
+    _appStateNotifier = ref.read(appStateProvider.notifier);
     final args = widget.args;
     _backPage = !args.lock;
     _localizedReason = args.localizedReason;
@@ -63,10 +65,13 @@ class _AuthenticationPageState extends ConsumerState<AuthenticationPage> {
     });
   }
 
-  /// 兜底复位全局验证状态，防止异常退出验证页后状态残留
+  /// 兜底复位全局验证状态，防止异常退出验证页后状态残留。
+  ///
+  /// dispose 处于 widget 树销毁阶段，禁止同步修改 provider；延迟到当前帧结束后复位。
   @override
   void dispose() {
-    _appStateNotifier.updateAuthenticating(false);
+    final appStateNotifier = _appStateNotifier;
+    Future.microtask(() => appStateNotifier.updateAuthenticating(false));
     super.dispose();
   }
 
