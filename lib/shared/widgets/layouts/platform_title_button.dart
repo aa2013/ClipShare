@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 class PlatformTitleButton extends StatefulWidget {
@@ -30,22 +31,19 @@ class _PlatformTitleButtonState extends State<PlatformTitleButton> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = context.appColors;
+    final radii = context.cRadii;
+    final onTap = widget.onTap;
     return _buildButton(
-      isHovered: _isHovered,
-      hoverColor: widget.hoverColor ?? _resolveDefaultHoverColor(theme),
+      // 不可点击时不反馈悬停，避免出现看似可用的假按钮。
+      isHovered: _isHovered && onTap != null,
+      hoverColor: onTap == null ? Colors.transparent : widget.hoverColor ?? colors.stageHover,
       iconColor: widget.iconColor ?? _resolveDefaultIconColor(theme),
       icon: widget.icon,
+      border: Platform.isLinux ? const CircleBorder() : RoundedRectangleBorder(borderRadius: radii.borderSm),
       onHover: (value) => setState(() => _isHovered = value),
-      onTap: widget.onTap,
+      onTap: onTap,
     );
-  }
-
-  /// 根据当前主题解析标题栏按钮的默认悬浮色，避免深色标题栏出现突兀的浅色块。
-  Color _resolveDefaultHoverColor(ThemeData theme) {
-    if (theme.brightness == Brightness.dark) {
-      return theme.colorScheme.onSurface.withValues(alpha: 0.10);
-    }
-    return Colors.grey[200]!;
   }
 
   /// 根据当前主题解析标题栏按钮的默认图标色，保证自定义标题栏在明暗主题下都有足够对比度。
@@ -53,12 +51,13 @@ class _PlatformTitleButtonState extends State<PlatformTitleButton> {
     return theme.appBarTheme.foregroundColor ?? theme.iconTheme.color ?? theme.colorScheme.onSurface;
   }
 
-  /// 构建平台标题栏按钮，Linux 使用圆形悬浮区域以贴近系统窗口按钮样式。
+  /// 构建平台标题栏按钮，Linux 使用圆形悬浮区域以贴近系统窗口按钮样式，其余平台沿用窗口按钮的圆角矩形。
   Widget _buildButton({
     required bool isHovered,
     required Color hoverColor,
     required Color iconColor,
     required IconData icon,
+    required ShapeBorder border,
     required Function(bool) onHover,
     required VoidCallback? onTap,
   }) {
@@ -70,7 +69,7 @@ class _PlatformTitleButtonState extends State<PlatformTitleButton> {
         height: widget.size,
         child: InkWell(
           hoverColor: hoverColor,
-          customBorder: Platform.isLinux ? const CircleBorder() : null,
+          customBorder: border,
           mouseCursor: SystemMouseCursors.basic,
           onTap: onTap,
           child: Icon(
