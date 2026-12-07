@@ -1856,17 +1856,89 @@ abstract class AppLocalizations {
   /// **'Manage quick bar'**
   String get sidebarQuickAccessManage;
 
+  /// translated key: sidebarQuickAccessAddTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Add items'**
+  String get sidebarQuickAccessAddTitle;
+
+  /// translated key: sidebarQuickAccessAdd
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get sidebarQuickAccessAdd;
+
+  /// translated key: sidebarQuickAccessTypeGroup
+  ///
+  /// In en, this message translates to:
+  /// **'Content types'**
+  String get sidebarQuickAccessTypeGroup;
+
+  /// translated key: sidebarQuickAccessManageEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to manage'**
+  String get sidebarQuickAccessManageEmpty;
+
+  /// translated key: sidebarQuickAccessNoMatch
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get sidebarQuickAccessNoMatch;
+
+  /// translated key: sidebarQuickAccessRemove
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from quick bar'**
+  String get sidebarQuickAccessRemove;
+
+  /// translated key: sidebarQuickAccessToneDefault
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get sidebarQuickAccessToneDefault;
+
+  /// translated key: sidebarQuickAccessToneCustom
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get sidebarQuickAccessToneCustom;
+
+  /// translated key: sidebarQuickAccessToneBrand
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get sidebarQuickAccessToneBrand;
+
+  /// translated key: sidebarQuickAccessToneInfo
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get sidebarQuickAccessToneInfo;
+
+  /// translated key: sidebarQuickAccessToneSuccess
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get sidebarQuickAccessToneSuccess;
+
+  /// translated key: sidebarQuickAccessToneWarning
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get sidebarQuickAccessToneWarning;
+
+  /// translated key: sidebarQuickAccessToneDanger
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get sidebarQuickAccessToneDanger;
+
   /// translated key: sidebarQrConnect
   ///
   /// In en, this message translates to:
   /// **'Local IP Info'**
   String get sidebarQrConnect;
-
-  /// translated key: featureComingSoon
-  ///
-  /// In en, this message translates to:
-  /// **'This feature is coming soon'**
-  String get featureComingSoon;
 
   /// translated key: fileTransferring
   ///

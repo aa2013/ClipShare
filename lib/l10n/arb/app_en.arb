@@ -1247,13 +1247,61 @@
   "@sidebarQuickAccessManage": {
     "description": "translated key: sidebarQuickAccessManage"
   },
+  "sidebarQuickAccessAddTitle": "Add items",
+  "@sidebarQuickAccessAddTitle": {
+    "description": "translated key: sidebarQuickAccessAddTitle"
+  },
+  "sidebarQuickAccessAdd": "Add",
+  "@sidebarQuickAccessAdd": {
+    "description": "translated key: sidebarQuickAccessAdd"
+  },
+  "sidebarQuickAccessTypeGroup": "Content types",
+  "@sidebarQuickAccessTypeGroup": {
+    "description": "translated key: sidebarQuickAccessTypeGroup"
+  },
+  "sidebarQuickAccessManageEmpty": "Nothing to manage",
+  "@sidebarQuickAccessManageEmpty": {
+    "description": "translated key: sidebarQuickAccessManageEmpty"
+  },
+  "sidebarQuickAccessNoMatch": "No matches",
+  "@sidebarQuickAccessNoMatch": {
+    "description": "translated key: sidebarQuickAccessNoMatch"
+  },
+  "sidebarQuickAccessRemove": "Remove from quick bar",
+  "@sidebarQuickAccessRemove": {
+    "description": "translated key: sidebarQuickAccessRemove"
+  },
+  "sidebarQuickAccessToneDefault": "Default",
+  "@sidebarQuickAccessToneDefault": {
+    "description": "translated key: sidebarQuickAccessToneDefault"
+  },
+  "sidebarQuickAccessToneCustom": "Custom",
+  "@sidebarQuickAccessToneCustom": {
+    "description": "translated key: sidebarQuickAccessToneCustom"
+  },
+  "sidebarQuickAccessToneBrand": "Brand",
+  "@sidebarQuickAccessToneBrand": {
+    "description": "translated key: sidebarQuickAccessToneBrand"
+  },
+  "sidebarQuickAccessToneInfo": "Blue",
+  "@sidebarQuickAccessToneInfo": {
+    "description": "translated key: sidebarQuickAccessToneInfo"
+  },
+  "sidebarQuickAccessToneSuccess": "Green",
+  "@sidebarQuickAccessToneSuccess": {
+    "description": "translated key: sidebarQuickAccessToneSuccess"
+  },
+  "sidebarQuickAccessToneWarning": "Amber",
+  "@sidebarQuickAccessToneWarning": {
+    "description": "translated key: sidebarQuickAccessToneWarning"
+  },
+  "sidebarQuickAccessToneDanger": "Red",
+  "@sidebarQuickAccessToneDanger": {
+    "description": "translated key: sidebarQuickAccessToneDanger"
+  },
   "sidebarQrConnect": "Local IP Info",
   "@sidebarQrConnect": {
     "description": "translated key: sidebarQrConnect"
-  },
-  "featureComingSoon": "This feature is coming soon",
-  "@featureComingSoon": {
-    "description": "translated key: featureComingSoon"
   },
   "fileTransferring": "Transferring files",
   "@fileTransferring": {

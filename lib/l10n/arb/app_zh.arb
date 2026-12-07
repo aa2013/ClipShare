@@ -1154,13 +1154,61 @@
   "@sidebarQuickAccessManage": {
     "description": "translated key: sidebarQuickAccessManage"
   },
+  "sidebarQuickAccessAddTitle": "添加条目",
+  "@sidebarQuickAccessAddTitle": {
+    "description": "translated key: sidebarQuickAccessAddTitle"
+  },
+  "sidebarQuickAccessAdd": "添加",
+  "@sidebarQuickAccessAdd": {
+    "description": "translated key: sidebarQuickAccessAdd"
+  },
+  "sidebarQuickAccessTypeGroup": "内容类型",
+  "@sidebarQuickAccessTypeGroup": {
+    "description": "translated key: sidebarQuickAccessTypeGroup"
+  },
+  "sidebarQuickAccessManageEmpty": "暂无可管理条目",
+  "@sidebarQuickAccessManageEmpty": {
+    "description": "translated key: sidebarQuickAccessManageEmpty"
+  },
+  "sidebarQuickAccessNoMatch": "没有匹配项",
+  "@sidebarQuickAccessNoMatch": {
+    "description": "translated key: sidebarQuickAccessNoMatch"
+  },
+  "sidebarQuickAccessRemove": "移出快捷栏",
+  "@sidebarQuickAccessRemove": {
+    "description": "translated key: sidebarQuickAccessRemove"
+  },
+  "sidebarQuickAccessToneDefault": "默认",
+  "@sidebarQuickAccessToneDefault": {
+    "description": "translated key: sidebarQuickAccessToneDefault"
+  },
+  "sidebarQuickAccessToneCustom": "自定义",
+  "@sidebarQuickAccessToneCustom": {
+    "description": "translated key: sidebarQuickAccessToneCustom"
+  },
+  "sidebarQuickAccessToneBrand": "品牌色",
+  "@sidebarQuickAccessToneBrand": {
+    "description": "translated key: sidebarQuickAccessToneBrand"
+  },
+  "sidebarQuickAccessToneInfo": "蓝色",
+  "@sidebarQuickAccessToneInfo": {
+    "description": "translated key: sidebarQuickAccessToneInfo"
+  },
+  "sidebarQuickAccessToneSuccess": "绿色",
+  "@sidebarQuickAccessToneSuccess": {
+    "description": "translated key: sidebarQuickAccessToneSuccess"
+  },
+  "sidebarQuickAccessToneWarning": "黄色",
+  "@sidebarQuickAccessToneWarning": {
+    "description": "translated key: sidebarQuickAccessToneWarning"
+  },
+  "sidebarQuickAccessToneDanger": "红色",
+  "@sidebarQuickAccessToneDanger": {
+    "description": "translated key: sidebarQuickAccessToneDanger"
+  },
   "sidebarQrConnect": "本机IP信息",
   "@sidebarQrConnect": {
     "description": "translated key: sidebarQrConnect"
-  },
-  "featureComingSoon": "功能暂未实现",
-  "@featureComingSoon": {
-    "description": "translated key: featureComingSoon"
   },
   "fileTransferring": "文件传输中",
   "@fileTransferring": {

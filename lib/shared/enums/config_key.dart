@@ -84,4 +84,5 @@ enum ConfigKey {
   takeOverWinV,
   restoreWinVOnExit,
   scheduler,
+  quickBarConfig,
 }
