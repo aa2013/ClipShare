@@ -95,12 +95,15 @@ class DiscoveryNotifier extends _$DiscoveryNotifier {
   /// 启动设备发现流程。
   Future<void> startDiscoveryDevices({bool restart = false, bool scan = true, bool manual = false}) async {
     if (state) return;
+    final appStateNotifier = ref.read(appStateProvider.notifier);
     final appState = ref.read(appStateProvider);
     if (appState.currentNetworkType == .none) {
       logger.debug(_tag, 'blocked: network is none');
+      // 本轮不会执行，收尾上一轮（例如重新发现时已停止旧任务）可能残留的进度与动画。
+      appStateNotifier.updateDeviceDiscoveryStatus(null);
+      _deviceNotifier.emitDiscoveryEvent(const DeviceDiscoveryFinished());
       return;
     }
-    final appStateNotifier = ref.read(appStateProvider.notifier);
     state = true;
     _deviceNotifier.emitDiscoveryEvent(const DeviceDiscoveryStarted());
     _tokenSource.cancel();
@@ -131,12 +134,15 @@ class DiscoveryNotifier extends _$DiscoveryNotifier {
       final forwards = scan ? await _forwardDiscovering(token) : <Future<void> Function()>[];
       await ParallelTask(tasks: forwards, maxParallelCnt: _maxParallelCount, token: token).run();
     } finally {
-      if (identical(_tokenSource.token, token)) {
+      // 只有仍属于当前一轮且未被取消的任务负责收尾；被重启替换或已手动停止的旧任务
+      // 继续执行到这里时，不能清掉新一轮的状态文本、动画事件与发现状态。
+      final isCurrentRun = identical(_tokenSource.token, token) && !token.isCanceled;
+      if (isCurrentRun) {
         state = false;
+        //设备发现流程结束
+        appStateNotifier.updateDeviceDiscoveryStatus(null);
+        _deviceNotifier.emitDiscoveryEvent(const DeviceDiscoveryFinished());
       }
-      //设备发现流程结束
-      appStateNotifier.updateDeviceDiscoveryStatus(null);
-      _deviceNotifier.emitDiscoveryEvent(const DeviceDiscoveryFinished());
     }
   }
 
