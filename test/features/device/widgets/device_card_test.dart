@@ -1,5 +1,6 @@
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/features/device/widgets/device_card.dart';
+import 'package:clipshare/features/device/widgets/device_connection_badge.dart';
 import 'package:clipshare/features/device/widgets/device_platform_icon.dart';
 import 'package:clipshare/features/device/widgets/device_scan_card.dart';
 import 'package:clipshare/l10n/l10n.dart';
@@ -80,6 +81,20 @@ void main() {
 
       expect(find.text(l10n.devicePageReconnecting), findsOneWidget);
       expect(find.text(l10n.connecting), findsNothing);
+    });
+
+    testWidgets('重连/连接中徽标旋转改用线性采样避免抖动', (tester) async {
+      await tester.pumpWidget(
+        _wrap(_card(isPaired: true, isConnected: false, isConnecting: true)),
+      );
+
+      final transition = tester.widget<RotationTransition>(
+        find.descendant(
+          of: find.byType(DeviceConnectionBadge),
+          matching: find.byType(RotationTransition),
+        ),
+      );
+      expect(transition.filterQuality, FilterQuality.medium);
     });
 
     testWidgets('发现卡同样渲染协议列', (tester) async {

@@ -7,12 +7,12 @@ import 'package:clipshare/core/services/transport/socket/session/session_provide
 import 'package:clipshare/features/device/utils/device_protocol_label.dart';
 import 'package:clipshare/features/device/widgets/device_connection_badge.dart';
 import 'package:clipshare/features/device/widgets/device_platform_icon.dart';
+import 'package:clipshare/features/device/widgets/rotating_sync_icon.dart';
 import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -242,7 +242,7 @@ class _DeviceDetailDrawerState extends ConsumerState<DeviceDetailDrawer> {
           _buildAction(
             tooltip: toggleTooltip,
             icon: pending
-                ? const _RotatingSyncIcon()
+                ? const RotatingSyncIcon(icon: Icons.sync_rounded)
                 : Icon(connected ? Icons.link_off : Icons.link),
             onPressed: pending ? null : () => widget.onToggleConnection(device),
           ),
@@ -534,35 +534,6 @@ class _DeviceDetailDrawerState extends ConsumerState<DeviceDetailDrawer> {
       onPressed: onPressed,
       size: size,
       tone: danger ? .danger : .plain,
-    );
-  }
-}
-
-/// 连接中/重连中的旋转同步图标，节奏与卡片内提示一致。
-class _RotatingSyncIcon extends StatefulWidget {
-  const _RotatingSyncIcon();
-
-  @override
-  State<_RotatingSyncIcon> createState() => _RotatingSyncIconState();
-}
-
-class _RotatingSyncIconState extends State<_RotatingSyncIcon> with SingleTickerProviderStateMixin {
-  late final _controller = AnimationController(
-    vsync: this,
-    duration: 3.s,
-  )..repeat();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return RotationTransition(
-      turns: _controller,
-      child: const Icon(Icons.sync_rounded),
     );
   }
 }
