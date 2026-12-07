@@ -212,8 +212,12 @@ void main() {
     await tester.tap(find.text(l10n.more));
     await tester.pumpAndSettle();
     expect(find.text(l10n.pickSource), findsOneWidget);
-    // 本机分组标题带后缀，分组内展示所属来源。
-    expect(find.text('d1 · ${l10n.selfDeviceName}'), findsOneWidget);
+    // 本机分组标题只展示设备名，不追加「本机」后缀。
+    expect(
+      find.descendant(of: find.byType(CPickerDialog), matching: find.text('d1')),
+      findsOneWidget,
+    );
+    expect(find.text('d1 · ${l10n.selfDeviceName}'), findsNothing);
     expect(find.text('d2'), findsWidgets);
     expect(find.text('a6'), findsOneWidget);
 
@@ -282,5 +286,52 @@ void main() {
     await tester.pump();
     expect(value.onlySynced, isFalse);
     expect(value.onlyNoSync, isFalse);
+  });
+
+  testWidgets('来源 chip 点选切换且不显示移除图标', (tester) async {
+    var value = SearchFilter();
+    await _pumpForm(
+      tester,
+      value: value,
+      onValue: (next) => value = next,
+      sources: _sources(2),
+    );
+
+    await tester.tap(find.text('a1'));
+    await tester.pump();
+    expect(value.appIds, {'pkg1'});
+    // 选中态仅由 chip 底色表达，不出现尾部关闭图标。
+    expect(find.byIcon(Icons.close), findsNothing);
+
+    await tester.tap(find.text('a1'));
+    await tester.pump();
+    expect(value.appIds, isEmpty);
+  });
+
+  testWidgets('来源分组标题只展示设备名，不追加本机后缀', (tester) async {
+    final devices = [
+      emptyDevice(guid: 'd1', devName: 'desktop', customName: '我的主机'),
+      emptyDevice(guid: 'd2', devName: 'd2'),
+    ];
+    await _pumpForm(
+      tester,
+      value: SearchFilter(),
+      onValue: (_) {},
+      devices: devices,
+      sources: _sources(6),
+    );
+
+    await tester.tap(find.text(l10n.more));
+    await tester.pumpAndSettle();
+
+    final picker = find.byType(CPickerDialog);
+    expect(
+      find.descendant(of: picker, matching: find.text('我的主机')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: picker, matching: find.text('我的主机 · ${l10n.selfDeviceName}')),
+      findsNothing,
+    );
   });
 }

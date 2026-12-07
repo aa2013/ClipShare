@@ -26,6 +26,9 @@ const double _chipIconSize = 16;
 /// 无候选项时空态图标边长，与旧筛选面板保持一致的紧凑尺寸。
 const double _emptyIconSize = 40;
 
+/// 面板内的 chip 未选中底：用主题的 [AppColors.panelFill]，比 surface2 亮、比纯白柔和。
+Color _chipBackgroundOf(BuildContext context) => context.appColors.panelFill;
+
 /// 历史高级筛选表单：日期 / 同步状态 / 设备 / 标签 / 来源。
 ///
 /// 受控组件：条件变化通过 [onChanged] 上报草稿，由宿主决定何时提交。
@@ -344,7 +347,7 @@ class _FilterDetailState extends State<FilterDetail> {
     widget.onChanged(widget.value.copyWith(appIds: result.toSet()));
   }
 
-  /// 来源分组标题：本机组使用原始机器名，配合「本机」后缀避免标题重复。
+  /// 来源分组标题：本机组优先用设备名（自定义名或机器名），其余沿用展示名。
   String _sourceGroupTitle(String guid) {
     final device = _deviceByGuid(guid);
     if (device == null) {
@@ -373,7 +376,6 @@ class _FilterDetailState extends State<FilterDetail> {
           key: guid,
           title: _sourceGroupTitle(guid),
           icon: Icon(_deviceIcon(_deviceByGuid(guid))),
-          suffix: guid == _selfGuid ? l10n.selfDeviceName : null,
           options: [
             for (final app in appsByDev[guid]!)
               CPickerOption(
@@ -454,19 +456,23 @@ class _FilterDetailState extends State<FilterDetail> {
 
   Widget _buildSyncChips() {
     final current = _syncFilter;
+    final chipBackground = _chipBackgroundOf(context);
     return _buildChipWrap([
       CChip(
         label: l10n.all,
+        backgroundColor: chipBackground,
         selected: current == .all,
         onTap: () => _setSyncFilter(.all),
       ),
       CChip(
         label: l10n.synced,
+        backgroundColor: chipBackground,
         selected: current == .synced,
         onTap: () => _setSyncFilter(.synced),
       ),
       CChip(
         label: l10n.unsynced,
+        backgroundColor: chipBackground,
         selected: current == .unsynced,
         onTap: () => _setSyncFilter(.unsynced),
       ),
@@ -477,11 +483,13 @@ class _FilterDetailState extends State<FilterDetail> {
     final candidates = _devCandidates;
     final displayKeys = _displayKeys(candidates, _devOrder);
     final selected = widget.value.devIds;
+    final chipBackground = _chipBackgroundOf(context);
     return _buildChipWrap([
       for (final guid in displayKeys)
         CChip(
           label: _deviceName(guid),
           leading: Icon(_deviceIcon(_deviceByGuid(guid))),
+          backgroundColor: chipBackground,
           selected: selected.contains(guid),
           onTap: () => _toggleDev(guid),
         ),
@@ -493,10 +501,12 @@ class _FilterDetailState extends State<FilterDetail> {
     final candidates = _tagCandidates;
     final displayKeys = _displayKeys(candidates, _tagOrder);
     final selected = widget.value.tags;
+    final chipBackground = _chipBackgroundOf(context);
     return _buildChipWrap([
       for (final tag in displayKeys)
         CChip(
           label: '#$tag',
+          backgroundColor: chipBackground,
           selected: selected.contains(tag),
           onTap: () => _toggleTag(tag),
         ),
@@ -539,6 +549,7 @@ class _FilterDetailState extends State<FilterDetail> {
     return CChip(
       label: l10n.more,
       leading: const Icon(Icons.add),
+      backgroundColor: _chipBackgroundOf(context),
       onTap: onTap,
     );
   }
@@ -547,7 +558,7 @@ class _FilterDetailState extends State<FilterDetail> {
 /// 同步状态三态。
 enum _SyncFilter { all, synced, unsynced }
 
-/// 来源 chip：应用图标 + 名称，选中时尾部显示移除图标。
+/// 来源 chip：应用图标 + 名称，点选切换选中状态。
 class _SourceChip extends StatelessWidget {
   final AppInfo? app;
   final bool selected;
@@ -572,7 +583,7 @@ class _SourceChip extends StatelessWidget {
         width: _chipIconSize,
         height: _chipIconSize,
       ),
-      trailing: selected ? const Icon(Icons.close) : null,
+      backgroundColor: _chipBackgroundOf(context),
       selected: selected,
       onTap: onTap,
     );
