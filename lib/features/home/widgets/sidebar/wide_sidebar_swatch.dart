@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// 快捷栏折叠态色块。
-class WideSidebarTypeSwatch extends StatelessWidget {
-  const WideSidebarTypeSwatch({
+class WideSidebarSwatch extends StatelessWidget {
+  const WideSidebarSwatch({
     super.key,
     required this.color,
   });

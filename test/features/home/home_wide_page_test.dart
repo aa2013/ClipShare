@@ -6,6 +6,9 @@ import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/history/missing_data_sync_progress_provider.dart';
 import 'package:clipshare/core/services/transport/file/file_transfer_provider.dart';
 import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_item_config.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/home/pages/home_wide_page.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
@@ -49,8 +52,9 @@ void main() {
   }
 
   Future<({ProviderContainer container, _FakeSearchNotifier search})> pumpPage(
-    WidgetTester tester,
-  ) async {
+    WidgetTester tester, {
+    QuickBarConfig? quickBar,
+  }) async {
     final search = _FakeSearchNotifier();
     final container = ProviderContainer(
       overrides: [
@@ -59,6 +63,9 @@ void main() {
           HomeNavigationItemData(icon: Icons.settings, label: 'Settings'),
         ]),
         searchProvider.overrideWith(() => search),
+        quickBarConfigProvider.overrideWith(
+          (ref) async => quickBar ?? QuickBarConfig.defaults,
+        ),
         deviceProvider.overrideWith(() => _FakeDeviceNotifier()),
         localDeviceInfoProvider.overrideWith(
           (ref) => Completer<LocalDeviceInfo>().future,
@@ -144,12 +151,47 @@ void main() {
     expect(tester.getSize(find.byType(CSidebar)).width, 240);
   });
 
-  testWidgets('暂缓功能点击给出提示', (tester) async {
+  testWidgets('标签快捷项写入标签筛选，「全部」清除类型与标签', (tester) async {
+    final page = await pumpPage(
+      tester,
+      quickBar: const QuickBarConfig(items: [
+        QuickBarItemConfig.all(),
+        QuickBarItemConfig.forType(HistoryContentType.text),
+        QuickBarItemConfig.forTag('work'),
+      ]),
+    );
+    expect(find.text('#work'), findsOneWidget);
+    expect(find.text('Image'), findsNothing);
+
+    await tester.tap(find.text('#work'));
+    await tester.pumpAndSettle();
+    expect(page.search.lastFilter?.tags, {'work'});
+    expect(page.container.read(homePageIndexProvider), 0);
+
+    await tester.tap(find.text(l10n.allHistoryContentType));
+    await tester.pumpAndSettle();
+    expect(page.search.lastFilter?.type, HistoryContentType.all);
+    expect(page.search.lastFilter?.tags, isEmpty);
+  });
+
+  testWidgets('侧栏折叠后快捷项跟随配置', (tester) async {
+    await pumpPage(
+      tester,
+      quickBar: const QuickBarConfig(items: [
+        QuickBarItemConfig.all(),
+        QuickBarItemConfig.forTag('work'),
+      ]),
+    );
+    await tester.tap(findTooltip(l10n.fold));
+    await tester.pumpAndSettle();
+    expect(findTooltip('#work'), findsOneWidget);
+  });
+
+  testWidgets('点击管理快捷栏打开管理弹窗', (tester) async {
     await pumpPage(tester);
     await tester.tap(findTooltip(l10n.sidebarQuickAccessManage));
-    await tester.pump();
-    expect(find.text(l10n.featureComingSoon), findsOneWidget);
-    await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
+    expect(find.text(l10n.sidebarQuickAccessManage), findsOneWidget);
+    expect(find.text(l10n.sidebarQuickAccessAdd), findsOneWidget);
   });
 }

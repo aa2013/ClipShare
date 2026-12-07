@@ -930,10 +930,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sidebarQuickAccessManage => '管理快捷栏';
 
   @override
-  String get sidebarQrConnect => '本机IP信息';
+  String get sidebarQuickAccessAddTitle => '添加条目';
 
   @override
-  String get featureComingSoon => '功能暂未实现';
+  String get sidebarQuickAccessAdd => '添加';
+
+  @override
+  String get sidebarQuickAccessTypeGroup => '内容类型';
+
+  @override
+  String get sidebarQuickAccessManageEmpty => '暂无可管理条目';
+
+  @override
+  String get sidebarQuickAccessNoMatch => '没有匹配项';
+
+  @override
+  String get sidebarQuickAccessRemove => '移出快捷栏';
+
+  @override
+  String get sidebarQuickAccessToneDefault => '默认';
+
+  @override
+  String get sidebarQuickAccessToneCustom => '自定义';
+
+  @override
+  String get sidebarQuickAccessToneBrand => '品牌色';
+
+  @override
+  String get sidebarQuickAccessToneInfo => '蓝色';
+
+  @override
+  String get sidebarQuickAccessToneSuccess => '绿色';
+
+  @override
+  String get sidebarQuickAccessToneWarning => '黄色';
+
+  @override
+  String get sidebarQuickAccessToneDanger => '红色';
+
+  @override
+  String get sidebarQrConnect => '本机IP信息';
 
   @override
   String get fileTransferring => '文件传输中';

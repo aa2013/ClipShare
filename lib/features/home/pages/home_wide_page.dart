@@ -1,19 +1,25 @@
 import 'package:clipshare/core/constants/app_constants.dart';
+import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_item_config.dart';
 import 'package:clipshare/features/device/widgets/network_address_dialog.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
-import 'package:clipshare/features/history/utils/history_content_type_color.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/features/home/providers/navigation_provider.dart';
+import 'package:clipshare/features/home/utils/quick_bar_visuals.dart';
+import 'package:clipshare/features/home/widgets/sidebar/quick_bar_manage_dialog.dart';
 import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_footer_item.dart';
 import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_rail_button.dart';
-import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_type_swatch.dart';
+import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_swatch.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_bar_host.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
+import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
+import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
-import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/multi_drawer.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -166,26 +172,25 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
   Widget _buildQuickBar(BuildContext context, bool collapsed) {
     final colors = context.appColors;
     final sp = context.cSpacings;
-    final selectedType = ref.watch(
-      searchProvider.select((state) => state.filter.type),
-    );
+    final filter = ref.watch(searchProvider.select((state) => state.filter));
+    final quickBar = ref.watch(quickBarConfigProvider).value ?? QuickBarConfig.defaults;
+    final items = quickBar.normalizedItems();
     final onHistoryPage = index == historyPageIndex;
-    const types = HistoryContentType.filterable;
     if (collapsed) {
       return Padding(
         padding: EdgeInsets.only(top: 2, bottom: sp.sp1),
         child: Column(
           spacing: itemGap,
           children: [
-            for (final type in types)
+            for (final item in items)
               CSidebarItem(
                 collapsed: true,
-                label: type.label,
+                label: quickBarItemLabel(item),
                 expanded: const SizedBox.shrink(),
                 collapsedChild: WideSidebarRailButton(
-                  selected: onHistoryPage && selectedType == type,
-                  onTap: () => _selectQuickType(type),
-                  child: WideSidebarTypeSwatch(color: historyContentTypeColor(context, type)),
+                  selected: onHistoryPage && _isQuickItemActive(item, filter),
+                  onTap: () => _selectQuickItem(item),
+                  child: WideSidebarSwatch(color: quickBarItemColor(context, item)),
                 ),
               ),
           ],
@@ -203,20 +208,24 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
           size: .sm,
           icon: const Icon(Icons.tune),
           tooltip: l10n.sidebarQuickAccessManage,
-          onPressed: () => _showComingSoon(context),
+          onPressed: () => showQuickBarManageDialog(
+            context,
+            items: quickBar.items,
+            onSave: _saveQuickBarItems,
+          ),
         ),
         child: Padding(
           padding: EdgeInsets.only(top: 2, bottom: sp.sp1),
           child: Column(
             spacing: itemGap,
             children: [
-              for (final type in types)
+              for (final item in items)
                 CSwatchRow(
-                  color: historyContentTypeColor(context, type),
-                  label: type.label,
-                  active: onHistoryPage && selectedType == type,
-                  onTap: () => _selectQuickType(type),
-                  actionBuilder: type == HistoryContentType.all
+                  color: quickBarItemColor(context, item),
+                  label: quickBarItemLabel(item),
+                  active: onHistoryPage && _isQuickItemActive(item, filter),
+                  onTap: () => _selectQuickItem(item),
+                  actionBuilder: item.isAll
                       ? (_, active) => Icon(
                           Icons.lock_outline,
                           size: sp.iconSm,
@@ -261,26 +270,48 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
     );
   }
 
-  /// 切到历史页并应用类型筛选；类型与当前条件一致时不重复触发搜索。
-  void _selectQuickType(HistoryContentType type) {
+  /// 快捷项激活态：全部要求无类型与标签筛选；类型与标签按各自条件匹配。
+  bool _isQuickItemActive(QuickBarItemConfig item, SearchFilter filter) {
+    if (item.isAll) {
+      return filter.type == HistoryContentType.all && filter.tags.isEmpty;
+    }
+    final tag = item.tag;
+    if (tag != null) {
+      return filter.tags.contains(tag);
+    }
+    return filter.type == item.type;
+  }
+
+  /// 切到历史页并应用快捷项筛选；条件未变化时不重复触发搜索。
+  void _selectQuickItem(QuickBarItemConfig item) {
     final pageIndexNotifier = ref.read(homePageIndexProvider.notifier);
     pageIndexNotifier.set(historyPageIndex);
     final searchNotifier = ref.read(searchProvider.notifier);
     final filter = ref.read(searchProvider).filter;
-    final currentType = filter.type;
-    if (currentType == type) {
+    final tag = item.tag;
+    final next = tag != null
+        ? filter.copyWith(tags: {tag})
+        : item.isAll
+        ? filter.copyWith(type: HistoryContentType.all, tags: {})
+        : filter.copyWith(type: item.type);
+    if (next.toString() == filter.toString()) {
       return;
     }
-    searchNotifier.updateFilter(filter.copyWith(type: type));
+    searchNotifier.updateFilter(next);
+  }
+
+  /// 写库后等待配置重建完成，保证侧栏立即使用新顺序与颜色。
+  Future<void> _saveQuickBarItems(List<QuickBarItemConfig> items) async {
+    final config = QuickBarConfig(items: items);
+    final container = ProviderScope.containerOf(context, listen: false);
+    final db = await container.read(appDbProvider.future);
+    await db.configDao.addOrUpdate(ConfigKey.quickBarConfig, config.toString());
+    await container.refresh(quickBarConfigProvider.future);
   }
 
   void _selectPage(int pageIndex) {
     final pageIndexNotifier = ref.read(homePageIndexProvider.notifier);
     pageIndexNotifier.set(pageIndex);
-  }
-
-  void _showComingSoon(BuildContext context) {
-    toast.info(context, l10n.featureComingSoon);
   }
 
   Widget _buildDrawer(BuildContext context, WidgetRef ref) {

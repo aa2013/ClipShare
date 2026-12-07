@@ -57,6 +57,7 @@ import 'package:clipshare/core/settings/log/log_settings_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
 import 'package:clipshare/core/settings/security/security_settings_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:flutter/foundation.dart';
@@ -99,6 +100,7 @@ Future<void> appStartup(Ref ref) async {
     clipboardSettingsProvider.future,
     hotkeySettingsProvider.future,
     forwardSettingsProvider.future,
+    quickBarConfigProvider.future,
     //endregion
     tagProvider.future,
     deviceProvider.future,

@@ -971,10 +971,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sidebarQuickAccessManage => 'Manage quick bar';
 
   @override
-  String get sidebarQrConnect => 'Local IP Info';
+  String get sidebarQuickAccessAddTitle => 'Add items';
 
   @override
-  String get featureComingSoon => 'This feature is coming soon';
+  String get sidebarQuickAccessAdd => 'Add';
+
+  @override
+  String get sidebarQuickAccessTypeGroup => 'Content types';
+
+  @override
+  String get sidebarQuickAccessManageEmpty => 'Nothing to manage';
+
+  @override
+  String get sidebarQuickAccessNoMatch => 'No matches';
+
+  @override
+  String get sidebarQuickAccessRemove => 'Remove from quick bar';
+
+  @override
+  String get sidebarQuickAccessToneDefault => 'Default';
+
+  @override
+  String get sidebarQuickAccessToneCustom => 'Custom';
+
+  @override
+  String get sidebarQuickAccessToneBrand => 'Brand';
+
+  @override
+  String get sidebarQuickAccessToneInfo => 'Blue';
+
+  @override
+  String get sidebarQuickAccessToneSuccess => 'Green';
+
+  @override
+  String get sidebarQuickAccessToneWarning => 'Amber';
+
+  @override
+  String get sidebarQuickAccessToneDanger => 'Red';
+
+  @override
+  String get sidebarQrConnect => 'Local IP Info';
 
   @override
   String get fileTransferring => 'Transferring files';
