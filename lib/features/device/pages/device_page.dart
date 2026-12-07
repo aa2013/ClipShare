@@ -109,11 +109,14 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
   @override
   Widget build(BuildContext context) {
     final sp = context.cSpacings;
+    final pairedList = ref.watch(deviceProvider.select((state) => state.requireValue.pairedList));
     return ListView(
       padding: EdgeInsets.fromLTRB(sp.sp4, sp.sp3, sp.sp4, sp.sp4),
       children: [
-        _buildPairedSection(context),
-        SizedBox(height: sp.sp4),
+        if (pairedList.isNotEmpty) ...[
+          _buildPairedSection(context, pairedList),
+          SizedBox(height: sp.sp4),
+        ],
         _buildDiscoverySection(context),
         if (context.isCompactScreen) ...[
           SizedBox(height: sp.sp3),
@@ -123,19 +126,15 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
     );
   }
 
-  /// 我的设备：分区标题 + 筛选 + 设备卡片网格。
-  Widget _buildPairedSection(BuildContext context) {
+  /// 我的设备：分区标题 + 筛选 + 设备卡片网格；无已配对设备时不展示该分区。
+  Widget _buildPairedSection(BuildContext context, List<Device> pairedList) {
     final sp = context.cSpacings;
-    final pairedList = ref.watch(deviceProvider.select((state) => state.requireValue.pairedList));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildPairedHeader(context, pairedList.length),
         SizedBox(height: sp.sp2),
-        if (pairedList.isEmpty)
-          const EmptyContent()
-        else
-          consumerWrapper(renderPairedList),
+        consumerWrapper(renderPairedList),
       ],
     );
   }
