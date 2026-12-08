@@ -90,7 +90,7 @@ class _HistorySearchPageState extends ConsumerState<HistorySearchPage> {
           CIconButton(
             tooltip: l10n.export2Excel,
             onPressed: _export,
-            icon: const Icon(MdiIcons.export, size: 20),
+            icon: const Icon(MdiIcons.trayArrowUp, size: 20),
           ),
         ],
       ),
