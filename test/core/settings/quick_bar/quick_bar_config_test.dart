@@ -20,15 +20,30 @@ void main() {
     );
   });
 
-  test('JSON 往返保留顺序与颜色覆盖', () {
-    const config = QuickBarConfig(items: [
-      QuickBarItemConfig.all(),
-      QuickBarItemConfig.forType(HistoryContentType.text, tone: QuickBarTone.info),
-      QuickBarItemConfig.forTag('work', colorArgb: 0xFF112233),
-    ]);
+  test('JSON 往返保留顺序、颜色覆盖与版本号', () {
+    const config = QuickBarConfig(
+      version: 20261208120000,
+      items: [
+        QuickBarItemConfig.all(),
+        QuickBarItemConfig.forType(HistoryContentType.text, tone: QuickBarTone.info),
+        QuickBarItemConfig.forTag('work', colorArgb: 0xFF112233),
+      ],
+    );
     final parsed = QuickBarConfig.tryParse(config.toString());
     expect(parsed, isNotNull);
-    expect(parsed!.toString(), config.toString());
+    expect(parsed!.version, config.version);
+    expect(parsed.toString(), config.toString());
+  });
+
+  test('旧数据缺失版本号时回退初始版本', () {
+    final json = jsonEncode({
+      'items': [
+        {'type': 'Text'},
+      ],
+    });
+    final parsed = QuickBarConfig.tryParse(json);
+    expect(parsed, isNotNull);
+    expect(parsed!.version, QuickBarConfig.initialVersion);
   });
 
   test('解析时补回「全部」、去重并丢弃非法项', () {

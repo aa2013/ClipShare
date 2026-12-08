@@ -10,23 +10,26 @@ const _tag = 'QuickBarConfig';
 /// 快捷栏配置：条目顺序与每项颜色覆盖。
 class QuickBarConfig {
   const QuickBarConfig({
-    this.version = currentVersion,
+    required this.version,
     required this.items,
   });
 
-  static const int currentVersion = 1;
+  /// 初始版本号
+  static const int initialVersion = 1;
 
   final int version;
   final List<QuickBarItemConfig> items;
 
   /// 首次使用的默认配置：「全部」+ 全部可筛选内容类型。
   static QuickBarConfig get defaults {
-    return QuickBarConfig(items: [
-      const QuickBarItemConfig.all(),
-      for (final type in HistoryContentType.filterable)
-        if (type != HistoryContentType.all)
-          QuickBarItemConfig.forType(type),
-    ]);
+    return QuickBarConfig(
+      version: initialVersion,
+      items: [
+        const QuickBarItemConfig.all(),
+        for (final type in HistoryContentType.filterable)
+          if (type != .all) QuickBarItemConfig.forType(type),
+      ],
+    );
   }
 
   /// 归一化条目：「全部」固定首位、去重、丢弃非法项。
@@ -74,7 +77,7 @@ class QuickBarConfig {
       return defaults;
     }
     return QuickBarConfig(
-      version: map is Map ? (map['version'] as num?)?.toInt() ?? currentVersion : currentVersion,
+      version: map is Map ? (map['version'] as num?)?.toInt() ?? initialVersion : initialVersion,
       items: items,
     )._normalized();
   }

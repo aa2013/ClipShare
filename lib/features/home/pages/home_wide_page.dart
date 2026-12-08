@@ -16,6 +16,7 @@ import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_swatch.dart
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_bar_host.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
+import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/widgets/base/multi_drawer.dart';
@@ -317,7 +318,8 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
 
   /// 写库后等待配置重建完成，保证侧栏立即使用新顺序与颜色。
   Future<void> _saveQuickBarItems(List<QuickBarItemConfig> items) async {
-    final config = QuickBarConfig(items: items);
+    final version = DateTime.now().yyyyMMddHHmmss;
+    final config = QuickBarConfig(version: version, items: items);
     final container = ProviderScope.containerOf(context, listen: false);
     final db = await container.read(appDbProvider.future);
     await db.configDao.addOrUpdate(.quickBarConfig, config.toString());
