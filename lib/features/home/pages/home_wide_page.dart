@@ -97,6 +97,8 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
     final collapsed = !extended;
     return CSidebar(
       collapsed: collapsed,
+      // 快捷栏标题固定、条目区内部滚动，中段不再整体滚动。
+      bodyScrollable: false,
       padding: EdgeInsets.fromLTRB(sp.sp2, sp.sp3, sp.sp2, sp.sp2),
       brand: Padding(
         padding: EdgeInsets.only(bottom: sp.sp3),
@@ -170,36 +172,41 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
   }
 
   Widget _buildQuickBar(BuildContext context, bool collapsed) {
-    final colors = context.appColors;
     final sp = context.cSpacings;
     final filter = ref.watch(searchProvider.select((state) => state.filter));
     final quickBar = ref.watch(quickBarConfigProvider).value ?? QuickBarConfig.defaults;
     final items = quickBar.normalizedItems();
     final onHistoryPage = index == historyPageIndex;
     if (collapsed) {
-      return Padding(
-        padding: EdgeInsets.only(top: 2, bottom: sp.sp1),
-        child: Column(
-          spacing: itemGap,
-          children: [
-            for (final item in items)
-              CSidebarItem(
-                collapsed: true,
-                label: quickBarItemLabel(item),
-                expanded: const SizedBox.shrink(),
-                collapsedChild: WideSidebarRailButton(
-                  selected: onHistoryPage && _isQuickItemActive(item, filter),
-                  onTap: () => _selectQuickItem(item),
-                  child: WideSidebarSwatch(color: quickBarItemColor(context, item)),
+      // 中段不再由侧栏统一滚动，收起态图标轨需要自己滚。
+      return SingleChildScrollView(
+        primary: false,
+        child: Padding(
+          padding: EdgeInsets.only(top: 2, bottom: sp.sp1),
+          child: Column(
+            spacing: itemGap,
+            children: [
+              for (final item in items)
+                CSidebarItem(
+                  collapsed: true,
+                  label: quickBarItemLabel(item),
+                  expanded: const SizedBox.shrink(),
+                  collapsedChild: WideSidebarRailButton(
+                    selected: onHistoryPage && _isQuickItemActive(item, filter),
+                    onTap: () => _selectQuickItem(item),
+                    child: WideSidebarSwatch(color: quickBarItemColor(context, item)),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       );
     }
     return Padding(
       padding: EdgeInsets.only(top: 2, bottom: sp.sp1),
       child: CFold(
+        // 标题保持原位，条目区占满剩余高度自行滚动。
+        fill: true,
         open: quickOpen,
         onChanged: (open) => setState(() => quickOpen = open),
         title: l10n.sidebarQuickAccess,
@@ -214,29 +221,39 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
             onSave: _saveQuickBarItems,
           ),
         ),
-        child: Padding(
+        child: ListView.separated(
+          primary: false,
           padding: EdgeInsets.only(top: 2, bottom: sp.sp1),
-          child: Column(
-            spacing: itemGap,
-            children: [
-              for (final item in items)
-                CSwatchRow(
-                  color: quickBarItemColor(context, item),
-                  label: quickBarItemLabel(item),
-                  active: onHistoryPage && _isQuickItemActive(item, filter),
-                  onTap: () => _selectQuickItem(item),
-                  actionBuilder: item.isAll
-                      ? (_, active) => Icon(
-                          Icons.lock_outline,
-                          size: sp.iconSm,
-                          color: active ? colors.brand : colors.faint,
-                        )
-                      : null,
-                ),
-            ],
-          ),
+          itemCount: items.length,
+          separatorBuilder: (context, index) => const SizedBox(height: itemGap),
+          itemBuilder: (context, i) =>
+              _buildQuickRow(context, items[i], filter, onHistoryPage),
         ),
       ),
+    );
+  }
+
+  /// 展开态快捷条目行：色块与名称，「全部」尾部带锁标。
+  Widget _buildQuickRow(
+    BuildContext context,
+    QuickBarItemConfig item,
+    SearchFilter filter,
+    bool onHistoryPage,
+  ) {
+    final colors = context.appColors;
+    final sp = context.cSpacings;
+    return CSwatchRow(
+      color: quickBarItemColor(context, item),
+      label: quickBarItemLabel(item),
+      active: onHistoryPage && _isQuickItemActive(item, filter),
+      onTap: () => _selectQuickItem(item),
+      actionBuilder: item.isAll
+          ? (_, active) => Icon(
+              Icons.lock_outline,
+              size: sp.iconSm,
+              color: active ? colors.brand : colors.faint,
+            )
+          : null,
     );
   }
 
