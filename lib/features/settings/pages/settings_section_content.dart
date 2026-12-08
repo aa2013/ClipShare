@@ -1,6 +1,8 @@
 import 'package:clipshare/features/settings/utils/settings_text_styles.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_search_highlight_scope.dart';
+import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../enums/settings_section.dart';
 import '../utils/settings_section_view_factory.dart';
@@ -16,7 +18,7 @@ class SettingsSectionRouteArgs {
   });
 }
 
-class SettingsSectionContentPage extends StatelessWidget {
+class SettingsSectionContentPage extends ConsumerWidget {
   final SettingsSection? section;
   final bool embedded;
   final String? highlightedSearchId;
@@ -29,7 +31,8 @@ class SettingsSectionContentPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(appLocalizationsProvider);
     final targetSection = section ?? SettingsSection.preference;
     final content = SettingSearchHighlightScope(
       searchId: highlightedSearchId,

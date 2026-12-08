@@ -30,6 +30,7 @@ import 'package:clipshare/features/settings/widgets/section/settings_section_til
 import 'package:clipshare/features/settings/widgets/settings_overview_group.dart';
 import 'package:clipshare/features/settings/widgets/theme_mode_selector.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -104,6 +105,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(appLocalizationsProvider);
     final searching = _query.trim().isNotEmpty;
     final content = SafeArea(
       child: Column(
