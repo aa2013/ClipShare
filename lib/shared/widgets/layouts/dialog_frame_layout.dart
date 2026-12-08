@@ -102,35 +102,42 @@ class DialogFrameLayout extends StatelessWidget {
     final useCustomColor = backgroundColor != null;
     // 弹窗路由会给出铺满全屏的紧约束，必须用 Center 松开约束，SizedBox 才能按尺寸生效。
     return Center(
-      child: CGlassSurface(
-        useBlur: false,
-        borderRadius: radii.borderOverlay,
-        color: backgroundColor,
-        gradient: useCustomColor
-            ? null
-            : colors.resolveDialogGradient(),
-        boxShadow: shadows.overlay,
-        clipBehavior: Clip.antiAlias,
-        child: Material(
-          type: MaterialType.transparency,
-          child: SizedBox(
-            width: resolvedWidth,
-            height: fitContent ? null : resolvedHeight,
-            child: Column(
-              mainAxisSize: fitContent ? MainAxisSize.min : MainAxisSize.max,
-              children: [
-                _buildHeader(context),
-                if (footerWidget != null)
-                _buildDivider(theme),
-                if (fitContent) _buildBody() else Expanded(child: _buildBody()),
-                if (footerWidget != null) ...[
+      // 渐变底面板上中性 hover 需用同族低透明度着色，避免实灰发脏；
+      // 自定义纯色底没有这个问题，不声明作用域。
+      child: CSurfaceScope(
+        neutralHoverColor: useCustomColor
+            ? colors.stateHover
+            : colors.brandHoverBg,
+        child: CGlassSurface(
+          useBlur: false,
+          borderRadius: radii.borderOverlay,
+          color: backgroundColor,
+          gradient: useCustomColor
+              ? null
+              : colors.resolveDialogGradient(),
+          boxShadow: shadows.overlay,
+          clipBehavior: Clip.antiAlias,
+          child: Material(
+            type: MaterialType.transparency,
+            child: SizedBox(
+              width: resolvedWidth,
+              height: fitContent ? null : resolvedHeight,
+              child: Column(
+                mainAxisSize: fitContent ? MainAxisSize.min : MainAxisSize.max,
+                children: [
+                  _buildHeader(context),
+                  if (footerWidget != null)
                   _buildDivider(theme),
-                  Padding(
-                    padding: _footerPadding,
-                    child: footerWidget,
-                  ),
+                  if (fitContent) _buildBody() else Expanded(child: _buildBody()),
+                  if (footerWidget != null) ...[
+                    _buildDivider(theme),
+                    Padding(
+                      padding: _footerPadding,
+                      child: footerWidget,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
