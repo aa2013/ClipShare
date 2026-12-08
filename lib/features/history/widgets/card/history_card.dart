@@ -255,54 +255,54 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
         CMenuEntry.item(
           label: widget.history.top ? l10n.cancelTopUp : l10n.topUp,
           icon: Icon(widget.history.top ? Icons.push_pin : Icons.push_pin_outlined),
-          onTap: () => widget.onMenuSelected(HistoryCardMenuAction.top),
+          onTap: () => widget.onMenuSelected(.top),
         ),
         if (widget.history.isText)
           CMenuEntry.item(
             label: l10n.segmentWords,
             icon: const Icon(Icons.grain),
-            onTap: () => widget.onMenuSelected(HistoryCardMenuAction.segment),
+            onTap: () => widget.onMenuSelected(.segment),
           ),
         if (widget.history.canCopy)
           CMenuEntry.item(
             label: l10n.copyContent,
             icon: const Icon(Icons.copy),
-            onTap: () => widget.onMenuSelected(HistoryCardMenuAction.copy),
+            onTap: () => widget.onMenuSelected(.copy),
           ),
         if (!widget.history.isFile)
           CMenuEntry.item(
             label: widget.history.sync ? l10n.resyncRecord : l10n.syncRecord,
             icon: const Icon(Icons.sync),
-            onTap: () => widget.onMenuSelected(HistoryCardMenuAction.resync),
+            onTap: () => widget.onMenuSelected(.resync),
           ),
         if (widget.history.isFile || widget.history.isImage)
           CMenuEntry.item(
             label: l10n.openFile,
             icon: const Icon(Icons.file_open),
-            onTap: () => widget.onMenuSelected(HistoryCardMenuAction.openFile),
+            onTap: () => widget.onMenuSelected(.openFile),
           ),
         if (widget.history.isFile || widget.history.isImage)
           CMenuEntry.item(
             label: l10n.openFileFolder,
             icon: const Icon(Icons.folder),
-            onTap: () => widget.onMenuSelected(HistoryCardMenuAction.openFileFolder),
+            onTap: () => widget.onMenuSelected(.openFileFolder),
           ),
         CMenuEntry.item(
           label: l10n.tagsManagement,
           icon: const Icon(Icons.tag),
-          onTap: () => widget.onMenuSelected(HistoryCardMenuAction.tagManager),
+          onTap: () => widget.onMenuSelected(.tagManager),
         ),
         if (!widget.history.isFile && !widget.history.isImage)
           CMenuEntry.item(
             label: l10n.modifyContent,
             icon: const Icon(Icons.edit_note),
-            onTap: () => widget.onMenuSelected(HistoryCardMenuAction.modify),
+            onTap: () => widget.onMenuSelected(.modify),
           ),
         CMenuEntry.item(
           label: l10n.delete,
           icon: const Icon(Icons.delete_outline),
           danger: true,
-          onTap: () => widget.onMenuSelected(HistoryCardMenuAction.delete),
+          onTap: () => widget.onMenuSelected(.delete),
         ),
       ],
     );

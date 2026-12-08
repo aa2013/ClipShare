@@ -4,7 +4,6 @@ import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/platform/android/android_external_file_receive_provider.dart';
 import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
 import 'package:clipshare/features/file_transfer/utils/pending_file_resolver.dart';
-import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
@@ -20,8 +19,6 @@ class ExternalFileEntryNotifier extends _$ExternalFileEntryNotifier {
   AndroidExternalFileReceiveNotifier get _receiver => ref.read(androidExternalFileReceiveProvider.notifier);
 
   SendComposeNotifier get _sendCompose => ref.read(sendComposeProvider.notifier);
-
-  HomePageIndexNotifier get _homePageIndex => ref.read(homePageIndexProvider.notifier);
 
   @override
   void build() {
@@ -53,7 +50,6 @@ class ExternalFileEntryNotifier extends _$ExternalFileEntryNotifier {
       return;
     }
     _sendCompose.addFiles(result.files);
-    _homePageIndex.set(fileTransferPageIndex);
     _sendCompose.openOverlay();
   }
 }

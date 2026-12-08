@@ -2,11 +2,11 @@ import 'package:clipshare/core/settings/data_cleanup/data_cleanup_freq.dart';
 import 'package:clipshare/features/data_cleanup/enums/week_day.dart';
 import 'package:clipshare/features/data_cleanup/providers/data_cleanup_page_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/base/radio_group.dart';
-import 'package:clipshare/shared/widgets/base/tiny_segmented_control.dart';
 import 'package:clipshare/shared/widgets/dialogs/single_select_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -46,12 +46,12 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
     dialog = SingleSelectDialog.show<int>(
       context: context,
       selections: WeekDay.values.map((w) => RadioData(value: w.value, label: w.label)).toList(),
-      title: Text(l10n.selectWeekDay),
+      title: l10n.selectWeekDay,
       defaultValue: state.selectedWeekDay?.value ?? WeekDay.monday.value,
       onSelected: (selected) {
         // 延迟关闭，保证单选 UI 先完成状态更新
         Future.delayed(100.ms).then((_) {
-          notifier.setWeekDay(WeekDay.parse(selected));
+          notifier.setWeekDay(.parse(selected));
           dialog.close();
         });
       },
@@ -65,7 +65,7 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
       initialTime: TimeOfDay.now(),
       builder: (context, child) {
         return MediaQuery(
-          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+          data: context.media.copyWith(alwaysUse24HourFormat: true),
           child: child!,
         );
       },
@@ -84,13 +84,16 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
   Widget build(BuildContext context) {
     final state = ref.watch(dataCleanupPageProvider);
     final notifier = ref.read(dataCleanupPageProvider.notifier);
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     final colorScheme = theme.colorScheme;
     const sectionColor = Colors.blueGrey;
     final chipSide = BorderSide(color: colorScheme.outlineVariant);
     const chipLabelStyle = TextStyle(fontSize: 12);
     final freqs = [DataCleanupFreq.day, DataCleanupFreq.week, DataCleanupFreq.cron];
     final labels = [l10n.daily, l10n.weekly, 'Cron'];
+    // 无法识别的频率（unknown）回退到第一项，避免指示块缺失
+    final freqIndex = freqs.indexOf(state.frequency);
+    final selectedFreqIndex = freqIndex >= 0 ? freqIndex : 0;
 
     return Card(
       color: theme.cardTheme.color,
@@ -138,16 +141,12 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
               ],
             ),
             const SizedBox(height: 6),
-            TinySegmentedControl.fromStrings(
+            CSeg.fromStrings(
+              selectedIndex: selectedFreqIndex,
               options: labels,
-              onSelected: (int index) {
+              onChanged: (int index) {
                 notifier.setFrequency(freqs[index]);
               },
-              backgroundColor: colorScheme.surfaceContainerHighest,
-              selectedColor: colorScheme.onPrimaryContainer,
-              selectedBackgroundColor: colorScheme.primaryContainer,
-              unselectedColor: colorScheme.onSurfaceVariant,
-              contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
             ),
             const SizedBox(height: 4),
 
@@ -164,11 +163,11 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
             Container(
               margin: const EdgeInsets.symmetric(vertical: 8),
               child: Visibility(
-                visible: state.frequency == DataCleanupFreq.cron,
+                visible: state.frequency == .cron,
                 replacement: Row(
                   children: [
                     Visibility(
-                      visible: state.frequency == DataCleanupFreq.week,
+                      visible: state.frequency == .week,
                       child: RawChip(
                         label: Text(state.selectedWeekDay?.label ?? WeekDay.monday.label),
                         labelStyle: chipLabelStyle,
@@ -182,7 +181,7 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
                       ),
                     ),
                     Visibility(
-                      visible: state.frequency == DataCleanupFreq.week,
+                      visible: state.frequency == .week,
                       child: const SizedBox(width: 10),
                     ),
                     RawChip(
@@ -198,7 +197,7 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
                     ),
                   ],
                 ),
-                child: TextField(
+                child: CTextField(
                   controller: cronInputCtl,
                   decoration: InputDecoration(
                     label: Text('${l10n.pleaseInput} UnixCron'),

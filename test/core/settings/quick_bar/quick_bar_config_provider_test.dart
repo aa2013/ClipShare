@@ -22,10 +22,13 @@ void main() {
     final initial = await container.read(quickBarConfigProvider.future);
     expect(initial.toString(), QuickBarConfig.defaults.toString());
 
-    const custom = QuickBarConfig(items: [
-      QuickBarItemConfig.all(),
-      QuickBarItemConfig.forTag('work', tone: QuickBarTone.danger),
-    ]);
+    const custom = QuickBarConfig(
+      version: 20261208120000,
+      items: [
+        QuickBarItemConfig.all(),
+        QuickBarItemConfig.forTag('work', tone: QuickBarTone.danger),
+      ],
+    );
     await db.configDao.addOrUpdate(ConfigKey.quickBarConfig, custom.toString());
 
     final loaded = await container.refresh(quickBarConfigProvider.future);

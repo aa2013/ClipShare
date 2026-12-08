@@ -15,7 +15,7 @@ class TagEditRouteArgs {
 
 /// 标签编辑页：小屏下由路由打开的独立页面。
 ///
-/// 大屏不走此页，改由 [showTagEdit] 以弹窗形式呈现，复用同一个 [TagEditForm]。
+/// 大屏不走此页，改由 [showTagEdit] 以标签选择弹窗呈现。
 class TagEditPage extends ConsumerWidget {
   final int hisId;
 

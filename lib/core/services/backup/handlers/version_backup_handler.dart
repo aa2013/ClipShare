@@ -17,7 +17,7 @@ class VersionBackupHandler with BaseBackupHandler {
   VersionBackupHandler(this._db, this._localDevInfo);
 
   @override
-  final BackupType backupType = BackupType.version;
+  final BackupType backupType = .version;
 
   @override
   Stream<Uint8List> loadData(Directory tempDir) async* {

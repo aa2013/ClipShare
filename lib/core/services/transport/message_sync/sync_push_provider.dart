@@ -22,13 +22,10 @@ import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
-import 'package:clipshare/core/services/transport/enums/msg_type.dart';
 import 'package:clipshare/core/services/transport/message_sender/message_sender_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/message_sync_provider.dart';
 import 'package:clipshare/core/services/transport/models/sync_payload.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -76,26 +73,26 @@ class SyncPushNotifier extends _$SyncPushNotifier {
   Future<SyncPayload> buildPayload(OperationRecord record) async {
     final Future<bool> Function(OperationRecord, Map<String, dynamic>) processFunc;
     switch (record.module) {
-      case Module.device:
+      case .device:
         processFunc = _processDevicePayload;
         break;
-      case Module.tag:
+      case .tag:
         processFunc = _processTagPayload;
         break;
-      case Module.history:
+      case .history:
         processFunc = _processHistoryPayload;
         break;
-      case Module.historyTop:
-      case Module.historySource:
+      case .historyTop:
+      case .historySource:
         processFunc = _processHistoryTopOrSourcePayload;
         break;
-      case Module.rule:
+      case .rule:
         processFunc = _processRulePayload;
         break;
-      case Module.scriptModule:
+      case .scriptModule:
         processFunc = _processScriptModulePayload;
         break;
-      case Module.appInfo:
+      case .appInfo:
         processFunc = _processAppInfoPayload;
         break;
       default:
@@ -112,7 +109,7 @@ class SyncPushNotifier extends _$SyncPushNotifier {
     var shouldRemove = false;
     final device = await _deviceDao.getById(record.data);
     if (device == null) {
-      if (record.method == OpMethod.delete) {
+      if (record.method == .delete) {
         payload['data'] = emptyDevice(guid: record.data).toJson();
       } else {
         shouldRemove = true;
@@ -128,7 +125,7 @@ class SyncPushNotifier extends _$SyncPushNotifier {
     final id = int.parse(record.data);
     final tag = await _historyTagDao.getById(id);
     if (tag == null) {
-      if (record.method == OpMethod.delete) {
+      if (record.method == .delete) {
         payload['data'] = emptyHistoryTag(id: id).toJson();
       } else {
         shouldRemove = true;
@@ -144,7 +141,7 @@ class SyncPushNotifier extends _$SyncPushNotifier {
     final id = int.parse(record.data);
     final history = await _historyDao.getById(id);
     if (history == null) {
-      if (record.method == OpMethod.delete) {
+      if (record.method == .delete) {
         payload['data'] = emptyHistory(id: id).toJson();
       } else {
         shouldRemove = true;
@@ -165,7 +162,7 @@ class SyncPushNotifier extends _$SyncPushNotifier {
     final id = int.parse(record.data);
     final history = await _historyDao.getById(id);
     if (history == null) {
-      if (record.method == OpMethod.delete) {
+      if (record.method == .delete) {
         payload['data'] = emptyHistory(id: id).toJson();
       } else {
         shouldRemove = true;
@@ -182,7 +179,7 @@ class SyncPushNotifier extends _$SyncPushNotifier {
     final id = int.parse(record.data);
     final rule = await _ruleDao.getById(id);
     if (rule == null) {
-      if (record.method == OpMethod.delete) {
+      if (record.method == .delete) {
         payload['data'] = ruleToSyncPayload(emptyRule().copyWith(id: id));
       } else {
         shouldRemove = true;
@@ -197,7 +194,7 @@ class SyncPushNotifier extends _$SyncPushNotifier {
     var shouldRemove = false;
     final module = await _scriptModuleDao.getByName(record.data);
     if (module == null) {
-      if (record.method == OpMethod.delete) {
+      if (record.method == .delete) {
         payload['data'] = scriptModuleToSyncPayload(
           emptyScriptModule().copyWith(moduleName: record.data),
         );
@@ -231,7 +228,7 @@ class SyncPushNotifier extends _$SyncPushNotifier {
       await _opRecordDao.deleteByIds([record.id]);
       return;
     }
-    await _messageSender.sendToAll(MsgType.sync, payload.data);
+    await _messageSender.sendToAll(.sync, payload.data);
   }
 
   /// 响应 reqMissingData，把本机尚未被目标设备同步过的记录补推过去。
@@ -260,7 +257,7 @@ class SyncPushNotifier extends _$SyncPushNotifier {
         await _opRecordDao.deleteByIds([record.id]);
         continue;
       }
-      await _messageSender.sendToDevice(targetDev.guid, MsgType.missingData, {
+      await _messageSender.sendToDevice(targetDev.guid, .missingData, {
         'data': payload.data,
         'total': pending.length,
         'seq': i + 1,
@@ -295,8 +292,8 @@ class SyncPushNotifier extends _$SyncPushNotifier {
           (item) => newOperationRecord(
             _snowflake,
             _baseDevInfo,
-            Module.appInfo,
-            OpMethod.add,
+            .appInfo,
+            .add,
             item.id,
           ),
         )

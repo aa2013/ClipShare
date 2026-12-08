@@ -26,7 +26,7 @@ class SearchFilter {
     Set<String>? appIds,
     this.onlyNoSync = false,
     this.onlySynced = false,
-    this.type = HistoryContentType.all,
+    this.type = .all,
   }) {
     this.tags = tags ?? {};
     this.devIds = devIds ?? {};
@@ -43,7 +43,7 @@ class SearchFilter {
       ..appIds = (json['appIds'] as List<dynamic>? ?? []).map((e) => e.toString()).toSet()
       ..onlyNoSync = json['onlyNoSync']
       ..onlySynced = json['onlySynced'] ?? false
-      ..type = HistoryContentType.parse(json['type']);
+      ..type = .parse(json['type']);
   }
 
   /// 是否存在搜索框与内容类型以外的详细筛选条件（日期、设备、标签、来源、同步状态）。

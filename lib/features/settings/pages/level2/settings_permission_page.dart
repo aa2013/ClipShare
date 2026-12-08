@@ -6,8 +6,6 @@ import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
-import 'package:clipshare/features/settings/enums/settings_search_key.dart';
-import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
@@ -24,7 +22,7 @@ import '../settings_section_view_base.dart';
 
 class SettingsPermissionPage extends SettingsSectionView {
   static const tag = 'SettingsPermissionPage';
-  const SettingsPermissionPage({super.key, super.embedded}) : super(section: SettingsSection.permission);
+  const SettingsPermissionPage({super.key, super.embedded}) : super(section: .permission);
 
   @override
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
@@ -53,8 +51,8 @@ class SettingsPermissionPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.permissionSettingsNotificationTitle,
-          SettingsSearchKey.permissionSettingsNotificationDesc,
+          .permissionSettingsNotificationTitle,
+          .permissionSettingsNotificationDesc,
         ],
         title: Text(l10n.permissionSettingsNotificationTitle),
         description: isAndroid ? Text(l10n.permissionSettingsNotificationDesc) : null,
@@ -76,8 +74,8 @@ class SettingsPermissionPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.permissionSettingsFloatTitle,
-          SettingsSearchKey.permissionSettingsFloatDesc,
+          .permissionSettingsFloatTitle,
+          .permissionSettingsFloatDesc,
         ],
         title: Text(l10n.permissionSettingsFloatTitle),
         description: Text(l10n.permissionSettingsFloatDesc),
@@ -95,8 +93,8 @@ class SettingsPermissionPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.permissionSettingsBatteryOptimiseTitle,
-          SettingsSearchKey.permissionSettingsBatteryOptimiseDesc,
+          .permissionSettingsBatteryOptimiseTitle,
+          .permissionSettingsBatteryOptimiseDesc,
         ],
         title: Text(l10n.permissionSettingsBatteryOptimiseTitle),
         description: Text(l10n.permissionSettingsBatteryOptimiseDesc),
@@ -114,8 +112,8 @@ class SettingsPermissionPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.permissionSettingsSmsTitle,
-          SettingsSearchKey.permissionSettingsSmsDesc,
+          .permissionSettingsSmsTitle,
+          .permissionSettingsSmsDesc,
         ],
         title: Text(l10n.permissionSettingsSmsTitle),
         description: Text(l10n.permissionSettingsSmsDesc),
@@ -136,8 +134,8 @@ class SettingsPermissionPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.permissionSettingsAccessibilityTitle,
-          SettingsSearchKey.permissionSettingsAccessibilityDesc,
+          .permissionSettingsAccessibilityTitle,
+          .permissionSettingsAccessibilityDesc,
         ],
         title: Text(l10n.permissionSettingsAccessibilityTitle),
         description: Text(l10n.permissionSettingsAccessibilityDesc),
@@ -176,8 +174,8 @@ class SettingsPermissionPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.permissionSettingsNotificationRecordTitle,
-          SettingsSearchKey.permissionSettingsNotificationRecordDesc,
+          .permissionSettingsNotificationRecordTitle,
+          .permissionSettingsNotificationRecordDesc,
         ],
         title: Text(l10n.permissionSettingsNotificationRecordTitle),
         description: Text(l10n.permissionSettingsNotificationRecordDesc),
@@ -193,8 +191,8 @@ class SettingsPermissionPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.permissionSettingsIOSPhotosTitle,
-          SettingsSearchKey.permissionSettingsIOSPhotosDesc,
+          .permissionSettingsIOSPhotosTitle,
+          .permissionSettingsIOSPhotosDesc,
         ],
         title: Text(l10n.permissionSettingsIOSPhotosTitle),
         description: Text(l10n.permissionSettingsIOSPhotosDesc),
@@ -212,8 +210,8 @@ class SettingsPermissionPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.permissionSettingsClipboardTitle,
-          SettingsSearchKey.permissionSettingsClipboardDesc,
+          .permissionSettingsClipboardTitle,
+          .permissionSettingsClipboardDesc,
         ],
         title: Text(l10n.permissionSettingsClipboardTitle),
         description: Text(l10n.permissionSettingsClipboardDesc),

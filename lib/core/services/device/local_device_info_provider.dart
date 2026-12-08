@@ -4,7 +4,6 @@ import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/settings/device/device_settings_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/enums/device_id_generate_way.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
@@ -29,9 +28,9 @@ Future<LocalDeviceInfo> localDeviceInfo(Ref ref) async {
   final deviceSetting = await ref.watch(deviceSettingsProvider.future);
   var localName = deviceSetting.customName ?? '';
   final db = await ref.watch(appDbProvider.future);
-  final firstSetup = await db.configDao.getConfigByKey(ConfigKey.firstStartup, true);
+  final firstSetup = await db.configDao.getConfigByKey(.firstStartup, true);
   final androidIdGenerateWay = await db.configDao.getConfigByKey(
-    ConfigKey.mobileDevIdGenerateWay,
+    .mobileDevIdGenerateWay,
     DeviceIdGenerateWay.unknown,
     convert: DeviceIdGenerateWay.parse,
   );
@@ -48,7 +47,7 @@ Future<LocalDeviceInfo> localDeviceInfo(Ref ref) async {
       //使用 Android id
       guid = CryptoUtil.toMD5(androidInfo.id);
       await db.configDao.addOrUpdate(
-        ConfigKey.mobileDevIdGenerateWay,
+        .mobileDevIdGenerateWay,
         DeviceIdGenerateWay.androidId.name,
       );
     } else {
@@ -58,21 +57,21 @@ Future<LocalDeviceInfo> localDeviceInfo(Ref ref) async {
         if (id != null) {
           guid = CryptoUtil.toMD5(id);
           await db.configDao.addOrUpdate(
-            ConfigKey.mobileDevIdGenerateWay,
+            .mobileDevIdGenerateWay,
             DeviceIdGenerateWay.persistentDeviceId.name,
           );
         } else {
           //获取失败，仍然使用Android id兜底
           guid = CryptoUtil.toMD5(androidInfo.id);
           await db.configDao.addOrUpdate(
-            ConfigKey.mobileDevIdGenerateWay,
+            .mobileDevIdGenerateWay,
             DeviceIdGenerateWay.androidId.name,
           );
         }
       } catch (err, stack) {
         guid = CryptoUtil.toMD5(androidInfo.id);
         await db.configDao.addOrUpdate(
-          ConfigKey.mobileDevIdGenerateWay,
+          .mobileDevIdGenerateWay,
           DeviceIdGenerateWay.androidId.name,
         );
         logger.error(_tag, err, stack);

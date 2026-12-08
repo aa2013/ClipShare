@@ -48,7 +48,7 @@ enum MsgType {
     (e) => e.name == name,
     orElse: () {
       logger.debug('MsgKey', "key '$name' unknown");
-      return MsgType.unknown;
+      return .unknown;
     },
   );
 }

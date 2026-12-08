@@ -8,18 +8,20 @@ import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/features/home/providers/navigation_provider.dart';
+import 'package:clipshare/features/home/utils/quick_bar_filter.dart';
 import 'package:clipshare/features/home/utils/quick_bar_visuals.dart';
 import 'package:clipshare/features/home/widgets/sidebar/quick_bar_manage_dialog.dart';
 import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_footer_item.dart';
 import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_rail_button.dart';
 import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_swatch.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_bar_host.dart';
+import 'package:clipshare/features/settings/pages/settings_tablet.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
-import 'package:clipshare/shared/enums/history_content_type.dart';
+import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
+import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/base/multi_drawer.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -42,6 +44,9 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
   static const historyPageIndex = 0;
 
   static const itemGap = 2.0;
+
+  /// 设置弹窗尺寸
+  static const settingsDialogSize = Size(720, 520);
 
   var extended = true;
 
@@ -97,6 +102,8 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
     final collapsed = !extended;
     return CSidebar(
       collapsed: collapsed,
+      // 快捷栏标题固定、条目区内部滚动。
+      bodyScrollable: false,
       padding: EdgeInsets.fromLTRB(sp.sp2, sp.sp3, sp.sp2, sp.sp2),
       brand: Padding(
         padding: EdgeInsets.only(bottom: sp.sp3),
@@ -170,36 +177,41 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
   }
 
   Widget _buildQuickBar(BuildContext context, bool collapsed) {
-    final colors = context.appColors;
     final sp = context.cSpacings;
     final filter = ref.watch(searchProvider.select((state) => state.filter));
     final quickBar = ref.watch(quickBarConfigProvider).value ?? QuickBarConfig.defaults;
     final items = quickBar.normalizedItems();
     final onHistoryPage = index == historyPageIndex;
     if (collapsed) {
-      return Padding(
-        padding: EdgeInsets.only(top: 2, bottom: sp.sp1),
-        child: Column(
-          spacing: itemGap,
-          children: [
-            for (final item in items)
-              CSidebarItem(
-                collapsed: true,
-                label: quickBarItemLabel(item),
-                expanded: const SizedBox.shrink(),
-                collapsedChild: WideSidebarRailButton(
-                  selected: onHistoryPage && _isQuickItemActive(item, filter),
-                  onTap: () => _selectQuickItem(item),
-                  child: WideSidebarSwatch(color: quickBarItemColor(context, item)),
+      // 侧栏中段不统一滚动，收起态图标轨独立滚动。
+      return SingleChildScrollView(
+        primary: false,
+        child: Padding(
+          padding: EdgeInsets.only(top: 2, bottom: sp.sp1),
+          child: Column(
+            spacing: itemGap,
+            children: [
+              for (final item in items)
+                CSidebarItem(
+                  collapsed: true,
+                  label: quickBarItemLabel(item),
+                  expanded: const SizedBox.shrink(),
+                  collapsedChild: WideSidebarRailButton(
+                    selected: onHistoryPage && isQuickBarItemActive(item, filter),
+                    onTap: () => _selectQuickItem(item),
+                    child: WideSidebarSwatch(color: quickBarItemColor(context, item)),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       );
     }
     return Padding(
       padding: EdgeInsets.only(top: 2, bottom: sp.sp1),
       child: CFold(
+        // 标题保持原位，条目区占满剩余高度自行滚动。
+        fill: true,
         open: quickOpen,
         onChanged: (open) => setState(() => quickOpen = open),
         title: l10n.sidebarQuickAccess,
@@ -214,33 +226,42 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
             onSave: _saveQuickBarItems,
           ),
         ),
-        child: Padding(
+        child: ListView.separated(
+          primary: false,
           padding: EdgeInsets.only(top: 2, bottom: sp.sp1),
-          child: Column(
-            spacing: itemGap,
-            children: [
-              for (final item in items)
-                CSwatchRow(
-                  color: quickBarItemColor(context, item),
-                  label: quickBarItemLabel(item),
-                  active: onHistoryPage && _isQuickItemActive(item, filter),
-                  onTap: () => _selectQuickItem(item),
-                  actionBuilder: item.isAll
-                      ? (_, active) => Icon(
-                          Icons.lock_outline,
-                          size: sp.iconSm,
-                          color: active ? colors.brand : colors.faint,
-                        )
-                      : null,
-                ),
-            ],
-          ),
+          itemCount: items.length,
+          separatorBuilder: (context, index) => const SizedBox(height: itemGap),
+          itemBuilder: (context, i) => _buildQuickRow(context, items[i], filter, onHistoryPage),
         ),
       ),
     );
   }
 
-  /// 底部入口
+  /// 展开态快捷条目行：色块与名称，「全部」尾部带锁标。
+  Widget _buildQuickRow(
+    BuildContext context,
+    QuickBarItemConfig item,
+    SearchFilter filter,
+    bool onHistoryPage,
+  ) {
+    final colors = context.appColors;
+    final sp = context.cSpacings;
+    return CSwatchRow(
+      color: quickBarItemColor(context, item),
+      label: quickBarItemLabel(item),
+      active: onHistoryPage && isQuickBarItemActive(item, filter),
+      onTap: () => _selectQuickItem(item),
+      actionBuilder: item.isAll
+          ? (_, active) => Icon(
+              Icons.lock_outline,
+              size: sp.iconSm,
+              color: active ? colors.brand : colors.faint,
+            )
+          : null,
+    );
+  }
+
+  /// 底部入口：历史由快捷栏承接，宽屏不展示的入口（如文件传输）跳过。
   Widget _buildFooter(
     BuildContext context,
     bool collapsed,
@@ -250,7 +271,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
       spacing: itemGap,
       children: [
         for (var i = 0; i < items.length; i++)
-          if (i != historyPageIndex)
+          if (i != historyPageIndex && items[i].showInWide)
             CSidebarItem(
               collapsed: collapsed,
               label: items[i].label,
@@ -258,11 +279,11 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
                 icon: items[i].icon,
                 label: items[i].label,
                 selected: index == i,
-                onTap: () => _selectPage(i),
+                onTap: () => _onNavItemTap(i, items[i]),
               ),
               collapsedChild: WideSidebarRailButton(
                 selected: index == i,
-                onTap: () => _selectPage(i),
+                onTap: () => _onNavItemTap(i, items[i]),
                 child: Icon(items[i].icon),
               ),
             ),
@@ -270,42 +291,48 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
     );
   }
 
-  /// 快捷项激活态：全部要求无类型与标签筛选；类型与标签按各自条件匹配。
-  bool _isQuickItemActive(QuickBarItemConfig item, SearchFilter filter) {
-    if (item.isAll) {
-      return filter.type == HistoryContentType.all && filter.tags.isEmpty;
+  /// 底部入口点击
+  void _onNavItemTap(int pageIndex, HomeNavigationItemData item) {
+    if (item.key == settingsNavItemKey) {
+      _openSettingsDialog();
+      return;
     }
-    final tag = item.tag;
-    if (tag != null) {
-      return filter.tags.contains(tag);
-    }
-    return filter.type == item.type;
+    _selectPage(pageIndex);
   }
 
-  /// 切到历史页并应用快捷项筛选；条件未变化时不重复触发搜索。
+  /// 打开设置弹窗：内容复用宽屏设置壳层（左导航 + 右内容）。
+  void _openSettingsDialog() {
+    dialogManager.frame(
+      context,
+      icon: Icons.settings,
+      title: l10n.appSettings,
+      width: settingsDialogSize.width,
+      height: settingsDialogSize.height,
+      scrollable: false,
+      content: const SettingsTabletPage(),
+    );
+  }
+
+  /// 切到历史页并应用快捷项筛选；类型与标签互斥，条件未变化时不重复触发搜索。
   void _selectQuickItem(QuickBarItemConfig item) {
     final pageIndexNotifier = ref.read(homePageIndexProvider.notifier);
     pageIndexNotifier.set(historyPageIndex);
-    final searchNotifier = ref.read(searchProvider.notifier);
     final filter = ref.read(searchProvider).filter;
-    final tag = item.tag;
-    final next = tag != null
-        ? filter.copyWith(tags: {tag})
-        : item.isAll
-        ? filter.copyWith(type: HistoryContentType.all, tags: {})
-        : filter.copyWith(type: item.type);
+    final next = applyQuickBarItemFilter(filter, item);
     if (next.toString() == filter.toString()) {
       return;
     }
+    final searchNotifier = ref.read(searchProvider.notifier);
     searchNotifier.updateFilter(next);
   }
 
   /// 写库后等待配置重建完成，保证侧栏立即使用新顺序与颜色。
   Future<void> _saveQuickBarItems(List<QuickBarItemConfig> items) async {
-    final config = QuickBarConfig(items: items);
+    final version = DateTime.now().yyyyMMddHHmmss;
+    final config = QuickBarConfig(version: version, items: items);
     final container = ProviderScope.containerOf(context, listen: false);
     final db = await container.read(appDbProvider.future);
-    await db.configDao.addOrUpdate(ConfigKey.quickBarConfig, config.toString());
+    await db.configDao.addOrUpdate(.quickBarConfig, config.toString());
     await container.refresh(quickBarConfigProvider.future);
   }
 

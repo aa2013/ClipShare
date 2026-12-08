@@ -1,7 +1,6 @@
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/features/history/widgets/app_icon.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/enums/rule/rule_trigger.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/rule/rule_item.dart';
@@ -43,15 +42,15 @@ class RuleCard extends StatelessWidget {
     final duration = 200.ms;
     String tooltip = l10n.unknown;
     switch (rule.trigger) {
-      case RuleTrigger.onCopy:
+      case .onCopy:
         icon = Icons.text_snippet_outlined;
         tooltip = l10n.triggerOnCopy;
         break;
-      case RuleTrigger.onNotification:
+      case .onNotification:
         icon = Icons.notifications_active_outlined;
         tooltip = l10n.triggerOnNotification;
         break;
-      case RuleTrigger.onSms:
+      case .onSms:
         icon = Icons.sms_outlined;
         tooltip = l10n.triggerOnSms;
         break;
@@ -82,11 +81,9 @@ class RuleCard extends StatelessWidget {
                     children: [
                       Visibility(
                         visible: selectMode,
-                        child: Checkbox(
-                          value: selected,
-                          onChanged: (v) {
-                            onSelectedChanged?.call(v ?? false);
-                          },
+                        child: CCheckbox(
+                          checked: selected,
+                          onChanged: (v) => onSelectedChanged?.call(v),
                         ),
                       ),
                     ],
@@ -109,7 +106,7 @@ class RuleCard extends StatelessWidget {
                             AnimatedDefaultTextStyle(
                               duration: duration,
                               style: context.defaultTextStyle.copyWith(
-                                color: isActive ? Colors.blueGrey : Theme.of(context).textTheme.bodyMedium!.color,
+                                color: isActive ? Colors.blueGrey : context.textTheme.bodyMedium!.color,
                                 fontWeight: isActive ? FontWeight.bold : null,
                               ),
                               child: Text(rule.name),
@@ -119,10 +116,6 @@ class RuleCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Wrap(
                           children: [
-                            Text(
-                              '${l10n.source}: ',
-                              style: const TextStyle(color: Colors.grey),
-                            ),
                             for (var appId in rule.sources)
                               Container(
                                 margin: const EdgeInsets.only(right: 2, bottom: 2),

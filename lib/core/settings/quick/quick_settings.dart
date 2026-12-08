@@ -18,6 +18,6 @@ class QuickSettings {
     this.launchAtStartup = false,
     this.startMini = false,
     this.appTheme = ThemeMode.system,
-    this.language = AppLanguage.auto,
+    this.language = .auto,
   });
 }

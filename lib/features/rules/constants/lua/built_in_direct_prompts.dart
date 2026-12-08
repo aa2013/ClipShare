@@ -1,4 +1,3 @@
-import 'package:clipshare/shared/enums/code_prompt_description.dart';
 import 'package:clipshare/shared/models/re-editor/field_prompt.dart';
 import 'package:clipshare/shared/models/re-editor/function_prompt.dart';
 import 'package:clipshare/shared/models/re-editor/snippet_prompt.dart';
@@ -9,165 +8,165 @@ const List<CodePrompt> luaBuiltinDirectPrompts = [
   SnippetPrompt(
     word: 'if',
     snippet: 'if \$condition then\n\t\nend',
-    desc: CodePromptDescription.codePromptIfSnippet,
+    desc: .codePromptIfSnippet,
   ),
   SnippetPrompt(
     word: 'else',
     snippet: 'else \n\t\nend',
-    desc: CodePromptDescription.codePromptElseSnippet,
+    desc: .codePromptElseSnippet,
   ),
   SnippetPrompt(
     word: 'elseif',
     snippet: 'elseif \n\t\nend',
-    desc: CodePromptDescription.codePromptElseIfSnippet,
+    desc: .codePromptElseIfSnippet,
   ),
   SnippetPrompt(
     word: 'while',
     snippet: 'while \$condition do\n\nend',
-    desc: CodePromptDescription.codePromptWhileSnippet,
+    desc: .codePromptWhileSnippet,
   ),
   SnippetPrompt(
     word: 'repeat',
     snippet: 'repeat\n\nuntil \$condition',
-    desc: CodePromptDescription.codePromptRepeatSnippet,
+    desc: .codePromptRepeatSnippet,
   ),
 
   // for 数值循环
   SnippetPrompt(
     word: 'for',
     snippet: 'for i = 1, \$n do\n\t\nend',
-    desc: CodePromptDescription.codePromptForSnippet,
+    desc: .codePromptForSnippet,
   ),
 
   // for 带步长
   SnippetPrompt(
     word: 'forstep',
     snippet: 'for i = 1, \$n, \$step do\n\t\nend',
-    desc: CodePromptDescription.codePromptForStepSnippet,
+    desc: .codePromptForStepSnippet,
   ),
 
   // ipairs 遍历数组
   SnippetPrompt(
     word: 'ipairs',
     snippet: 'for i, v in ipairs(\$list) do\n\t\nend',
-    desc: CodePromptDescription.codePromptIPairsSnippet,
+    desc: .codePromptIPairsSnippet,
   ),
 
   // pairs 遍历 table
   SnippetPrompt(
     word: 'pairs',
     snippet: 'for k, v in pairs(\$t) do\n\t\nend',
-    desc: CodePromptDescription.codePromptPairsSnippet,
+    desc: .codePromptPairsSnippet,
   ),
 
   // function 定义
   SnippetPrompt(
     word: 'func',
     snippet: 'function func()\n\t\nend',
-    desc: CodePromptDescription.codePromptFunctionSnippet,
+    desc: .codePromptFunctionSnippet,
   ),
 
   // local function
   SnippetPrompt(
     word: 'lfunc',
     snippet: 'local function func()\n\t\nend',
-    desc: CodePromptDescription.codePromptLocalFunctionSnippet,
+    desc: .codePromptLocalFunctionSnippet,
   ),
 
   FieldPrompt(
     word: 'math',
     type: 'table',
-    desc: CodePromptDescription.codePromptMath,
+    desc: .codePromptMath,
   ),
   FieldPrompt(
     word: 'string',
     type: 'table',
-    desc: CodePromptDescription.codePromptString,
+    desc: .codePromptString,
   ),
   FieldPrompt(
     word: 'table',
     type: 'table',
-    desc: CodePromptDescription.codePromptTable,
+    desc: .codePromptTable,
   ),
   FieldPrompt(
     word: 'utf8',
     type: 'table',
-    desc: CodePromptDescription.codePromptUtf8,
+    desc: .codePromptUtf8,
   ),
   FieldPrompt(
     word: 'os',
     type: 'table',
-    desc: CodePromptDescription.codePromptOs,
+    desc: .codePromptOs,
   ),
   FunctionPrompt(
     word: 'type',
     returnType: 'string',
     parameters: {'v': 'any'},
-    desc: CodePromptDescription.codePromptType,
+    desc: .codePromptType,
   ),
   FunctionPrompt(
     word: 'tostring',
     returnType: 'string',
     parameters: {'v': 'any'},
-    desc: CodePromptDescription.codePromptToString,
+    desc: .codePromptToString,
   ),
   FunctionPrompt(
     word: 'tonumber',
     returnType: 'number?',
     parameters: {'v': 'any'},
-    desc: CodePromptDescription.codePromptToNumber,
+    desc: .codePromptToNumber,
   ),
   FunctionPrompt(
     word: 'pairs',
     returnType: 'iterator',
     parameters: {'t': 'table'},
-    desc: CodePromptDescription.codePromptPairs,
+    desc: .codePromptPairs,
   ),
   FunctionPrompt(
     word: 'ipairs',
     returnType: 'iterator',
     parameters: {'t': 'table'},
-    desc: CodePromptDescription.codePromptIpairs,
+    desc: .codePromptIpairs,
   ),
   FunctionPrompt(
     word: 'next',
     returnType: 'any',
     parameters: {'t': 'table', 'index': 'any?'},
-    desc: CodePromptDescription.codePromptNext,
+    desc: .codePromptNext,
   ),
   FunctionPrompt(
     word: 'pcall',
     returnType: 'bool',
     parameters: {'f': 'function'},
-    desc: CodePromptDescription.codePromptPcall,
+    desc: .codePromptPcall,
   ),
   FunctionPrompt(
     word: 'xpcall',
     returnType: 'bool',
     parameters: {'f': 'function', 'err': 'function'},
-    desc: CodePromptDescription.codePromptXpcall,
+    desc: .codePromptXpcall,
   ),
   FunctionPrompt(
     word: 'select',
     returnType: 'any',
     parameters: {'index': 'number'},
-    desc: CodePromptDescription.codePromptSelect,
+    desc: .codePromptSelect,
   ),
   FunctionPrompt(
     word: 'assert',
     returnType: 'any',
     parameters: {'v': 'any'},
-    desc: CodePromptDescription.codePromptAssert,
+    desc: .codePromptAssert,
   ),
   FunctionPrompt(
     word: 'error',
     returnType: 'void',
     parameters: {'msg': 'string'},
-    desc: CodePromptDescription.codePromptError,
+    desc: .codePromptError,
   ),
   FieldPrompt(
     word: '_VERSION',
     type: 'string',
-    desc: CodePromptDescription.codePromptLuaVersion,
+    desc: .codePromptLuaVersion,
   ),
 ];

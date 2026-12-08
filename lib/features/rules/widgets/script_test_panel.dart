@@ -4,11 +4,9 @@ import 'package:clipshare/features/rules/enums/script_test_panel_tab.dart';
 import 'package:clipshare/features/rules/widgets/rule_result_highlight.dart';
 import 'package:clipshare/features/rules/widgets/script_compile_info_highlight.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/list_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/rule/rule_exec_result.dart';
-import 'package:clipshare/shared/widgets/base/tiny_segmented_control.dart';
 import 'package:clipshare/shared/widgets/dot.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -51,17 +49,17 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
   var panelIndex = 1;
 
   Map<ScriptTestPanelTab, bool> badgeShowFlags = {
-    ScriptTestPanelTab.params: false,
-    ScriptTestPanelTab.compileInfo: false,
-    ScriptTestPanelTab.output: false,
-    ScriptTestPanelTab.runResult: false,
+    .params: false,
+    .compileInfo: false,
+    .output: false,
+    .runResult: false,
   };
 
   List<ScriptTestPanelTab> get tabs => [
-    if (widget.paramsController != null) ScriptTestPanelTab.params,
-    if (widget.showCompileInfo) ScriptTestPanelTab.compileInfo,
-    if (widget.showOutputsInfo) ScriptTestPanelTab.output,
-    ScriptTestPanelTab.runResult,
+    if (widget.paramsController != null) .params,
+    if (widget.showCompileInfo) .compileInfo,
+    if (widget.showOutputsInfo) .output,
+    .runResult,
   ];
 
   @override
@@ -74,13 +72,13 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
   void didUpdateWidget(covariant ScriptTestPanel oldWidget) {
     panelIndex = min(panelIndex, tabs.length - 1);
     if (oldWidget.compileInfo != widget.compileInfo) {
-      const tab = ScriptTestPanelTab.compileInfo;
+      const ScriptTestPanelTab tab = .compileInfo;
       if (tabs.length > panelIndex) {
         badgeShowFlags[tab] = tabs[panelIndex] != tab;
       }
     }
     if (oldWidget.runningResult != widget.runningResult) {
-      const tab = ScriptTestPanelTab.runResult;
+      const ScriptTestPanelTab tab = .runResult;
       if (tabs.length > panelIndex) {
         badgeShowFlags[tab] = tabs[panelIndex] != tab;
       }
@@ -89,7 +87,7 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
       final newOutputs = widget.runningResult?.outputs;
       final outputsEquals = oldOutputs?.equalsAll(newOutputs ?? []) ?? false;
       if (!outputsEquals) {
-        const tab = ScriptTestPanelTab.output;
+        const ScriptTestPanelTab tab = .output;
         if (tabs.length > panelIndex) {
           badgeShowFlags[tab] = tabs[panelIndex] != tab;
         }
@@ -99,13 +97,12 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
   }
 
   Widget buildParamsPanel(BuildContext context) {
-    return TextField(
+    return CInput(
       controller: widget.paramsController,
+      placeholder: l10n.pleaseInput,
+      multiline: true,
+      minLines: 4,
       maxLines: 4,
-      decoration: InputDecoration(
-        border: const OutlineInputBorder(),
-        hintText: l10n.pleaseInput,
-      ),
     );
   }
 
@@ -170,9 +167,10 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            TinySegmentedControl(
+            CSeg(
+              selectedIndex: panelIndex,
               options: tabs.map((tab) {
-                const paramsTab = ScriptTestPanelTab.params;
+                const ScriptTestPanelTab paramsTab = .params;
                 final showBadge = tab != paramsTab && (badgeShowFlags[tab] ?? false);
                 return Row(
                   children: [
@@ -185,10 +183,7 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
                   ],
                 );
               }).toList(),
-              selectedBackgroundColor: Colors.blueGrey,
-              selectedColor: Colors.white,
-              backgroundColor: context.isDarkMode ? const Color(0xff2e3b42) : const Color(0xffdde1e3),
-              onSelected: (index) {
+              onChanged: (index) {
                 setState(() {
                   panelIndex = index;
                   if (tabs.length > index) {

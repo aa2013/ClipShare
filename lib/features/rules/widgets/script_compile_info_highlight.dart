@@ -1,3 +1,4 @@
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 class ScriptCompileHighLight extends StatelessWidget {
@@ -22,7 +23,7 @@ class ScriptCompileHighLight extends StatelessWidget {
     final lines = compileInfo.split('\n');
     return SizedBox(
       width: double.infinity,
-      child: SelectableText.rich(
+      child: CSelectableText.rich(
         TextSpan(
           style: baseStyle,
           children: [

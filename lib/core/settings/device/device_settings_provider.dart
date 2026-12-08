@@ -1,6 +1,5 @@
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/settings/device/device_settings.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -45,14 +44,14 @@ Future<DeviceSettings> deviceSettings(Ref ref) async {
   final db = await ref.watch(appDbProvider.future);
   final cfg = db.configDao;
   final pairedStatusFilter = await cfg.getConfigByKey(
-    ConfigKey.devicePairedStatusFilter,
+    .devicePairedStatusFilter,
     DevicePairedStatusFilter.all,
     convert: DevicePairedStatusFilter.parse,
   );
   //配置项保存原始密钥，握手使用派生后的 AES 密钥
-  final rawDhKey = await cfg.getConfigByKey<String?>(ConfigKey.dhEncryptKey, null);
+  final rawDhKey = await cfg.getConfigByKey<String?>(.dhEncryptKey, null);
   final dhAesKey = await _deriveDhAesKey(rawDhKey);
-  final customName = await cfg.getConfigByKey<String?>(ConfigKey.localName, null);
+  final customName = await cfg.getConfigByKey<String?>(.localName, null);
   return DeviceSettings(
     pairedStatusFilter: pairedStatusFilter,
     dhAesKey: dhAesKey,

@@ -3,17 +3,12 @@ import 'dart:async';
 import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/tables/script_module.dart';
-import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/features/rules/enums/rules_page_tab.dart';
 import 'package:clipshare/features/rules/widgets/rule_card.dart';
 import 'package:clipshare/features/rules/widgets/script_module_card.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/enums/rule/rule_content_type.dart';
-import 'package:clipshare/shared/enums/rule/rule_script_language.dart';
-import 'package:clipshare/shared/enums/rule/rule_trigger.dart';
-import 'package:clipshare/shared/enums/rule/white_black_mode.dart';
 import 'package:clipshare/shared/enums/support_platform.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -28,7 +23,7 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
+import 'package:clipshare/shared/widgets/base/reorderable_proxy.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -90,9 +85,9 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
   List<RuleItem> searchRules = [];
   List<ScriptModule> searchScriptModules = [];
 
-  RulesPageTab currentTab = RulesPageTab.rules;
+  RulesPageTab currentTab = .rules;
 
-  bool get isRulesTab => currentTab == RulesPageTab.rules;
+  bool get isRulesTab => currentTab == .rules;
 
   @override
   void initState() {
@@ -158,34 +153,23 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
     return Row(
       children: [
         Expanded(
-          child: TextField(
-            autofocus: true,
+          child: CInput(
             controller: searchEditor,
-            textAlignVertical: TextAlignVertical.center,
+            autofocus: true,
+            placeholder: l10n.search,
+            prefixIcon: const Icon(Icons.search_rounded),
+            clearable: true,
+            clearTooltip: l10n.clear,
+            onClear: () {
+              setState(() {
+                updateSearchResult();
+              });
+            },
             onChanged: (text) {
               setState(() {
                 updateSearchResult();
               });
             },
-            decoration: context.noneBorderInputDecoration.copyWith(
-              isDense: true,
-              contentPadding: 8.insetH,
-              hintText: l10n.search,
-              suffixIcon: CIconButton(
-                size: .md,
-                tooltip: l10n.search,
-                onPressed: () {
-                  setState(() {
-                    updateSearchResult();
-                  });
-                },
-                icon: const Icon(
-                  Icons.search_rounded,
-                  size: 25,
-                ),
-              ),
-            ),
-            onSubmitted: (value) {},
           ),
         ),
       ],
@@ -198,7 +182,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
       key: Key('${rule.id}'),
       orderedIndex: orderedIndex,
       rule: rule,
-      isActive: !isSmallScreen && rule.id == activeRuleItem?.id && currentTab == RulesPageTab.rules,
+      isActive: !isSmallScreen && rule.id == activeRuleItem?.id && currentTab == .rules,
       selected: selectedRules.contains(rule.id),
       selectMode: multiSelectMode,
       showDragTooltip: isDesktop,
@@ -253,42 +237,39 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
   Widget buildListView() {
     return Column(
       children: [
-        TabBar(
-          tabAlignment: TabAlignment.start,
-          controller: tabController,
-          isScrollable: true,
-          dividerHeight: 0,
-          tabs: [
+        CSeg(
+          stretch: true,
+          selectedIndex: tabController.index,
+          options: [
             for (var tab in categories)
-              Container(
-                margin: 5.insetV,
-                child: Row(
-                  children: [
-                    Text(tab.title),
-                    Visibility(
-                      visible: tab == RulesPageTab.modules,
-                      child: Container(
-                        margin: 3.insetL,
-                        child: CTooltip(
-                          message: l10n.tips,
-                          child: GestureDetector(
-                            onTap: () {
-                              dialogManager.tips(context, text: l10n.modulesTip);
-                            },
-                            child: const Icon(
-                              Icons.info_outline,
-                              size: 15,
-                              color: Colors.blueGrey,
-                            ),
-                          ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(tab.title),
+                  if (tab == RulesPageTab.modules) ...[
+                    const SizedBox(width: 3),
+                    CTooltip(
+                      message: l10n.tips,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
+                          dialogManager.tips(context, text: l10n.modulesTip);
+                        },
+                        child: const Padding(
+                          padding: EdgeInsets.all(3),
+                          child: Icon(Icons.info_outline, size: 14),
                         ),
                       ),
                     ),
                   ],
-                ),
+                ],
               ),
           ],
+          onChanged: (index) {
+            tabController.animateTo(index);
+          },
         ),
+        const SizedBox(height: 5),
         Expanded(
           child: TabBarView(
             controller: tabController,
@@ -304,7 +285,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
 
   Widget buildRulesListView() {
     if (searchRules.isEmpty) {
-      return const EmptyContent();
+      return CEmpty(text: l10n.emptyData);
     }
     return Padding(
       padding: 2.insetH,
@@ -315,10 +296,8 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
         },
         itemCount: searchRules.length,
         buildDefaultDragHandles: false,
-        onReorder: (int oldIndex, int newIndex) {
-          if (oldIndex < newIndex) {
-            newIndex -= 1;
-          }
+        proxyDecorator: transparentReorderableProxy,
+        onReorderItem: (int oldIndex, int newIndex) {
           final oldIndexRule = widget.rules[oldIndex];
           final newIndexRule = widget.rules[newIndex];
           oldIndexRule.version = DateTime.now().yyyyMMddHHmmss;
@@ -338,7 +317,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
 
   Widget buildLibsListView() {
     if (searchScriptModules.isEmpty) {
-      return const EmptyContent();
+      return CEmpty(text: l10n.emptyData);
     }
     return Padding(
       padding: 2.insetH,
@@ -348,7 +327,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
           final isSmallScreen = context.isCompactScreen;
           return ScriptModuleCard(
             scriptModule: lib,
-            isActive: !isSmallScreen && lib.moduleName == activeScriptModuleItem?.moduleName && currentTab == RulesPageTab.modules,
+            isActive: !isSmallScreen && lib.moduleName == activeScriptModuleItem?.moduleName && currentTab == .modules,
             onTap: () async {
               final success = await widget.onScriptModuleItemTap(lib);
               if (success) {
@@ -535,8 +514,8 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                         name: 'Rule${widget.rules.length + 1}',
                         platforms: SupportPlatForm.values.toSet(),
                         sources: {},
-                        trigger: RuleTrigger.onCopy,
-                        type: RuleContentType.regex,
+                        trigger: .onCopy,
+                        type: .regex,
                         regex: RuleRegexContent(
                           mainRegex: '',
                           allowExtractData: false,
@@ -545,10 +524,10 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                           tags: {},
                           preventSync: false,
                           isFinal: false,
-                          mode: WhiteBlackMode.defaultMode,
+                          mode: .defaultMode,
                         ),
                         script: RuleScriptContent(
-                          language: RuleScriptLanguage.lua,
+                          language: .lua,
                           content: '',
                         ),
                         enabled: false,
@@ -561,7 +540,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                       var newScriptModule = ScriptModule(
                         moduleName: 'Module${widget.scriptModules.length + 1}',
                         displayName: 'Module${widget.scriptModules.length + 1}',
-                        language: RuleScriptLanguage.lua,
+                        language: .lua,
                         source: '',
                         version: 0,
                       );

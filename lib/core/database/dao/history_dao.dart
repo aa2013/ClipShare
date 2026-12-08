@@ -4,7 +4,6 @@ import 'package:clipshare/core/database/tables/operation_record.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare/shared/models/statistics/history_cnt_for_device.dart';
 import 'package:clipshare/shared/models/statistics/history_type_cnt.dart';
@@ -198,8 +197,8 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
       final opRecord = newOperationRecord(
         snowflake,
         baseDeviceInfo,
-        Module.historySource,
-        OpMethod.update,
+        .historySource,
+        .update,
         id.toString(),
       );
       cnt = await attachedDatabase.operationRecordDao.add(opRecord);
@@ -232,8 +231,8 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
       final opRecord = newOperationRecord(
         snowflake,
         baseDeviceInfo,
-        Module.historySource,
-        OpMethod.delete,
+        .historySource,
+        .delete,
         id.toString(),
       );
       cnt = await attachedDatabase.operationRecordDao.add(opRecord);

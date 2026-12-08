@@ -29,6 +29,7 @@ import 'package:clipshare/core/services/transport/socket/session/reconnect_provi
 import 'package:clipshare/core/settings/sync/sync_settings.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/enums/sync_source.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/exceptions/device_connect_exception.dart';
@@ -118,10 +119,10 @@ class SessionNotifier extends _$SessionNotifier implements MessageSender {
         name: _socketHeartbeatTaskName,
         shouldRun: () => true,
         onTick: (trigger) {
-          if (trigger == TransportHeartbeatTrigger.timer && sessions.isEmpty) {
+          if (trigger == .timer && sessions.isEmpty) {
             return;
           }
-          if (trigger == TransportHeartbeatTrigger.timer) {
+          if (trigger == .timer) {
             logger.debug(tag, 'send ping');
           }
           _messageSender.sendToAll(.ping, {}, false);
@@ -279,7 +280,7 @@ class SessionNotifier extends _$SessionNotifier implements MessageSender {
         break;
       case .ackSync:
       case .sync:
-        _onSyncMsg(ref, msg, SyncSource.direct);
+        _onSyncMsg(ref, msg, .direct);
         break;
       case .missingData:
         _onMissingData(ref, msg);
@@ -412,7 +413,7 @@ class SessionNotifier extends _$SessionNotifier implements MessageSender {
     if (session == null) return;
     session.closing = true;
     _reconnectNotifier.cancelReconnect(devId);
-    _deviceNotifier.clearPairingSource(devId, session.socket.isForwardMode ? TransportProtocol.server : TransportProtocol.direct, force: true);
+    _deviceNotifier.clearPairingSource(devId, session.socket.isForwardMode ? .server : .direct, force: true);
     _deviceState.registry.removeDevice(devId);
     final isPaired = session.isPaired;
     final shouldNotify = isPaired && autoReconnect && !_disposed;
@@ -422,7 +423,7 @@ class SessionNotifier extends _$SessionNotifier implements MessageSender {
         await client.send(
           MessageData(
             send: _localDeviceInfo.baseDeviceInfo,
-            key: MsgType.disConnect,
+            key: .disConnect,
             data: const <String, dynamic>{},
           ).toJson(),
         );

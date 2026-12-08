@@ -5,7 +5,9 @@ import 'package:clipshare/core/services/transport/client/storage/storage_client.
 import 'package:clipshare/core/services/transport/extensions/storage_config_extension.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/enums/obj_storage_type.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
@@ -13,6 +15,7 @@ import 'package:clipshare/shared/models/exception_info.dart';
 import 'package:clipshare/shared/models/storage/s3_config.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare/shared/widgets/base/dialog_footer_row.dart';
 import 'package:clipshare/shared/widgets/file_browser.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -163,7 +166,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
   }
 
   bool validateRegionEditor() {
-    if (objectStorageType != ObjStorageType.aliyunOss) {
+    if (objectStorageType != .aliyunOss) {
       return true;
     }
     bool isValid;
@@ -238,78 +241,65 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
     }
   }
 
+  /// 扫描 S3 配置二维码并填入表单；二维码无效或解析失败时提示错误。
+  Future<void> _scanConfig() async {
+    var hasPerm = await PermissionHelper.testCameraPerm();
+    if (!hasPerm) {
+      await PermissionHelper.reqCameraPerm();
+      hasPerm = await PermissionHelper.testCameraPerm();
+      if (!hasPerm) {
+        if (!mounted) {
+          return;
+        }
+        await dialogManager.tips(
+          context,
+          text: l10n.noCameraPermission,
+          actions: const DialogActions(
+            confirm: DialogAction(onPressed: openAppSettings),
+          ),
+        );
+        return;
+      }
+    }
+    if (!mounted) {
+      return;
+    }
+    final json = await context.pushNamed<Map<String, dynamic>>(AppRoutes.qrScanner.name);
+    if (!mounted) {
+      return;
+    }
+    try {
+      if (json == null) {
+        await dialogManager.tips(context, text: l10n.qrCodeScanError);
+        logger.warn(tag, 'scan result is null');
+        return;
+      }
+      final result = S3Config.fromJson(json);
+      setState(() {
+        reset(result);
+      });
+    } catch (err, stack) {
+      logger.error(tag, err, stack);
+      if (!mounted) {
+        return;
+      }
+      await dialogManager.tips(context, text: l10n.qrCodeScanError);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     final textStyle = theme.textTheme.labelMedium?.copyWith(
       fontWeight: FontWeight.w400,
       color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
     );
     return SafeArea(
-      child: AlertDialog(
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(l10n.configureS3Storage),
-            if (isMobile)
-              CIconButton(
-                tooltip: l10n.scan,
-                onPressed: testingConnection
-                    ? null
-                    : () async {
-                        var hasPerm = await PermissionHelper.testCameraPerm();
-                        if (!hasPerm) {
-                          await PermissionHelper.reqCameraPerm();
-                          hasPerm = await PermissionHelper.testCameraPerm();
-                          if (!hasPerm) {
-                            if (!context.mounted) {
-                              return;
-                            }
-                            await dialogManager.tips(
-                              context,
-                              text: l10n.noCameraPermission,
-                              actions: const DialogActions(
-                                confirm: DialogAction(
-                                  onPressed: openAppSettings
-                                ),
-                              ),
-                            );
-                            return;
-                          }
-                        }
-                        if (!context.mounted) {
-                          return;
-                        }
-                        final json = await context.pushNamed<Map<String,dynamic>>(AppRoutes.qrScanner.name);
-                        if (!context.mounted) {
-                          return;
-                        }
-                        try {
-                          if (json != null) {
-                            final result = S3Config.fromJson(json);
-                            setState(() {
-                              reset(result);
-                            });
-                          } else {
-                            dialogManager.tips( context, text: l10n.qrCodeScanError);
-                            logger.warn(tag, 'scan result is null');
-                          }
-                        } catch (err, stack) {
-                          logger.error(tag, err, stack);
-                          if (!context.mounted) {
-                            return;
-                          }
-                          dialogManager.tips( context, text: l10n.qrCodeScanError);
-                        }
-                      },
-                icon: const Icon(
-                  Icons.qr_code_scanner,
-                  color: Colors.blueGrey,
-                ),
-              ),
-          ],
-        ),
-        content: SizedBox(
+      child: CDialogPanel(
+        title: l10n.configureS3Storage,
+        maxWidth: dialogFormMaxWidth,
+        maxHeight: context.screenHeight * dialogMaxHeightRatio,
+        body: SizedBox(
           width: 350,
           child: SingleChildScrollView(
             child: Container(
@@ -340,7 +330,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                                   if (value != null) {
                                     setState(() {
                                       objectStorageType = value;
-                                      if (objectStorageType != ObjStorageType.aliyunOss) {
+                                      if (objectStorageType != .aliyunOss) {
                                         regionErrText = null;
                                       }
                                     });
@@ -359,7 +349,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                   const SizedBox(height: 16),
 
                   // Configuration Name
-                  TextField(
+                  CTextField(
                     controller: nameEditor,
                     enabled: !testingConnection,
                     decoration: InputDecoration(
@@ -374,7 +364,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                   const SizedBox(height: 16),
 
                   // Endpoint
-                  TextField(
+                  CTextField(
                     controller: endPointEditor,
                     enabled: !testingConnection,
                     decoration: InputDecoration(
@@ -390,7 +380,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                   const SizedBox(height: 16),
 
                   // Access Key
-                  TextField(
+                  CTextField(
                     controller: accessKeyEditor,
                     enabled: !testingConnection,
                     obscureText: _obscureAccessKey,
@@ -417,7 +407,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                   const SizedBox(height: 16),
 
                   // Secret Key
-                  TextField(
+                  CTextField(
                     controller: secretKeyEditor,
                     enabled: !testingConnection,
                     obscureText: _obscureSecretKey,
@@ -444,7 +434,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                   const SizedBox(height: 16),
 
                   // Bucket Name
-                  TextField(
+                  CTextField(
                     controller: bucketNameEditor,
                     enabled: !testingConnection,
                     decoration: InputDecoration(
@@ -459,7 +449,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                   const SizedBox(height: 16),
 
                   // Region (optional)
-                  TextField(
+                  CTextField(
                     controller: regionEditor,
                     enabled: !testingConnection,
                     decoration: InputDecoration(
@@ -469,7 +459,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                       errorText: regionErrText,
                     ),
                     onChanged: (v) {
-                      if (objectStorageType == ObjStorageType.aliyunOss) {
+                      if (objectStorageType == .aliyunOss) {
                         validateRegionEditor();
                       }
                     },
@@ -498,8 +488,8 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                   const SizedBox(height: 16),
 
                   //(optional)
-                  if (objectStorageType == ObjStorageType.s3)
-                    TextField(
+                  if (objectStorageType == .s3)
+                    CTextField(
                       controller: uaEditor,
                       enabled: !testingConnection,
                       decoration: InputDecoration(
@@ -508,7 +498,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                         border: const OutlineInputBorder(),
                       ),
                     ),
-                  if (objectStorageType == ObjStorageType.s3)
+                  if (objectStorageType == .s3)
                     const SizedBox(height: 16),
 
                   // Base Directory
@@ -517,7 +507,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                       Expanded(
                         child: CTooltip(
                           message: l10n.readonly,
-                          child: TextField(
+                          child: CTextField(
                             controller: baseDirEditor,
                             readOnly: true,
                             decoration: InputDecoration(
@@ -540,9 +530,11 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                                 dialog = dialogManager.open(
                                   context,
                                   SafeArea(
-                                    child: AlertDialog(
-                                      title: Text(l10n.selectStoragePath),
-                                      content: SizedBox(
+                                    child: CDialogPanel(
+                                      title: l10n.selectStoragePath,
+                                      maxWidth: dialogFormMaxWidth,
+                                      maxHeight: context.screenHeight * dialogMaxHeightRatio,
+                                      body: SizedBox(
                                         width: 350,
                                         child: FileBrowser(
                                           onLoadFiles: (String path) async {
@@ -596,8 +588,17 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
           ),
         ),
         actions: [
-          Row(
-            children: [
+          DialogFooterRow(
+            leading: [
+              if (isMobile)
+                CIconButton(
+                  tooltip: l10n.scan,
+                  onPressed: testingConnection ? null : _scanConfig,
+                  icon: const Icon(
+                    Icons.qr_code_scanner,
+                    color: Colors.blueGrey,
+                  ),
+                ),
               Visibility(
                 visible: testingConnection,
                 replacement: CButton(
@@ -606,35 +607,30 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                 ),
                 child: const Loading(),
               ),
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    CButton(
-                      onPressed: () {
-                        if (testingConnection) {
-                          setState(() {
-                            testingConnection = false;
-                          });
-                          return;
+            ],
+            actions: [
+              CButton(
+                onPressed: () {
+                  if (testingConnection) {
+                    setState(() {
+                      testingConnection = false;
+                    });
+                    return;
+                  }
+                  Navigator.of(context).pop();
+                },
+                label: l10n.dialogCancelText,
+              ),
+              CButton(
+                onPressed: testingConnection
+                    ? null
+                    : () {
+                        if (validateFields()) {
+                          widget.onOk(config);
+                          Navigator.of(context).pop();
                         }
-                        Navigator.of(context).pop();
                       },
-                      label: l10n.dialogCancelText,
-                    ),
-                    CButton(
-                      onPressed: testingConnection
-                          ? null
-                          : () {
-                              if (validateFields()) {
-                                widget.onOk(config);
-                                Navigator.of(context).pop();
-                              }
-                            },
-                      label: l10n.save,
-                    ),
-                  ],
-                ),
+                label: l10n.save,
               ),
             ],
           ),

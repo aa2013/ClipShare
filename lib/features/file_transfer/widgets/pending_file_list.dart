@@ -1,7 +1,6 @@
 import 'package:clipshare/core/services/transport/file/models/pending_transfer_file.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -57,15 +56,7 @@ class PendingFileList extends StatelessWidget {
         Expanded(
           child: Visibility(
             visible: files.isNotEmpty,
-            replacement: EmptyContent(
-              icon: const Icon(
-                Icons.file_upload_outlined,
-                size: 50,
-                color: Colors.blueGrey,
-              ),
-              description: l10n.dragFileToSend,
-              descriptionTextColor: Colors.blueGrey,
-            ),
+            replacement: CEmpty(text: l10n.dragFileToSend),
             child: ListView.builder(
               itemCount: files.length,
               itemBuilder: (ctx, idx) {

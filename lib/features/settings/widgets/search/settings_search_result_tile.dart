@@ -1,6 +1,7 @@
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/utils/settings_text_styles.dart';
 import 'package:clipshare/features/settings/widgets/section/settings_section_icon.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -29,7 +30,7 @@ class SettingsSearchResultTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             DefaultTextStyle(
-              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+              style: context.textTheme.bodyMedium!.copyWith(
                     color: context.appColors.ink,
                   ),
               child: Text(

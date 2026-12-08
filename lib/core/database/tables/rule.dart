@@ -1,5 +1,4 @@
 import 'package:clipshare/shared/enums/rule/rule_content_type.dart';
-import 'package:clipshare/shared/enums/rule/rule_script_language.dart';
 import 'package:clipshare/shared/enums/rule/rule_trigger.dart';
 import 'package:clipshare/shared/enums/rule/white_black_mode.dart';
 import 'package:clipshare/shared/enums/support_platform.dart';
@@ -80,7 +79,7 @@ extension RuleExt on Rule {
           mode: WhiteBlackMode.values.byName(regexWhiteBlackMode ?? WhiteBlackMode.defaultMode.name)
       ),
       script: RuleScriptContent(
-        language: RuleScriptLanguage.getValue(scriptLanguage),
+        language: .getValue(scriptLanguage),
         content: scriptContent,
       ),
       enabled: enabled,

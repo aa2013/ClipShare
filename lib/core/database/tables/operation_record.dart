@@ -32,14 +32,14 @@ OperationRecord newOperationRecord(
 
 /// 从同步/备份 JSON 还原操作记录，兼容 module 使用中文名或枚举名的旧载荷。
 OperationRecord operationRecordFromJson(Map<String, dynamic> map) {
-  final module = Module.getValue(map['module']);
+  final Module module = .getValue(map['module']);
   return OperationRecord(
     id: map['id'],
     uid: map['uid'],
     devId: map['devId'],
     module: module,
     moduleEn: map['moduleEn'] ?? module.name,
-    method: OpMethod.getValue(map['method']),
+    method: .getValue(map['method']),
     data: map['data'],
     time: map['time'],
     storageSync: map['storageSync'],

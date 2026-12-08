@@ -1,8 +1,12 @@
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+/// 二维码弹窗宽度，保持与 Material 弹窗默认最小宽度一致。
+const _dialogMaxWidth = 280.0;
+
 class QrImageDialog extends StatelessWidget {
-  final Widget title;
+  final String title;
   final String data;
   final double width;
 
@@ -15,21 +19,20 @@ class QrImageDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return CDialogPanel(
       title: title,
-      content: IntrinsicHeight(
-        child: Center(
-          child: SizedBox(
-            width: width,
-            height: width,
-            child: QrImageView(
-              data: data,
-              eyeStyle: const QrEyeStyle(
-                eyeShape: QrEyeShape.square,
-                color: Colors.blueGrey,
-              ),
-              dataModuleStyle: const QrDataModuleStyle(color: Colors.blueGrey),
+      maxWidth: _dialogMaxWidth,
+      body: Center(
+        child: SizedBox(
+          width: width,
+          height: width,
+          child: QrImageView(
+            data: data,
+            eyeStyle: const QrEyeStyle(
+              eyeShape: QrEyeShape.square,
+              color: Colors.blueGrey,
             ),
+            dataModuleStyle: const QrDataModuleStyle(color: Colors.blueGrey),
           ),
         ),
       ),

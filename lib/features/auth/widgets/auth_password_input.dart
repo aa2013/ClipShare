@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/list_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -174,7 +175,7 @@ class _AuthPasswordInputState extends State<AuthPasswordInput> {
 
   @override
   Widget build(BuildContext context) {
-    final currentTheme = Theme.of(context);
+    final currentTheme = context.currentTheme;
     final numberContainerBg = currentTheme.cardTheme.color ?? currentTheme.colorScheme.surface;
     return KeyboardListener(
       focusNode: focusNode,

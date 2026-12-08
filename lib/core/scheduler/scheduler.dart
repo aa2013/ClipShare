@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:clipshare/core/scheduler/enums/task_run_status.dart';
 import 'package:clipshare/core/scheduler/enums/task_trigger_type.dart';
 import 'package:clipshare/core/scheduler/models/scheduled_task.dart';
 import 'package:clipshare/core/scheduler/models/task_context.dart';
@@ -110,7 +109,7 @@ class SchedulerImpl implements Scheduler {
       logger.warn(tag, "runNow ignored, task '$key' not registered");
       return TaskResult.skipped(key, 'task not registered');
     }
-    return _execute(registered, TaskTriggerType.manual, null);
+    return _execute(registered, .manual, null);
   }
 
   @override
@@ -129,7 +128,7 @@ class SchedulerImpl implements Scheduler {
   /// 注册后立即执行：先执行一次，再把计划点对齐到当前时间并排下一跳
   Future<void> _runRegisterExecution(_RegisteredTask registered, DateTime now) async {
     try {
-      await _execute(registered, TaskTriggerType.register, null);
+      await _execute(registered, .register, null);
       await _advanceScheduledAt(registered, now);
       await _scheduleNext(registered, clock());
     } catch (err, stack) {
@@ -145,7 +144,7 @@ class SchedulerImpl implements Scheduler {
     }
     final context = TaskContext(key: key, triggerType: triggerType, scheduledAt: scheduledAt);
     final result = await executor.execute(registered.task, context);
-    if (_isActive(registered) && result.status != TaskRunStatus.failed) {
+    if (_isActive(registered) && result.status != .failed) {
       registered.lastRunAt = clock();
       await stateStore.write(key, TaskState(lastScheduledAt: registered.lastScheduledAt, lastRunAt: registered.lastRunAt));
     }
@@ -182,7 +181,7 @@ class SchedulerImpl implements Scheduler {
     final lastPlannedAt = _lastPlannedAtOrBefore(task, missedTarget, now);
     if (task.runOnMissed) {
       logger.info(tag, "task '$key' missed scheduled at $missedTarget, run once to catch up");
-      await _execute(registered, TaskTriggerType.missed, missedTarget);
+      await _execute(registered, .missed, missedTarget);
     } else {
       logger.info(tag, "task '$key' missed scheduled at $missedTarget, skip by config");
     }
@@ -238,7 +237,7 @@ class SchedulerImpl implements Scheduler {
     final key = registered.task.key;
     try {
       await _advanceScheduledAt(registered, scheduledAt);
-      await _execute(registered, TaskTriggerType.timer, scheduledAt);
+      await _execute(registered, .timer, scheduledAt);
       await _scheduleNext(registered, clock());
     } catch (err, stack) {
       logger.error(tag, "task '$key' timer callback failed. $err", stack);

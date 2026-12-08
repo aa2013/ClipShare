@@ -204,7 +204,7 @@ Future<List<DateTime?>?> showCalendarDatePicker2Dialog({
   if (context.isCompactScreen) {
     final compactWidth = math.min(
       dialogSize.width,
-      context.media.size.width * _compactWidthRatio,
+      context.screenWidth * _compactWidthRatio,
     );
     dialog = dialogManager.open(
       context,
@@ -477,7 +477,7 @@ class MonthRangePickerState extends State<MonthRangePicker> {
   /// 头部翻页箭头。
   Widget _buildArrow(IconData icon, int delta) {
     return CIconButton(
-      color: Theme.of(context).primaryIconTheme.color,
+      color: context.currentTheme.primaryIconTheme.color,
       iconSize: _arrowIconSize,
       onPressed: () => _shiftPage(delta),
       icon: Icon(icon),
@@ -614,7 +614,7 @@ Future<List<DateTime>?> showMonthRangePicker({
       _CompactPickerDialog(
         title: effectiveTitle,
         content: picker,
-        width: context.media.size.width * _compactWidthRatio,
+        width: context.screenWidth * _compactWidthRatio,
         onCancel: cancel,
         onConfirm: confirm,
         confirmEnabled: confirmEnabled,

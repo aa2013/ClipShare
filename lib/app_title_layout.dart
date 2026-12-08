@@ -2,7 +2,6 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/platform/desktop/multi_window/multi_window_args_provider.dart';
 import 'package:clipshare/core/platform/desktop/multi_window/multi_window_config_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/window_control_provider.dart';
-import 'package:clipshare/shared/enums/multi_window/multi_window_tag.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/widgets/layouts/platform_title_button.dart';
 import 'package:flutter/material.dart';
@@ -139,7 +138,7 @@ class AppTitleBarLayout extends ConsumerWidget {
   ) {
     final multiWindowArgs = ref.watch(multiWindowArgsProvider);
     final multiWindowConfig = ref.watch(multiWindowConfigProvider);
-    final isHistoryWindow = multiWindowArgs?.tag == MultiWindowTag.history;
+    final isHistoryWindow = multiWindowArgs?.tag == .history;
     final showHistoryPopupPin = multiWindowConfig.enabled
         && isHistoryWindow
         && multiWindowConfig.autoClosePopupOnBlur;

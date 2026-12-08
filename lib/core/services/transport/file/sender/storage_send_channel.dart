@@ -9,7 +9,6 @@ import 'package:clipshare/core/services/transport/storage/storage_ws_service.dar
 import 'package:clipshare/shared/extensions/cancellable_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/websocket/ws_msg_data.dart';
-import 'package:clipshare/shared/models/websocket/ws_msg_type.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:uri_file_reader/uri_file_reader.dart';
 
@@ -89,7 +88,7 @@ class StorageSendChannel {
         await client.deleteFile(storageFilePath);
         throw Exception('upload file info failed: $infoFilePath');
       }
-      wsService.send(WsMsgData(WsMsgType.syncFile, '$today:$selfDevId:${task.fileId}', job.device.guid));
+      wsService.send(WsMsgData(.syncFile, '$today:$selfDevId:${task.fileId}', job.device.guid));
     } finally {
       _scheduleTempUriFileCleanup(cachedUriFile, uploadFuture);
     }

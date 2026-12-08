@@ -34,22 +34,18 @@ class DialogActionsBar extends StatelessWidget {
     };
   }
 
-  /// 按语义色构建按钮；玻璃面板上 plain 按钮改用半透明 ink 悬浮底，
-  /// 避免实灰底色在渐变面板上显脏。
+  /// 按语义色构建按钮；面板上的 plain 按钮 hover 由
+  /// [CDialogPanelScope] 按底材统一给出，此处不再单独覆盖。
   Widget _buildButton(
     BuildContext context,
     DialogAction action,
     String fallbackText,
     CButtonTone tone,
   ) {
-    final hoverColor = tone == CButtonTone.plain
-        ? context.appColors.stateHover
-        : null;
     Widget build(bool isEnabled) {
       return CButton(
         label: action.text ?? fallbackText,
         tone: tone,
-        hoverColor: hoverColor,
         onPressed: isEnabled ? _handlePress(context, action) : null,
       );
     }

@@ -1,19 +1,14 @@
 import 'package:clipshare/core/database/tables/app_info.dart';
-import 'package:clipshare/core/database/tables/device.dart';
-import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
-import 'package:clipshare/core/services/clipboard/local_app_info.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/rules/lua/template.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
-import 'package:clipshare/features/app_selection/app_selection_entry.dart';
+import 'package:clipshare/features/app_selection/source_picker_entry.dart';
 import 'package:clipshare/features/rules/widgets/lua_code_edit_view.dart';
 import 'package:clipshare/features/rules/widgets/script_edit_test_view.dart';
 import 'package:clipshare/features/rules/widgets/script_test_panel.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/enums/rule/rule_content_type.dart';
-import 'package:clipshare/shared/enums/rule/rule_script_language.dart';
 import 'package:clipshare/shared/enums/rule/rule_trigger.dart';
 import 'package:clipshare/shared/enums/rule/white_black_mode.dart';
 import 'package:clipshare/shared/enums/support_platform.dart';
@@ -30,9 +25,6 @@ import 'package:clipshare/shared/models/rule/rule_script_content.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
-import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
-import 'package:clipshare/shared/widgets/base/tiny_segmented_control.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -41,13 +33,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:re_editor/re_editor.dart';
 
-///region 分段控件统一配色（触发时机/规则模式/规则类型三处复用）
-const _segmentSelectedBackgroundColor = Colors.blueGrey;
-const _segmentSelectedColor = Colors.white;
-const _segmentLightBackgroundColor = Color(0xffdde1e3);
-const _segmentDarkBackgroundColor = Color(0xff2e3b42);
-
-///endregion
+/// chip 内应用图标尺寸，与 chips 行图标规格保持一致。
+const _chipIconSize = 16.0;
 
 /// 规则详情入口页。
 ///
@@ -62,7 +49,7 @@ class RuleDetail extends ConsumerWidget {
       rulesExecutorProvider.select((asyncValue) => asyncValue.value?.selectedRuleItem),
     );
     if (rule == null) {
-      return const EmptyContent();
+      return CEmpty(text: l10n.emptyData);
     }
     return _RuleDetailView(key: ValueKey(rule.id), rule: rule);
   }
@@ -93,19 +80,18 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
   final topContentKey = GlobalKey();
 
   /// 查看页索引与规则类型合一：切换分段即修改规则类型
-  int get tabIndex => ruleContentType == RuleContentType.regex ? 0 : 1;
+  int get tabIndex => ruleContentType == .regex ? 0 : 1;
 
   RulesExecutorNotifier get rulesExecutor => ref.read(rulesExecutorProvider.notifier);
 
   Set<SupportPlatForm> selectedPlatforms = {};
   Set<String> selectedSourceIds = {};
-  RuleTrigger selectedTrigger = RuleTrigger.onCopy;
-  var ruleContentType = RuleContentType.regex;
-  WhiteBlackMode whiteBlackMode = WhiteBlackMode.defaultMode;
+  RuleTrigger selectedTrigger = .onCopy;
+  RuleContentType ruleContentType = .regex;
+  WhiteBlackMode whiteBlackMode = .defaultMode;
   var isAllowExtractData = false;
   var isPreventSync = false;
   var isFinalRule = false;
-  var isAllowPostAddTags = false;
   var postTags = <String>{};
   final regexTextController = TextEditingController();
   final extractTextController = TextEditingController();
@@ -122,10 +108,10 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
     }
     var origin = originRule!;
     var isFinal = isFinalRule;
-    if (ruleContentType == RuleContentType.regex) {
-      if (whiteBlackMode == WhiteBlackMode.black) {
+    if (ruleContentType == .regex) {
+      if (whiteBlackMode == .black) {
         isFinal = true;
-      } else if (whiteBlackMode == WhiteBlackMode.white) {
+      } else if (whiteBlackMode == .white) {
         isFinal = false;
       }
     }
@@ -141,14 +127,14 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
         mainRegex: regexTextController.text,
         allowExtractData: isAllowExtractData,
         extractRegex: extractTextController.text,
-        allowAddTag: isAllowPostAddTags,
+        allowAddTag: postTags.isNotEmpty,
         tags: {...postTags},
         preventSync: isPreventSync,
         isFinal: isFinal,
         mode: whiteBlackMode,
       ),
       script: RuleScriptContent(
-        language: RuleScriptLanguage.lua,
+        language: .lua,
         content: codeController.text,
       ),
       enabled: origin.enabled,
@@ -166,7 +152,6 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
     isAllowExtractData = rule.regex.allowExtractData;
     isPreventSync = rule.regex.preventSync;
     isFinalRule = rule.regex.isFinal;
-    isAllowPostAddTags = rule.regex.allowAddTag;
     postTags = rule.regex.tags;
     regexTextController.text = rule.regex.mainRegex;
     extractTextController.text = rule.regex.extractRegex;
@@ -223,8 +208,6 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
   }
 
   Widget buildRuleInfo(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -243,12 +226,9 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             ),
           ],
         ),
-        TextField(
+        CInput(
           controller: ruleNameTextController,
-          decoration: context.noneBorderInputDecoration.copyWith(
-            contentPadding: 12.insetAll,
-            hintText: l10n.ruleDetailNameHint,
-          ),
+          placeholder: l10n.ruleDetailNameHint,
         ),
 
         ///endregion
@@ -275,25 +255,18 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             for (var pf in SupportPlatForm.values)
               Container(
                 margin: 5.insetLT,
-                child: RoundedChip(
-                  showCheckmark: false,
-                  backgroundColor: isDark ? theme.cardTheme.color ?? theme.colorScheme.surfaceBright : null,
-                  selectedColor: isDark ? theme.colorScheme.primary.withValues(alpha: 0.22) : null,
-                  labelStyle: isDark ? TextStyle(color: selectedPlatforms.contains(pf) ? theme.colorScheme.onSurface : theme.colorScheme.onSurface.withValues(alpha: 0.72)) : null,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                  ),
-                  avatar: Icon(pf.icon),
-                  label: Text(pf.toString()),
+                child: CChip(
+                  leading: Icon(pf.icon),
+                  label: pf.toString(),
                   selected: selectedPlatforms.contains(pf),
-                  onPressed: () {
-                    var selected = selectedPlatforms.contains(pf);
-                    if (selected) {
-                      selectedPlatforms.remove(pf);
-                    } else {
-                      selectedPlatforms.add(pf);
-                    }
-                    setState(() {});
+                  onTap: () {
+                    setState(() {
+                      if (selectedPlatforms.contains(pf)) {
+                        selectedPlatforms.remove(pf);
+                      } else {
+                        selectedPlatforms.add(pf);
+                      }
+                    });
                   },
                 ),
               ),
@@ -322,12 +295,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             for (var app in selectedAppInfos)
               Container(
                 margin: const EdgeInsets.only(right: 5, bottom: 5),
-                child: RoundedChip(
-                  showCheckmark: false,
-                  deleteIcon: const Icon(
-                    Icons.delete,
-                    color: Colors.blueGrey,
-                  ),
+                child: CChip(
                   onDeleted: () {
                     final appId = app.appId;
                     setState(() {
@@ -337,39 +305,18 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                       );
                     });
                   },
-                  label: Text(app.name),
-                  avatar: Image.memory(app.iconBytes),
+                  label: app.name,
+                  leading: Image.memory(
+                    app.iconBytes,
+                    width: _chipIconSize,
+                    height: _chipIconSize,
+                  ),
                 ),
               ),
-            RoundedChip(
-              avatar: const Icon(Icons.add),
-              label: Text(l10n.selection),
-              onPressed: () {
-                final devState = ref.read(deviceProvider).requireValue;
-                showAppSelection(
-                  context,
-                  AppSelectionRouteArgs(
-                    loadDeviceName: (devId) => devState.getStoredName(devId) ?? unknownDeviceName,
-                    selectedIds: selectedSourceIds,
-                    loadAppInfos: () async {
-                      // 合并已同步来源（DB）与本机已安装应用，按 设备+包名 去重
-                      // 等待来源数据加载完成后再读取，避免首次进入时来源列表为空
-                      final sourceState = await ref.read(clipboardSourceProvider.future);
-                      final list = sourceState.appInfos.map((item) => LocalAppInfo.fromAppInfo(item, false)).toList();
-                      list.addAll(sourceState.installedApps);
-                      return list.distinct((item) => item.devId + item.appId).toList();
-                    },
-                    onSelectedDone: (selected) {
-                      setState(() {
-                        selectedAppInfos = List.from(selected);
-                        selectedSourceIds.addAll(
-                          selected.map((item) => item.appId),
-                        );
-                      });
-                    },
-                  ),
-                );
-              },
+            CChip(
+              leading: const Icon(Icons.add),
+              label: l10n.selection,
+              onTap: _openSourcePicker,
             ),
           ],
         ),
@@ -392,18 +339,15 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
           ],
         ),
 
-        TinySegmentedControl.fromStrings(
+        CSeg.fromStrings(
           options: RuleTrigger.values.map((e) => e.label).toList(),
           selectedIndex: RuleTrigger.values.indexOf(selectedTrigger),
-          selectedBackgroundColor: _segmentSelectedBackgroundColor,
-          selectedColor: _segmentSelectedColor,
-          backgroundColor: context.isDarkMode ? _segmentDarkBackgroundColor : _segmentLightBackgroundColor,
-          onSelected: (i) {
+          onChanged: (i) {
             final trigger = RuleTrigger.values[i];
             setState(() {
               selectedTrigger = trigger;
             });
-            if (trigger == RuleTrigger.onSms) {
+            if (trigger == .onSms) {
               //切换短信触发时引导授权，保证短信监听可用
               rulesExecutor.requestSmsPermissionIfNeeded(
                 promptText: l10n.syncSettingsSmsPermissionRequired,
@@ -418,7 +362,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
   }
 
   Widget buildRuleTabBar(BuildContext context) {
-    final bool isUseScript = ruleContentType == RuleContentType.script;
+    final bool isUseScript = ruleContentType == .script;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -441,18 +385,15 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
         Row(
           children: [
             // 切换分段即同时切换规则类型与显示内容，二者合一
-            TinySegmentedControl.fromStrings(
+            CSeg.fromStrings(
               options: [
                 l10n.ruleDetailRegexTab,
                 l10n.ruleDetailScriptTab,
               ],
               selectedIndex: tabIndex,
-              backgroundColor: context.isDarkMode ? _segmentDarkBackgroundColor : _segmentLightBackgroundColor,
-              selectedBackgroundColor: _segmentSelectedBackgroundColor,
-              selectedColor: _segmentSelectedColor,
-              onSelected: (i) {
+              onChanged: (i) {
                 setState(() {
-                  ruleContentType = i == 0 ? RuleContentType.regex : RuleContentType.script;
+                  ruleContentType = i == 0 ? .regex : .script;
                 });
               },
             ),
@@ -517,13 +458,13 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
 
   Widget buildRuleRegexTab(BuildContext context) {
     final whiteBlackModeValues = <WhiteBlackMode>[
-      WhiteBlackMode.defaultMode,
-      WhiteBlackMode.black,
-      WhiteBlackMode.white,
+      .defaultMode,
+      .black,
+      .white,
     ];
     final currentMode = whiteBlackMode;
-    final isBlacklistMode = currentMode == WhiteBlackMode.black;
-    final isWhitelistMode = currentMode == WhiteBlackMode.white;
+    final isBlacklistMode = currentMode == .black;
+    final isWhitelistMode = currentMode == .white;
     // 识别规则输入列：上方为识别规则输入框
     final ruleInputColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -532,13 +473,13 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
           margin: 10.insetV,
           child: Text(l10n.ruleDetailRegexLabel),
         ),
-        TextField(
-          maxLines: regexTextFieldMaxLines,
-          decoration: InputDecoration(
-            border: const OutlineInputBorder(),
-            hint: Text(l10n.ruleDetailRegexHint),
-          ),
+        CInput(
           controller: regexTextController,
+          placeholder: l10n.ruleDetailRegexHint,
+          mono: true,
+          multiline: true,
+          minLines: regexTextFieldMaxLines,
+          maxLines: regexTextFieldMaxLines,
         ),
       ],
     );
@@ -551,50 +492,37 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
           children: [
             Text(l10n.ruleDetailExtractContent),
             // 启用开关，带"启用"文案标签
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(l10n.enable),
-                Checkbox(
-                  value: isAllowExtractData,
-                  onChanged: (checked) {
-                    setState(() {
-                      isAllowExtractData = checked ?? false;
-                    });
-                  },
-                ),
-              ],
+            CCheckbox(
+              checked: isAllowExtractData,
+              label: l10n.enable,
+              onChanged: (checked) {
+                setState(() {
+                  isAllowExtractData = checked;
+                });
+              },
             ),
           ],
         ),
         const SizedBox(height: 2),
-        TextField(
-          enabled: isAllowExtractData,
-          maxLines: regexTextFieldMaxLines,
-          decoration: InputDecoration(
-            border: const OutlineInputBorder(),
-            hint: Text(l10n.ruleDetailRegexHint),
-          ),
+        CInput(
           controller: extractTextController,
+          placeholder: l10n.ruleDetailRegexHint,
+          enabled: isAllowExtractData,
+          mono: true,
+          multiline: true,
+          minLines: regexTextFieldMaxLines,
+          maxLines: regexTextFieldMaxLines,
         ),
       ],
     );
-    // 小屏设备上下布局，桌面端左右并排布局
-    final inputsLayout = context.isCompactScreen
-        ? Column(
-            children: [
-              ruleInputColumn,
-              const SizedBox(height: 10),
-              extractInputColumn,
-            ],
-          )
-        : Row(
-            children: [
-              Expanded(child: ruleInputColumn),
-              const SizedBox(width: 5),
-              Expanded(child: extractInputColumn),
-            ],
-          );
+    final inputsLayout = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ruleInputColumn,
+        const SizedBox(height: 10),
+        extractInputColumn,
+      ],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -636,13 +564,10 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
           ],
         ),
 
-        TinySegmentedControl.fromStrings(
+        CSeg.fromStrings(
           options: whiteBlackModeValues.map((mode) => mode.label).toList(),
           selectedIndex: whiteBlackModeValues.indexOf(currentMode),
-          selectedBackgroundColor: _segmentSelectedBackgroundColor,
-          selectedColor: _segmentSelectedColor,
-          backgroundColor: context.isDarkMode ? _segmentDarkBackgroundColor : _segmentLightBackgroundColor,
-          onSelected: (i) {
+          onChanged: (i) {
             setState(() {
               whiteBlackMode = whiteBlackModeValues[i];
             });
@@ -666,24 +591,25 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             ),
           ],
         ),
-        Row(
-          children: [
-            Checkbox(
-              value: isBlacklistMode ? false : isAllowPostAddTags,
-              onChanged: isBlacklistMode
-                  ? null
-                  : (checked) {
-                      setState(() {
-                        isAllowPostAddTags = checked ?? false;
-                      });
-                    },
-            ),
-            Text(l10n.ruleDetailAddTagLabel),
-            if (isAllowPostAddTags && !isBlacklistMode)
-              RoundedChip(
-                avatar: const Icon(Icons.add),
-                label: Text(l10n.add),
-                onPressed: () {
+        if (!isBlacklistMode)
+          Wrap(
+            spacing: 5,
+            runSpacing: 5,
+            children: [
+              for (var tag in postTags)
+                CChip(
+                  label: tag,
+                  selected: true,
+                  onDeleted: () {
+                    setState(() {
+                      postTags.remove(tag);
+                    });
+                  },
+                ),
+              CChip(
+                leading: const Icon(Icons.add),
+                label: l10n.addTag,
+                onTap: () {
                   dialogManager.open(
                     context,
                     TextEditDialog(
@@ -701,63 +627,64 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                   );
                 },
               ),
-          ],
-        ),
-        if (isAllowPostAddTags && !isBlacklistMode)
-          Wrap(
-            children: [
-              for (var tag in postTags)
-                Container(
-                  margin: const EdgeInsets.only(right: 5, bottom: 5),
-                  child: RoundedChip(
-                    label: Text(tag),
-                    onDeleted: () {
-                      setState(() {
-                        postTags.remove(tag);
-                      });
-                    },
-                    deleteIcon: const Icon(
-                      Icons.delete,
-                      color: Colors.blueGrey,
-                    ),
-                  ),
-                ),
             ],
           ),
-        Row(
-          children: [
-            Checkbox(
-              value: isBlacklistMode ? false : isPreventSync,
-              onChanged: isBlacklistMode
-                  ? null
-                  : (checked) {
-                      setState(() {
-                        isPreventSync = checked ?? false;
-                      });
-                    },
-            ),
-            Text(l10n.syncDisabled),
-          ],
+        CCheckbox(
+          checked: isBlacklistMode ? false : isPreventSync,
+          disabled: isBlacklistMode,
+          label: l10n.syncDisabled,
+          onChanged: (checked) {
+            setState(() {
+              isPreventSync = checked;
+            });
+          },
         ),
-        Row(
-          children: [
-            Checkbox(
-              value: (isFinalRule || isBlacklistMode) && !isWhitelistMode,
-              onChanged: currentMode != WhiteBlackMode.defaultMode
-                  ? null
-                  : (checked) {
-                      setState(() {
-                        isFinalRule = checked ?? false;
-                      });
-                    },
-            ),
-            Text(l10n.ruleDetailFinalRule),
-          ],
+        CCheckbox(
+          checked: (isFinalRule || isBlacklistMode) && !isWhitelistMode,
+          disabled: currentMode != .defaultMode,
+          label: l10n.ruleDetailFinalRule,
+          onChanged: (checked) {
+            setState(() {
+              isFinalRule = checked;
+            });
+          },
         ),
 
         ///endregion
       ],
     );
+  }
+
+  /// 来源选择：按设备分组多选，确认后回写来源集合与展示信息。
+  Future<void> _openSourcePicker() async {
+    // 等待来源数据加载完成后再读取，避免首次进入时来源列表为空
+    final sourceState = await ref.read(clipboardSourceProvider.future);
+    if (!mounted) {
+      return;
+    }
+    final devState = ref.read(deviceProvider).requireValue;
+    // 合并已同步来源（DB）与本机已安装应用，按 设备+包名 去重
+    final mergedApps = <AppInfo>[
+      ...sourceState.appInfos,
+      ...sourceState.installedApps,
+    ].distinct((item) => item.devId + item.appId).toList();
+    final result = await showSourcePicker(
+      context,
+      sources: mergedApps,
+      devices: devState.selfFirstList,
+      selectedIds: selectedSourceIds,
+    );
+    if (result == null || !mounted) {
+      return;
+    }
+    final byAppId = {for (final app in mergedApps) app.appId: app};
+    setState(() {
+      selectedSourceIds = result.toSet();
+      // 找不到展示信息的来源用 appId 兜底占位，避免已选 chip 丢失
+      selectedAppInfos = result
+          .map((appId) => byAppId[appId] ?? AppInfo(id: 0, appId: appId, devId: '', name: appId, iconB64: ''))
+          .toList();
+    });
   }
 
   void onSaveShortcutTriggered() {
@@ -793,7 +720,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
       child: ScriptTestPanel(
         paramsController: testParamsContentController,
         showCompileInfo: false,
-        showOutputsInfo: ruleContentType == RuleContentType.script,
+        showOutputsInfo: ruleContentType == .script,
         initialIndex: 0,
         runningResult: testResult,
         showUnfoldButton: false,
@@ -843,7 +770,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
       newRule ?? originRule!,
       //todo type
       RuleExecParams(
-        type: HistoryContentType.text,
+        type: .text,
         content: testParamsContentController.text,
         source: null,
       ),
@@ -868,7 +795,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
   Widget build(BuildContext context) {
     late Widget body;
     if (originRule == null) {
-      body = const EmptyContent();
+      body = CEmpty(text: l10n.emptyData);
     } else {
       final newRule = toRule();
       final saveStatus = newRule != null && (newRule.isNewData || originRule.toString() != newRule.toString());

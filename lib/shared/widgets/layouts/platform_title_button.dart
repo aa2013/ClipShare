@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -30,7 +31,7 @@ class _PlatformTitleButtonState extends State<PlatformTitleButton> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     final colors = context.appColors;
     final radii = context.cRadii;
     final onTap = widget.onTap;

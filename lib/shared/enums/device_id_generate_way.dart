@@ -11,7 +11,7 @@ enum DeviceIdGenerateWay {
       (e) => e.name.toUpperCase() == value.toUpperCase(),
       orElse: () {
         logger.debug('DeviceIdGenerateWay', "key '$value' unknown");
-        return DeviceIdGenerateWay.unknown;
+        return .unknown;
       },
     );
   }

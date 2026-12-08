@@ -38,10 +38,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '由于 Android 10 及以上版本的系统不允许后台读取剪贴板，需要依赖 Shizuku，否则只能被动接收剪贴板数据而不能自动同步';
 
   @override
-  String get dontShowAgain => '不再提示';
+  String get shizukuDontShowAgain => '不再提示';
 
   @override
-  String get dontShowAgainConfirm => '确认不再提示？';
+  String get shizukuDontShowAgainConfirm => '确认不再提示？';
 
   @override
   String get notificationPermRequestDialogTitle => '请求通知权限';
@@ -259,9 +259,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncRecordsCleaningConfirmation => '清理设备同步记录将会导致数据在下次连接后重新同步';
-
-  @override
-  String get onlyNotSync => '仅未同步';
 
   @override
   String get syncRecordsCleanBtn => '清理所选设备同步记录';
@@ -771,6 +768,38 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncingFilePageSendTabText => '发送进度';
 
   @override
+  String get transferQueue => '传输队列';
+
+  @override
+  String transferQueueSendTab(int count) {
+    return '发送（$count）';
+  }
+
+  @override
+  String transferQueueReceiveTab(int count) {
+    return '接收（$count）';
+  }
+
+  @override
+  String get transferQueueEmptySend => '暂无进行中的发送';
+
+  @override
+  String get transferQueueEmptyReceive => '暂无正在接收的文件';
+
+  @override
+  String transferQueueTo(String name) {
+    return '发送给 $name';
+  }
+
+  @override
+  String transferQueueFrom(String name) {
+    return '来自 $name';
+  }
+
+  @override
+  String get noActiveTransfers => '暂无传输任务';
+
+  @override
   String get dragFileToSend => '拖拽文件以发送';
 
   @override
@@ -818,6 +847,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get previewPageNoSuchFile => '图片不存在或已被删除';
 
   @override
+  String get copyPath => '复制路径';
+
+  @override
   String get copyPathSuccess => '复制路径成功';
 
   @override
@@ -841,12 +873,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get failedToLoad => '加载失败';
 
   @override
-  String get addRule => '添加规则';
-
-  @override
-  String get import => '导入';
-
-  @override
   String get add => '添加';
 
   @override
@@ -860,9 +886,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get outputFailed => '导出失败';
-
-  @override
-  String get exitSelectionMode => '退出选择模式';
 
   @override
   String get selectAll => '全选';
@@ -967,6 +990,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sidebarQuickAccessToneDanger => '红色';
+
+  @override
+  String get sidebarQuickAccessColorPickerTitle => '选择颜色';
 
   @override
   String get sidebarQrConnect => '本机IP信息';
@@ -1112,13 +1138,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unfold => '展开';
 
   @override
-  String get clipboard => '剪贴板';
-
-  @override
   String get close => '关闭';
 
   @override
-  String get tag => '标签';
+  String get addTag => '添加标签';
 
   @override
   String get pleaseInput => '请输入';
@@ -1200,9 +1223,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cannotEmpty => '不能为空';
-
-  @override
-  String get verify => '验证';
 
   @override
   String get stop => '停止';
@@ -1325,9 +1345,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get appSettings => '应用设置';
-
-  @override
-  String get syncFile => '文件同步';
 
   @override
   String get preference => '偏好';
@@ -1693,6 +1710,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get source => '来源';
 
   @override
+  String get clearSource => '清除来源';
+
+  @override
   String get clearSourceConfirmText => '确认清除该记录的来源信息吗？';
 
   @override
@@ -1700,9 +1720,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get clearFailed => '清除失败';
-
-  @override
-  String get selectApplication => '选择应用';
 
   @override
   String get preferenceSettingsDevDisconnNotification => '设备连接断开时发起系统通知';
@@ -1755,12 +1772,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pleaseEnterHotKey => '请按下快捷键';
 
   @override
-  String get userApp => '用户应用';
-
-  @override
-  String get systemApp => '系统应用';
-
-  @override
   String get fileNotFound => '未找到文件';
 
   @override
@@ -1783,6 +1794,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get time => '时间';
+
+  @override
+  String get wordCount => '字数';
+
+  @override
+  String get contentSize => '大小';
 
   @override
   String get type => '类型';
@@ -2314,7 +2331,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get codePromptSmsType => '短信';
 
   @override
-  String get codePromptJsonDecode => 'Json解码';
+  String get codePromptJsonEncode => 'JSON 编码';
+
+  @override
+  String get codePromptJsonDecode => 'JSON 解码';
 
   @override
   String get codePromptLogError => '输出错误级别的日志信息';
@@ -2797,9 +2817,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ruleDetailActionLabel => '动作';
 
   @override
-  String get ruleDetailAddTagLabel => '添加标签：';
-
-  @override
   String get ruleDetailAddTagDialogTitle => '添加标签';
 
   @override
@@ -2959,10 +2976,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get length => '长度';
 
   @override
-  String get mustGreaterThanZero => '必须 >= 0';
+  String get mustBeNonNegative => '必须 >= 0';
 
   @override
   String get settingsSectionLanguageSubtitle => '显示语言';
+
+  @override
+  String get settingsSectionGeneral => '通用';
+
+  @override
+  String get settingsSearchNoMatch => '没有匹配的设置项';
 
   @override
   String get settingsSectionPreferenceSubtitle => '界面与交互';
@@ -3016,9 +3039,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String settingsOverviewPermissionIssueCount(String count) {
     return '$count 项待处理';
   }
-
-  @override
-  String get settingsOverviewForwardClosed => '未启用';
 
   @override
   String get storageWsVersionIncompatibleTitle => '通知服务版本不兼容';

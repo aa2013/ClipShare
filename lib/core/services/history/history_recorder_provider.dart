@@ -28,8 +28,6 @@ import 'package:clipshare/core/settings/notification/notification_settings_provi
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/models/rule/rule_apply_result.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -157,15 +155,15 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
   ///预处理
   Future<History?> _preProcess(History history) async {
     var content = history.content;
-    final type = HistoryContentType.parse(history.type);
+    final HistoryContentType type = .parse(history.type);
     int size = content.length;
     switch (type) {
-      case HistoryContentType.text:
+      case .text:
         if (_checkExceedMaxLength(size)) {
           return null;
         }
         break;
-      case HistoryContentType.image:
+      case .image:
         //如果上次也是复制的图片/文件，判断其md5与本次比较，若相同则跳过
         if (_latest?.type == HistoryContentType.image.value) {
           var md51 = await File(_latest!.content).md5;
@@ -186,7 +184,7 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
         content = newFile.normalizePath;
         history = history.copyWith(content: content);
         break;
-      case HistoryContentType.notification:
+      case .notification:
         final notificationSettings = ref.read(notificationSettingsProvider).requireValue;
         if (!notificationSettings.enableRecordNotification) {
           logger.warn(tag, 'Not allow to record notification');
@@ -200,7 +198,7 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
 
   ///应用规则
   Future<(History?, RuleApplyResult?)> _applyRules(History history, ClipboardSource? source) async {
-    final type = HistoryContentType.parse(history.type);
+    final HistoryContentType type = .parse(history.type);
     var content = history.content;
     var applyResult = await _rulesExecutor.apply(type, content, source);
     if (applyResult.result?.isDropped ?? false) {
@@ -219,7 +217,7 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
     //只有执行成功的结果才用于改写内容，执行失败或忽略时保留原始内容
     final ruleResult = applyResult.success ? applyResult.result : null;
     switch (type) {
-      case HistoryContentType.notification:
+      case .notification:
         content = jsonEncode({
           'title': ruleResult?.title ?? l10n.unknown,
           'content': ruleResult?.content ?? l10n.unknown,
@@ -239,8 +237,8 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
 
   ///处理剪贴板来源
   Future<History> _processSource(History history, ClipboardSource? source) async {
-    final type = HistoryContentType.parse(history.type);
-    if (_clipboardSettings.sourceRecord || type == HistoryContentType.notification) {
+    final HistoryContentType type = .parse(history.type);
+    if (_clipboardSettings.sourceRecord || type == .notification) {
       if (source != null) {
         // 记录来源到来源库，并通知其他设备同步
         final clipboardSource = ref.read(clipboardSourceProvider.notifier);
@@ -266,7 +264,7 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
 
   ///添加数据库数据
   Future<HistoryDeltaEvent?> _addData(History history, RuleApplyResult? applyResult, bool shouldSync, [bool notify = true]) async {
-    final contentType = HistoryContentType.parse(history.type);
+    final HistoryContentType contentType = .parse(history.type);
     if (_clipboardSettings.sendBroadcastOnAdd) {
       final androidChannel = ref.read(androidChannelProvider.notifier);
       final deviceState = await ref.read(deviceProvider.future);
@@ -287,7 +285,7 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
       if (source != null && appInfo == null) {
         await _messageSender.sendToDevice(history.devId, .reqAppInfo, {'appId': source});
       }
-      return HistoryDeltaEvent(history: history, operation: OpMethod.add);
+      return HistoryDeltaEvent(history: history, operation: .add);
     }
     final syncDisabled = applyResult?.isSyncDisabled ?? false;
     //阻止同步的记录不生成操作记录
@@ -295,8 +293,8 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
       final opRecord = newOperationRecord(
         _idGenerator,
         _self,
-        Module.history,
-        OpMethod.add,
+        .history,
+        .add,
         history.id.toString(),
       );
       await _opRecordDao.add(opRecord);
@@ -318,10 +316,10 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
     final tags = <String>{};
     tags.addAll(applyResult?.tags ?? {});
     switch (contentType) {
-      case HistoryContentType.sms:
+      case .sms:
         tags.add(l10n.sms);
         break;
-      case HistoryContentType.notification:
+      case .notification:
         tags.add(l10n.notification);
         break;
       default:
@@ -345,7 +343,7 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
         }
       }
     }
-    return HistoryDeltaEvent(history: history, operation: OpMethod.add);
+    return HistoryDeltaEvent(history: history, operation: .add);
   }
 
   ///检查是否超出最大长度

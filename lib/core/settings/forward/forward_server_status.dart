@@ -8,26 +8,26 @@ enum ForwardServerStatus { initializing, connecting, connected, disconnected }
 extension ForwardServerStatusExt on ForwardServerStatus {
   Color get color {
     switch (this) {
-      case ForwardServerStatus.initializing:
+      case .initializing:
         return Colors.amber;
-      case ForwardServerStatus.connecting:
+      case .connecting:
         return Colors.lime;
-      case ForwardServerStatus.connected:
+      case .connected:
         return Colors.green;
-      case ForwardServerStatus.disconnected:
+      case .disconnected:
         return Colors.grey;
     }
   }
 
   String get label {
     switch (this) {
-      case ForwardServerStatus.initializing:
+      case .initializing:
         return l10n.initializing;
-      case ForwardServerStatus.connecting:
+      case .connecting:
         return l10n.connecting;
-      case ForwardServerStatus.connected:
+      case .connected:
         return l10n.connected;
-      case ForwardServerStatus.disconnected:
+      case .disconnected:
         return l10n.disconnected;
     }
   }

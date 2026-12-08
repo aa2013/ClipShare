@@ -9,8 +9,6 @@ import 'package:clipshare/shared/models/re-editor/case_insensitive_keyword_promp
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
-import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare/shared/widgets/re-editor/code_edit_view.dart';
 import 'package:clipshare/theme/re-editor/highlight_sqlite.dart';
@@ -197,9 +195,9 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
                 ...tableNames.map(
                   (name) => Container(
                     margin: tableChipInsets,
-                    child: RoundedChip(
-                      label: Text(name),
-                      onPressed: () => _onTableChipClicked(name),
+                    child: CChip(
+                      label: name,
+                      onTap: () => _onTableChipClicked(name),
                     ),
                   ),
                 ),
@@ -266,7 +264,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
         ),
       );
     }
-    return const EmptyContent();
+    return CEmpty(text: l10n.emptyData);
   }
 
   /// 结果表列：首列为行号，其余按首行数据的键名生成。

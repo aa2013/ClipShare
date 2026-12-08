@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 标签编辑表单：搜索、创建与勾选标签。
 ///
-/// 自身不负责外部间距与滚动容器，由宿主（页面/弹窗）提供有界高度与水平内缩。
+/// 自身不负责外部间距与滚动容器，由宿主页面提供有界高度与水平内缩。
 class TagEditForm extends ConsumerStatefulWidget {
   final int hisId;
 
@@ -47,7 +47,7 @@ class _TagEditFormState extends ConsumerState<TagEditForm> {
       loading: () => const Loading(),
       error: (err, stack) => Center(child: Text(l10n.failedToLoad)),
       data: (state) {
-        final colorScheme = context.currentTheme.colorScheme;
+        final colorScheme = context.colorScheme;
         final showCreate = state.keyword.isNotEmpty && !state.tagExists;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -55,7 +55,7 @@ class _TagEditFormState extends ConsumerState<TagEditForm> {
             if (state.saving) const LinearProgressIndicator(minHeight: 2),
             Padding(
               padding: EdgeInsets.all(context.isCompactScreen ? 8 : 4),
-              child: TextField(
+              child: CTextField(
                 controller: _textController,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
@@ -122,7 +122,7 @@ class _TagEditFormState extends ConsumerState<TagEditForm> {
 
   /// 单个标签行：左侧复选框，点击整行或复选框均可切换选中。
   Widget _buildTagRow(TagEditState state, String tagName) {
-    final colorScheme = context.currentTheme.colorScheme;
+    final colorScheme = context.colorScheme;
     final selected = state.isSelected(tagName);
     return InkWell(
       borderRadius: BorderRadius.circular(50),
@@ -132,18 +132,15 @@ class _TagEditFormState extends ConsumerState<TagEditForm> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         child: Row(
           children: [
-            Checkbox(
-              value: selected,
-              visualDensity: VisualDensity.compact,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              onChanged: (checked) => _controller.toggleTag(tagName, checked ?? false),
+            CCheckbox(
+              checked: selected,
+              onChanged: (checked) => _controller.toggleTag(tagName, checked),
             ),
-            const SizedBox(width: 8),
             Expanded(
               child: _HighlightedText(
                 text: tagName,
                 keyword: state.keyword,
-                style: context.currentTheme.textTheme.bodyLarge,
+                style: context.textTheme.bodyLarge,
               ),
             ),
           ],
@@ -177,7 +174,7 @@ class _HighlightedText extends StatelessWidget {
       );
     }
     final highlightStyle = (style ?? const TextStyle()).copyWith(
-      color: context.currentTheme.colorScheme.primary,
+      color: context.colorScheme.primary,
       fontWeight: FontWeight.bold,
     );
     return Text.rich(

@@ -2,6 +2,7 @@
 import 'dart:ui';
 
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -24,6 +25,9 @@ class DialogManager {
 
   /// 提示弹窗正文最大高度占屏幕比例，超出后正文滚动。
   static const double _tipsMaxHeightRatio = 0.7;
+
+  /// 提示弹窗最小宽度：短文案不收缩成窄条，保持常规弹窗比例。
+  static const double _tipsMinWidth = 320;
 
   /// 提示弹窗抑制判定：返回 true 时提示弹窗直接取消。
   /// 由应用锁功能注册，验证期间避免弹窗遮挡验证页。
@@ -239,7 +243,9 @@ class DialogManager {
             child: CDialogPanel(
               title: title,
               maxWidth: maxWidth,
-              maxHeight: MediaQuery.sizeOf(context).height * _tipsMaxHeightRatio,
+              minWidth: _tipsMinWidth,
+              shrinkWrap: true,
+              maxHeight: context.screenHeight * _tipsMaxHeightRatio,
               insetPadding: EdgeInsets.symmetric(
                 horizontal: sp.sp5,
                 vertical: sp.sp6,
@@ -255,7 +261,7 @@ class DialogManager {
                   Flexible(
                     child: SingleChildScrollView(
                       child: selectable
-                          ? SelectableText(text, style: textStyle)
+                          ? CSelectableText(text, style: textStyle)
                           : Text(text, style: textStyle),
                     ),
                   ),

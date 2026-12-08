@@ -26,7 +26,7 @@ class MessageData {
             (map['recv'] as Map<dynamic, dynamic>).cast<String, dynamic>(),
           )
         : null;
-    MsgType key = MsgType.getValue(map['key']);
+    MsgType key = .getValue(map['key']);
     Map<dynamic, dynamic> data = map['data'];
     return MessageData(
       send: devInfo,

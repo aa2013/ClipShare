@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:clipshare/core/database/dao/config_dao.dart';
 import 'package:clipshare/core/scheduler/models/task_state.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/utils/log.dart';
 
 /// 调度状态存储
@@ -51,7 +50,7 @@ class TaskStateStore {
     }
     final states = <String, TaskState>{};
     try {
-      final raw = await configDao.getConfigByKey(ConfigKey.scheduler, '');
+      final raw = await configDao.getConfigByKey(.scheduler, '');
       if (raw.isNotEmpty) {
         final decoded = jsonDecode(raw);
         if (decoded is Map<String, dynamic>) {
@@ -73,7 +72,7 @@ class TaskStateStore {
     _cache = states;
     final json = jsonEncode(states.map((key, value) => MapEntry(key, value.toJson())));
     try {
-      await configDao.addOrUpdate(ConfigKey.scheduler, json);
+      await configDao.addOrUpdate(.scheduler, json);
     } catch (err, stack) {
       logger.error(tag, 'persist scheduler state failed. $err', stack);
     }

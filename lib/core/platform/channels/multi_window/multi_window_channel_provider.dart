@@ -21,8 +21,6 @@ import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/enums/multi_window/multi_window_config.dart';
 import 'package:clipshare/shared/enums/multi_window/multi_window_tag.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
@@ -113,7 +111,7 @@ class MultiWindowChannelNotifier extends _$MultiWindowChannelNotifier {
 
   void addHideWindow(int windowId, MultiWindowTag tag) {
     _hideWindowIds.add(windowId);
-    if (tag == MultiWindowTag.history) {
+    if (tag == .history) {
       _setClickOutsideWatch(false);
     }
   }
@@ -122,7 +120,7 @@ class MultiWindowChannelNotifier extends _$MultiWindowChannelNotifier {
   ///首次 createWindow 路径也必须调用，不能只依赖 showWindowFromHide。
   void removeHideWindow(int windowId, MultiWindowTag tag) {
     _hideWindowIds.remove(windowId);
-    if (tag == MultiWindowTag.history) {
+    if (tag == .history) {
       _setClickOutsideWatch(true);
     }
   }

@@ -30,7 +30,7 @@ class LogPage extends ConsumerWidget {
       );
     }
     return Card(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: context.scaffoldBackgroundColor,
       elevation: 0,
       margin: const EdgeInsets.all(8),
       child: content,

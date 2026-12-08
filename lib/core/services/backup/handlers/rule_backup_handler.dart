@@ -22,7 +22,7 @@ class RuleBackupHandler with BaseBackupHandler {
   RuleDao get _ruleDao => _db.ruleDao;
 
   @override
-  final BackupType backupType = BackupType.rule;
+  final BackupType backupType = .rule;
 
   @override
   Stream<Uint8List> loadData(Directory tempDir) async* {

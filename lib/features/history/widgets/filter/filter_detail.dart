@@ -1,12 +1,12 @@
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/database/tables/device.dart';
+import 'package:clipshare/features/app_selection/source_picker_entry.dart';
 import 'package:clipshare/features/device/widgets/device_platform_icon.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -22,9 +22,6 @@ const double _sectionLabelFontSize = 12;
 
 /// chip 行内图标边长。
 const double _chipIconSize = 16;
-
-/// 无候选项时空态图标边长，与旧筛选面板保持一致的紧凑尺寸。
-const double _emptyIconSize = 40;
 
 /// 面板内的 chip 未选中底：用主题的 [AppColors.panelFill]，比 surface2 亮、比纯白柔和。
 Color _chipBackgroundOf(BuildContext context) => context.appColors.panelFill;
@@ -87,14 +84,6 @@ class _FilterDetailState extends State<FilterDetail> {
       ...candidates.where(selected.contains),
       ...candidates.where((key) => !selected.contains(key)),
     ];
-  }
-
-  /// 本机设备标识：设备列表约定本机在首位。
-  String? get _selfGuid {
-    if (widget.devices.isEmpty) {
-      return null;
-    }
-    return widget.devices.first.guid;
   }
 
   /// 设备全集，顺序沿用外部传入顺序。
@@ -242,9 +231,10 @@ class _FilterDetailState extends State<FilterDetail> {
         cancelText: l10n.dialogCancelText,
         confirmText: l10n.confirm,
         createLabelBuilder: (name) => l10n.createNamed(name),
+        // 仅记录结果，由 onClose 统一关闭，避免确认期间提前弹栈。
         onCommit: (keys) {
           result = keys;
-          controller.close();
+          return true;
         },
         onClose: () => controller.close(),
       ),
@@ -328,11 +318,12 @@ class _FilterDetailState extends State<FilterDetail> {
 
   /// 来源选择：按设备分组折叠展示，选中项回写 appId 集合。
   Future<void> _openSourcePicker() async {
-    final result = await _showPicker(
+    final result = await showSourcePicker(
       context,
-      title: l10n.pickSource,
-      groups: _buildSourceGroups(),
-      selected: widget.value.appIds.toList(),
+      sources: widget.sources,
+      devices: widget.devices,
+      selectedIds: widget.value.appIds,
+      deviceIconOf: (guid) => _deviceIcon(_deviceByGuid(guid)),
     );
     if (result == null || !mounted) {
       return;
@@ -345,52 +336,6 @@ class _FilterDetailState extends State<FilterDetail> {
       );
     });
     widget.onChanged(widget.value.copyWith(appIds: result.toSet()));
-  }
-
-  /// 来源分组标题：本机组优先用设备名（自定义名或机器名），其余沿用展示名。
-  String _sourceGroupTitle(String guid) {
-    final device = _deviceByGuid(guid);
-    if (device == null) {
-      return l10n.unknown;
-    }
-    if (guid == _selfGuid && device.name.isNotEmpty) {
-      return device.name;
-    }
-    return device.displayName;
-  }
-
-  /// 按设备聚合来源；分组顺序跟随设备列表（本机在前），未知设备排在末尾。
-  List<CPickerGroup> _buildSourceGroups() {
-    final appsByDev = <String, List<AppInfo>>{};
-    for (final app in widget.sources) {
-      appsByDev.putIfAbsent(app.devId, () => []).add(app);
-    }
-    final deviceOrder = [for (final dev in widget.devices) dev.guid];
-    final grouped = [
-      ...deviceOrder.where(appsByDev.containsKey),
-      ...appsByDev.keys.where((guid) => !deviceOrder.contains(guid)),
-    ];
-    return [
-      for (final guid in grouped)
-        CPickerGroup(
-          key: guid,
-          title: _sourceGroupTitle(guid),
-          icon: Icon(_deviceIcon(_deviceByGuid(guid))),
-          options: [
-            for (final app in appsByDev[guid]!)
-              CPickerOption(
-                key: app.appId,
-                label: app.name,
-                sub: app.appId.isEmpty ? null : app.appId,
-                icon: Image.memory(
-                  app.iconBytes,
-                  width: _chipIconSize,
-                  height: _chipIconSize,
-                ),
-              ),
-          ],
-        ),
-    ];
   }
 
   @override
@@ -533,7 +478,10 @@ class _FilterDetailState extends State<FilterDetail> {
   /// chip 行：无候选项时展示紧凑空态，避免分组只剩标题。
   Widget _buildChipWrap(List<Widget> children) {
     if (children.isEmpty) {
-      return const EmptyContent(size: _emptyIconSize);
+      return CEmpty(
+        text: l10n.emptyData,
+        padding: EdgeInsets.symmetric(vertical: context.cSpacings.sp2),
+      );
     }
     final sp = context.cSpacings;
     return Wrap(

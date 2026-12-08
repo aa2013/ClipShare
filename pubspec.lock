@@ -1562,14 +1562,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  sliver_sticky_collapsable_panel:
-    dependency: "direct main"
-    description:
-      name: sliver_sticky_collapsable_panel
-      sha256: "7a4841e568f4e556bb941e3ed4041e056a2867a399bd72ecea415a00a194fd8b"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "3.0.4"
   smart_auth:
     dependency: transitive
     description:

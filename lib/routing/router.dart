@@ -1,5 +1,4 @@
 import 'package:clipshare/core/constants/app_constants.dart';
-import 'package:clipshare/features/app_selection/app_selection_entry.dart';
 import 'package:clipshare/features/auth/models/authentication_route_args.dart';
 import 'package:clipshare/features/auth/pages/authentication_page.dart';
 import 'package:clipshare/features/db_editor/pages/db_editor_page.dart';
@@ -102,14 +101,6 @@ final appRouter = GoRouter(
       path: AppRoutes.scriptModuleDetail.path,
       name: AppRoutes.scriptModuleDetail.name,
       builder: (context, state) => const ScriptModuleDetail(),
-    ),
-    GoRoute(
-      path: AppRoutes.appSelection.path,
-      name: AppRoutes.appSelection.name,
-      builder: (context, state) {
-        final args = state.extra as AppSelectionRouteArgs;
-        return args.buildPage();
-      },
     ),
     GoRoute(
       path: AppRoutes.userGuide.path,

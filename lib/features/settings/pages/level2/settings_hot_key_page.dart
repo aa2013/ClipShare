@@ -7,8 +7,6 @@ import 'package:clipshare/core/platform/desktop/hotkey/hot_key_provider.dart';
 import 'package:clipshare/core/platform/desktop/hotkey/windows_win_v_takeover.dart';
 import 'package:clipshare/core/platform/desktop/tray/tray_provider.dart';
 import 'package:clipshare/core/settings/hotkey/hotkey_settings_provider.dart';
-import 'package:clipshare/features/settings/enums/settings_search_key.dart';
-import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
@@ -30,7 +28,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 const _tag = 'SettingsHotKeyPage';
 
 class SettingsHotKeyPage extends SettingsSectionView {
-  const SettingsHotKeyPage({super.key, super.embedded}) : super(section: SettingsSection.hotKey);
+  const SettingsHotKeyPage({super.key, super.embedded}) : super(section: .hotKey);
 
   @override
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
@@ -56,9 +54,9 @@ class SettingsHotKeyPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.clipboardSettingsTakeOverWinVTitle,
-          SettingsSearchKey.clipboardSettingsTakeOverWinVDesc,
-          SettingsSearchKey.clipboardSettingsTakeOverWinVDialogContent,
+          .clipboardSettingsTakeOverWinVTitle,
+          .clipboardSettingsTakeOverWinVDesc,
+          .clipboardSettingsTakeOverWinVDialogContent,
         ],
         title: Text(
           l10n.clipboardSettingsTakeOverWinVTitle,
@@ -121,8 +119,8 @@ class SettingsHotKeyPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.clipboardSettingsRestoreWinVOnExitTitle,
-          SettingsSearchKey.clipboardSettingsRestoreWinVOnExitDesc,
+          .clipboardSettingsRestoreWinVOnExitTitle,
+          .clipboardSettingsRestoreWinVOnExitDesc,
         ],
         title: Text(
           l10n.clipboardSettingsRestoreWinVOnExitTitle,
@@ -138,7 +136,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
             onChanged: canConfigureRestore
                 ? (checked) async {
                     await HapticFeedback.mediumImpact();
-                    await configDao.addOrUpdate(ConfigKey.restoreWinVOnExit, checked.toString());
+                    await configDao.addOrUpdate(.restoreWinVOnExit, checked.toString());
                     final _ = await ref.refresh(hotkeySettingsProvider.future);
                     return true;
                   }
@@ -156,9 +154,9 @@ class SettingsHotKeyPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.hotKeySettingsHistoryTitle,
-          SettingsSearchKey.hotKeySettingsHistoryDesc,
-          SettingsSearchKey.hotKeySettingsHistoryTakeOverWinVTooltip,
+          .hotKeySettingsHistoryTitle,
+          .hotKeySettingsHistoryDesc,
+          .hotKeySettingsHistoryTakeOverWinVTooltip,
         ],
         title: Text(
           l10n.hotKeySettingsHistoryTitle,
@@ -180,7 +178,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
           final desc = registeredHotKeys[HotKeyType.historyWindow]?.desc;
           DialogController? editorController;
           final dialog = HotKeyEditorDialog(
-            hotKeyType: HotKeyType.historyWindow,
+            hotKeyType: .historyWindow,
             initContent: desc ?? '',
             clearable: true,
             onDone: (hotKey, keyCodes) {
@@ -188,7 +186,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
                 context,
                 ref,
                 register: () => hotKeyService.registerHistoryWindow(hotKey),
-                configKey: ConfigKey.historyWindowHotKeys,
+                configKey: .historyWindowHotKeys,
                 keyCodes: keyCodes,
                 updateTray: false,
               );
@@ -197,8 +195,8 @@ class SettingsHotKeyPage extends SettingsSectionView {
               _clearHotKey(
                 context,
                 ref,
-                type: HotKeyType.historyWindow,
-                configKey: ConfigKey.historyWindowHotKeys,
+                type: .historyWindow,
+                configKey: .historyWindowHotKeys,
                 editor: editorController!,
                 updateTray: false,
               );
@@ -226,8 +224,8 @@ class SettingsHotKeyPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.sendFile,
-          SettingsSearchKey.hotKeySettingsFileDesc,
+          .sendFile,
+          .hotKeySettingsFileDesc,
         ],
         title: Text(
           l10n.sendFile,
@@ -240,7 +238,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
           final desc = registeredHotKeys[HotKeyType.fileSender]?.desc;
           DialogController? editorController;
           final dialog = HotKeyEditorDialog(
-            hotKeyType: HotKeyType.fileSender,
+            hotKeyType: .fileSender,
             initContent: desc ?? '',
             clearable: true,
             onDone: (hotKey, keyCodes) {
@@ -248,7 +246,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
                 context,
                 ref,
                 register: () => hotKeyService.registerFileSync(hotKey),
-                configKey: ConfigKey.syncFileHotKeys,
+                configKey: .syncFileHotKeys,
                 keyCodes: keyCodes,
                 updateTray: false,
               );
@@ -257,8 +255,8 @@ class SettingsHotKeyPage extends SettingsSectionView {
               _clearHotKey(
                 context,
                 ref,
-                type: HotKeyType.fileSender,
-                configKey: ConfigKey.syncFileHotKeys,
+                type: .fileSender,
+                configKey: .syncFileHotKeys,
                 editor: editorController!,
                 updateTray: false,
               );
@@ -285,7 +283,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
         show: (v) => isDesktop,
       ),
       SettingCard(
-        searchKeys: const [SettingsSearchKey.showMainWindow],
+        searchKeys: const [.showMainWindow],
         title: Text(l10n.showMainWindow),
         value: hotkeySettings.showMainWindows,
         action: (v) {
@@ -293,7 +291,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
           final desc = registeredHotKeys[HotKeyType.showMainWindows]?.desc;
           DialogController? editorController;
           final dialog = HotKeyEditorDialog(
-            hotKeyType: HotKeyType.showMainWindows,
+            hotKeyType: .showMainWindows,
             initContent: desc ?? '',
             clearable: desc != null,
             onDone: (hotKey, keyCodes) {
@@ -301,7 +299,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
                 context,
                 ref,
                 register: () => hotKeyService.registerShowMainWindow(hotKey),
-                configKey: ConfigKey.showMainWindowHotKeys,
+                configKey: .showMainWindowHotKeys,
                 keyCodes: keyCodes,
                 updateTray: true,
               );
@@ -310,8 +308,8 @@ class SettingsHotKeyPage extends SettingsSectionView {
               _clearHotKey(
                 context,
                 ref,
-                type: HotKeyType.showMainWindows,
-                configKey: ConfigKey.showMainWindowHotKeys,
+                type: .showMainWindows,
+                configKey: .showMainWindowHotKeys,
                 editor: editorController!,
                 updateTray: true,
               );
@@ -338,7 +336,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
         show: (v) => isDesktop,
       ),
       SettingCard(
-        searchKeys: const [SettingsSearchKey.exitApp],
+        searchKeys: const [.exitApp],
         title: Text(l10n.exitApp),
         value: hotkeySettings.exitAppHotKeys,
         action: (v) {
@@ -346,7 +344,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
           final desc = registeredHotKeys[HotKeyType.exitApp]?.desc;
           DialogController? editorController;
           final dialog = HotKeyEditorDialog(
-            hotKeyType: HotKeyType.exitApp,
+            hotKeyType: .exitApp,
             initContent: desc ?? '',
             clearable: desc != null,
             onDone: (hotKey, keyCodes) {
@@ -354,7 +352,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
                 context,
                 ref,
                 register: () => hotKeyService.registerExitApp(hotKey),
-                configKey: ConfigKey.exitAppHotKeys,
+                configKey: .exitAppHotKeys,
                 keyCodes: keyCodes,
                 updateTray: true,
               );
@@ -363,8 +361,8 @@ class SettingsHotKeyPage extends SettingsSectionView {
               _clearHotKey(
                 context,
                 ref,
-                type: HotKeyType.exitApp,
-                configKey: ConfigKey.exitAppHotKeys,
+                type: .exitApp,
+                configKey: .exitAppHotKeys,
                 editor: editorController!,
                 updateTray: true,
               );
@@ -492,7 +490,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
       final hotKeyService = ref.read(hotKeyProvider.notifier);
       final hotKey = toSystemHotKey(winVHistoryWindowKeys);
       await hotKeyService.registerHistoryWindow(hotKey);
-      await configDao.addOrUpdate(ConfigKey.takeOverWinV, true.toString());
+      await configDao.addOrUpdate(.takeOverWinV, true.toString());
       final _ = await ref.refresh(hotkeySettingsProvider.future);
       return true;
     } catch (err, stack) {
@@ -528,9 +526,9 @@ class SettingsHotKeyPage extends SettingsSectionView {
         final hotKey = toSystemHotKey(historyWindowHotKeys);
         await hotKeyService.registerHistoryWindow(hotKey);
       } else {
-        await hotKeyService.unRegister(HotKeyType.historyWindow);
+        await hotKeyService.unRegister(.historyWindow);
       }
-      await configDao.addOrUpdate(ConfigKey.takeOverWinV, false.toString());
+      await configDao.addOrUpdate(.takeOverWinV, false.toString());
       final _ = await ref.refresh(hotkeySettingsProvider.future);
       return true;
     } catch (err, stack) {

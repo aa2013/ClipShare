@@ -1,7 +1,5 @@
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/app_tables.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:drift/drift.dart';
 
 part 'operation_record_dao.g.dart';
@@ -73,7 +71,7 @@ class OperationRecordDao extends DatabaseAccessor<AppDatabase> with _$OperationR
   Future<OperationRecord?> getByDataId(int id, String module, String opMethod) {
     return (select(operationRecords)
           ..where(
-            (tbl) => tbl.module.equalsValue(Module.getValue(module)) & tbl.method.equalsValue(OpMethod.getValue(opMethod)) & tbl.data.equals(id.toString()),
+            (tbl) => tbl.module.equalsValue(.getValue(module)) & tbl.method.equalsValue(.getValue(opMethod)) & tbl.data.equals(id.toString()),
           )
           ..orderBy([(tbl) => OrderingTerm.desc(tbl.id)])
           ..limit(1))
@@ -91,7 +89,7 @@ class OperationRecordDao extends DatabaseAccessor<AppDatabase> with _$OperationR
 
   /// 删除指定模块的同步记录。
   Future<int?> removeByModule(String module) {
-    return (delete(operationRecords)..where((tbl) => tbl.module.equalsValue(Module.getValue(module)))).go();
+    return (delete(operationRecords)..where((tbl) => tbl.module.equalsValue(.getValue(module)))).go();
   }
 
   /// 删除指定规则的操作记录，Android 旧实现不能依赖 json_extract，继续使用 substr 兼容。
@@ -131,7 +129,7 @@ class OperationRecordDao extends DatabaseAccessor<AppDatabase> with _$OperationR
 
   /// 删除指定历史来源变更操作记录。
   Future<void> deleteHistorySourceRecords(int historyId, String moduleName) async {
-    await (delete(operationRecords)..where((tbl) => tbl.data.equals(historyId.toString()) & tbl.module.equalsValue(Module.getValue(moduleName)))).go();
+    await (delete(operationRecords)..where((tbl) => tbl.data.equals(historyId.toString()) & tbl.module.equalsValue(.getValue(moduleName)))).go();
   }
 
   /// 按 id 正序分页获取最多 1000 条操作记录。

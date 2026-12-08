@@ -22,7 +22,7 @@ class ScriptModuleBackupHandler with BaseBackupHandler {
   ScriptModuleDao get _scriptModuleDao => _db.scriptModuleDao;
 
   @override
-  final BackupType backupType = BackupType.scriptModule;
+  final BackupType backupType = .scriptModule;
 
   @override
   Stream<Uint8List> loadData(Directory tempDir) async* {

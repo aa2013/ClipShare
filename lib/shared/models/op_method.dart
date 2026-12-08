@@ -11,7 +11,7 @@ enum OpMethod {
         (e) => e.name == name,
         orElse: () {
           logger.debug('OpMethod', "key '$name' unknown");
-          return OpMethod.unknown;
+          return .unknown;
         },
       );
 }

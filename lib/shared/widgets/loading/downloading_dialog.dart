@@ -1,4 +1,5 @@
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:dio/dio.dart';
@@ -9,7 +10,7 @@ import 'loading.dart';
 class DownloadDialog extends StatefulWidget {
   final String url;
   final String savePath;
-  final Widget? title;
+  final String? title;
   final Widget content;
   final void Function()? onCancel;
   final void Function(dynamic err, dynamic stack)? onError;
@@ -102,61 +103,51 @@ class _DownloadDialogState extends State<DownloadDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: widget.title ?? Text(downloading ? l10n.downloading : l10n.download),
-      content: IntrinsicHeight(child: widget.content),
+    return CDialogPanel(
+      title: widget.title ?? (downloading ? l10n.downloading : l10n.download),
+      maxWidth: dialogFormMaxWidth,
+      body: IntrinsicHeight(child: widget.content),
       actions: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            IntrinsicWidth(
-              child: Row(
-                children: [
-                  CButton(
-                    onPressed: () {
-                      cancel = true;
-                      _closeOwnRoute();
-                      try {
-                        dio.close(force: true);
-                      } catch (err, stack) {
-                        logger.error(tag, 'error: $error. $stack');
-                      }
-                      widget.onCancel?.call();
-                    },
-                    label: l10n.dialogCancelText,
+        CButton(
+          onPressed: () {
+            cancel = true;
+            _closeOwnRoute();
+            try {
+              dio.close(force: true);
+            } catch (err, stack) {
+              logger.error(tag, 'error: $error. $stack');
+            }
+            widget.onCancel?.call();
+          },
+          label: l10n.dialogCancelText,
+        ),
+        CButton(
+          onPressed: downloading
+              ? null
+              : () {
+                  setState(() {
+                    downloading = true;
+                  });
+                  // 开始下载
+                  _downloadFile(widget.onFinished);
+                },
+          child: Visibility(
+            replacement: Text(l10n.download),
+            visible: downloading,
+            child: Row(
+              children: [
+                const Loading(width: 16),
+                const SizedBox(width: 10),
+                Text(
+                  '$progress%',
+                  style: const TextStyle(
+                    color: Colors.blueGrey,
+                    fontWeight: FontWeight.bold,
                   ),
-                  CButton(
-                    onPressed: downloading
-                        ? null
-                        : () {
-                            setState(() {
-                              downloading = true;
-                            });
-                            // 开始下载
-                            _downloadFile(widget.onFinished);
-                          },
-                    child: Visibility(
-                      replacement: Text(l10n.download),
-                      visible: downloading,
-                      child: Row(
-                        children: [
-                          const Loading(width: 16),
-                          const SizedBox(width: 10),
-                          Text(
-                            '$progress%',
-                            style: const TextStyle(
-                              color: Colors.blueGrey,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ],
     );

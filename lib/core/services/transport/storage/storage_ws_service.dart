@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/websocket/ws_msg_data.dart';
-import 'package:clipshare/shared/models/websocket/ws_msg_type.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
@@ -133,7 +132,7 @@ class StorageWsService {
       logger.warn(tag, 'ws already connected');
       return;
     }
-    _emitStatus(StorageWsStatus.connecting);
+    _emitStatus(.connecting);
     if (reconnect) {
       logger.info(tag, 'retry websocket connect');
     }
@@ -182,7 +181,7 @@ class StorageWsService {
       _cancelReconnectTimer();
       _markServerMessageReceived();
       _startPingTimer();
-      _emitStatus(StorageWsStatus.connected);
+      _emitStatus(.connected);
       if (_onConnected != null) {
         await _onConnected();
       }
@@ -208,7 +207,7 @@ class StorageWsService {
     try {
       final message = WsMsgData.fromJson((jsonDecode(rawJson as String) as Map<dynamic, dynamic>).cast<String, dynamic>());
       _markServerMessageReceived();
-      if (message.operation == WsMsgType.ping) {
+      if (message.operation == .ping) {
         logger.debug(tag, 'websocket ping ack received');
         return;
       }
@@ -249,7 +248,7 @@ class StorageWsService {
   }
 
   Future<void> _notifyDisconnected(WebSocketChannel? channel) async {
-    _emitStatus(StorageWsStatus.disconnected);
+    _emitStatus(.disconnected);
     await _onDisconnected?.call();
     if (channel != null) {
       try {

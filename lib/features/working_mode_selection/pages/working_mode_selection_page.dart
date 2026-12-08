@@ -3,7 +3,6 @@ import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_service_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/widgets/env/environment_selections.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
@@ -129,7 +128,7 @@ class _WorkingModeSelectionPageState extends ConsumerState<WorkingModeSelectionP
       return;
     }
     final configDao = ref.read(appDbProvider).requireValue.configDao;
-    await configDao.addOrUpdate(ConfigKey.workingMode, selected.name);
+    await configDao.addOrUpdate(.workingMode, selected.name);
     //等待配置重新加载完成，确保重启监听使用切换后的工作模式
     final _ = await ref.refresh(clipboardSettingsProvider.future);
     await _applyListening(selected);

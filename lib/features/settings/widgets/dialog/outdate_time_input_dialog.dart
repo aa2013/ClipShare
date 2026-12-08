@@ -1,4 +1,5 @@
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/enums/time_span_unit.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +24,7 @@ class _OutdateTimeInputDialogState extends State<OutdateTimeInputDialog> {
   final TextEditingController _controller = TextEditingController();
   final Map<TimeSpanUnit, String> unitMap = {};
 
-  TimeSpanUnit _selectedUnit = TimeSpanUnit.day;
+  TimeSpanUnit _selectedUnit = .day;
 
   int get numericValue => double.tryParse(_controller.text)?.toInt() ?? 0;
 
@@ -33,7 +34,7 @@ class _OutdateTimeInputDialogState extends State<OutdateTimeInputDialog> {
     for (var unit in TimeSpanUnit.values) {
       unitMap[unit] = unit.label;
     }
-    _selectedUnit = TimeSpanUnit.parse(widget.initValue);
+    _selectedUnit = .parse(widget.initValue);
     var val = widget.initValue / _selectedUnit.magnification;
     if ('${val.toInt()}.0' == val.toString()) {
       _controller.text = val.toInt().toString();
@@ -53,7 +54,7 @@ class _OutdateTimeInputDialogState extends State<OutdateTimeInputDialog> {
       children: [
         // 输入框
         Expanded(
-          child: TextField(
+          child: CTextField(
             controller: _controller,
             decoration: InputDecoration(
               visualDensity: VisualDensity.compact,
@@ -101,22 +102,18 @@ class _OutdateTimeInputDialogState extends State<OutdateTimeInputDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(l10n.syncOutDateSettingTitle),
-      content: buildInput(context),
+    return CDialogPanel(
+      title: l10n.syncOutDateSettingTitle,
+      maxWidth: dialogFormMaxWidth,
+      body: buildInput(context),
       actions: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            CButton(onPressed: context.pop, label: l10n.dialogCancelText),
-            CButton(
-              onPressed: () {
-                widget.onConfirm(numericValue * _selectedUnit.magnification);
-                context.pop();
-              },
-              label: l10n.dialogConfirmText,
-            ),
-          ],
+        CButton(onPressed: context.pop, label: l10n.dialogCancelText),
+        CButton(
+          onPressed: () {
+            widget.onConfirm(numericValue * _selectedUnit.magnification);
+            context.pop();
+          },
+          label: l10n.dialogConfirmText,
         ),
       ],
     );

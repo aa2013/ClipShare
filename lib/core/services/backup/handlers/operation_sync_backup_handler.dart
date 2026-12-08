@@ -23,7 +23,7 @@ class OperationSyncBackupHandler with BaseBackupHandler {
   OperationSyncDao get _opSyncDao => _db.operationSyncDao;
 
   @override
-  final BackupType backupType = BackupType.operationSync;
+  final BackupType backupType = .operationSync;
 
   @override
   Stream<Uint8List> loadData(Directory tempDir) async* {

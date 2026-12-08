@@ -28,7 +28,6 @@ final licenseInfos = <LicenseInfo>[
   const LicenseInfo(name: 'zip_flutter', license: 'MIT', url: 'https://pub.dev/packages/zip_flutter'),
   const LicenseInfo(name: 'notification_listener_service', license: 'MIT', url: 'https://pub.dev/packages/notification_listener_service'),
   const LicenseInfo(name: 'get_apps', license: 'Apache-2.0', url: 'https://pub.dev/packages/get_apps'),
-  const LicenseInfo(name: 'sliver_sticky_collapsable_panel', license: 'MIT', url: 'https://pub.dev/packages/sliver_sticky_collapsable_panel'),
   const LicenseInfo(name: 'uri_file_reader', license: 'MIT', url: 'https://pub.dev/packages/uri_file_reader'),
   const LicenseInfo(name: 'no_screenshot', license: 'BSD-3-Clause', url: 'https://pub.dev/packages/no_screenshot'),
   const LicenseInfo(name: 'dio', license: 'MIT', url: 'https://pub.dev/packages/dio'),

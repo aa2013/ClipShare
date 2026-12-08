@@ -7,6 +7,8 @@ import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/features/app_update/widgets/app_update_download_dialog.dart';
 import 'package:clipshare/features/app_update/widgets/app_update_installer_selector.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -100,9 +102,11 @@ class _AppUpdateDialogState extends ConsumerState<AppUpdateDialog> {
   @override
   Widget build(BuildContext context) {
     final content = widget.result.logs.map((log) => '🏷️${log.version}\n${log.desc}\n').join('\n');
-    return AlertDialog(
-      title: Text(l10n.newVersionDialogTitle),
-      content: ConstrainedBox(
+    return CDialogPanel(
+      title: l10n.newVersionDialogTitle,
+      maxWidth: dialogFormMaxWidth,
+      maxHeight: context.screenHeight * dialogMaxHeightRatio,
+      body: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 300),
         child: Column(
           mainAxisSize: MainAxisSize.min,

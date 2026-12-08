@@ -27,7 +27,6 @@ import 'package:clipshare/core/services/transport/message_sender/message_sender_
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/enums/rule/rule_content_type.dart';
 import 'package:clipshare/shared/enums/rule/rule_script_language.dart';
@@ -38,8 +37,6 @@ import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/extensions/target_platform_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/models/rule/rule_apply_result.dart';
 import 'package:clipshare/shared/models/rule/rule_exec_params.dart';
 import 'package:clipshare/shared/models/rule/rule_exec_result.dart';
@@ -515,8 +512,8 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
       final opRecord = newOperationRecord(
         _idGenerator,
         _localDevInfo.baseDeviceInfo,
-        Module.rule,
-        OpMethod.add,
+        .rule,
+        .add,
         saveData.id,
       );
       await _opRecordDao.add(opRecord);
@@ -561,8 +558,8 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
       final opRecord = newOperationRecord(
         _idGenerator,
         _localDevInfo.baseDeviceInfo,
-        Module.rule,
-        OpMethod.add,
+        .rule,
+        .add,
         newRule.id,
       );
       await _opRecordDao.add(opRecord);
@@ -611,8 +608,8 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
       final opRecord = newOperationRecord(
         _idGenerator,
         _localDevInfo.baseDeviceInfo,
-        Module.scriptModule,
-        OpMethod.add,
+        .scriptModule,
+        .add,
         module.moduleName,
       );
       await _opRecordDao.add(opRecord);
@@ -663,7 +660,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
     try {
       if (rule.isUseScript) {
         final language = rule.script.language;
-        if (language != RuleScriptLanguage.lua) {
+        if (language != .lua) {
           return RuleExecResult.error('not support language: $language');
         }
         final paramsJson = jsonEncode(params);
@@ -714,7 +711,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
       return RuleExecResult.ignore();
     }
     RuleExecParams params;
-    if (type == HistoryContentType.notification) {
+    if (type == .notification) {
       final map = jsonDecode(content);
       var nTitle = map['title'];
       var nContent = map['content']?.toString() ?? '';
@@ -749,7 +746,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
       }
       RuleExecResult? execResult;
       //正则白名单模式
-      final isRegexWhiteMode = rule.isUseRegex && rule.regex.mode == WhiteBlackMode.white;
+      final isRegexWhiteMode = rule.isUseRegex && rule.regex.mode == .white;
       //来源配置为空或不在设定的来源内
       if (rule.sources.isNotEmpty && !rule.sources.contains(source?.id)) {
         if (isRegexWhiteMode) {
@@ -828,8 +825,8 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
     final version = DateTime.now().yyyyMMddHHmmss;
     final allPlatforms = (SupportPlatForm.values.map((e) => e.name).toList()..sort()).join(',');
 
-    final enableSmsSync = (await cfg.getConfigByKey(ConfigKey.enableSmsSync, false));
-    final tagRulesStr = (await cfg.getConfigByKey<String?>(ConfigKey.tagRules, null));
+    final enableSmsSync = (await cfg.getConfigByKey(.enableSmsSync, false));
+    final tagRulesStr = (await cfg.getConfigByKey<String?>(.tagRules, null));
 
     //region 老标签规则转换
     try {
@@ -872,7 +869,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
     //endregion
 
     //region 老短信规则转换
-    final smsRulesStr = (await cfg.getConfigByKey<String?>(ConfigKey.smsRules, null));
+    final smsRulesStr = (await cfg.getConfigByKey<String?>(.smsRules, null));
     try {
       final smsRules = jsonDecode(smsRulesStr ?? defaultSmsRules) as Map<String, dynamic>;
       final allSmsRules = (smsRules['data'] as List<dynamic>).cast<Map<String, dynamic>>();
@@ -948,7 +945,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
     List<FilterRule> notificationWhiteList = [];
     List<FilterRule> notificationBlackList = [];
     WhiteBlackMode? currentNotificationWhiteBlackMode;
-    final notificationBlackWhiteList = await cfg.getConfigByKey(ConfigKey.notificationBlackWhiteList, '');
+    final notificationBlackWhiteList = await cfg.getConfigByKey(.notificationBlackWhiteList, '');
     try {
       if (notificationBlackWhiteList.isNullOrEmpty) {
         notificationWhiteList = [];
@@ -995,7 +992,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
             order: order++,
             regexWhiteBlackMode: WhiteBlackMode.black.name,
             regexIsFinalRule: true,
-            enabled: currentNotificationWhiteBlackMode == WhiteBlackMode.black && rule.enable,
+            enabled: currentNotificationWhiteBlackMode == .black && rule.enable,
             scriptContent: luaTemplateRule,
             scriptLanguage: RuleScriptLanguage.lua.name,
           ),
@@ -1032,7 +1029,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
             version: version,
             order: order++,
             regexWhiteBlackMode: WhiteBlackMode.white.name,
-            enabled: currentNotificationWhiteBlackMode == WhiteBlackMode.white && rule.enable,
+            enabled: currentNotificationWhiteBlackMode == .white && rule.enable,
             scriptContent: luaTemplateRule,
             scriptLanguage: RuleScriptLanguage.lua.name,
           ),
@@ -1048,9 +1045,9 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
     //region 老内容规则转换
     //是否黑名单模式
 
-    final isContentBlackMode = (await cfg.getConfigByKey(ConfigKey.enableContentBlackList, false));
+    final isContentBlackMode = (await cfg.getConfigByKey(.enableContentBlackList, false));
     final contentRules = (await cfg.getConfigByKey<List<FilterRule>>(
-      ConfigKey.blacklist,
+      .blacklist,
       <FilterRule>[],
       convert: (value) {
         try {
@@ -1102,8 +1099,8 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
         final opRecord = newOperationRecord(
           _idGenerator,
           _localDevInfo.baseDeviceInfo,
-          Module.rule,
-          OpMethod.add,
+          .rule,
+          .add,
           newRule.id,
         );
         await _opRecordDao.add(opRecord);

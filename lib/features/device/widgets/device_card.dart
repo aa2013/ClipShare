@@ -232,13 +232,13 @@ class DeviceCard extends StatelessWidget {
       return Icons.cloud_off_outlined;
     }
     switch (protocol) {
-      case TransportProtocol.server:
+      case .server:
         return Icons.flash_on_rounded;
-      case TransportProtocol.webdav:
+      case .webdav:
         return Icons.cloud_queue_rounded;
-      case TransportProtocol.s3:
+      case .s3:
         return Icons.cloud_done_outlined;
-      case TransportProtocol.direct:
+      case .direct:
         return Icons.router_outlined;
     }
   }

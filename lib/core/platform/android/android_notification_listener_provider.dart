@@ -5,7 +5,6 @@ import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/history/history_recorder_provider.dart';
-import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -95,7 +94,7 @@ class AndroidNotificationListenerNotifier extends _$AndroidNotificationListenerN
       final recorder = ref.read(historyRecorderProvider.notifier);
       recorder.emitRaw(
         RawHistoryEvent(
-          history: simpleHistory(ref, HistoryContentType.notification, jsonEncode(map)),
+          history: simpleHistory(ref, .notification, jsonEncode(map)),
           sync: true,
           source: source,
         ),

@@ -8,22 +8,22 @@ enum RuleTrigger {
 
   bool match(HistoryContentType type) {
     switch (this) {
-      case RuleTrigger.onCopy:
-        return type == HistoryContentType.text || type == HistoryContentType.image;
-      case RuleTrigger.onNotification:
-        return type == HistoryContentType.notification;
-      case RuleTrigger.onSms:
-        return type == HistoryContentType.sms;
+      case .onCopy:
+        return type == .text || type == .image;
+      case .onNotification:
+        return type == .notification;
+      case .onSms:
+        return type == .sms;
     }
   }
 
   String get label {
     switch (this) {
-      case RuleTrigger.onCopy:
+      case .onCopy:
         return l10n.ruleTriggerOnCopyText;
-      case RuleTrigger.onNotification:
+      case .onNotification:
         return l10n.ruleTriggerOnNotificationText;
-      case RuleTrigger.onSms:
+      case .onSms:
         return l10n.ruleTriggerOnSmsText;
     }
   }

@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:clipshare/core/constants/network_constants.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
-import 'package:clipshare/core/services/transport/enums/msg_type.dart';
 import 'package:clipshare/shared/exceptions/device_connect_exception.dart';
 import 'package:clipshare/shared/exceptions/socket_handshake_exception.dart';
 import 'package:clipshare/shared/exceptions/unpaired_device_rejected_exception.dart';
@@ -98,7 +97,7 @@ class SecureSocketClient {
   Completer<bool>? _onlineProbeCompleter;
 
   /// Socket 生命周期状态，防止握手、ready、关闭路径交叉执行。
-  SocketConnectionState _state = SocketConnectionState.connecting;
+  SocketConnectionState _state = .connecting;
 
   /// 幂等关闭 Future，多个 close/onDone/onError 入口共享同一次收口。
   Future<void>? _closingFuture;
@@ -140,9 +139,9 @@ class SecureSocketClient {
 
   int get localPort => _socket.port;
 
-  bool get isReady => _state == SocketConnectionState.ready;
+  bool get isReady => _state == .ready;
 
-  bool get isForwardMode => _connectionMode == ConnectionMode.forward;
+  bool get isForwardMode => _connectionMode == .forward;
 
   BaseDeviceInfo get devInfo => _devInfo!;
 
@@ -164,7 +163,7 @@ class SecureSocketClient {
     required bool Function() allowUnpairedConnection,
     required Device? Function(String guid) loadDevice,
     String? sourceAddress,
-    ConnectionMode connectionMode = ConnectionMode.direct,
+    ConnectionMode connectionMode = .direct,
     String? targetDevId,
     String? selfDevId,
     void Function(SecureSocketClient)? onConnected,
@@ -200,7 +199,7 @@ class SecureSocketClient {
       isInitiator: true,
     );
     try {
-      if (connectionMode == ConnectionMode.direct) {
+      if (connectionMode == .direct) {
         await client._sendKey();
       } else {
         await client.send(<String, dynamic>{
@@ -221,7 +220,7 @@ class SecureSocketClient {
     required LocalSocketBaseInfo localBaseInfo,
     required bool Function() allowUnpairedConnection,
     required Device? Function(String guid) loadDevice,
-    ConnectionMode connectionMode = ConnectionMode.direct,
+    ConnectionMode connectionMode = .direct,
     String? targetDevId,
     String? selfDevId,
     int? serverPort,
@@ -232,7 +231,7 @@ class SecureSocketClient {
     bool? cancelOnError,
     bool isInitiator = false,
   }) {
-    final isForward = connectionMode == ConnectionMode.forward;
+    final isForward = connectionMode == .forward;
     if (isForward) {
       assert(targetDevId.isNotNullAndEmpty);
       assert(selfDevId.isNotNullAndEmpty);
@@ -252,7 +251,7 @@ class SecureSocketClient {
     client._onError = onError;
     client._onDone = onDone;
     client._cancelOnError = cancelOnError;
-    client._state = SocketConnectionState.handshaking;
+    client._state = .handshaking;
     final cryptoConfig = localBaseInfo.cryptoConfig;
     final dhAesKey = cryptoConfig.dhAesKey;
     if (dhAesKey != null) {
@@ -321,7 +320,7 @@ class SecureSocketClient {
 
   void _startHandshakeTimeout() {
     _handshakeTimer = Timer(socketHandshakeTimeout, () {
-      if (_state != SocketConnectionState.handshaking) {
+      if (_state != .handshaking) {
         return;
       }
       unawaited(
@@ -375,16 +374,16 @@ class SecureSocketClient {
 
   Future<void> _handleForwardPreparation(Uint8List bytes) async {
     final json = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
-    final type = ForwardMsgType.getValue(json['type']);
+    final ForwardMsgType type = .getValue(json['type']);
     logger.debug(tag, 'Forward preparation message: ${type.name}');
     switch (type) {
-      case ForwardMsgType.bothConnected:
+      case .bothConnected:
         await send(<String, dynamic>{'type': ForwardMsgType.bothConnected.name});
         if (json['sender'] != _selfDevId) {
           _forwardReady = true;
         }
         break;
-      case ForwardMsgType.forwardReady:
+      case .forwardReady:
         _forwardReady = true;
         await _sendKey();
         break;
@@ -397,7 +396,7 @@ class SecureSocketClient {
     final decrypted = await _decryptPacket(bytes);
     final map = (m2.deserialize(decrypted) as Map<dynamic, dynamic>).cast<String, dynamic>();
     final message = MessageData.fromJson(map);
-    if (_state == SocketConnectionState.ready) {
+    if (_state == .ready) {
       await _handleReadyMessage(message, map);
       return;
     }
@@ -408,9 +407,9 @@ class SecureSocketClient {
     MessageData message,
     Map<String, dynamic> rawMap,
   ) async {
-    if (message.key == MsgType.ping && message.data.containsKey('result')) {
+    if (message.key == .ping && message.data.containsKey('result')) {
       await _sendPingResult();
-    } else if (message.key == MsgType.pingResult) {
+    } else if (message.key == .pingResult) {
       _onlineProbeCompleter?.complete(true);
     }
     _onMessage?.call(this, rawMap);
@@ -418,10 +417,10 @@ class SecureSocketClient {
 
   Future<void> _handleDeviceHandshakeMessage(MessageData message) async {
     switch (message.key) {
-      case MsgType.connect:
+      case .connect:
         await _handleConnectMessage(message);
         break;
-      case MsgType.pairedStatus:
+      case .pairedStatus:
         await _handlePairedStatusMessage(message);
         break;
       default:
@@ -492,7 +491,7 @@ class SecureSocketClient {
     await send(
       MessageData(
         send: _baseInfo.baseDeviceInfo,
-        key: MsgType.connect,
+        key: .connect,
         data: const <String, dynamic>{},
       ).toJson(),
     );
@@ -508,7 +507,7 @@ class SecureSocketClient {
     await send(
       MessageData(
         send: _baseInfo.baseDeviceInfo,
-        key: MsgType.pairedStatus,
+        key: .pairedStatus,
         data: <String, dynamic>{
           'isPaired': localIsPaired,
           'minVersionName': _baseInfo.minVersion.name,
@@ -524,7 +523,7 @@ class SecureSocketClient {
     await send(
       MessageData(
         send: _baseInfo.baseDeviceInfo,
-        key: MsgType.pingResult,
+        key: .pingResult,
         data: const <String, dynamic>{},
       ).toJson(),
     );
@@ -612,13 +611,13 @@ class SecureSocketClient {
   }
 
   void _markReady() {
-    if (_state == SocketConnectionState.ready) {
+    if (_state == .ready) {
       return;
     }
-    if (_state != SocketConnectionState.handshaking) {
+    if (_state != .handshaking) {
       throw StateError('Socket cannot become ready from state ${_state.name}.');
     }
-    _state = SocketConnectionState.ready;
+    _state = .ready;
     _becameReady = true;
     _handshakeTimer?.cancel();
     _handshakeTimer = null;
@@ -650,7 +649,7 @@ class SecureSocketClient {
 
   /// 串行加密并发送一条完整消息，发送失败会统一关闭当前连接。
   Future<void> send(Map map) async {
-    if (_state == SocketConnectionState.closing || _state == SocketConnectionState.closed) {
+    if (_state == .closing || _state == .closed) {
       throw StateError('Cannot send on a closed Socket.');
     }
     try {
@@ -712,7 +711,7 @@ class SecureSocketClient {
       await send(
         MessageData(
           send: _baseInfo.baseDeviceInfo,
-          key: MsgType.ping,
+          key: .ping,
           data: const <String, dynamic>{'result': null},
         ).toJson(),
       );
@@ -739,8 +738,8 @@ class SecureSocketClient {
   }
 
   Future<void> _closeAndNotify({Object? error, required bool notify}) async {
-    if (_state != SocketConnectionState.closed) {
-      _state = SocketConnectionState.closing;
+    if (_state != .closed) {
+      _state = .closing;
     }
     _handshakeTimer?.cancel();
     _handshakeTimer = null;
@@ -762,7 +761,7 @@ class SecureSocketClient {
         await _stream?.cancel();
       } catch (_) {}
       _socket.destroy();
-      _state = SocketConnectionState.closed;
+      _state = .closed;
       if (notify) {
         _notifyDisconnected(error);
       }

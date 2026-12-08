@@ -1,3 +1,4 @@
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:flutter/material.dart';
 
 class EnvironmentStatusCard extends StatelessWidget {
@@ -24,7 +25,7 @@ class EnvironmentStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     return Card(
       color: backgroundColor ?? theme.cardTheme.color,
       elevation: 0,

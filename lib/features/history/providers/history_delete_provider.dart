@@ -13,8 +13,6 @@ import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/history/history_recorder_provider.dart';
 import 'package:clipshare/core/services/operation_record/operation_record_cleanup_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -78,7 +76,7 @@ class HistoryDeleteNotifier extends _$HistoryDeleteNotifier {
       _historyRecorder.emitDelta(
         HistoryDeltaEvent(
           history: history,
-          operation: OpMethod.delete,
+          operation: .delete,
         ),
       );
       // 文件记录的 add 从不参与同步，delete 同样不参与，避免两端同 id 记录被连带删除
@@ -86,8 +84,8 @@ class HistoryDeleteNotifier extends _$HistoryDeleteNotifier {
         final opRecord = newOperationRecord(
           _idGenerator,
           self,
-          Module.history,
-          OpMethod.delete,
+          .history,
+          .delete,
           history.id,
         );
         await db.operationRecordDao.add(opRecord);

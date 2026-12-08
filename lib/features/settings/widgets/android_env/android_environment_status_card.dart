@@ -53,16 +53,16 @@ class AndroidEnvironmentStatusCard extends ConsumerWidget {
       return const Loading(width: _loadingIconSize);
     }
     return switch (status.health) {
-      AndroidEnvironmentHealth.normal => const Icon(
+      .normal => const Icon(
         Icons.check_circle_outline_outlined,
         size: _iconSize,
         color: Colors.blue,
       ),
-      AndroidEnvironmentHealth.warning => const Icon(
+      .warning => const Icon(
         Icons.warning,
         size: _iconSize,
       ),
-      AndroidEnvironmentHealth.ignored => const Icon(
+      .ignored => const Icon(
         Icons.block_outlined,
         size: _iconSize,
         color: Colors.blueGrey,
@@ -76,10 +76,10 @@ class AndroidEnvironmentStatusCard extends ConsumerWidget {
       return null;
     }
     return switch (status.health) {
-      AndroidEnvironmentHealth.normal => null,
-      AndroidEnvironmentHealth.warning => _overlayToneColor(context, context.currentTheme.colorScheme.error),
+      .normal => null,
+      .warning => _overlayToneColor(context, context.colorScheme.error),
       // AndroidEnvironmentHealth.ignored => _overlayToneColor(context, Colors.blueGrey),
-      AndroidEnvironmentHealth.ignored => null,
+      .ignored => null,
     };
   }
 
@@ -87,7 +87,7 @@ class AndroidEnvironmentStatusCard extends ConsumerWidget {
   Color _overlayToneColor(BuildContext context, Color tone) {
     final theme = context.currentTheme;
     final base = theme.cardTheme.color ?? theme.colorScheme.surface;
-    final alpha = theme.brightness == Brightness.dark ? _darkOverlayAlpha : _lightOverlayAlpha;
+    final alpha = context.isDarkMode ? _darkOverlayAlpha : _lightOverlayAlpha;
     return Color.alphaBlend(tone.withValues(alpha: alpha), base);
   }
 
@@ -100,7 +100,7 @@ class AndroidEnvironmentStatusCard extends ConsumerWidget {
         style: theme.textTheme.titleMedium,
       );
     }
-    final emphasized = status.health == AndroidEnvironmentHealth.normal && status.workingMode == EnvironmentType.shizuku;
+    final emphasized = status.health == .normal && status.workingMode == EnvironmentType.shizuku;
     return Text(
       _modeTitle(status),
       style: emphasized
@@ -132,9 +132,9 @@ class AndroidEnvironmentStatusCard extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final desc = switch (status.health) {
-      AndroidEnvironmentHealth.normal => _normalDescText(status, androidOsVersion),
-      AndroidEnvironmentHealth.warning => l10n.serverNotRunningDesc,
-      AndroidEnvironmentHealth.ignored => l10n.envPermissionIgnoredDesc,
+      .normal => _normalDescText(status, androidOsVersion),
+      .warning => l10n.serverNotRunningDesc,
+      .ignored => l10n.envPermissionIgnoredDesc,
     };
     return Text(
       desc,

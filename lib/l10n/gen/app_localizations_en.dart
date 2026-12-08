@@ -40,10 +40,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Due to restrictions on Android 10 and above, Shizuku is required to read the clipboard in the background. Otherwise, the app can only passively receive clipboard data and cannot automatically sync.';
 
   @override
-  String get dontShowAgain => 'Don\'t Show Again';
+  String get shizukuDontShowAgain => 'Don\'t Show Again';
 
   @override
-  String get dontShowAgainConfirm => 'Confirm Don\'t Show Again?';
+  String get shizukuDontShowAgainConfirm => 'Confirm Don\'t Show Again?';
 
   @override
   String get notificationPermRequestDialogTitle =>
@@ -268,9 +268,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncRecordsCleaningConfirmation =>
       'Clearing device sync records will resync data after the next connection.';
-
-  @override
-  String get onlyNotSync => 'Only Unsynced';
 
   @override
   String get syncRecordsCleanBtn => 'Clear Selected Sync Records';
@@ -810,6 +807,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncingFilePageSendTabText => 'Sending';
 
   @override
+  String get transferQueue => 'Transfer Queue';
+
+  @override
+  String transferQueueSendTab(int count) {
+    return 'Sending ($count)';
+  }
+
+  @override
+  String transferQueueReceiveTab(int count) {
+    return 'Receiving ($count)';
+  }
+
+  @override
+  String get transferQueueEmptySend => 'No active sends';
+
+  @override
+  String get transferQueueEmptyReceive => 'No files being received';
+
+  @override
+  String transferQueueTo(String name) {
+    return 'To $name';
+  }
+
+  @override
+  String transferQueueFrom(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String get noActiveTransfers => 'No active transfers';
+
+  @override
   String get dragFileToSend => 'Drag files here to send';
 
   @override
@@ -858,6 +887,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Image does not exist or has been deleted';
 
   @override
+  String get copyPath => 'Copy path';
+
+  @override
   String get copyPathSuccess => 'Path copied';
 
   @override
@@ -881,12 +913,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failedToLoad => 'Failed to Load';
 
   @override
-  String get addRule => 'Add Rule';
-
-  @override
-  String get import => 'Import';
-
-  @override
   String get add => 'Add';
 
   @override
@@ -900,9 +926,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get outputFailed => 'Export Failed';
-
-  @override
-  String get exitSelectionMode => 'Exit Selection Mode';
 
   @override
   String get selectAll => 'Select All';
@@ -1008,6 +1031,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sidebarQuickAccessToneDanger => 'Red';
+
+  @override
+  String get sidebarQuickAccessColorPickerTitle => 'Pick a color';
 
   @override
   String get sidebarQrConnect => 'Local IP Info';
@@ -1153,13 +1179,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unfold => 'Expand';
 
   @override
-  String get clipboard => 'Clipboard';
-
-  @override
   String get close => 'Close';
 
   @override
-  String get tag => 'Tag';
+  String get addTag => 'Add tag';
 
   @override
   String get pleaseInput => 'Please Enter';
@@ -1247,9 +1270,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cannotEmpty => 'Cannot be empty';
-
-  @override
-  String get verify => 'Verify';
 
   @override
   String get stop => 'Stop';
@@ -1376,9 +1396,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appSettings => 'Settings';
-
-  @override
-  String get syncFile => 'Sync Files';
 
   @override
   String get preference => 'Preference';
@@ -1764,6 +1781,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get source => 'Source';
 
   @override
+  String get clearSource => 'Clear source';
+
+  @override
   String get clearSourceConfirmText => 'Clear the source info for this record?';
 
   @override
@@ -1771,9 +1791,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearFailed => 'Failed to clear';
-
-  @override
-  String get selectApplication => 'Select App';
 
   @override
   String get preferenceSettingsDevDisconnNotification =>
@@ -1831,12 +1848,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pleaseEnterHotKey => 'Press a hotkey';
 
   @override
-  String get userApp => 'User';
-
-  @override
-  String get systemApp => 'System';
-
-  @override
   String get fileNotFound => 'File not found';
 
   @override
@@ -1860,6 +1871,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get time => 'Time';
+
+  @override
+  String get wordCount => 'Words';
+
+  @override
+  String get contentSize => 'Size';
 
   @override
   String get type => 'Type';
@@ -2412,6 +2429,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get codePromptSmsType => 'SMS';
 
   @override
+  String get codePromptJsonEncode => 'JSON encode';
+
+  @override
   String get codePromptJsonDecode => 'JSON decode';
 
   @override
@@ -2905,9 +2925,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ruleDetailActionLabel => 'Actions';
 
   @override
-  String get ruleDetailAddTagLabel => 'Add tags:';
-
-  @override
   String get ruleDetailAddTagDialogTitle => 'Add tag';
 
   @override
@@ -3078,10 +3095,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get length => 'Length';
 
   @override
-  String get mustGreaterThanZero => 'Must >= 0';
+  String get mustBeNonNegative => 'Must >= 0';
 
   @override
   String get settingsSectionLanguageSubtitle => 'Display language';
+
+  @override
+  String get settingsSectionGeneral => 'General';
+
+  @override
+  String get settingsSearchNoMatch => 'No matching settings';
 
   @override
   String get settingsSectionPreferenceSubtitle => 'UI & interaction';
@@ -3112,7 +3135,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionHotKeySubtitle => 'Popup & window shortcuts';
 
   @override
-  String get settingsSectionSyncSubtitle => 'History saving';
+  String get settingsSectionSyncSubtitle => 'Sync & saving';
 
   @override
   String get settingsSectionDataCleanupSubtitle => 'Clean history and records';
@@ -3136,9 +3159,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsOverviewPermissionIssueCount(String count) {
     return '$count pending';
   }
-
-  @override
-  String get settingsOverviewForwardClosed => 'Off';
 
   @override
   String get storageWsVersionIncompatibleTitle => 'Incompatible version';

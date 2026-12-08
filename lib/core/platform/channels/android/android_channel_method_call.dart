@@ -34,7 +34,7 @@ Future<void> _onMethodCall(AndroidChannelNotifier notifier, Ref ref, MethodCall 
       final recorder = ref.read(historyRecorderProvider.notifier);
       recorder.emitRaw(
         RawHistoryEvent(
-          history: simpleHistory(ref, HistoryContentType.sms, content),
+          history: simpleHistory(ref, .sms, content),
           sync: true,
           source: null,
         ),

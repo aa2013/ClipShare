@@ -194,14 +194,14 @@ class HistoryExportNotifier extends _$HistoryExportNotifier {
       throw ArgumentError('rowNum cannot less than 0');
     }
     final time = DateTime.parse(history.time);
-    final type = HistoryContentType.parse(history.type);
+    final HistoryContentType type = .parse(history.type);
     if (type == .file) {
       //文件同步跳过
       return 0;
     }
     late final String content;
     const maxCellLength = 32767;
-    if (type == HistoryContentType.notification) {
+    if (type == .notification) {
       content = history.notificationContent ?? '[❌ Parse Data Failed]';
     } else {
       //转换 unicode 控制字符 \u0000 ~ \u001f，这些字符会导致 excel 打开失败

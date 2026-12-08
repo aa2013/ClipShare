@@ -22,13 +22,13 @@ extension HistoryDataExtension on History {
 
   /// 将历史业务类型映射为剪贴板类型
   ClipboardContentType? getCopyType() {
-    final type = HistoryContentType.parse(this.type);
+    final HistoryContentType type = .parse(this.type);
     switch (type) {
-      case HistoryContentType.text:
+      case .text:
         return ClipboardContentType.text;
-      case HistoryContentType.image:
+      case .image:
         return ClipboardContentType.image;
-      case HistoryContentType.file:
+      case .file:
         return isDesktop || extracted.isNotNullAndEmpty ? ClipboardContentType.file : null;
       default:
         return extracted.isNotNullAndEmpty ? ClipboardContentType.text : null;

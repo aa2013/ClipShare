@@ -31,11 +31,11 @@ class HistoryDeltaEvent {
   /// 是否来自同步数据
   final bool fromSync;
 
-  bool get isAdd => _operation == OpMethod.add;
+  bool get isAdd => _operation == .add;
 
-  bool get isDelete => _operation == OpMethod.delete;
+  bool get isDelete => _operation == .delete;
 
-  bool get isUpdate => _operation == OpMethod.update;
+  bool get isUpdate => _operation == .update;
 
   const HistoryDeltaEvent({
     required this.history,

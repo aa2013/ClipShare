@@ -10,7 +10,7 @@ class WsMsgData {
   WsMsgData(this.operation, this.data, this.targetDevId);
 
   factory WsMsgData.fromJson(Map<String, dynamic> json) {
-    return WsMsgData(WsMsgType.getValue(json['operation']), json['data'], json['targetDevId']);
+    return WsMsgData(.getValue(json['operation']), json['data'], json['targetDevId']);
   }
 
   Map<String, dynamic> toJson() {

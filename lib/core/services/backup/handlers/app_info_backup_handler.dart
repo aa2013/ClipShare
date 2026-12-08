@@ -21,7 +21,7 @@ class AppInfoBackupHandler with BaseBackupHandler {
   AppInfoDao get _appInfoDao => _db.appInfoDao;
 
   @override
-  final BackupType backupType = BackupType.appInfo;
+  final BackupType backupType = .appInfo;
 
   @override
   Stream<Uint8List> loadData(Directory tempDir) async* {

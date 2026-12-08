@@ -14,7 +14,7 @@ enum WsMsgType {
     (e) => e.name == name,
     orElse: () {
       logger.debug('WsMsgType', "key '$name' unknown");
-      return WsMsgType.unknown;
+      return .unknown;
     },
   );
 }

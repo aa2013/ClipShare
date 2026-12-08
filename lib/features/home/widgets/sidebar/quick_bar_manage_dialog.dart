@@ -5,6 +5,7 @@ import 'package:clipshare/features/home/widgets/sidebar/quick_bar_manage_row.dar
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
+import 'package:clipshare/shared/widgets/base/reorderable_proxy.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -98,22 +99,15 @@ class _QuickBarManageDialogState extends ConsumerState<QuickBarManageDialog> {
 
   Widget _buildList(BuildContext context) {
     if (_items.isEmpty) {
-      return Padding(
-        padding: EdgeInsets.all(context.cSpacings.sp4),
-        child: Text(
-          l10n.sidebarQuickAccessManageEmpty,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 13,
-            color: context.appColors.faint,
-          ),
-        ),
-      );
+      return CEmpty(text: l10n.sidebarQuickAccessManageEmpty);
     }
     return ReorderableListView.builder(
+      // 列表按内容收缩，条目超出面板高度时才在内部滚动。
+      shrinkWrap: true,
       padding: EdgeInsets.zero,
       itemCount: _items.length,
       buildDefaultDragHandles: false,
+      proxyDecorator: transparentReorderableProxy,
       onReorderItem: _reorder,
       itemBuilder: (context, index) {
         final item = _items[index];
@@ -175,7 +169,7 @@ class _QuickBarManageDialogState extends ConsumerState<QuickBarManageDialog> {
             }
           }
           setState(() => _items = [..._items, ...added]);
-          controller.close();
+          return true;
         },
         onClose: () => controller.close(),
       ),
@@ -188,7 +182,7 @@ class _QuickBarManageDialogState extends ConsumerState<QuickBarManageDialog> {
     final existing = {for (final item in _items) item.key};
     final typeOptions = [
       for (final type in HistoryContentType.filterable)
-        if (type != HistoryContentType.all && !existing.contains(quickBarTypePickerKey(type)))
+        if (type != .all && !existing.contains(quickBarTypePickerKey(type)))
           CPickerOption(key: quickBarTypePickerKey(type), label: type.label),
     ];
     final tags = ref.read(tagProvider).value?.list.toList() ?? <String>[];
@@ -203,12 +197,15 @@ class _QuickBarManageDialogState extends ConsumerState<QuickBarManageDialog> {
         CPickerGroup(
           key: 'types',
           title: l10n.sidebarQuickAccessTypeGroup,
+          // 分组头带图标，与下方缩进选项行拉开视觉层级。
+          icon: const Icon(Icons.category),
           options: typeOptions,
         ),
       if (tagOptions.isNotEmpty)
         CPickerGroup(
           key: 'tags',
           title: l10n.tags,
+          icon: const Icon(Icons.tag),
           options: tagOptions,
         ),
     ];
@@ -219,8 +216,8 @@ class _QuickBarManageDialogState extends ConsumerState<QuickBarManageDialog> {
     const typePrefix = 'type:';
     const tagPrefix = 'tag:';
     if (key.startsWith(typePrefix)) {
-      final type = HistoryContentType.parse(key.substring(typePrefix.length));
-      if (type == HistoryContentType.all || !HistoryContentType.filterable.contains(type)) {
+      final HistoryContentType type = .parse(key.substring(typePrefix.length));
+      if (type == .all || !HistoryContentType.filterable.contains(type)) {
         return null;
       }
       return QuickBarItemConfig.forType(type);

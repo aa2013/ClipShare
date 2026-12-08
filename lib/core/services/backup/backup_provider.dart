@@ -122,7 +122,7 @@ class BackupNotifier extends _$BackupNotifier {
       for (var handler in _handlers) {
         //版本信息必须写入，其他的不在备份的范围内的跳过
         final backupType = handler.backupType;
-        if (backupType != BackupType.version && !types.contains(backupType)) {
+        if (backupType != .version && !types.contains(backupType)) {
           continue;
         }
         final filename = backupType.filename;

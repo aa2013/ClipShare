@@ -4,12 +4,12 @@ import 'package:clipshare/features/file_transfer/providers/file_history_provider
 import 'package:clipshare/features/file_transfer/widgets/transfer_history_card.dart';
 import 'package:clipshare/features/history/providers/history_delete_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -63,14 +63,14 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
             child: histories.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (err, stack) => Center(
-                child: EmptyContent(description: l10n.failed),
+                child: CEmpty(text: l10n.failed),
               ),
               data: (list) => Visibility(
                 visible: list.isNotEmpty,
                 //空列表放置可滚动容器以下拉刷新
                 replacement: Stack(
                   children: [
-                    const Center(child: EmptyContent()),
+                    Center(child: CEmpty(text: l10n.emptyData)),
                     ListView(),
                   ],
                 ),
@@ -114,7 +114,7 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
                           '${_selected.length} / $totalCount',
                           style: TextStyle(
                             fontSize: 20,
-                            color: Theme.of(context).brightness == .dark ? Colors.white : Colors.black87,
+                            color: context.isDarkMode ? Colors.white : Colors.black87,
                           ),
                         ),
                       ),

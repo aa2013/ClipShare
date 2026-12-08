@@ -14,19 +14,19 @@ enum WeekDay {
   /// UnixCron 星期位取值
   int get value {
     switch (this) {
-      case WeekDay.monday:
+      case .monday:
         return 1;
-      case WeekDay.tuesday:
+      case .tuesday:
         return 2;
-      case WeekDay.wednesday:
+      case .wednesday:
         return 3;
-      case WeekDay.thursday:
+      case .thursday:
         return 4;
-      case WeekDay.friday:
+      case .friday:
         return 5;
-      case WeekDay.saturday:
+      case .saturday:
         return 6;
-      case WeekDay.sunday:
+      case .sunday:
         return 0;
     }
   }
@@ -34,19 +34,19 @@ enum WeekDay {
   /// 本地化星期名称
   String get label {
     switch (this) {
-      case WeekDay.monday:
+      case .monday:
         return l10n.monday;
-      case WeekDay.tuesday:
+      case .tuesday:
         return l10n.tuesday;
-      case WeekDay.wednesday:
+      case .wednesday:
         return l10n.wednesday;
-      case WeekDay.thursday:
+      case .thursday:
         return l10n.thursday;
-      case WeekDay.friday:
+      case .friday:
         return l10n.friday;
-      case WeekDay.saturday:
+      case .saturday:
         return l10n.saturday;
-      case WeekDay.sunday:
+      case .sunday:
         return l10n.sunday;
     }
   }

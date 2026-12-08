@@ -14,13 +14,11 @@ import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/models/rule/rule_item.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -73,7 +71,7 @@ class RulesPage extends ConsumerWidget {
                   child: const ScriptModuleDetail(),
                 );
               }
-              return const EmptyContent();
+              return CEmpty(text: l10n.emptyData);
             }),
           ),
         ],
@@ -212,8 +210,8 @@ class RulesPage extends ConsumerWidget {
               final opRecord = newOperationRecord(
                 snowflake,
                 baseDevInfo,
-                Module.rule,
-                OpMethod.delete,
+                .rule,
+                .delete,
                 rule.id,
               );
               await opRecordDao.add(opRecord);
@@ -323,8 +321,8 @@ class RulesPage extends ConsumerWidget {
             final opRecord = newOperationRecord(
               snowflake,
               baseDevInfo,
-              Module.scriptModule,
-              OpMethod.delete,
+              .scriptModule,
+              .delete,
               lib.moduleName,
             );
             await opRecordDao.add(opRecord);

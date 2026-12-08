@@ -1,0 +1,175 @@
+import 'package:clipshare/core/services/transport/file/enums/file_transfer_direction.dart';
+import 'package:clipshare/core/services/transport/file/enums/file_transfer_state.dart';
+import 'package:clipshare/core/services/transport/file/file_transfer_provider.dart';
+import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
+import 'package:clipshare/features/file_transfer/widgets/transfer_queue_dialog.dart';
+import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// 固定任务清单的传输中枢替身，终止操作只记录任务 id。
+class _FakeFileTransferNotifier extends FileTransferNotifier {
+  _FakeFileTransferNotifier(this.initialTasks);
+
+  final List<FileTransferTask> initialTasks;
+  final canceledIds = <String>[];
+  final clearedDirections = <FileTransferDirection?>[];
+
+  @override
+  List<FileTransferTask> build() {
+    return initialTasks;
+  }
+
+  @override
+  void cancelTask(String taskId) {
+    canceledIds.add(taskId);
+  }
+
+  @override
+  void clearFailed([FileTransferDirection? direction]) {
+    clearedDirections.add(direction);
+  }
+}
+
+FileTransferTask _task({
+  required String id,
+  required FileTransferDirection direction,
+  required String fileName,
+  FileTransferState state = .transferring,
+  int transferredBytes = 0,
+  double speed = 0,
+}) {
+  return FileTransferTask(
+    id: id,
+    direction: direction,
+    devId: direction == .send ? 'dev-send' : 'dev-receive',
+    devName: direction == .send ? 'Laptop' : 'Phone',
+    fileName: fileName,
+    localPath: 'C:/tmp/$fileName',
+    totalSize: 2048,
+    fileId: id.hashCode,
+    groupKey: null,
+    state: state,
+    transferredBytes: transferredBytes,
+    speed: speed,
+  );
+}
+
+Widget _wrap(Widget child, FileTransferNotifier notifier) {
+  return ProviderScope(
+    overrides: [fileTransferProvider.overrideWith(() => notifier)],
+    child: MaterialApp(
+      theme: CTheme.light(material: const CMaterialConfig(useBlur: false)),
+      home: Scaffold(
+        body: SizedBox(
+          width: 800,
+          height: 480,
+          child: child,
+        ),
+      ),
+    ),
+  );
+}
+
+void main() {
+  testWidgets('发送/接收分段展示任务与方向副行，停止钮终止对应任务', (tester) async {
+    final notifier = _FakeFileTransferNotifier([
+      _task(
+        id: 'send-1',
+        direction: .send,
+        fileName: 'docs/report.zip',
+        transferredBytes: 1024,
+        speed: 512,
+      ),
+      _task(
+        id: 'receive-1',
+        direction: .receive,
+        fileName: 'photo.png',
+        transferredBytes: 512,
+      ),
+    ]);
+    await tester.pumpWidget(
+      _wrap(
+        const TransferQueueContent(),
+        notifier,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.transferQueueSendTab(1)), findsOneWidget);
+    expect(find.text(l10n.transferQueueReceiveTab(1)), findsOneWidget);
+    expect(find.text('report.zip'), findsOneWidget);
+    expect(find.text(l10n.transferQueueTo('Laptop')), findsOneWidget);
+    expect(find.byType(CXferBar), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.stop_rounded));
+    expect(notifier.canceledIds, ['send-1']);
+
+    await tester.tap(find.text(l10n.transferQueueReceiveTab(1)));
+    await tester.pumpAndSettle();
+    expect(find.text('photo.png'), findsOneWidget);
+    expect(find.text(l10n.transferQueueFrom('Phone')), findsOneWidget);
+  });
+
+  testWidgets('对应方向无任务时展示该方向的空态', (tester) async {
+    final notifier = _FakeFileTransferNotifier([
+      _task(
+        id: 'send-2',
+        direction: .send,
+        fileName: 'note.txt',
+        state: .pending,
+      ),
+    ]);
+    await tester.pumpWidget(
+      _wrap(
+        const TransferQueueContent(),
+        notifier,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // 进度条前景/背景各渲染一份文本，排队状态会出现两处。
+    expect(find.text(l10n.waitingTransfer), findsWidgets);
+
+    await tester.tap(find.text(l10n.transferQueueReceiveTab(0)));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.transferQueueEmptyReceive), findsOneWidget);
+  });
+
+  testWidgets('存在失败或取消任务时可清除当前方向', (tester) async {
+    final notifier = _FakeFileTransferNotifier([
+      _task(
+        id: 'send-failed',
+        direction: .send,
+        fileName: 'broken.zip',
+        state: .error,
+      ),
+      _task(
+        id: 'receive-canceled',
+        direction: .receive,
+        fileName: 'canceled.zip',
+        state: .canceled,
+      ),
+    ]);
+    await tester.pumpWidget(
+      _wrap(
+        const TransferQueueContent(),
+        notifier,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(l10n.clearFailedTransfers));
+    expect(notifier.clearedDirections, [FileTransferDirection.send]);
+
+    await tester.tap(find.text(l10n.transferQueueReceiveTab(1)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.clearFailedTransfers));
+    expect(notifier.clearedDirections, [
+      FileTransferDirection.send,
+      FileTransferDirection.receive,
+    ]);
+  });
+}

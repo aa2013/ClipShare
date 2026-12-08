@@ -21,20 +21,20 @@ part 'guide_step_handler_provider.g.dart';
 @riverpod
 Future<AbstractPermissionHandler?> guideStepHandler(Ref ref, GuideStep id) async {
   return switch (id) {
-    GuideStep.floatPermission => FloatPermissionHandler(
+    .floatPermission => FloatPermissionHandler(
       ref.read(androidChannelProvider.notifier),
     ),
-    GuideStep.notificationPermission => NotifyPermissionHandler(
+    .notificationPermission => NotifyPermissionHandler(
       ref.read(androidChannelProvider.notifier),
     ),
-    GuideStep.batteryOptimization => IgnoreBatteryPermissionHandler(),
-    GuideStep.storagePermission => AndroidStoragePermissionHandler(
+    .batteryOptimization => IgnoreBatteryPermissionHandler(),
+    .storagePermission => AndroidStoragePermissionHandler(
       (await ref.read(appPathsProvider.future)).rootStorePath,
       (await ref.read(localDeviceInfoProvider.future)).androidOsVersion,
     ),
-    GuideStep.workingMode => WorkingModeHandler(
+    .workingMode => WorkingModeHandler(
       (await ref.watch(appDbProvider.future)).configDao,
     ),
-    GuideStep.finish => null,
+    .finish => null,
   };
 }

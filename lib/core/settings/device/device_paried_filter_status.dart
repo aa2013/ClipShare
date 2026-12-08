@@ -10,22 +10,22 @@ enum DevicePairedStatusFilter {
 
   IconData get icon {
     switch (this) {
-      case DevicePairedStatusFilter.all:
+      case .all:
         return Icons.all_inclusive;
-      case DevicePairedStatusFilter.online:
+      case .online:
         return Icons.wifi_outlined;
-      case DevicePairedStatusFilter.offline:
+      case .offline:
         return Icons.wifi_off_outlined;
     }
   }
 
   String get label {
     switch (this) {
-      case DevicePairedStatusFilter.all:
+      case .all:
         return l10n.all;
-      case DevicePairedStatusFilter.online:
+      case .online:
         return l10n.online;
-      case DevicePairedStatusFilter.offline:
+      case .offline:
         return l10n.offline;
     }
   }
@@ -34,7 +34,7 @@ enum DevicePairedStatusFilter {
     (e) => e.name.toUpperCase() == value.toUpperCase(),
     orElse: () {
       logger.debug('DevicePairedStatusFilter', "key '$value' unknown");
-      return DevicePairedStatusFilter.all;
+      return .all;
     },
   );
 }

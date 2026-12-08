@@ -1,17 +1,18 @@
 import 'dart:io';
 
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/features/logs/pages/log_detail_page.dart';
 import 'package:clipshare/features/logs/providers/log_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -60,13 +61,13 @@ class LogListView extends ConsumerWidget {
             Expanded(
               child: logsAsync.when(
                 loading: () => const Loading(),
-                error: (error, stack) => EmptyContent(description: error.toString()),
+                error: (error, stack) => CEmpty(text: error.toString()),
                 data: (logs) {
                   if (logs.isEmpty) {
                     return Stack(
                       children: [
                         ListView(),
-                        const EmptyContent(),
+                        CEmpty(text: l10n.emptyData),
                       ],
                     );
                   }
@@ -126,7 +127,7 @@ class LogListView extends ConsumerWidget {
       return;
     }
     final drawerNotifier = ref.read(drawerProvider.notifier);
-    drawerNotifier.resetWidth(context.media.size.width * 0.8);
+    drawerNotifier.resetWidth(context.screenWidth * wideDrawerWidthRatio);
     final drawer = ref.read(drawerProvider);
     drawer.controller.push(
       LogDetailPage(file: file),
@@ -191,9 +192,10 @@ class LogClearButton extends ConsumerWidget {
         late DialogController dialog;
         dialog = dialogManager.open(
           context,
-          AlertDialog(
-            title: Text(l10n.tips),
-            content: Text(l10n.logSettingsDeleteLogFilesDialogContent),
+          CDialogPanel(
+            title: l10n.tips,
+            maxWidth: dialogFormMaxWidth,
+            body: Text(l10n.logSettingsDeleteLogFilesDialogContent),
             actions: [
               CButton(
                 onPressed: () {

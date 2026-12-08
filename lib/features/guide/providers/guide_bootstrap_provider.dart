@@ -4,7 +4,6 @@ import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/features/guide/models/guide_step.dart';
 import 'package:clipshare/features/guide/providers/guide_step_handler_provider.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -63,12 +62,12 @@ class GuideBootstrapNotifier extends _$GuideBootstrapNotifier {
     }
     final needsWorkMode = androidOsVersion >= _minAndroidVersionForGuide;
     return [
-      if (needsWorkMode) GuideStep.floatPermission,
-      GuideStep.storagePermission,
-      if (needsWorkMode) GuideStep.workingMode,
-      GuideStep.notificationPermission,
-      GuideStep.batteryOptimization,
-      GuideStep.finish,
+      if (needsWorkMode) .floatPermission,
+      .storagePermission,
+      if (needsWorkMode) .workingMode,
+      .notificationPermission,
+      .batteryOptimization,
+      .finish,
     ];
   }
 
@@ -112,7 +111,7 @@ class GuideBootstrapNotifier extends _$GuideBootstrapNotifier {
     }
     final db = await ref.read(appDbProvider.future);
     await db.configDao.addOrUpdate(
-      ConfigKey.workingMode,
+      .workingMode,
       EnvironmentType.androidPre10.name,
     );
     ref.invalidate(clipboardSettingsProvider);

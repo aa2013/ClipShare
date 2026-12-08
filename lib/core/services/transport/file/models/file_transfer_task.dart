@@ -55,7 +55,7 @@ class FileTransferTask {
     DateTime? startTime,
     this.transferredBytes = 0,
     this.speed = 0,
-    this.state = FileTransferState.pending,
+    this.state = .pending,
   }) : startTime = startTime ?? DateTime.now();
 
   /// 传输进度（0~1）

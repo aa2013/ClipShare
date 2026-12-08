@@ -55,7 +55,7 @@ class TransportHeartbeatNotifier extends _$TransportHeartbeatNotifier /*GetxServ
 
   void _dispose() {
     _screenEventsSubscription?.cancel();
-    stopAll(reason: TransportHeartbeatStopReason.dispose);
+    stopAll(reason: .dispose);
     _cancelScreenOffAutoClose();
   }
 
@@ -67,7 +67,7 @@ class TransportHeartbeatNotifier extends _$TransportHeartbeatNotifier /*GetxServ
 
   /// 注销指定心跳任务，通常用于服务释放或彻底关闭。
   void unregisterTask(String name) {
-    stop(name, reason: TransportHeartbeatStopReason.unregister);
+    stop(name, reason: .unregister);
     _tasks.remove(name);
   }
 
@@ -85,7 +85,7 @@ class TransportHeartbeatNotifier extends _$TransportHeartbeatNotifier /*GetxServ
       return;
     }
     if (immediately) {
-      unawaited(_runTask(task, trigger: TransportHeartbeatTrigger.start));
+      unawaited(_runTask(task, trigger: .start));
     }
     final interval = devSettings.heartbeatInterval;
     if (interval <= 0) {
@@ -99,7 +99,7 @@ class TransportHeartbeatNotifier extends _$TransportHeartbeatNotifier /*GetxServ
   void _scheduleTimer(TransportHeartbeatTask task, int interval) {
     _timers.remove(task.name)?.cancel();
     _timers[task.name] = Timer.periodic(interval.s, (_) {
-      unawaited(_runTask(task, trigger: TransportHeartbeatTrigger.timer));
+      unawaited(_runTask(task, trigger: .timer));
     });
   }
 
@@ -124,7 +124,7 @@ class TransportHeartbeatNotifier extends _$TransportHeartbeatNotifier /*GetxServ
   }
 
   /// 停止指定心跳任务，并按停止原因执行任务自身的停止回调。
-  void stop(String name, {TransportHeartbeatStopReason reason = TransportHeartbeatStopReason.manual}) {
+  void stop(String name, {TransportHeartbeatStopReason reason = .manual}) {
     _timers.remove(name)?.cancel();
     final task = _tasks[name];
     if (task != null) {
@@ -134,7 +134,7 @@ class TransportHeartbeatNotifier extends _$TransportHeartbeatNotifier /*GetxServ
   }
 
   /// 停止所有心跳任务，通常用于息屏自动断开或服务销毁。
-  void stopAll({TransportHeartbeatStopReason reason = TransportHeartbeatStopReason.manual}) {
+  void stopAll({TransportHeartbeatStopReason reason = .manual}) {
     for (final name in _tasks.keys.toList()) {
       stop(name, reason: reason);
     }
@@ -158,7 +158,7 @@ class TransportHeartbeatNotifier extends _$TransportHeartbeatNotifier /*GetxServ
       if (task.restartOnScreenOpened) {
         start(task.name, immediately: false);
       }
-      unawaited(_runTask(task, trigger: TransportHeartbeatTrigger.screenOpened));
+      unawaited(_runTask(task, trigger: .screenOpened));
     }
     logger.debug(tag, 'screen opened, restart heartbeat tasks. count=${_tasks.length}');
   }
@@ -177,7 +177,7 @@ class TransportHeartbeatNotifier extends _$TransportHeartbeatNotifier /*GetxServ
       _screenOffAutoCloseTimer = null;
       _screenOffAutoClosed = true;
       logger.debug(tag, 'screen off timeout reached, stop all heartbeat tasks');
-      stopAll(reason: TransportHeartbeatStopReason.screenOffAutoClose);
+      stopAll(reason: .screenOffAutoClose);
     });
   }
 

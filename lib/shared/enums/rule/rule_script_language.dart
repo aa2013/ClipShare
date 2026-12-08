@@ -11,15 +11,15 @@ enum RuleScriptLanguage {
         (e) => e.name == name,
         orElse: () {
           logger.debug('RuleScriptLanguage', "key '$name' unknown");
-          return RuleScriptLanguage.unknown;
+          return .unknown;
         },
       );
 
   IconData get icon {
     switch (this) {
-      case RuleScriptLanguage.lua:
+      case .lua:
         return SimpleIcons.lua;
-      case RuleScriptLanguage.unknown:
+      case .unknown:
         return Icons.question_mark_outlined;
     }
   }

@@ -123,7 +123,7 @@ class AppUpdateNotifier extends _$AppUpdateNotifier {
       return AppUpdateCheckResult(status: status, logs: logs, forceCheck: forceCheck);
     } catch (error, stackTrace) {
       return AppUpdateCheckResult(
-        status: AppUpdateCheckStatus.failed,
+        status: .failed,
         error: error,
         stackTrace: stackTrace,
         forceCheck: forceCheck,

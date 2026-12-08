@@ -70,7 +70,7 @@ class _HistorySearchPageState extends ConsumerState<HistorySearchPage> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: TextField(
+        title: CTextField(
           controller: _textController,
           autofocus: true,
           textInputAction: TextInputAction.search,
@@ -90,7 +90,7 @@ class _HistorySearchPageState extends ConsumerState<HistorySearchPage> {
           CIconButton(
             tooltip: l10n.export2Excel,
             onPressed: _export,
-            icon: const Icon(MdiIcons.export, size: 20),
+            icon: const Icon(MdiIcons.trayArrowUp, size: 20),
           ),
         ],
       ),

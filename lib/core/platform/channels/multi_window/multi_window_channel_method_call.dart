@@ -16,7 +16,7 @@ Future _onMethodCall(MultiWindowChannelNotifier self, Ref ref, MethodCall call, 
   var args = jsonDecode(call.arguments);
   var method = MultiWindowMethod.values.byName(call.method);
   switch (method) {
-    case MultiWindowMethod.getHistories:
+    case .getHistories:
       int fromId = args['fromId'];
       final filter = SearchFilter.fromJson(args['filter']);
       final lst = await historyDao.getHistoriesPageByFilter(
@@ -32,20 +32,20 @@ Future _onMethodCall(MultiWindowChannelNotifier self, Ref ref, MethodCall call, 
         'devInfos': devMap,
       };
       return jsonEncode(res);
-    case MultiWindowMethod.getAllDevices:
+    case .getAllDevices:
       //加载所有设备
       final devices = await deviceDao.getAllDevices();
       //todo
       // return jsonEncode([appConfig.device, ...devices]);
       break;
-    case MultiWindowMethod.getAllTagNames:
+    case .getAllTagNames:
       //加载所有标签名
       final tagNames = await historyTagDao.getAllTagNames();
       return jsonEncode(tagNames);
-    case MultiWindowMethod.getAllSources:
+    case .getAllSources:
       //加载所有设备信息
       return jsonEncode(sourceService.appInfos);
-    case MultiWindowMethod.copy:
+    case .copy:
       final id = args['id'];
       // 串行化：并发 copy 时剪贴板写/粘贴会交错（见 _copyChain 注释），
       // 链条上的 catchError 保证单条失败不阻塞后续条目。
@@ -54,7 +54,7 @@ Future _onMethodCall(MultiWindowChannelNotifier self, Ref ref, MethodCall call, 
       });
       await _copyChain;
       break;
-    case MultiWindowMethod.copyContent:
+    case .copyContent:
       final content = args['content'];
       // copyContent 也写系统剪贴板，须与 copy 同链串行——否则并发时合并内容的
       // 写入会插进 copy 的写/粘之间，粘出去的是合并内容而非用户点的条目。
@@ -64,13 +64,13 @@ Future _onMethodCall(MultiWindowChannelNotifier self, Ref ref, MethodCall call, 
       });
       await _copyChain;
       break;
-    case MultiWindowMethod.getCompatibleOnlineDevices:
+    case .getCompatibleOnlineDevices:
       //todo
       var devices = [];
       // var devices = devController.compatibleOnlineDevices;
       logger.info(MultiWindowChannelNotifier.tag, 'devices $devices');
       return jsonEncode(devices);
-    case MultiWindowMethod.syncFiles:
+    case .syncFiles:
       final paths = (args['files'] as List<dynamic>).cast<String>();
       final items = paths.map((path) => DropItemFile(path)).toList(growable: false);
       final files = [];
@@ -89,31 +89,31 @@ Future _onMethodCall(MultiWindowChannelNotifier self, Ref ref, MethodCall call, 
       //   context: Get.context!,
       // );
       break;
-    case MultiWindowMethod.storeWindowPos:
+    case .storeWindowPos:
       var pos = args['pos'].toString();
       if (preference.recordHistoryDialogPosition) {
         final configDao = ref.read(appDbProvider).requireValue.configDao;
-        await configDao.addOrUpdate(ConfigKey.historyDialogPosition, pos);
+        await configDao.addOrUpdate(.historyDialogPosition, pos);
         ref.invalidate(preferenceSettingsProvider);
       }
       break;
-    case MultiWindowMethod.closeWindow:
+    case .closeWindow:
       var windowId = args['closeWindowId'] as int;
       //IPC 载荷带 MultiWindowChannelNotifier.tag：仅 history 需要关闭点击外部监听（devices 不触碰，避免互相踩）
-      var tag = MultiWindowTag.getValue(args['MultiWindowChannelNotifier.tag'] as String);
+      MultiWindowTag tag = .getValue(args['MultiWindowChannelNotifier.tag'] as String);
       self.addHideWindow(windowId, tag);
       break;
-    case MultiWindowMethod.updateWindowSize:
+    case .updateWindowSize:
       //判断是否记录窗体大小，并记录
       if (!preference.rememberPopupWindowSize) {
         break;
       }
-      final type = WindowType.parse(args['type']);
+      final WindowType type = .parse(args['type']);
       final [width, height] = (args['size'] as String).split('x').map((item) => item.toDouble()).toList();
       final size = Size(width, height);
       await _updatePopupWindowSize(ref, type, size);
       break;
-    case MultiWindowMethod.updateHistoryTop:
+    case .updateHistoryTop:
       final id = args['id'] as int;
       final isTop = args['isTop'] as bool;
       final cnt = await historyDao.setTop(id, isTop);
@@ -126,20 +126,20 @@ Future _onMethodCall(MultiWindowChannelNotifier self, Ref ref, MethodCall call, 
       recorder.emitDelta(
         HistoryDeltaEvent(
           history: history,
-          operation: OpMethod.update,
+          operation: .update,
         ),
       );
       var opRecord = newOperationRecord(
         ref.read(idProvider),
         localDevice.baseDeviceInfo,
-        Module.historyTop,
-        OpMethod.update,
+        .historyTop,
+        .update,
         id,
       );
       await opRecordDao.add(opRecord);
       await self._syncPushNotifier.pushRecord(opRecord);
       break;
-    case MultiWindowMethod.deleteHistory:
+    case .deleteHistory:
       final id = args['id'] as int;
       final history = await historyDao.getById(id);
       if (history == null) {
@@ -152,22 +152,22 @@ Future _onMethodCall(MultiWindowChannelNotifier self, Ref ref, MethodCall call, 
       recorder.emitDelta(
         HistoryDeltaEvent(
           history: history,
-          operation: OpMethod.delete,
+          operation: .delete,
         ),
       );
       //添加删除记录
       var opRecord = newOperationRecord(
         ref.read(idProvider),
         localDevice.baseDeviceInfo,
-        Module.historyTop,
-        OpMethod.update,
+        .historyTop,
+        .update,
         id,
       );
       //通知其他设备
       await opRecordDao.add(opRecord);
       await self._syncPushNotifier.pushRecord(opRecord);
       break;
-    case MultiWindowMethod.setHistoryPinned:
+    case .setHistoryPinned:
       //子窗口置顶状态同步（运行期，不持久化）：置顶时点击外部不自动关闭弹窗
       //todo
       // appConfig.historyPinned.value = args["pinned"] == true;
@@ -201,11 +201,11 @@ Future<void> _updatePopupWindowSize(Ref ref, WindowType type, Size size) async {
   final configDao = ref.read(appDbProvider).requireValue.configDao;
   late final ConfigKey key;
   switch (type) {
-    case WindowType.history:
-      key = ConfigKey.historyWindowSize;
+    case .history:
+      key = .historyWindowSize;
       break;
-    case WindowType.fileSender:
-      key = ConfigKey.fileSenderWindowSize;
+    case .fileSender:
+      key = .fileSenderWindowSize;
       break;
     default:
       return;

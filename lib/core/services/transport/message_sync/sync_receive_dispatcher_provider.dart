@@ -11,7 +11,6 @@ import 'package:clipshare/core/services/transport/message_sync/parser/tag_sync_p
 import 'package:clipshare/core/services/transport/models/message_data.dart';
 import 'package:clipshare/shared/enums/sync_source.dart';
 import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -79,7 +78,7 @@ class SyncReceiveDispatcher extends _$SyncReceiveDispatcher {
     final payload = msg.data;
     final sender = msg.send;
     final device = '${sender.name}(${sender.guid})';
-    final module = Module.getValue(payload['module']?.toString() ?? '');
+    final Module module = .getValue(payload['module']?.toString() ?? '');
     final opId = _readOpId(payload);
     if (module == .unknown || opId == null) {
       logger.warn(
@@ -97,7 +96,7 @@ class SyncReceiveDispatcher extends _$SyncReceiveDispatcher {
     final event = parser(
       SyncPayloadContext(
         sender: sender,
-        method: OpMethod.getValue(payload['method']?.toString() ?? ''),
+        method: .getValue(payload['method']?.toString() ?? ''),
         opId: opId,
         time: payload['time']?.toString() ?? '',
         source: source,
@@ -115,7 +114,7 @@ class SyncReceiveDispatcher extends _$SyncReceiveDispatcher {
   void handleAckSync(MessageData msg) {
     final opId = _readOpId(msg.data);
     final sender = msg.send;
-    final module = Module.getValue(msg.data['module']?.toString() ?? '');
+    final Module module = .getValue(msg.data['module']?.toString() ?? '');
     final device = '${sender.name}(${sender.guid})';
     if (opId == null || module == .unknown) {
       logger.warn(tag, 'skip unrecognizable ack message. device=$device, module=${msg.data['module']}, opId=$opId');

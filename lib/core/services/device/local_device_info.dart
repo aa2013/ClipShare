@@ -79,6 +79,6 @@ class LocalDeviceInfo {
     required this.localName,
     required this.self,
     this.firstSetup = true,
-    this.androidIdGenerateWay = DeviceIdGenerateWay.unknown,
+    this.androidIdGenerateWay = .unknown,
   });
 }

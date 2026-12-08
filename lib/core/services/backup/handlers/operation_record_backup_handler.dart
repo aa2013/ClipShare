@@ -24,7 +24,7 @@ class OperationRecordBackupHandler with BaseBackupHandler {
   OperationRecordDao get _opRecordDao => _db.operationRecordDao;
 
   @override
-  final BackupType backupType = BackupType.operationRecord;
+  final BackupType backupType = .operationRecord;
 
   @override
   Stream<Uint8List> loadData(Directory tempDir) async* {

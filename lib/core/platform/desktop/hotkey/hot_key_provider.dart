@@ -54,7 +54,7 @@ class HotKeyNotifier extends _$HotKeyNotifier {
 
   /// 历史弹窗热键
   Future<void> registerHistoryWindow(HotKey key) async {
-    await unRegister(HotKeyType.historyWindow);
+    await unRegister(.historyWindow);
     await _registerHistoryWindow(key);
     if (ref.mounted) {
       state = AsyncData(Map.unmodifiable({..._registeredHotKeys, HotKeyType.historyWindow: key}));
@@ -185,7 +185,7 @@ class HotKeyNotifier extends _$HotKeyNotifier {
 
   /// 同步文件热键
   Future<void> registerFileSync(HotKey key) async {
-    await unRegister(HotKeyType.fileSender);
+    await unRegister(.fileSender);
     await _registerFileSync(key);
     if (ref.mounted) {
       state = AsyncData(Map.unmodifiable({..._registeredHotKeys, HotKeyType.fileSender: key}));
@@ -301,7 +301,7 @@ class HotKeyNotifier extends _$HotKeyNotifier {
 
   /// 显示主窗口热键
   Future<void> registerShowMainWindow(HotKey key) async {
-    await unRegister(HotKeyType.showMainWindows);
+    await unRegister(.showMainWindows);
     await hotKeyManager.register(
       key,
       keyDownHandler: (hotKey) async {
@@ -319,7 +319,7 @@ class HotKeyNotifier extends _$HotKeyNotifier {
 
   /// 退出程序热键
   Future<void> registerExitApp(HotKey key) async {
-    await unRegister(HotKeyType.exitApp);
+    await unRegister(.exitApp);
     await hotKeyManager.register(
       key,
       keyDownHandler: (hotKey) async {
@@ -393,12 +393,12 @@ class HotKeyNotifier extends _$HotKeyNotifier {
     if (historyWindowHotKeys.isNotEmpty) {
       final hotKey = toSystemHotKey(historyWindowHotKeys);
       await _registerHistoryWindow(hotKey);
-      keys[HotKeyType.historyWindow] = hotKey;
+      keys[.historyWindow] = hotKey;
     }
     if (hotKeySettings.syncFileHotKeys.isNotEmpty) {
       final hotKey = toSystemHotKey(hotKeySettings.syncFileHotKeys);
       await _registerFileSync(hotKey);
-      keys[HotKeyType.fileSender] = hotKey;
+      keys[.fileSender] = hotKey;
     }
     return Map.unmodifiable(keys);
   }

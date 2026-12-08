@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
-import 'base/empty_content.dart';
 import 'dialogs/text_edit_dialog.dart';
 import 'loading/loading.dart';
 
@@ -113,7 +113,7 @@ class _FileBrowserState extends State<FileBrowser> {
             Expanded(
               child: Text(
                 '${l10n.current}: $_currentPath',
-                style: Theme.of(context).textTheme.bodyMedium,
+                style: context.textTheme.bodyMedium,
               ),
             ),
             if (widget.onCreateDirectory != null)
@@ -183,7 +183,7 @@ class _FileBrowserState extends State<FileBrowser> {
           child: _isLoading
               ? const Loading(width: 32)
               : filesCount == 0
-              ? const EmptyContent()
+              ? CEmpty(text: l10n.emptyData)
               : ListView.builder(
                   itemCount: filesCount,
                   itemBuilder: (context, index) {

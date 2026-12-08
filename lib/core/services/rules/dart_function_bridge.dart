@@ -379,8 +379,8 @@ int _androidSendHistoryChangedBroadcast(Pointer<lua_State> L) {
     final fromDevName = fromDevNamePtr.cast<Utf8>().toDartString();
 
     final androidChannel = _refContainer.read(androidChannelProvider.notifier);
-    final contentType = HistoryContentType.parse(type);
-    if (contentType == HistoryContentType.unknown) {
+    final HistoryContentType contentType = .parse(type);
+    if (contentType == .unknown) {
       return 0;
     }
     androidChannel.sendHistoryChangedBroadcast(

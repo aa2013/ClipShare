@@ -13,6 +13,7 @@ import 'package:clipshare/features/file_transfer/pages/file_transfer_page.dart';
 import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
 import 'package:clipshare/features/file_transfer/utils/pending_file_resolver.dart';
 import 'package:clipshare/features/file_transfer/widgets/send_files_overlay.dart';
+import 'package:clipshare/features/file_transfer/widgets/transfer_queue_dialog.dart';
 import 'package:clipshare/features/history/pages/history_page.dart';
 import 'package:clipshare/features/home/pages/home_compact_page.dart';
 import 'package:clipshare/features/home/pages/home_wide_page.dart';
@@ -107,7 +108,6 @@ class _HomeState extends ConsumerState<HomePage> {
     final navItems = ref.watch(homeNavigationItemsProvider);
     final compose = ref.watch(sendComposeProvider);
     final composeNotifier = ref.read(sendComposeProvider.notifier);
-    final pageIndex = ref.watch(homePageIndexProvider);
     final deviceState = ref.watch(deviceProvider).value;
     final onlineDevices = deviceState?.onlineAndPairedList ?? const [];
     List<Widget> showPages;
@@ -159,7 +159,8 @@ class _HomeState extends ConsumerState<HomePage> {
                   ),
                 ),
               Visibility(
-                visible: compose.overlayVisible || (pageIndex == fileTransferPageIndex && compose.files.isNotEmpty),
+                // 宽屏仅遮罩打开时展示关闭钮；小屏额外承接「查看待发文件」入口。
+                visible: compose.overlayVisible || (context.isCompactScreen && compose.files.isNotEmpty),
                 child: Positioned(
                   right: 30,
                   bottom: 30,
@@ -226,7 +227,7 @@ class _HomeState extends ConsumerState<HomePage> {
     // }
   }
 
-  /// 整窗拖入：解析文件入待发列表，跳转文件传输页并打开遮罩
+  /// 整窗拖入：解析文件入待发列表并打开遮罩；小屏同时切到传输页承载待发入口。
   Future<void> _handleHomeDrop(List<DropItem> items) async {
     final result = await resolvePendingFiles(items);
     if (!mounted) {
@@ -240,8 +241,10 @@ class _HomeState extends ConsumerState<HomePage> {
     }
     final compose = ref.read(sendComposeProvider.notifier);
     compose.addFiles(result.files);
-    final indexNotifier = ref.read(homePageIndexProvider.notifier);
-    indexNotifier.set(fileTransferPageIndex);
+    if (context.isCompactScreen) {
+      final indexNotifier = ref.read(homePageIndexProvider.notifier);
+      indexNotifier.set(fileTransferPageIndex);
+    }
     compose.openOverlay();
   }
 
@@ -260,7 +263,8 @@ class _HomeState extends ConsumerState<HomePage> {
     compose.addFiles(result.files);
   }
 
-  /// 发送全部待发文件到选中设备，成功后清空待发列表并关闭遮罩
+  /// 发送全部待发文件到选中设备，成功后清空待发列表并关闭遮罩；
+  /// 小屏落到传输页查看队列，宽屏直接打开传输队列弹窗。
   Future<void> _sendPendingFiles() async {
     final composeState = ref.read(sendComposeProvider);
     final pendingFiles = composeState.files;
@@ -289,5 +293,11 @@ class _HomeState extends ConsumerState<HomePage> {
     compose.clearFiles();
     compose.clearDevices();
     compose.closeOverlay();
+    if (context.isCompactScreen) {
+      final indexNotifier = ref.read(homePageIndexProvider.notifier);
+      indexNotifier.set(fileTransferPageIndex);
+    } else {
+      showTransferQueueDialog(context);
+    }
   }
 }

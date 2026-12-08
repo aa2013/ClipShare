@@ -12,8 +12,6 @@ import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/chart/bar_chart_item.dart';
 import 'package:clipshare/shared/models/chart/pie_data_item.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
-import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:clipshare/shared/widgets/dialogs/date_range_picker.dart';
 import 'package:clipshare/shared/widgets/dot.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
@@ -255,7 +253,7 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
       );
     }
     return Card(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: context.scaffoldBackgroundColor,
       elevation: 0,
       margin: const EdgeInsets.all(8),
       child: content,
@@ -272,19 +270,19 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
             children: <Widget>[
               Text(l10n.statisticsPageFilterRangeText),
               const SizedBox(width: 10),
-              RoundedChip(
-                onPressed: _selectRangeMonth,
-                label: Text(_startMonth),
-                avatar: const Icon(Icons.date_range_outlined),
+              CChip(
+                onTap: _selectRangeMonth,
+                label: _startMonth,
+                leading: const Icon(Icons.date_range_outlined),
               ),
               Container(
                 margin: const EdgeInsets.only(right: 10, left: 10),
                 child: const Text('-'),
               ),
-              RoundedChip(
-                onPressed: _selectRangeMonth,
-                label: Text(_endMonth),
-                avatar: const Icon(Icons.date_range_outlined),
+              CChip(
+                onTap: _selectRangeMonth,
+                label: _endMonth,
+                leading: const Icon(Icons.date_range_outlined),
               ),
               if (_refreshing)
                 const Padding(
@@ -309,7 +307,7 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
                       Container(
                         constraints: const BoxConstraints(maxWidth: 400),
                         child: _isAllEmpty
-                            ? const EmptyContent()
+                            ? CEmpty(text: l10n.emptyData)
                             : GridView.count(
                                 crossAxisCount: 1,
                                 children: [

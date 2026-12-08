@@ -24,7 +24,7 @@ void _onMissingData(Ref ref, MessageData msg) {
     final syncNotifier = ref.read(messageSyncProvider.notifier);
     syncNotifier.emitMissingDataBatch(msg.send.guid, seq, total);
   }
-  _onSyncMsg(ref, copyMsg, SyncSource.missingData);
+  _onSyncMsg(ref, copyMsg, .missingData);
 }
 
 /// 请求缺失数据：把本机尚未同步到请求方的操作记录补推过去。
@@ -114,22 +114,21 @@ Future<void> _requestPairingDevice(SessionNotifier self, MessageData msg) async 
 Future<void> _showPairingRequestDialog(SessionNotifier self, BuildContext context, BaseDeviceInfo dev, int code, int? notifyId) async {
   final dlgCtl = dialogManager.open(
     context,
-    AlertDialog(
-      title: Text(l10n.devicePairingRequestDialogTitle),
-      content: IntrinsicHeight(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(l10n.pairingCodeDialogContent(dev.name)),
-            const SizedBox(
-              height: 10,
-            ),
-            Text(
-              code.toString().split('').join('  '),
-              style: const TextStyle(fontSize: 30),
-            ),
-          ],
-        ),
+    CDialogPanel(
+      title: l10n.devicePairingRequestDialogTitle,
+      maxWidth: dialogFormMaxWidth,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(l10n.pairingCodeDialogContent(dev.name)),
+          const SizedBox(
+            height: 10,
+          ),
+          Text(
+            code.toString().split('').join('  '),
+            style: const TextStyle(fontSize: 30),
+          ),
+        ],
       ),
       actions: <Widget>[
         CButton(

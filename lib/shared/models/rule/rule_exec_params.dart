@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:clipshare/shared/enums/history_content_type.dart';
-import 'package:clipshare/shared/enums/rule/white_black_mode.dart';
 import 'package:clipshare_clipboard_listener/models/clipboard_source.dart';
 
 import 'rule_apply_result.dart';
@@ -71,7 +70,7 @@ class RuleExecParams {
     if (result.extractedContent != null) {
       extracted = result.extractedContent;
     }
-    if (rule.isUseRegex && rule.regex.mode == WhiteBlackMode.white) {
+    if (rule.isUseRegex && rule.regex.mode == .white) {
       recordWhitelistResult(dropped: result.isDropped);
     } else {
       isDrop |= result.isDropped;

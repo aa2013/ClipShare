@@ -7,8 +7,6 @@ import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
@@ -97,8 +95,8 @@ class TagNotifier extends _$TagNotifier {
       final opRecord = newOperationRecord(
         _snowflake,
         _baseDevInfo,
-        Module.tag,
-        OpMethod.delete,
+        .tag,
+        .delete,
         tag.id.toString(),
       );
       // 添加操作记录
@@ -137,8 +135,8 @@ class TagNotifier extends _$TagNotifier {
       final opRecord = newOperationRecord(
         _snowflake,
         _baseDevInfo,
-        Module.tag,
-        OpMethod.add,
+        .tag,
+        .add,
         tag.id.toString(),
       );
       // 添加操作记录

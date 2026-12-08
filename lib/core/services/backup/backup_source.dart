@@ -9,13 +9,13 @@ enum BackupSource {
 
   String get label {
     switch (this) {
-      case BackupSource.local:
+      case .local:
         return l10n.local;
-      case BackupSource.s3:
+      case .s3:
         return l10n.s3;
-      case BackupSource.webdav:
+      case .webdav:
         return 'WebDAV';
-      case BackupSource.unknown:
+      case .unknown:
         return l10n.unknown;
     }
   }

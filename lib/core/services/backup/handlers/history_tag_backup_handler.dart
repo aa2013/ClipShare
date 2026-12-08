@@ -23,7 +23,7 @@ class HistoryTagBackupHandler with BaseBackupHandler {
   HistoryTagDao get _historyTagDao => _db.historyTagDao;
 
   @override
-  final BackupType backupType = BackupType.historyTag;
+  final BackupType backupType = .historyTag;
 
   @override
   Stream<Uint8List> loadData(Directory tempDir) async* {

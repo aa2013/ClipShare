@@ -1,5 +1,4 @@
 import 'package:clipshare/core/database/app_database_provider.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'quick_bar_config.dart';
@@ -11,7 +10,7 @@ part 'quick_bar_config_provider.g.dart';
 Future<QuickBarConfig> quickBarConfig(Ref ref) async {
   final db = await ref.read(appDbProvider.future);
   final stored = await db.configDao.getConfigByKey<QuickBarConfig?>(
-    ConfigKey.quickBarConfig,
+    .quickBarConfig,
     null,
     convert: QuickBarConfig.tryParse,
   );

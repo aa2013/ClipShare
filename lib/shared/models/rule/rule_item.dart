@@ -26,9 +26,9 @@ class RuleItem implements Comparable<RuleItem> {
   ///标记是否脏数据需要保存数据库
   bool dirty;
 
-  bool get isUseScript => type == RuleContentType.script;
+  bool get isUseScript => type == .script;
 
-  bool get isUseRegex => type == RuleContentType.regex;
+  bool get isUseRegex => type == .regex;
 
   RuleItem({
     required this.id,
@@ -104,14 +104,14 @@ class RuleItem implements Comparable<RuleItem> {
     if (platforms.isEmpty) {
       return l10n.ruleItemPlatformRequired;
     }
-    if (type == RuleContentType.regex) {
+    if (type == .regex) {
       if (regex.mainRegex.isNullOrEmpty) {
         return l10n.ruleItemContentRequired;
       }
       if (regex.allowExtractData && regex.extractRegex.isNullOrEmpty) {
         return l10n.ruleItemExtractRuleRequired;
       }
-    } else if (type == RuleContentType.script) {
+    } else if (type == .script) {
       if (script.content.trim().isNullOrEmpty) {
         return l10n.ruleItemScriptContentRequired;
       }

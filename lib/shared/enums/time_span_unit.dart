@@ -8,40 +8,40 @@ enum TimeSpanUnit {
 
   int get magnification {
     switch (this) {
-      case TimeSpanUnit.day:
+      case .day:
         return 24 * 60 * 60;
-      case TimeSpanUnit.hour:
+      case .hour:
         return 60 * 60;
-      case TimeSpanUnit.minute:
+      case .minute:
         return 60;
-      case TimeSpanUnit.second:
+      case .second:
         return 1;
     }
   }
 
   String get label {
     switch (this) {
-      case TimeSpanUnit.day:
+      case .day:
         return l10n.day;
-      case TimeSpanUnit.hour:
+      case .hour:
         return l10n.hour;
-      case TimeSpanUnit.minute:
+      case .minute:
         return l10n.minute;
-      case TimeSpanUnit.second:
+      case .second:
         return l10n.second;
     }
   }
 
   static TimeSpanUnit parse(num value) {
     if (value < TimeSpanUnit.minute.magnification) {
-      return TimeSpanUnit.second;
+      return .second;
     }
     if (value < TimeSpanUnit.hour.magnification) {
-      return TimeSpanUnit.minute;
+      return .minute;
     }
     if (value < TimeSpanUnit.day.magnification) {
-      return TimeSpanUnit.hour;
+      return .hour;
     }
-    return TimeSpanUnit.day;
+    return .day;
   }
 }
