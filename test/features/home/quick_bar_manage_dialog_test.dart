@@ -82,6 +82,9 @@ void main() {
     await tester.tap(find.text(l10n.sidebarQuickAccessAdd));
     await tester.pumpAndSettle();
     expect(find.text(l10n.sidebarQuickAccessAddTitle), findsOneWidget);
+    // 两个分组头各自带图标，与缩进选项行区分。
+    expect(find.byIcon(Icons.category), findsOneWidget);
+    expect(find.byIcon(Icons.tag), findsOneWidget);
 
     await tester.tap(find.text('#work'));
     await tester.pumpAndSettle();

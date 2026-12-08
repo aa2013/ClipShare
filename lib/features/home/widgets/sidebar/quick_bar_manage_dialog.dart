@@ -206,12 +206,15 @@ class _QuickBarManageDialogState extends ConsumerState<QuickBarManageDialog> {
         CPickerGroup(
           key: 'types',
           title: l10n.sidebarQuickAccessTypeGroup,
+          // 分组头带图标，与下方缩进选项行拉开视觉层级。
+          icon: const Icon(Icons.category),
           options: typeOptions,
         ),
       if (tagOptions.isNotEmpty)
         CPickerGroup(
           key: 'tags',
           title: l10n.tags,
+          icon: const Icon(Icons.tag),
           options: tagOptions,
         ),
     ];
