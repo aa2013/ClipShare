@@ -111,6 +111,9 @@ class _QuickBarManageDialogState extends ConsumerState<QuickBarManageDialog> {
       );
     }
     return ReorderableListView.builder(
+      // 列表在弹窗给定高度内按内容收缩；条目超出上限时才在面板内滚动。
+      // Keep the list at its natural height and only scroll once items exceed the panel limit.
+      shrinkWrap: true,
       padding: EdgeInsets.zero,
       itemCount: _items.length,
       buildDefaultDragHandles: false,
