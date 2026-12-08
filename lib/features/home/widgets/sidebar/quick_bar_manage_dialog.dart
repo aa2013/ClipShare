@@ -178,7 +178,7 @@ class _QuickBarManageDialogState extends ConsumerState<QuickBarManageDialog> {
             }
           }
           setState(() => _items = [..._items, ...added]);
-          controller.close();
+          return true;
         },
         onClose: () => controller.close(),
       ),

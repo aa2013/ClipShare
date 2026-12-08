@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 标签编辑表单：搜索、创建与勾选标签。
 ///
-/// 自身不负责外部间距与滚动容器，由宿主（页面/弹窗）提供有界高度与水平内缩。
+/// 自身不负责外部间距与滚动容器，由宿主页面提供有界高度与水平内缩。
 class TagEditForm extends ConsumerStatefulWidget {
   final int hisId;
 

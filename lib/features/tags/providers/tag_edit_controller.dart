@@ -128,14 +128,25 @@ class TagEditController extends _$TagEditController {
   /// 保存编辑结果：按差集删除/新增标签，复用 [tagProvider] 同步状态与操作记录。
   Future<bool> save() async {
     final current = state.value;
+    if (current == null) {
+      return false;
+    }
+    return saveSelection(current.selected);
+  }
+
+  /// 以指定选中集合保存：与加载快照取差集增删，失败时保持原快照并返回 false。
+  ///
+  /// 供大屏标签选择弹窗直接提交使用。
+  Future<bool> saveSelection(Set<String> selected) async {
+    final current = state.value;
     if (current == null || current.saving) {
       return false;
     }
-    state = AsyncData(current.copyWith(saving: true));
+    state = AsyncData(current.copyWith(selected: Set.of(selected), saving: true));
     try {
       final dao = (await ref.read(appDbProvider.future)).historyTagDao;
-      final willRemove = current.originalSelected.difference(current.selected);
-      final willAdd = current.selected.difference(current.originalSelected);
+      final willRemove = current.originalSelected.difference(selected);
+      final willAdd = selected.difference(current.originalSelected);
 
       final removeList = <HistoryTag>[];
       for (final tagName in willRemove) {
@@ -156,7 +167,7 @@ class TagEditController extends _$TagEditController {
       final latest = state.value;
       if (latest != null) {
         state = AsyncData(
-          latest.copyWith(saving: false, originalSelected: Set.of(latest.selected)),
+          latest.copyWith(saving: false, originalSelected: Set.of(selected)),
         );
       }
       return true;

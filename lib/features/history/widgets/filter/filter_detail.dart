@@ -242,9 +242,10 @@ class _FilterDetailState extends State<FilterDetail> {
         cancelText: l10n.dialogCancelText,
         confirmText: l10n.confirm,
         createLabelBuilder: (name) => l10n.createNamed(name),
+        // 仅记录结果，由 onClose 统一关闭，避免确认期间提前弹栈。
         onCommit: (keys) {
           result = keys;
-          controller.close();
+          return true;
         },
         onClose: () => controller.close(),
       ),
