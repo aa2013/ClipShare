@@ -1,5 +1,4 @@
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/shared/enums/rule/rule_trigger.dart';
 import 'package:clipshare/shared/models/rule/rule_item.dart';
 
 class RuleState {
@@ -19,7 +18,7 @@ class RuleState {
   ///规则状态在初始化前尚未写入 [RuleState]，执行器侧也需要同一判定，
   ///因此提取为静态方法供两处复用，避免规则条件出现分歧。
   static bool hasEnabledSmsRule(Iterable<RuleItem> rules) {
-    return rules.any((rule) => rule.trigger == RuleTrigger.onSms && rule.enabled);
+    return rules.any((rule) => rule.trigger == .onSms && rule.enabled);
   }
 
   const RuleState({

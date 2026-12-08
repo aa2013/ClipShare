@@ -7,7 +7,6 @@ import 'package:clipshare/features/guide/widgets/guide_progress_indicator.dart';
 import 'package:clipshare/features/guide/widgets/guide_step_body.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -73,7 +72,7 @@ class _UserGuidePageState extends ConsumerState<UserGuidePage> with WidgetsBindi
     }
     _hasNavigatedToHome = true;
     final configDao = ref.read(appDbProvider).requireValue.configDao;
-    await configDao.addOrUpdate(ConfigKey.firstStartup, false.toString());
+    await configDao.addOrUpdate(.firstStartup, false.toString());
     final _ = await ref.refresh(localDeviceInfoProvider.future);
     if (mounted) {
       context.goNamed(AppRoutes.home.name);

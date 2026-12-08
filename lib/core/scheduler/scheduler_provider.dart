@@ -59,7 +59,7 @@ Future<void> schedulerRegistry(Ref ref) async {
 
 /// 判断状态是否已到达 UI 就绪，[value] 为空视为未就绪。
 bool _isUiReady(AppState? value) {
-  return value?.initStatus == AppInitStatus.uiReady;
+  return value?.initStatus == .uiReady;
 }
 
 /// 注册全部固定任务；单个任务失败不影响其余任务。

@@ -3,8 +3,6 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
-import 'package:clipshare/features/settings/enums/settings_search_key.dart';
-import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
@@ -21,7 +19,7 @@ class SettingsPreferencePage extends SettingsSectionView {
   const SettingsPreferencePage({
     super.key,
     super.embedded,
-  }) : super(section: SettingsSection.preference);
+  }) : super(section: .preference);
 
   @override
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
@@ -54,9 +52,9 @@ class SettingsPreferencePage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.preferenceSettingsRememberWindowSize,
-          SettingsSearchKey.preferenceSettingsWindowSizeRecordValue,
-          SettingsSearchKey.preferenceSettingsWindowSizeDefaultValue,
+          .preferenceSettingsRememberWindowSize,
+          .preferenceSettingsWindowSizeRecordValue,
+          .preferenceSettingsWindowSizeDefaultValue,
         ],
         title: Text(
           l10n.preferenceSettingsRememberWindowSize,
@@ -81,8 +79,8 @@ class SettingsPreferencePage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.showOnRecentTasks,
-          SettingsSearchKey.showOnRecentTasksDesc,
+          .showOnRecentTasks,
+          .showOnRecentTasksDesc,
         ],
         title: Text(l10n.showOnRecentTasks),
         description: Text(l10n.showOnRecentTasksDesc),
@@ -107,8 +105,8 @@ class SettingsPreferencePage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.showMoreItemsInRow,
-          SettingsSearchKey.showMoreItemsInRowDesc,
+          .showMoreItemsInRow,
+          .showMoreItemsInRowDesc,
         ],
         title: Text(l10n.showMoreItemsInRow),
         description: Text(l10n.showMoreItemsInRowDesc),
@@ -135,9 +133,9 @@ class SettingsPreferencePage extends SettingsSectionView {
       //弹窗记住上次位置
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.preferenceSettingsRecordsDialogLocation,
-          SettingsSearchKey.rememberLastPos,
-          SettingsSearchKey.followMousePos,
+          .preferenceSettingsRecordsDialogLocation,
+          .rememberLastPos,
+          .followMousePos,
         ],
         title: Text(
           l10n.preferenceSettingsRecordsDialogLocation,
@@ -161,7 +159,7 @@ class SettingsPreferencePage extends SettingsSectionView {
       //弹窗记住上次尺寸
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.preferenceSettingsRecordsDialogSize,
+          .preferenceSettingsRecordsDialogSize,
         ],
         title: Text(
           l10n.preferenceSettingsRecordsDialogSize,
@@ -180,8 +178,8 @@ class SettingsPreferencePage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.preferenceSettingsAutoClosePopupOnBlurTitle,
-          SettingsSearchKey.preferenceSettingsAutoClosePopupOnBlurDesc,
+          .preferenceSettingsAutoClosePopupOnBlurTitle,
+          .preferenceSettingsAutoClosePopupOnBlurDesc,
         ],
         title: Text(l10n.preferenceSettingsAutoClosePopupOnBlurTitle),
         description: Text(l10n.preferenceSettingsAutoClosePopupOnBlurDesc),
@@ -199,8 +197,8 @@ class SettingsPreferencePage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.closeOnSameHotKeyTitle,
-          SettingsSearchKey.closeOnSameHotKeyDesc,
+          .closeOnSameHotKeyTitle,
+          .closeOnSameHotKeyDesc,
         ],
         title: Text(l10n.closeOnSameHotKeyTitle),
         description: Text(l10n.closeOnSameHotKeyDesc),
@@ -220,9 +218,9 @@ class SettingsPreferencePage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.clickToPasteTitle,
-          SettingsSearchKey.clickToPasteDescSingle,
-          SettingsSearchKey.clickToPasteDescDouble,
+          .clickToPasteTitle,
+          .clickToPasteDescSingle,
+          .clickToPasteDescDouble,
         ],
         title: Text(l10n.clickToPasteTitle),
         description: Text(preference.clickToPaste ? l10n.clickToPasteDescSingle : l10n.clickToPasteDescDouble),

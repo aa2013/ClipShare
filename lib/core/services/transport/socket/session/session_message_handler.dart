@@ -24,7 +24,7 @@ void _onMissingData(Ref ref, MessageData msg) {
     final syncNotifier = ref.read(messageSyncProvider.notifier);
     syncNotifier.emitMissingDataBatch(msg.send.guid, seq, total);
   }
-  _onSyncMsg(ref, copyMsg, SyncSource.missingData);
+  _onSyncMsg(ref, copyMsg, .missingData);
 }
 
 /// 请求缺失数据：把本机尚未同步到请求方的操作记录补推过去。

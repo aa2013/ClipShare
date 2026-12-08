@@ -235,7 +235,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       onChanged: (key) {
         final type = types.firstWhere(
           (item) => item.value == key,
-          orElse: () => HistoryContentType.all,
+          orElse: () => .all,
         );
         searchNotifier.updateFilter(search.filter.copyWith(type: type));
       },

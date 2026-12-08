@@ -11,8 +11,6 @@ import 'package:clipshare/core/settings/forward/forward_server_status.dart';
 import 'package:clipshare/core/settings/forward/forward_settings.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_way.dart';
-import 'package:clipshare/features/settings/enums/settings_search_key.dart';
-import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
@@ -36,7 +34,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../settings_section_view_base.dart';
 
 class SettingsForwardPage extends SettingsSectionView {
-  const SettingsForwardPage({super.key, super.embedded}) : super(section: SettingsSection.forward);
+  const SettingsForwardPage({super.key, super.embedded}) : super(section: .forward);
 
   @override
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
@@ -187,7 +185,7 @@ class SettingsForwardPage extends SettingsSectionView {
     final configDao = ref.read(appDbProvider).requireValue.configDao;
     return [
       SettingCard<ForwardWay>(
-        searchKeys: const [SettingsSearchKey.forwardWay],
+        searchKeys: const [.forwardWay],
         searchAliases: const ['WebDAV', 'S3'],
         title: Text(l10n.forwardWay),
         value: forwardSettings.way,
@@ -209,17 +207,17 @@ class SettingsForwardPage extends SettingsSectionView {
       if (forwardSettings.way != .none)
         SettingCard(
           searchKeys: const [
-            SettingsSearchKey.forwardServerStatus,
-            SettingsSearchKey.notificationServerStatus,
-            SettingsSearchKey.notificationServerConfigure,
+            .forwardServerStatus,
+            .notificationServerStatus,
+            .notificationServerConfigure,
           ],
           title: Row(
             children: [
               Text(
-                forwardSettings.way == ForwardWay.server ? l10n.forwardServerStatus : l10n.notificationServerStatus,
+                forwardSettings.way == .server ? l10n.forwardServerStatus : l10n.notificationServerStatus,
                 maxLines: 1,
               ),
-              if (forwardSettings.way != ForwardWay.server)
+              if (forwardSettings.way != .server)
                 CTooltip(
                   message: l10n.tips,
                   child: GestureDetector(
@@ -253,7 +251,7 @@ class SettingsForwardPage extends SettingsSectionView {
               consumerWrapper(_renderForwardVersion),
             ],
           ),
-          value: forwardSettings.way == ForwardWay.server,
+          value: forwardSettings.way == .server,
           action: (isForwardServer) {
             if (isForwardServer) {
               return const SizedBox.shrink();
@@ -288,8 +286,8 @@ class SettingsForwardPage extends SettingsSectionView {
       if (forwardSettings.way != .none)
         SettingCard(
           searchKeys: const [
-            SettingsSearchKey.forwardSettingsForwardTitle,
-            SettingsSearchKey.forwardSettingsForwardDesc,
+            .forwardSettingsForwardTitle,
+            .forwardSettingsForwardDesc,
           ],
           title: Row(
             children: [
@@ -298,7 +296,7 @@ class SettingsForwardPage extends SettingsSectionView {
                 maxLines: 1,
               ),
               const SizedBox(width: 5),
-              if (forwardSettings.way == ForwardWay.server)
+              if (forwardSettings.way == .server)
                 CTooltip(
                   message: l10n.forwardSettingsForwardDownloadTooltip,
                   child: GestureDetector(
@@ -327,7 +325,7 @@ class SettingsForwardPage extends SettingsSectionView {
                 if (!context.mounted) {
                   return false;
                 }
-                final useServer = forwardSettings.way == ForwardWay.server;
+                final useServer = forwardSettings.way == .server;
                 //启用中转服务器前先校验是否填写服务器地址
                 if (useServer && forwardSettings.serverConfig == null) {
                   toast.error(
@@ -375,12 +373,12 @@ class SettingsForwardPage extends SettingsSectionView {
             );
           },
         ),
-      if (forwardSettings.way == ForwardWay.server)
+      if (forwardSettings.way == .server)
         SettingCard(
           searchKeys: const [
-            SettingsSearchKey.forwardSettingsForwardAddressTitle,
-            SettingsSearchKey.forwardSettingsForwardAddressDesc,
-            SettingsSearchKey.forwardServer,
+            .forwardSettingsForwardAddressTitle,
+            .forwardSettingsForwardAddressDesc,
+            .forwardServer,
           ],
           title: Text(
             l10n.forwardSettingsForwardAddressTitle,
@@ -427,10 +425,10 @@ class SettingsForwardPage extends SettingsSectionView {
             );
           },
         ),
-      if (forwardSettings.way == ForwardWay.webdav)
+      if (forwardSettings.way == .webdav)
         SettingCard(
           searchKeys: const [
-            SettingsSearchKey.forwardSettingsWebDAVTitle,
+            .forwardSettingsWebDAVTitle,
           ],
           searchAliases: const ['WebDAV'],
           title: Text(
@@ -491,11 +489,11 @@ class SettingsForwardPage extends SettingsSectionView {
             );
           },
         ),
-      if (forwardSettings.way == ForwardWay.s3)
+      if (forwardSettings.way == .s3)
         SettingCard(
           searchKeys: const [
-            SettingsSearchKey.forwardSettingsS3Title,
-            SettingsSearchKey.s3,
+            .forwardSettingsS3Title,
+            .s3,
           ],
           searchAliases: const ['S3'],
           title: Text(
@@ -561,7 +559,7 @@ class SettingsForwardPage extends SettingsSectionView {
   Widget _renderForwardVersion(BuildContext context,WidgetRef ref){
     final appState = ref.watch(appStateProvider);
     final status = appState.forwardServerStatus;
-    if (status != ForwardServerStatus.connected) {
+    if (status != .connected) {
       return const SizedBox.shrink();
     }
     final version = appState.transportServerVersion;

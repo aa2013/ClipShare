@@ -14,8 +14,6 @@ import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/models/rule/rule_item.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -212,8 +210,8 @@ class RulesPage extends ConsumerWidget {
               final opRecord = newOperationRecord(
                 snowflake,
                 baseDevInfo,
-                Module.rule,
-                OpMethod.delete,
+                .rule,
+                .delete,
                 rule.id,
               );
               await opRecordDao.add(opRecord);
@@ -323,8 +321,8 @@ class RulesPage extends ConsumerWidget {
             final opRecord = newOperationRecord(
               snowflake,
               baseDevInfo,
-              Module.scriptModule,
-              OpMethod.delete,
+              .scriptModule,
+              .delete,
               lib.moduleName,
             );
             await opRecordDao.add(opRecord);

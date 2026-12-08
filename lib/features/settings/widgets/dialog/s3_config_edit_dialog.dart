@@ -6,6 +6,7 @@ import 'package:clipshare/core/services/transport/extensions/storage_config_exte
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/enums/obj_storage_type.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
@@ -163,7 +164,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
   }
 
   bool validateRegionEditor() {
-    if (objectStorageType != ObjStorageType.aliyunOss) {
+    if (objectStorageType != .aliyunOss) {
       return true;
     }
     bool isValid;
@@ -240,7 +241,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     final textStyle = theme.textTheme.labelMedium?.copyWith(
       fontWeight: FontWeight.w400,
       color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
@@ -340,7 +341,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                                   if (value != null) {
                                     setState(() {
                                       objectStorageType = value;
-                                      if (objectStorageType != ObjStorageType.aliyunOss) {
+                                      if (objectStorageType != .aliyunOss) {
                                         regionErrText = null;
                                       }
                                     });
@@ -469,7 +470,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                       errorText: regionErrText,
                     ),
                     onChanged: (v) {
-                      if (objectStorageType == ObjStorageType.aliyunOss) {
+                      if (objectStorageType == .aliyunOss) {
                         validateRegionEditor();
                       }
                     },
@@ -498,7 +499,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                   const SizedBox(height: 16),
 
                   //(optional)
-                  if (objectStorageType == ObjStorageType.s3)
+                  if (objectStorageType == .s3)
                     TextField(
                       controller: uaEditor,
                       enabled: !testingConnection,
@@ -508,7 +509,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                         border: const OutlineInputBorder(),
                       ),
                     ),
-                  if (objectStorageType == ObjStorageType.s3)
+                  if (objectStorageType == .s3)
                     const SizedBox(height: 16),
 
                   // Base Directory

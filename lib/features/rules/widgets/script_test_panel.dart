@@ -51,17 +51,17 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
   var panelIndex = 1;
 
   Map<ScriptTestPanelTab, bool> badgeShowFlags = {
-    ScriptTestPanelTab.params: false,
-    ScriptTestPanelTab.compileInfo: false,
-    ScriptTestPanelTab.output: false,
-    ScriptTestPanelTab.runResult: false,
+    .params: false,
+    .compileInfo: false,
+    .output: false,
+    .runResult: false,
   };
 
   List<ScriptTestPanelTab> get tabs => [
-    if (widget.paramsController != null) ScriptTestPanelTab.params,
-    if (widget.showCompileInfo) ScriptTestPanelTab.compileInfo,
-    if (widget.showOutputsInfo) ScriptTestPanelTab.output,
-    ScriptTestPanelTab.runResult,
+    if (widget.paramsController != null) .params,
+    if (widget.showCompileInfo) .compileInfo,
+    if (widget.showOutputsInfo) .output,
+    .runResult,
   ];
 
   @override
@@ -74,13 +74,13 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
   void didUpdateWidget(covariant ScriptTestPanel oldWidget) {
     panelIndex = min(panelIndex, tabs.length - 1);
     if (oldWidget.compileInfo != widget.compileInfo) {
-      const tab = ScriptTestPanelTab.compileInfo;
+      const ScriptTestPanelTab tab = .compileInfo;
       if (tabs.length > panelIndex) {
         badgeShowFlags[tab] = tabs[panelIndex] != tab;
       }
     }
     if (oldWidget.runningResult != widget.runningResult) {
-      const tab = ScriptTestPanelTab.runResult;
+      const ScriptTestPanelTab tab = .runResult;
       if (tabs.length > panelIndex) {
         badgeShowFlags[tab] = tabs[panelIndex] != tab;
       }
@@ -89,7 +89,7 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
       final newOutputs = widget.runningResult?.outputs;
       final outputsEquals = oldOutputs?.equalsAll(newOutputs ?? []) ?? false;
       if (!outputsEquals) {
-        const tab = ScriptTestPanelTab.output;
+        const ScriptTestPanelTab tab = .output;
         if (tabs.length > panelIndex) {
           badgeShowFlags[tab] = tabs[panelIndex] != tab;
         }
@@ -172,7 +172,7 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
           children: [
             TinySegmentedControl(
               options: tabs.map((tab) {
-                const paramsTab = ScriptTestPanelTab.params;
+                const ScriptTestPanelTab paramsTab = .params;
                 final showBadge = tab != paramsTab && (badgeShowFlags[tab] ?? false);
                 return Row(
                   children: [

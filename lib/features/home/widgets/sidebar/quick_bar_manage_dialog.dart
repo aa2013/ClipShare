@@ -191,7 +191,7 @@ class _QuickBarManageDialogState extends ConsumerState<QuickBarManageDialog> {
     final existing = {for (final item in _items) item.key};
     final typeOptions = [
       for (final type in HistoryContentType.filterable)
-        if (type != HistoryContentType.all && !existing.contains(quickBarTypePickerKey(type)))
+        if (type != .all && !existing.contains(quickBarTypePickerKey(type)))
           CPickerOption(key: quickBarTypePickerKey(type), label: type.label),
     ];
     final tags = ref.read(tagProvider).value?.list.toList() ?? <String>[];
@@ -222,8 +222,8 @@ class _QuickBarManageDialogState extends ConsumerState<QuickBarManageDialog> {
     const typePrefix = 'type:';
     const tagPrefix = 'tag:';
     if (key.startsWith(typePrefix)) {
-      final type = HistoryContentType.parse(key.substring(typePrefix.length));
-      if (type == HistoryContentType.all || !HistoryContentType.filterable.contains(type)) {
+      final HistoryContentType type = .parse(key.substring(typePrefix.length));
+      if (type == .all || !HistoryContentType.filterable.contains(type)) {
         return null;
       }
       return QuickBarItemConfig.forType(type);

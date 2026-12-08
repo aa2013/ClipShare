@@ -1508,6 +1508,10 @@
   "@tag": {
     "description": "translated key: tag"
   },
+  "addTag": "Add tag",
+  "@addTag": {
+    "description": "Tooltip for adding a tag in history detail"
+  },
   "pleaseInput": "Please Enter",
   "@pleaseInput": {
     "description": "translated key: pleaseInput"
@@ -2275,6 +2279,10 @@
   "@source": {
     "description": "translated key: source"
   },
+  "clearSource": "Clear source",
+  "@clearSource": {
+    "description": "Tooltip for clearing the source in history detail"
+  },
   "clearSourceConfirmText": "Clear the source info for this record?",
   "@clearSourceConfirmText": {
     "description": "translated key: clearSourceConfirmText"
@@ -2399,6 +2407,14 @@
   "time": "Time",
   "@time": {
     "description": "translated key: time"
+  },
+  "wordCount": "Words",
+  "@wordCount": {
+    "description": "Word count label for text records in history detail"
+  },
+  "contentSize": "Size",
+  "@contentSize": {
+    "description": "Size label for non-text records in history detail"
   },
   "type": "Type",
   "@type": {

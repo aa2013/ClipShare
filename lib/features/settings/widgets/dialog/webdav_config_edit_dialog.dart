@@ -5,6 +5,7 @@ import 'package:clipshare/core/services/permission/permission_helper.dart';
 import 'package:clipshare/core/services/transport/extensions/storage_config_extension.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/models/storage/web_dav_config.dart';
@@ -182,7 +183,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     final textStyle = theme.textTheme.labelMedium?.copyWith(
       fontWeight: FontWeight.w400,
       color: theme.colorScheme.onSurface.withValues(alpha: 0.8),

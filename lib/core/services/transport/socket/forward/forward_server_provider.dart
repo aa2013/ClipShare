@@ -19,7 +19,6 @@ import 'package:clipshare/core/settings/discovery/discovery_settings_provider.da
 import 'package:clipshare/core/settings/forward/forward_server_status.dart';
 import 'package:clipshare/core/settings/forward/forward_settings.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
-import 'package:clipshare/core/settings/forward/forward_way.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
@@ -32,7 +31,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../client/socket/forward_socket_client.dart';
 import '../../client/socket/secure_socket_client.dart';
-import '../../enums/connection_mode.dart';
 import '../../enums/forward_msg_type.dart';
 import '../../models/message_data.dart';
 import '../session/device_connection_queue.dart';
@@ -71,7 +69,7 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
   ConfigDao get _configDao => ref.read(appDbProvider).requireValue.configDao;
 
   bool get _isForwardServerEnabled {
-    return _forwardSettings.enable && _forwardSettings.way == ForwardWay.server;
+    return _forwardSettings.enable && _forwardSettings.way == .server;
   }
 
   String? get forwardServerHost {
@@ -185,7 +183,7 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
 
   /// 执行一次中转控制连接，并在成功后发送基础注册信息。
   Future<void> _connectForwardServerOnce(CancelTokenSource tokenSource, bool startDiscovery) async {
-    _updateForwardStatus(ForwardServerStatus.connecting);
+    _updateForwardStatus(.connecting);
     try {
       final client = await ForwardSocketClient.connect(
         ip: forwardServerHost!,
@@ -208,7 +206,7 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
       _forwardClient = client;
       _lastForwardServerPingTime = DateTime.now();
       logger.debug(tag, 'Forward control connected.');
-      _updateForwardStatus(ForwardServerStatus.connected);
+      _updateForwardStatus(.connected);
       _startJudgeForwardClientAlivePeriod();
       final connData = forwardClientBaseMsg
         ..addAll({
@@ -235,7 +233,7 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
       if (tokenSource.token.isCanceled || !_autoConnForwardServer || _disposed) {
         return;
       }
-      _updateForwardStatus(ForwardServerStatus.disconnected);
+      _updateForwardStatus(.disconnected);
       logger.debug(tag, 'Forward control connect failed: $error $stackTrace');
       _scheduleForwardReconnect(startDiscovery);
     }
@@ -258,7 +256,7 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
     logger.debug(tag, 'Forward control closed. reason=$reason');
     _forwardClient = null;
     _stopJudgeForwardClientAlive();
-    _updateForwardStatus(ForwardServerStatus.disconnected);
+    _updateForwardStatus(.disconnected);
     if (closeClient) {
       unawaited(client.close());
     }
@@ -293,7 +291,7 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
     _forwardClient = null;
     if (client != null) {
       await client.close();
-      _updateForwardStatus(ForwardServerStatus.disconnected);
+      _updateForwardStatus(.disconnected);
     }
     await _disconnectForwardSockets();
   }
@@ -312,28 +310,28 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
 
   ///中转 监听消息处理
   Future<void> _onForwardServerReceived(Map<String, dynamic> data) async {
-    final type = ForwardMsgType.getValue(data['type']);
+    final ForwardMsgType type = .getValue(data['type']);
     final context = navigatorKey.currentContext!;
     switch (type) {
-      case ForwardMsgType.ping:
+      case .ping:
         _onForwardPing(this);
         break;
-      case ForwardMsgType.fileSyncNotAllowed:
+      case .fileSyncNotAllowed:
         await _onForwardFileSyncNotAllowed(context);
         break;
-      case ForwardMsgType.check:
+      case .check:
         await _onForwardCheck(this, context, data);
         break;
-      case ForwardMsgType.requestConnect:
+      case .requestConnect:
         _onForwardRequestConnect(this, data);
         break;
-      case ForwardMsgType.version:
+      case .version:
         _onForwardVersion(this, data);
         break;
-      case ForwardMsgType.sendFile:
+      case .sendFile:
         await receiveRelayedFile(data);
         break;
-      case ForwardMsgType.fileReceiverConnected:
+      case .fileReceiverConnected:
         onForwardFileReceiverConnected(data);
         break;
       default:
@@ -361,7 +359,7 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
         loadDevice: direct.loadDevice,
         targetDevId: devId,
         selfDevId: _self.guid,
-        connectionMode: ConnectionMode.forward,
+        connectionMode: .forward,
         onMessage: (client, json) => unawaited(_sessionNotifier.onSocketReceived(client, MessageData.fromJson(json))),
         onDone: (client) => _sessionNotifier.handleTransportClosed(client, reason: 'forward device done'),
         onError: (error, client) => _sessionNotifier.handleTransportClosed(client, reason: 'forward device error: $error'),

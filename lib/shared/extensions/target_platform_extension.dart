@@ -5,15 +5,15 @@ extension TargetPlatformExt on TargetPlatform {
   SupportPlatForm? toSupportPlatform(){
     switch(this){
       case TargetPlatform.android:
-        return SupportPlatForm.android;
+        return .android;
       case TargetPlatform.iOS:
-        return SupportPlatForm.iOS;
+        return .iOS;
       case TargetPlatform.linux:
-        return SupportPlatForm.linux;
+        return .linux;
       case TargetPlatform.macOS:
-        return SupportPlatForm.macos;
+        return .macos;
       case TargetPlatform.windows:
-        return SupportPlatForm.windows;
+        return .windows;
       default:
         return null;
     }

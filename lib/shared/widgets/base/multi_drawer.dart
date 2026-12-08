@@ -164,7 +164,10 @@ class _MultiDrawerState extends State<MultiDrawer> with TickerProviderStateMixin
       right: right,
       top: 0,
       bottom: 0,
-      child: Container(
+      // 展开/收起时宽度平滑过渡；抽屉本身固定贴右侧，宽度变化表现为向左伸缩
+      child: AnimatedContainer(
+        duration: widget.duration ?? defaultDuration,
+        curve: Curves.easeInOut,
         width: widget.width,
         padding: widget.padding ?? defaultPadding,
         child: child,

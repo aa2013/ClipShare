@@ -7,8 +7,6 @@ import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
 import 'package:clipshare/core/settings/discovery/discovery_settings_provider.dart';
 import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
-import 'package:clipshare/features/settings/enums/settings_search_key.dart';
-import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
@@ -29,7 +27,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SettingsDiscoveryPage extends SettingsSectionView {
-  const SettingsDiscoveryPage({super.key, super.embedded}) : super(section: SettingsSection.discovery);
+  const SettingsDiscoveryPage({super.key, super.embedded}) : super(section: .discovery);
 
   @override
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
@@ -53,9 +51,9 @@ class SettingsDiscoveryPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.discoveringSettingsLocalDeviceName,
-          SettingsSearchKey.copyDeviceId,
-          SettingsSearchKey.modifyDeviceName,
+          .discoveringSettingsLocalDeviceName,
+          .copyDeviceId,
+          .modifyDeviceName,
         ],
         title: Row(
           children: [
@@ -105,9 +103,9 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.port,
-          SettingsSearchKey.discoveringSettingsPortDesc,
-          SettingsSearchKey.modifyPort,
+          .port,
+          .discoveringSettingsPortDesc,
+          .modifyPort,
         ],
         title: Text(
           l10n.port,
@@ -148,8 +146,8 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.allowDiscovering,
-          SettingsSearchKey.discoveringSettingsAllowDiscoveringDesc,
+          .allowDiscovering,
+          .discoveringSettingsAllowDiscoveringDesc,
         ],
         title: Text(
           l10n.allowDiscovering,
@@ -171,8 +169,8 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.discoveringSettingsOnlyForwardDiscoveringTitle,
-          SettingsSearchKey.discoveringSettingsOnlyForwardDiscoveringDesc,
+          .discoveringSettingsOnlyForwardDiscoveringTitle,
+          .discoveringSettingsOnlyForwardDiscoveringDesc,
         ],
         title: Text(
           l10n.discoveringSettingsOnlyForwardDiscoveringTitle,
@@ -198,9 +196,9 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.discoveringSettingsHeartbeatIntervalTitle,
-          SettingsSearchKey.discoveringSettingsHeartbeatIntervalDesc,
-          SettingsSearchKey.discoveringSettingsHeartbeatIntervalTooltip,
+          .discoveringSettingsHeartbeatIntervalTitle,
+          .discoveringSettingsHeartbeatIntervalDesc,
+          .discoveringSettingsHeartbeatIntervalTooltip,
         ],
         title: Row(
           children: [
@@ -259,8 +257,8 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.syncAutoCloseSettingTitle,
-          SettingsSearchKey.syncAutoCloseSettingDesc,
+          .syncAutoCloseSettingTitle,
+          .syncAutoCloseSettingDesc,
         ],
         title: Text(
           l10n.syncAutoCloseSettingTitle,
@@ -286,8 +284,8 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.enableAutoSyncOnScreenOpenedTitle,
-          SettingsSearchKey.enableAutoSyncOnScreenOpenedDesc,
+          .enableAutoSyncOnScreenOpenedTitle,
+          .enableAutoSyncOnScreenOpenedDesc,
         ],
         title: Text(
           l10n.enableAutoSyncOnScreenOpenedTitle,
@@ -310,8 +308,8 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.keepConnectionsOnNetworkSwitchTitle,
-          SettingsSearchKey.keepConnectionsOnNetworkSwitchDesc,
+          .keepConnectionsOnNetworkSwitchTitle,
+          .keepConnectionsOnNetworkSwitchDesc,
         ],
         title: Text(
           l10n.keepConnectionsOnNetworkSwitchTitle,
@@ -333,8 +331,8 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.onlyManualDiscoverySubNetSettingTitle,
-          SettingsSearchKey.onlyManualDiscoverySubNetSettingDesc,
+          .onlyManualDiscoverySubNetSettingTitle,
+          .onlyManualDiscoverySubNetSettingDesc,
         ],
         title: Text(
           l10n.onlyManualDiscoverySubNetSettingTitle,
@@ -356,8 +354,8 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.noDiscoveryIfsSettingTitle,
-          SettingsSearchKey.noDiscoveryIfsSettingDesc,
+          .noDiscoveryIfsSettingTitle,
+          .noDiscoveryIfsSettingDesc,
         ],
         title: Text(
           l10n.noDiscoveryIfsSettingTitle,

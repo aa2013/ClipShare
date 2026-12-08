@@ -22,7 +22,7 @@ enum Module {
     (e) => e.moduleName == name || e.name.equalsIgnoreCase(name),
     orElse: () {
       logger.debug('Module', "key '$name' unknown");
-      return Module.unknown;
+      return .unknown;
     },
   );
 }

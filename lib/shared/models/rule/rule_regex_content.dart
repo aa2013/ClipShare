@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/enums/rule/white_black_mode.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 
@@ -58,13 +57,13 @@ class RuleRegexContent {
     final content = params.content;
     final contentMatched = content.matchRegExp(mainRegex, multiLines: true, dotAll: true);
     final title = params.title;
-    final isNotification = params.type == HistoryContentType.notification;
+    final isNotification = params.type == .notification;
     final titleMatched = isNotification && title.isNotNullAndEmpty
         ? title!.matchRegExp(mainRegex, multiLines: true, dotAll: true)
         : false;
     final matched = contentMatched || titleMatched;
-    final isWhiteMode = mode == WhiteBlackMode.white;
-    if (mode != WhiteBlackMode.defaultMode) {
+    final isWhiteMode = mode == .white;
+    if (mode != .defaultMode) {
       //白名单模式，未命中则丢弃
       if (isWhiteMode) {
         if (!matched) {

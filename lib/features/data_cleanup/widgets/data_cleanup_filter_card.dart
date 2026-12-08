@@ -8,6 +8,7 @@ import 'package:clipshare/features/app_selection/widgets/app_info_groups_view.da
 import 'package:clipshare/features/data_cleanup/providers/data_cleanup_page_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
@@ -109,7 +110,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
   Widget build(BuildContext context) {
     final state = ref.watch(dataCleanupPageProvider);
     final notifier = ref.read(dataCleanupPageProvider.notifier);
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     final colorScheme = theme.colorScheme;
     const sectionColor = Colors.blueGrey;
     const chipLabelStyle = TextStyle(fontSize: 12);

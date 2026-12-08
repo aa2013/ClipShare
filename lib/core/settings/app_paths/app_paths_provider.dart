@@ -7,7 +7,6 @@ import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/core/settings/app_paths/app_path_config.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths.dart';
 import 'package:clipshare/core/settings/app_paths/custom_path_resolver.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -39,7 +38,7 @@ Future<AppPaths> appPaths(Ref ref) async {
   var fileStorePathCustomized = false;
   if (customPathConfig.fileStorePath == null) {
     final dbFileStorePath = await configDao.getConfigByKey(
-      ConfigKey.fileStorePath,
+      .fileStorePath,
       '',
     );
     if (dbFileStorePath.isNotEmpty) {
@@ -49,7 +48,7 @@ Future<AppPaths> appPaths(Ref ref) async {
   }
   //图片存储路径：数据库配置，Android 下未配置时回退应用私有 Pictures 目录
   final dbImageStorePath = await configDao.getConfigByKey(
-    ConfigKey.imageStorePath,
+    .imageStorePath,
     '',
   );
   final imageStorePath = dbImageStorePath.isEmpty && isAndroid

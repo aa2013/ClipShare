@@ -11,9 +11,7 @@ import 'package:clipshare/features/rules/widgets/lua_code_edit_view.dart';
 import 'package:clipshare/features/rules/widgets/script_edit_test_view.dart';
 import 'package:clipshare/features/rules/widgets/script_test_panel.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/enums/rule/rule_content_type.dart';
-import 'package:clipshare/shared/enums/rule/rule_script_language.dart';
 import 'package:clipshare/shared/enums/rule/rule_trigger.dart';
 import 'package:clipshare/shared/enums/rule/white_black_mode.dart';
 import 'package:clipshare/shared/enums/support_platform.dart';
@@ -93,15 +91,15 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
   final topContentKey = GlobalKey();
 
   /// 查看页索引与规则类型合一：切换分段即修改规则类型
-  int get tabIndex => ruleContentType == RuleContentType.regex ? 0 : 1;
+  int get tabIndex => ruleContentType == .regex ? 0 : 1;
 
   RulesExecutorNotifier get rulesExecutor => ref.read(rulesExecutorProvider.notifier);
 
   Set<SupportPlatForm> selectedPlatforms = {};
   Set<String> selectedSourceIds = {};
-  RuleTrigger selectedTrigger = RuleTrigger.onCopy;
-  var ruleContentType = RuleContentType.regex;
-  WhiteBlackMode whiteBlackMode = WhiteBlackMode.defaultMode;
+  RuleTrigger selectedTrigger = .onCopy;
+  RuleContentType ruleContentType = .regex;
+  WhiteBlackMode whiteBlackMode = .defaultMode;
   var isAllowExtractData = false;
   var isPreventSync = false;
   var isFinalRule = false;
@@ -122,10 +120,10 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
     }
     var origin = originRule!;
     var isFinal = isFinalRule;
-    if (ruleContentType == RuleContentType.regex) {
-      if (whiteBlackMode == WhiteBlackMode.black) {
+    if (ruleContentType == .regex) {
+      if (whiteBlackMode == .black) {
         isFinal = true;
-      } else if (whiteBlackMode == WhiteBlackMode.white) {
+      } else if (whiteBlackMode == .white) {
         isFinal = false;
       }
     }
@@ -148,7 +146,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
         mode: whiteBlackMode,
       ),
       script: RuleScriptContent(
-        language: RuleScriptLanguage.lua,
+        language: .lua,
         content: codeController.text,
       ),
       enabled: origin.enabled,
@@ -223,8 +221,8 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
   }
 
   Widget buildRuleInfo(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final theme = context.currentTheme;
+    final isDark = context.isDarkMode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -403,7 +401,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             setState(() {
               selectedTrigger = trigger;
             });
-            if (trigger == RuleTrigger.onSms) {
+            if (trigger == .onSms) {
               //切换短信触发时引导授权，保证短信监听可用
               rulesExecutor.requestSmsPermissionIfNeeded(
                 promptText: l10n.syncSettingsSmsPermissionRequired,
@@ -418,7 +416,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
   }
 
   Widget buildRuleTabBar(BuildContext context) {
-    final bool isUseScript = ruleContentType == RuleContentType.script;
+    final bool isUseScript = ruleContentType == .script;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -452,7 +450,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
               selectedColor: _segmentSelectedColor,
               onSelected: (i) {
                 setState(() {
-                  ruleContentType = i == 0 ? RuleContentType.regex : RuleContentType.script;
+                  ruleContentType = i == 0 ? .regex : .script;
                 });
               },
             ),
@@ -517,13 +515,13 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
 
   Widget buildRuleRegexTab(BuildContext context) {
     final whiteBlackModeValues = <WhiteBlackMode>[
-      WhiteBlackMode.defaultMode,
-      WhiteBlackMode.black,
-      WhiteBlackMode.white,
+      .defaultMode,
+      .black,
+      .white,
     ];
     final currentMode = whiteBlackMode;
-    final isBlacklistMode = currentMode == WhiteBlackMode.black;
-    final isWhitelistMode = currentMode == WhiteBlackMode.white;
+    final isBlacklistMode = currentMode == .black;
+    final isWhitelistMode = currentMode == .white;
     // 识别规则输入列：上方为识别规则输入框
     final ruleInputColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -743,7 +741,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
           children: [
             Checkbox(
               value: (isFinalRule || isBlacklistMode) && !isWhitelistMode,
-              onChanged: currentMode != WhiteBlackMode.defaultMode
+              onChanged: currentMode != .defaultMode
                   ? null
                   : (checked) {
                       setState(() {
@@ -793,7 +791,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
       child: ScriptTestPanel(
         paramsController: testParamsContentController,
         showCompileInfo: false,
-        showOutputsInfo: ruleContentType == RuleContentType.script,
+        showOutputsInfo: ruleContentType == .script,
         initialIndex: 0,
         runningResult: testResult,
         showUnfoldButton: false,
@@ -843,7 +841,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
       newRule ?? originRule!,
       //todo type
       RuleExecParams(
-        type: HistoryContentType.text,
+        type: .text,
         content: testParamsContentController.text,
         source: null,
       ),

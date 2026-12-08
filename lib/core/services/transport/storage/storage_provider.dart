@@ -55,7 +55,6 @@ import 'package:clipshare/shared/models/storage/s3_config.dart';
 import 'package:clipshare/shared/models/storage/web_dav_config.dart';
 import 'package:clipshare/shared/models/version.dart';
 import 'package:clipshare/shared/models/websocket/ws_msg_data.dart';
-import 'package:clipshare/shared/models/websocket/ws_msg_type.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -355,7 +354,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
       'notify storage devices appInfo. targetCount=${devIds.length}',
     );
     for (final devId in devIds) {
-      _wsService.send(WsMsgData(WsMsgType.appInfo, id.toString(), devId));
+      _wsService.send(WsMsgData(.appInfo, id.toString(), devId));
     }
     return true;
   }
@@ -378,7 +377,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
     final diff = cloudIds.difference(existsIds);
     for (var id in diff) {
       try {
-        await _processAppInfoMsg(WsMsgData(WsMsgType.appInfo, id, devId));
+        await _processAppInfoMsg(WsMsgData(.appInfo, id, devId));
       } catch (err, stack) {
         logger.error(tag, '_checkAndDownloadMissingAppInfo error: $err', stack);
       }
@@ -424,11 +423,11 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
     } else {
       throw 'storage service config is null';
     }
-    _updateForwardStatus(ForwardServerStatus.initializing);
+    _updateForwardStatus(.initializing);
     if (!await _createBaseDirectories()) {
       logger.warn(tag, 'create base directories failed!');
       _client = null;
-      _updateForwardStatus(ForwardServerStatus.disconnected);
+      _updateForwardStatus(.disconnected);
       return;
     }
     try {
@@ -437,7 +436,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
       await _checkAndUploadLocalAppInfo();
       if (!await _ensureCompatibleWsVersion()) {
         await _wsService.disconnect();
-        _updateForwardStatus(ForwardServerStatus.disconnected);
+        _updateForwardStatus(.disconnected);
         return;
       }
       uploadSyncFailedData();
@@ -447,7 +446,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
     } catch (err, stack) {
       logger.error(tag, err, stack);
       await _wsService.disconnect();
-      _updateForwardStatus(ForwardServerStatus.disconnected);
+      _updateForwardStatus(.disconnected);
     }
   }
 
@@ -775,10 +774,10 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
     //on sync
     try {
       final data = m2.deserialize(Uint8List.fromList(bytes)) as Map<dynamic, dynamic>;
-      final module = Module.getValue((data['module']));
+      final Module module = .getValue((data['module']));
       final map = data.cast<String, dynamic>();
       final opId = _getStorageSyncOpId(map);
-      if (opId == null || module == Module.unknown) {
+      if (opId == null || module == .unknown) {
         logger.warn(
           tag,
           'skip storage sync ack because message is not recognizable. '
@@ -902,7 +901,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
             );
             for (final devId in devIds) {
               _wsService.send(
-                WsMsgData(WsMsgType.change, '$date:$id', devId),
+                WsMsgData(.change, '$date:$id', devId),
               );
             }
           });
@@ -942,7 +941,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
     unawaited(
       _sendOnlineHeartbeatToDevice(
         devId,
-        trigger: StorageOnlineHeartbeatTrigger.connectDevice,
+        trigger: .connectDevice,
       ),
     );
   }
@@ -952,7 +951,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
       tag,
       'send offline. targetDevId=$devId, source=disconnectDevice',
     );
-    _wsService.send(WsMsgData(WsMsgType.offline, '', devId));
+    _wsService.send(WsMsgData(.offline, '', devId));
     _handleDeviceDisconnected(devId, source: 'disconnectDevice', notify: false, manual: manual);
   }
 
@@ -963,7 +962,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
       'notify storage devices offline before manual disconnect. targetCount=${devIds.length}',
     );
     for (final devId in devIds) {
-      _wsService.send(WsMsgData(WsMsgType.offline, '', devId));
+      _wsService.send(WsMsgData(.offline, '', devId));
     }
   }
 
@@ -988,7 +987,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
           trigger: _mapOnlineHeartbeatTrigger(trigger),
         ),
         onStop: (reason) {
-          if (reason != TransportHeartbeatStopReason.screenOffAutoClose) {
+          if (reason != .screenOffAutoClose) {
             return;
           }
           // 息屏自动断开由统一心跳服务触发，避免 Storage 自己再维护一套定时器。
@@ -1003,14 +1002,14 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
     TransportHeartbeatTrigger trigger,
   ) {
     switch (trigger) {
-      case TransportHeartbeatTrigger.start:
-        return StorageOnlineHeartbeatTrigger.wsConnected;
-      case TransportHeartbeatTrigger.timer:
-        return StorageOnlineHeartbeatTrigger.timer;
-      case TransportHeartbeatTrigger.screenOpened:
-        return StorageOnlineHeartbeatTrigger.screenOpened;
-      case TransportHeartbeatTrigger.manual:
-        return StorageOnlineHeartbeatTrigger.manual;
+      case .start:
+        return .wsConnected;
+      case .timer:
+        return .timer;
+      case .screenOpened:
+        return .screenOpened;
+      case .manual:
+        return .manual;
     }
   }
 
@@ -1050,7 +1049,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
       final port = _discoverySettings.port;
       final queued = _wsService.send(
         WsMsgData(
-          WsMsgType.online,
+          .online,
           jsonEncode({'ipList': ipList, 'port': port}),
           devId,
         ),
@@ -1073,22 +1072,22 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
   Future<void> _dispatchWsMessage(WsMsgData msg) async {
     logger.debug(tag, '_onWsMessage ${msg.toJson()}');
     switch (msg.operation) {
-      case WsMsgType.online:
+      case .online:
         await _processOnlineMsg(msg);
         break;
-      case WsMsgType.offline:
+      case .offline:
         await _processOfflineMsg(msg);
         break;
-      case WsMsgType.change:
+      case .change:
         await _processChangeMsg(msg);
         break;
-      case WsMsgType.syncFile:
+      case .syncFile:
         await _processSyncFileMsg(msg);
         break;
-      case WsMsgType.appInfo:
+      case .appInfo:
         await _processAppInfoMsg(msg);
         break;
-      case WsMsgType.ack:
+      case .ack:
         await _processAckMsg(msg);
         break;
       default:
@@ -1133,14 +1132,14 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
 
   void _onWsStatusChanged(StorageWsStatus status) {
     switch (status) {
-      case StorageWsStatus.connecting:
-        _updateForwardStatus(ForwardServerStatus.connecting);
+      case .connecting:
+        _updateForwardStatus(.connecting);
         break;
-      case StorageWsStatus.connected:
-        _updateForwardStatus(ForwardServerStatus.connected);
+      case .connected:
+        _updateForwardStatus(.connected);
         break;
-      case StorageWsStatus.disconnected:
-        _updateForwardStatus(ForwardServerStatus.disconnected);
+      case .disconnected:
+        _updateForwardStatus(.disconnected);
         break;
     }
   }
@@ -1168,7 +1167,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
         );
         await _sendOnlineHeartbeatToDevice(
           devId,
-          trigger: StorageOnlineHeartbeatTrigger.connectDevices,
+          trigger: .connectDevices,
         );
       } else {
         logger.debug(
@@ -1217,7 +1216,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
     );
     await _sendOnlineHeartbeatToDevice(
       devId,
-      trigger: StorageOnlineHeartbeatTrigger.connectDeviceInternal,
+      trigger: .connectDeviceInternal,
     );
     if (!result) {
       logger.warn(tag, 'add or update device failed, device = $device');
@@ -1472,7 +1471,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
   bool _sendStorageAck(int opId, String targetDevId) {
     return _wsService.send(
       WsMsgData(
-        WsMsgType.ack,
+        .ack,
         jsonEncode({'opId': opId, 'devId': _selfDevId}),
         targetDevId,
       ),
@@ -1627,7 +1626,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
     }
     final today = DateTime.now().format('yyyy-MM-dd');
     //sync file
-    if (key == MsgType.file) {
+    if (key == .file) {
       if (device == null) {
         logger.warn(tag, 'storeData file requires target device');
         return;
@@ -1635,8 +1634,8 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
       await _sendRoutedFile(device, data);
     } else {
       //获取module，根据 module 处理
-      final module = Module.getValue(data['module']);
-      if (module == Module.appInfo) {
+      final Module module = .getValue(data['module']);
+      if (module == .appInfo) {
         // Upload appInfo first so notification/history records never arrive before their source data.
         await _uploadAppInfo(AppInfo.fromJson(jsonDecode(data['data'])));
       }
@@ -1747,7 +1746,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
     // notify
     if (dev != null) {
       logger.warn(tag, 'notify on changed, dev = ${dev.name}(${dev.guid})');
-      _wsService.send(WsMsgData(WsMsgType.change, '$today:$id', dev.guid));
+      _wsService.send(WsMsgData(.change, '$today:$id', dev.guid));
     } else {
       logger.warn(tag, 'notify canceled: dev is null');
     }
@@ -1860,7 +1859,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
 
   /// 只有历史记录重传成功后，才需要回写 history 表的 sync 状态。
   static int? _historyIdForSync(OperationRecord record) {
-    if (record.module != Module.history) {
+    if (record.module != .history) {
       return null;
     }
     return int.tryParse(record.data);

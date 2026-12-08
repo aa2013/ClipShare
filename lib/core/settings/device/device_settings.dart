@@ -11,7 +11,7 @@ class DeviceSettings {
   final String? customName;
 
   const DeviceSettings({
-    this.pairedStatusFilter = DevicePairedStatusFilter.all,
+    this.pairedStatusFilter = .all,
     this.dhAesKey,
     this.customName,
   });

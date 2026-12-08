@@ -117,23 +117,23 @@ class SettingsSearchItem {
 }
 
 bool isSettingsSectionListVisible(SettingsSection section, bool isSmallScreen) {
-  if (section == SettingsSection.language || section == SettingsSection.permission || section == SettingsSection.forward) {
+  if (section == .language || section == .permission || section == .forward) {
     return false;
   }
   return isSettingsSectionAvailable(section, isSmallScreen);
 }
 
 bool isSettingsSectionAvailable(SettingsSection section, bool isSmallScreen) {
-  if (section == SettingsSection.floatWindow) {
+  if (section == .floatWindow) {
     return isAndroid || isIOS;
   }
-  if (section == SettingsSection.permission) {
+  if (section == .permission) {
     return isAndroid || isIOS;
   }
-  if (section == SettingsSection.hotKey) {
+  if (section == .hotKey) {
     return isDesktop;
   }
-  if (section == SettingsSection.rules) {
+  if (section == .rules) {
     return isSmallScreen;
   }
   return true;

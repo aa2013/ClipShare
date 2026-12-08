@@ -6,8 +6,6 @@ import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_service_provider.dart';
 import 'package:clipshare/core/services/permission/permission_info_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
-import 'package:clipshare/features/settings/enums/settings_search_key.dart';
-import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
@@ -26,7 +24,7 @@ import 'package:flutter_material_design_icons/flutter_material_design_icons.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SettingsClipboardPage extends SettingsSectionView {
-  const SettingsClipboardPage({super.key, super.embedded}) : super(section: SettingsSection.clipboard);
+  const SettingsClipboardPage({super.key, super.embedded}) : super(section: .clipboard);
 
   @override
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
@@ -48,9 +46,9 @@ class SettingsClipboardPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.clipboardSettingsSourceRecordTitle,
-          SettingsSearchKey.clipboardSettingsSourceRecordAndroidDesc,
-          SettingsSearchKey.clipboardSettingsSourceRecordTitleTooltip,
+          .clipboardSettingsSourceRecordTitle,
+          .clipboardSettingsSourceRecordAndroidDesc,
+          .clipboardSettingsSourceRecordTitleTooltip,
         ],
         title: Row(
           children: [
@@ -149,9 +147,9 @@ class SettingsClipboardPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.sendBroadcastOnAddData,
-          SettingsSearchKey.sendBroadcastOnAddDataDesc,
-          SettingsSearchKey.sendBroadcastOnAddDataTips,
+          .sendBroadcastOnAddData,
+          .sendBroadcastOnAddDataDesc,
+          .sendBroadcastOnAddDataTips,
         ],
         title: Row(
           children: [
@@ -202,8 +200,8 @@ class SettingsClipboardPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.excludePrivateFormat,
-          SettingsSearchKey.excludePrivateFormatTips,
+          .excludePrivateFormat,
+          .excludePrivateFormatTips,
         ],
         title: Row(
           children: [
@@ -252,10 +250,10 @@ class SettingsClipboardPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.recordMaxLength,
-          SettingsSearchKey.recordMaxLengthTips,
-          SettingsSearchKey.noLimits,
-          SettingsSearchKey.length,
+          .recordMaxLength,
+          .recordMaxLengthTips,
+          .noLimits,
+          .length,
         ],
         title: Text(
           l10n.recordMaxLength,

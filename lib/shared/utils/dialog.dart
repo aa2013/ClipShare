@@ -2,6 +2,7 @@
 import 'dart:ui';
 
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -244,7 +245,7 @@ class DialogManager {
               maxWidth: maxWidth,
               minWidth: _tipsMinWidth,
               shrinkWrap: true,
-              maxHeight: MediaQuery.sizeOf(context).height * _tipsMaxHeightRatio,
+              maxHeight: context.screenHeight * _tipsMaxHeightRatio,
               insetPadding: EdgeInsets.symmetric(
                 horizontal: sp.sp5,
                 vertical: sp.sp6,

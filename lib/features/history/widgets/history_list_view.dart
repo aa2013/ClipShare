@@ -31,8 +31,6 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/models/keyboard_shortcut.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
@@ -310,18 +308,24 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       return;
     }
     if (!context.isCompactScreen) {
-      final drawer = ref.read(drawerProvider);
-      final drawerNotifier = ref.read(drawerProvider.notifier);
-      drawer.controller.push(
-        ClipboardDetailDrawer(history: history),
-        () {
-          drawerNotifier.resetWidth();
-          return true;
-        },
-      );
+      _openDetailDrawer(history);
     } else {
       _showDetailBottomSheet(history);
     }
+  }
+
+  /// 打开历史详情抽屉；每次打开都从默认宽度开始，避免继承上一次的展开宽度。
+  void _openDetailDrawer(History history, {bool modifyMode = false}) {
+    final drawer = ref.read(drawerProvider);
+    final drawerNotifier = ref.read(drawerProvider.notifier);
+    drawerNotifier.resetWidth();
+    drawer.controller.push(
+      ClipboardDetailDrawer(history: history, modifyMode: modifyMode),
+      () {
+        drawerNotifier.resetWidth();
+        return true;
+      },
+    );
   }
 
   /// 小屏以底部弹层展示剪贴板内容；临时实现，后续替换为完整详情。
@@ -384,31 +388,31 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
 
   void onCardMenuSelected(HistoryCardMenuAction action, History history){
     switch(action){
-      case HistoryCardMenuAction.top:
+      case .top:
         onTopMenuSelected(history);
         break;
-      case HistoryCardMenuAction.segment:
+      case .segment:
         onSegmentMenuSelected(history);
         break;
-      case HistoryCardMenuAction.copy:
+      case .copy:
         onCopyMenuSelected(history);
         break;
-      case HistoryCardMenuAction.resync:
+      case .resync:
         onResyncMenuSelected(history);
         break;
-      case HistoryCardMenuAction.openFile:
+      case .openFile:
         onOpenFileMenuSelected(history);
         break;
-      case HistoryCardMenuAction.openFileFolder:
+      case .openFileFolder:
         onOpenFileFolderMenuSelected(history);
         break;
-      case HistoryCardMenuAction.tagManager:
+      case .tagManager:
         onTagManagerMenuSelected(history);
         break;
-      case HistoryCardMenuAction.modify:
+      case .modify:
         onModifyMenuSelected(history);
         break;
-      case HistoryCardMenuAction.delete:
+      case .delete:
         onDeleteMenuSelected(history);
         break;
     }
@@ -424,8 +428,8 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     var opRecord = newOperationRecord(
       _idGenerator,
       _self,
-      Module.historyTop,
-      OpMethod.update,
+      .historyTop,
+      .update,
       id,
     );
     await db.operationRecordDao.add(opRecord);
@@ -434,7 +438,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     histories.addDelta(
       HistoryDeltaEvent(
         history: history.copyWith(top: isTop),
-        operation: OpMethod.update,
+        operation: .update,
       ),
     );
   }
@@ -483,14 +487,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   }
 
   void onModifyMenuSelected(History history){
-    final drawer = ref.read(drawerProvider);
-    drawer.controller.push(
-      ClipboardDetailDrawer(
-        history: history,
-        modifyMode: true,
-      ),
-      null,
-    );
+    _openDetailDrawer(history, modifyMode: true);
   }
 
   /// 删除单条历史

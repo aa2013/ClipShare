@@ -8,8 +8,6 @@ import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/log/log_settings_provider.dart';
 import 'package:clipshare/features/logs/providers/log_provider.dart';
 import 'package:clipshare/features/logs/widgets/log_list_view.dart';
-import 'package:clipshare/features/settings/enums/settings_search_key.dart';
-import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
@@ -28,7 +26,7 @@ import 'package:open_file_plus/open_file_plus.dart';
 class SettingsLogPage extends SettingsSectionView {
   static const tag = 'SettingsLogPage';
 
-  const SettingsLogPage({super.key, super.embedded}) : super(section: SettingsSection.log);
+  const SettingsLogPage({super.key, super.embedded}) : super(section: .log);
 
   @override
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
@@ -76,9 +74,9 @@ class SettingsLogPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.logSettingsEnableTitle,
-          SettingsSearchKey.logSettingsEnableDesc,
-          SettingsSearchKey.openFolder,
+          .logSettingsEnableTitle,
+          .logSettingsEnableDesc,
+          .openFolder,
         ],
         title: Row(
           children: [
@@ -131,9 +129,9 @@ class SettingsLogPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.logSettingsAutoUploadCrashLogTitle,
-          SettingsSearchKey.logSettingsAutoUploadCrashLogDesc,
-          SettingsSearchKey.logSettingsAutoUploadCrashLogTips,
+          .logSettingsAutoUploadCrashLogTitle,
+          .logSettingsAutoUploadCrashLogDesc,
+          .logSettingsAutoUploadCrashLogTips,
         ],
         title: Row(
           children: [

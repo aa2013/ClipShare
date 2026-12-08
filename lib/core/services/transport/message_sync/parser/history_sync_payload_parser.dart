@@ -15,7 +15,7 @@ MessageSyncEvent? parseHistorySyncPayload(SyncPayloadContext context) {
   }
   final payload = Map<String, dynamic>.from(raw);
   final content = payload['content'];
-  final type = HistoryContentType.parse(payload['type'] ?? '');
+  final HistoryContentType type = .parse(payload['type'] ?? '');
   if (type == .notification && context.method != .delete) {
     final dynamic notification;
     try {

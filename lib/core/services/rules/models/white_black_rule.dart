@@ -14,7 +14,7 @@ class FilterRule {
 
   bool get isAllContent => content.isEmpty;
 
-  static final filterTypes = Set<HistoryContentType>.unmodifiable({HistoryContentType.image, HistoryContentType.text, HistoryContentType.sms, HistoryContentType.notification});
+  static final filterTypes = Set<HistoryContentType>.unmodifiable({.image, .text, .sms, .notification});
 
   FilterRule({
     required this.content,

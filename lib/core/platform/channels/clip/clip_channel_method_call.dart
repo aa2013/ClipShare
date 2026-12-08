@@ -5,9 +5,9 @@ Future _onMethodCall(Ref ref, MethodCall call) async {
   var method = ClipChannelMethod.values.byName(call.method);
   final historyDao = ref.read(appDbProvider).requireValue.historyDao;
   switch (method) {
-    case ClipChannelMethod.ignoreNextCopy:
+    case .ignoreNextCopy:
       break;
-    case ClipChannelMethod.setTop:
+    case .setTop:
       int id = arguments['id'];
       bool top = arguments['top'];
       final cnt = await historyDao.setTop(id, top);
@@ -20,13 +20,13 @@ Future _onMethodCall(Ref ref, MethodCall call) async {
         recorder.emitDelta(
           HistoryDeltaEvent(
             history: history,
-            operation: OpMethod.update,
+            operation: .update,
           ),
         );
         return true;
       }
       return false;
-    case ClipChannelMethod.getHistory:
+    case .getHistory:
       int fromId = arguments['fromId'];
       var lst = List<History>.empty();
       if (fromId == 0) {

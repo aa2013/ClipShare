@@ -53,6 +53,9 @@ extension HistoryExt on History {
   /// 是否是富文本历史。
   bool get isRichText => type == HistoryContentType.richText.value;
 
+  /// 大小是否按字数统计（文本类记录按字符数，其他类型按字节大小）。
+  bool get sizeByWords => isText || isRichText || isSms || isNotification;
+
   /// 是否存在规则提取内容。
   bool get hasExtracted => extracted.isNotNullAndEmpty;
 
@@ -85,7 +88,7 @@ extension HistoryExt on History {
   /// 文本类记录按字符数展示，文件类记录按字节大小展示；通知按标题和正文长度重新计算。
   String get sizeText {
     var displaySize = size;
-    if (isText || isRichText || isSms || isNotification) {
+    if (sizeByWords) {
       if (isNotification) {
         final title = notificationContentMap['title'] as String? ?? '';
         final content = notificationContentMap['content'] as String? ?? '';

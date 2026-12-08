@@ -11,12 +11,12 @@ import 'package:clipshare/features/device/widgets/rotating_sync_icon.dart';
 import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare/shared/widgets/base/drawer_info_row.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
@@ -223,7 +223,7 @@ class _DeviceDetailDrawerState extends ConsumerState<DeviceDetailDrawer> {
     }
     final protocol = deviceState.registry.getProtocol(widget.deviceGuid);
     final connected = protocol != null;
-    final resolvedProtocol = protocol ?? TransportProtocol.direct;
+    final resolvedProtocol = protocol ?? .direct;
     final reconnecting = ref.watch(reconnectProvider).contains(widget.deviceGuid);
     final connecting = ref.watch(deviceConnectingProvider).contains(widget.deviceGuid);
     final pending = reconnecting || connecting;
@@ -423,60 +423,35 @@ class _DeviceDetailDrawerState extends ConsumerState<DeviceDetailDrawer> {
     final colors = context.appColors;
     return Column(
       children: [
-        _buildInfoRow(
-          context,
+        DrawerInfoRow(
           label: l10n.deviceStatusLabel,
           value: Text(
             connected ? l10n.online : l10n.offline,
-            style: theme.textTheme.bodySmall?.copyWith(
+            style: theme.textTheme.bodyMedium?.copyWith(
               color: connected ? colors.ink : colors.muted,
             ),
           ),
         ),
-        _buildInfoRow(
-          context,
+        DrawerInfoRow(
           label: l10n.deviceProtocolLabel,
           value: Text(
             protocolLabel,
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.ink),
+            style: theme.textTheme.bodyMedium?.copyWith(color: colors.ink),
           ),
         ),
-        _buildInfoRow(
-          context,
+        DrawerInfoRow(
           label: l10n.deviceId,
           value: _buildCopyableValue(context, device.guid),
         ),
-        _buildInfoRow(
-          context,
+        DrawerInfoRow(
           label: l10n.deviceCurrentAddressLabel,
           value: _buildCopyableValue(context, device.address),
         ),
-        _buildInfoRow(
-          context,
+        DrawerInfoRow(
           label: l10n.deviceInternalAddressLabel,
           value: _buildCopyableValue(context, device.internalAddress),
         ),
       ],
-    );
-  }
-
-  /// 详情行：左侧标签、右侧值。
-  Widget _buildInfoRow(BuildContext context, {required String label, required Widget value}) {
-    final theme = context.currentTheme;
-    final colors = context.appColors;
-    final sp = context.cSpacings;
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: sp.sp2),
-      child: Row(
-        children: [
-          Text(
-            label,
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-          ),
-          SizedBox(width: sp.sp3),
-          Expanded(child: value),
-        ],
-      ),
     );
   }
 
@@ -489,7 +464,7 @@ class _DeviceDetailDrawerState extends ConsumerState<DeviceDetailDrawer> {
       return Text(
         '—',
         textAlign: TextAlign.right,
-        style: theme.textTheme.bodySmall?.copyWith(color: colors.faint),
+        style: theme.textTheme.bodyMedium?.copyWith(color: colors.faint),
       );
     }
     return Row(
@@ -503,7 +478,7 @@ class _DeviceDetailDrawerState extends ConsumerState<DeviceDetailDrawer> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.right,
-              style: theme.textTheme.bodySmall?.copyWith(
+              style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.ink,
                 fontFamily: 'monospace',
               ),

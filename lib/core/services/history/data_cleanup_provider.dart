@@ -17,10 +17,8 @@ import 'package:clipshare/core/services/history/history_recorder_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
 import 'package:clipshare/core/settings/data_cleanup/data_cleanup_config.dart';
 import 'package:clipshare/core/settings/data_cleanup/data_cleanup_config_provider.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/list_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/utils/cron_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -166,7 +164,7 @@ class DataCleanupNotifier extends _$DataCleanupNotifier {
       await historyDao.deleteByIds(ids);
       // 通知历史列表移除已删记录
       for (var item in part) {
-        _recorder.emitDelta(HistoryDeltaEvent(history: item, operation: OpMethod.delete));
+        _recorder.emitDelta(HistoryDeltaEvent(history: item, operation: .delete));
       }
       // 移除未使用的剪贴板来源信息
       await _clipboardSource.removeNotUsed();
@@ -295,7 +293,7 @@ class DataCleanupNotifier extends _$DataCleanupNotifier {
 
   /// 持久化清理配置并等待只读配置 provider 重建完成，避免后续读取拿到旧配置。
   Future<void> _saveConfig(DataCleanupConfig config) async {
-    await _db.configDao.addOrUpdate(ConfigKey.cleanDataConfig, config.toString());
+    await _db.configDao.addOrUpdate(.cleanDataConfig, config.toString());
     final _ = await ref.refresh(dataCleanupConfigProvider.future);
   }
 }

@@ -10,8 +10,6 @@ import 'package:clipshare/core/services/permission/permission_handler_facade.dar
 import 'package:clipshare/core/services/permission/permission_helper.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
-import 'package:clipshare/features/settings/enums/settings_search_key.dart';
-import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/utils/store_path_config.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
@@ -32,7 +30,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 
 class SettingsSyncPage extends SettingsSectionView {
-  const SettingsSyncPage({super.key, super.embedded}) : super(section: SettingsSection.sync);
+  const SettingsSyncPage({super.key, super.embedded}) : super(section: .sync);
 
   @override
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
@@ -57,8 +55,8 @@ class SettingsSyncPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.syncSettingsAutoSyncMissingDataTitle,
-          SettingsSearchKey.syncSettingsAutoSyncMissingDataDesc,
+          .syncSettingsAutoSyncMissingDataTitle,
+          .syncSettingsAutoSyncMissingDataDesc,
         ],
         title: Text(
           l10n.syncSettingsAutoSyncMissingDataTitle,
@@ -81,8 +79,8 @@ class SettingsSyncPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.recopyOnScreenUnlockedTitle,
-          SettingsSearchKey.recopyOnScreenUnlockedTitleDesc,
+          .recopyOnScreenUnlockedTitle,
+          .recopyOnScreenUnlockedTitleDesc,
         ],
         title: Text(
           l10n.recopyOnScreenUnlockedTitle,
@@ -105,8 +103,8 @@ class SettingsSyncPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.syncSettingsStoreImg2PicturesTitle,
-          SettingsSearchKey.syncSettingsStoreImg2PicturesDesc,
+          .syncSettingsStoreImg2PicturesTitle,
+          .syncSettingsStoreImg2PicturesDesc,
         ],
         title: Text(
           l10n.syncSettingsStoreImg2PicturesTitle,
@@ -202,7 +200,7 @@ class SettingsSyncPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.syncSettingsStoreImagePathTitle,
+          .syncSettingsStoreImagePathTitle,
         ],
         title: Text(
           l10n.syncSettingsStoreImagePathTitle,
@@ -221,7 +219,7 @@ class SettingsSyncPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.syncSettingsStoreFilePathTitle,
+          .syncSettingsStoreFilePathTitle,
         ],
         title: Text(
           l10n.syncSettingsStoreFilePathTitle,
@@ -253,8 +251,8 @@ class SettingsSyncPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.syncSettingsAutoCopyImgTitle,
-          SettingsSearchKey.syncSettingsAutoCopyImgDesc,
+          .syncSettingsAutoCopyImgTitle,
+          .syncSettingsAutoCopyImgDesc,
         ],
         title: Text(
           l10n.syncSettingsAutoCopyImgTitle,
@@ -279,8 +277,8 @@ class SettingsSyncPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.syncSettingsAutoCopyScreenShotTitle,
-          SettingsSearchKey.syncSettingsAutoCopyScreenShotDesc,
+          .syncSettingsAutoCopyScreenShotTitle,
+          .syncSettingsAutoCopyScreenShotDesc,
         ],
         title: Text(
           l10n.syncSettingsAutoCopyScreenShotTitle,
@@ -311,8 +309,8 @@ class SettingsSyncPage extends SettingsSectionView {
       ),
       SettingCard<int>(
         searchKeys: const [
-          SettingsSearchKey.syncOutDateSettingTitle,
-          SettingsSearchKey.syncOutDateSettingDesc,
+          .syncOutDateSettingTitle,
+          .syncOutDateSettingDesc,
         ],
         title: Text(l10n.syncOutDateSettingTitle),
         description: Text(l10n.syncOutDateSettingDesc),

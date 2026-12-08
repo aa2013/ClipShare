@@ -1,3 +1,4 @@
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:flutter/material.dart';
 
 /// 设置页辅助说明文字的统一样式入口。
@@ -11,32 +12,32 @@ abstract final class SettingsTextStyles {
   static const double _settingDescriptionHeight = 1.25;
 
   static Color subtitleColor(BuildContext context) {
-    return Theme.of(context).colorScheme.onSurface.withValues(
+    return context.colorScheme.onSurface.withValues(
           alpha: _subtitleAlpha,
         );
   }
 
   static Color subtitleIconColor(BuildContext context) {
-    return Theme.of(context).colorScheme.onSurface.withValues(
+    return context.colorScheme.onSurface.withValues(
           alpha: _subtitleIconAlpha,
         );
   }
 
   static TextStyle? overviewSubtitle(BuildContext context) {
-    return Theme.of(context).textTheme.bodySmall?.copyWith(
+    return context.textTheme.bodySmall?.copyWith(
           color: subtitleColor(context),
           height: _overviewSubtitleHeight,
         );
   }
 
   static TextStyle? sectionSubtitle(BuildContext context) {
-    return Theme.of(context).textTheme.bodySmall?.copyWith(
+    return context.textTheme.bodySmall?.copyWith(
           color: subtitleColor(context),
         );
   }
 
   static TextStyle settingDescription(BuildContext context) {
-    return Theme.of(context).textTheme.bodyMedium!.copyWith(
+    return context.textTheme.bodyMedium!.copyWith(
           color: subtitleColor(context),
           height: _settingDescriptionHeight,
         );

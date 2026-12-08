@@ -277,7 +277,7 @@ class OpMethodTypeConverter extends TypeConverter<OpMethod, String> {
 
   @override
   OpMethod fromSql(String fromDb) {
-    return OpMethod.getValue(fromDb);
+    return .getValue(fromDb);
   }
 
   @override
@@ -292,7 +292,7 @@ class ModuleTypeConverter extends TypeConverter<Module, String> {
 
   @override
   Module fromSql(String fromDb) {
-    return Module.getValue(fromDb);
+    return .getValue(fromDb);
   }
 
   @override
@@ -307,7 +307,7 @@ class RuleScriptLanguageConverter extends TypeConverter<RuleScriptLanguage, Stri
 
   @override
   RuleScriptLanguage fromSql(String fromDb) {
-    return RuleScriptLanguage.getValue(fromDb);
+    return .getValue(fromDb);
   }
 
   @override

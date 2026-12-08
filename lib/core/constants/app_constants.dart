@@ -27,6 +27,9 @@ const int defaultHistoryFloatHandleWidth = 32;
 // 默认抽屉宽度
 const double defaultDrawerWidth = 400;
 
+// 抽屉展开后的宽度占可用宽度的比例
+const double wideDrawerWidthRatio = 0.8;
+
 //Windows上使用，与项目中的 windows/packaging.exe/make_config.yaml 保持一致
 const String appGuid = 'B72665DE-3DB5-B0E9-0EF9-55CCB65D3D62';
 

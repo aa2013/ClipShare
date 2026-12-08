@@ -2240,6 +2240,12 @@ abstract class AppLocalizations {
   /// **'Tag'**
   String get tag;
 
+  /// Tooltip for adding a tag in history detail
+  ///
+  /// In en, this message translates to:
+  /// **'Add tag'**
+  String get addTag;
+
   /// translated key: pleaseInput
   ///
   /// In en, this message translates to:
@@ -3325,6 +3331,12 @@ abstract class AppLocalizations {
   /// **'Source'**
   String get source;
 
+  /// Tooltip for clearing the source in history detail
+  ///
+  /// In en, this message translates to:
+  /// **'Clear source'**
+  String get clearSource;
+
   /// translated key: clearSourceConfirmText
   ///
   /// In en, this message translates to:
@@ -3504,6 +3516,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time'**
   String get time;
+
+  /// Word count label for text records in history detail
+  ///
+  /// In en, this message translates to:
+  /// **'Words'**
+  String get wordCount;
+
+  /// Size label for non-text records in history detail
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get contentSize;
 
   /// translated key: type
   ///

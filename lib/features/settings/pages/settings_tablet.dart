@@ -12,7 +12,7 @@ class SettingsTabletPage extends StatefulWidget {
 }
 
 class _SettingsTabletPageState extends State<SettingsTabletPage> {
-  SettingsSection _selectedSection = SettingsSection.preference;
+  SettingsSection _selectedSection = .preference;
   String? _highlightedSearchId;
 
   @override

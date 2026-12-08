@@ -30,7 +30,7 @@ class HistoryBackupHandler with BaseBackupHandler {
   HistoryDao get _historyDao => _db.historyDao;
 
   @override
-  final BackupType backupType = BackupType.history;
+  final BackupType backupType = .history;
 
   @override
   Stream<Uint8List> loadData(Directory tempDir) async* {

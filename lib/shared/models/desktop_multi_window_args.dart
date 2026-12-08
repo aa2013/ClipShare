@@ -131,7 +131,7 @@ class DesktopMultiWindowArgs {
       throw const FormatException('DesktopMultiWindowArgs missing tag');
     }
     return DesktopMultiWindowArgs._private(
-      tag: MultiWindowTag.getValue(tag),
+      tag: .getValue(tag),
       title: title,
       languageCode: languageCode,
       countryCode: json['countryCode'] as String?,

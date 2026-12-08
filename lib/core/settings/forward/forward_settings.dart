@@ -25,17 +25,17 @@ class ForwardSettings {
   final String notificationServer;
 
   ///本机是否启用 webdav 中转
-  bool get enableWebDAV => way == ForwardWay.webdav;
+  bool get enableWebDAV => way == .webdav;
 
   ///本机是否启用 对象存储 中转
-  bool get enableS3 => way == ForwardWay.s3;
+  bool get enableS3 => way == .s3;
 
   ///本机是否启用 存储 进行中转
   bool get enableStorageSync => enableWebDAV || enableS3;
 
   const ForwardSettings({
     this.enable = false,
-    this.way = ForwardWay.none,
+    this.way = .none,
     this.notificationServer = defaultNotificationServer,
     this.serverConfig,
     this.s3Config,

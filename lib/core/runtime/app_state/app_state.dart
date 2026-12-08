@@ -66,8 +66,8 @@ class AppState {
     this.deviceDiscoveryStatus,
     this.ignoreAccessibility = false,
     this.ignoreShizuku = false,
-    this.initStatus = AppInitStatus.uninitialized,
-    this.forwardServerStatus = ForwardServerStatus.disconnected,
+    this.initStatus = .uninitialized,
+    this.forwardServerStatus = .disconnected,
   });
 
   AppState copyWith({

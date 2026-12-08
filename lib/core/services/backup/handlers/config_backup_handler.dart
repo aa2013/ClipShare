@@ -25,7 +25,7 @@ class ConfigBackupHandler with BaseBackupHandler {
   ConfigDao get _configDao => _db.configDao;
 
   @override
-  final BackupType backupType = BackupType.config;
+  final BackupType backupType = .config;
 
   @override
   Stream<Uint8List> loadData(Directory tempDir) async* {

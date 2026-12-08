@@ -24,7 +24,7 @@ class DeviceBackupHandler with BaseBackupHandler {
   DeviceDao get _deviceDao => _db.deviceDao;
 
   @override
-  final BackupType backupType = BackupType.device;
+  final BackupType backupType = .device;
 
   @override
   Stream<Uint8List> loadData(Directory tempDir) async* {

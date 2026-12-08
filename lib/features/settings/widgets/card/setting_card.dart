@@ -124,7 +124,7 @@ class _SettingCardState<T> extends State<SettingCard<T>> with SingleTickerProvid
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           DefaultTextStyle(
-            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+            style: context.textTheme.bodyMedium!.copyWith(
                   color: context.appColors.ink,
                 ),
             child: widget.title,
@@ -142,7 +142,7 @@ class _SettingCardState<T> extends State<SettingCard<T>> with SingleTickerProvid
     return AnimatedBuilder(
       animation: _highlightOpacity,
       builder: (context, child) {
-        final highlightColor = Theme.of(context).colorScheme.primary.withValues(
+        final highlightColor = context.colorScheme.primary.withValues(
           alpha: (context.isDarkMode ? 0.22 : 0.14) * _highlightOpacity.value,
         );
         return DecoratedBox(

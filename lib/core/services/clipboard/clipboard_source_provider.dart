@@ -11,7 +11,6 @@ import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
-import 'package:clipshare/shared/models/module.dart';
 import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:flutter/foundation.dart';
@@ -205,7 +204,7 @@ class ClipboardSourceNotifier extends _$ClipboardSourceNotifier {
     final opRecord = newOperationRecord(
       _snowflake,
       _baseDevInfo,
-      Module.appInfo,
+      .appInfo,
       opMethod,
       savedAppInfo.id,
     );

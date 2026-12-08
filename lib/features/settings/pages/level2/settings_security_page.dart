@@ -5,15 +5,12 @@ import 'package:clipshare/core/settings/device/device_settings_provider.dart';
 import 'package:clipshare/core/settings/security/security_settings_provider.dart';
 import 'package:clipshare/features/auth/providers/app_lock_provider.dart';
 import 'package:clipshare/features/auth/widgets/auth_password_input.dart';
-import 'package:clipshare/features/settings/enums/settings_search_key.dart';
-import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/utils/dh_key_validator.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
@@ -59,14 +56,14 @@ void _gotoSetPwd(BuildContext context, WidgetRef ref) {
 /// 保存应用密码（MD5 值）
 Future<void> _saveAppPassword(WidgetRef ref, String input) async {
   final configDao = ref.read(appDbProvider).requireValue.configDao;
-  await configDao.addOrUpdate(ConfigKey.appPassword, CryptoUtil.toMD5(input));
+  await configDao.addOrUpdate(.appPassword, CryptoUtil.toMD5(input));
   final _ = await ref.refresh(securitySettingsProvider.future);
 }
 
 /// 保存 DH 加密密钥并失效相关配置缓存，使传输握手使用新密钥
 Future<void> _saveDhEncryptKey(WidgetRef ref, String key) async {
   final configDao = ref.read(appDbProvider).requireValue.configDao;
-  await configDao.addOrUpdate(ConfigKey.dhEncryptKey, key);
+  await configDao.addOrUpdate(.dhEncryptKey, key);
   final _ = await ref.refresh(securitySettingsProvider.future);
   final _ = await ref.refresh(deviceSettingsProvider.future);
 }
@@ -90,7 +87,7 @@ void _changeAppPassword(BuildContext context, WidgetRef ref) {
 }
 
 class SettingsSecurityPage extends SettingsSectionView {
-  const SettingsSecurityPage({super.key, super.embedded}) : super(section: SettingsSection.security);
+  const SettingsSecurityPage({super.key, super.embedded}) : super(section: .security);
 
   @override
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
@@ -112,8 +109,8 @@ class SettingsSecurityPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.securitySettingsEnableSecurityTitle,
-          SettingsSearchKey.securitySettingsEnableSecurityDesc,
+          .securitySettingsEnableSecurityTitle,
+          .securitySettingsEnableSecurityDesc,
         ],
         title: Text(
           l10n.securitySettingsEnableSecurityTitle,
@@ -139,11 +136,11 @@ class SettingsSecurityPage extends SettingsSectionView {
                   ),
                 );
                 // 未设置密码时开关无法开启，写回 false 并让开关回退
-                await configDao.addOrUpdate(ConfigKey.useAuthentication, false.toString());
+                await configDao.addOrUpdate(.useAuthentication, false.toString());
                 final _ = await ref.refresh(securitySettingsProvider.future);
                 return false;
               }
-              await configDao.addOrUpdate(ConfigKey.useAuthentication, checked.toString());
+              await configDao.addOrUpdate(.useAuthentication, checked.toString());
               final _ = await ref.refresh(securitySettingsProvider.future);
               return true;
             },
@@ -152,9 +149,9 @@ class SettingsSecurityPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.securitySettingsEnableSecurityAppPwdModifyTitle,
-          SettingsSearchKey.createAppPwd,
-          SettingsSearchKey.changeAppPwd,
+          .securitySettingsEnableSecurityAppPwdModifyTitle,
+          .createAppPwd,
+          .changeAppPwd,
         ],
         title: Text(
           l10n.securitySettingsEnableSecurityAppPwdModifyTitle,
@@ -177,9 +174,9 @@ class SettingsSecurityPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.securitySettingsReverificationTitle,
-          SettingsSearchKey.securitySettingsReverificationDesc,
-          SettingsSearchKey.securitySettingsReverificationValue,
+          .securitySettingsReverificationTitle,
+          .securitySettingsReverificationDesc,
+          .securitySettingsReverificationValue,
         ],
         title: Text(
           l10n.securitySettingsReverificationTitle,
@@ -195,7 +192,7 @@ class SettingsSecurityPage extends SettingsSectionView {
             onSelected: (duration) {
               Future.delayed(100.ms).then(
                 (value) async {
-                  await configDao.addOrUpdate(ConfigKey.appRevalidateDuration, duration.toString());
+                  await configDao.addOrUpdate(.appRevalidateDuration, duration.toString());
                   final _ = await ref.refresh(securitySettingsProvider.future);
                   await dialog!.close();
                 },
@@ -214,10 +211,10 @@ class SettingsSecurityPage extends SettingsSectionView {
       ),
       SettingCard<String>(
         searchKeys: const [
-          SettingsSearchKey.dhKeySettingName,
-          SettingsSearchKey.dhKeySettingDesc,
-          SettingsSearchKey.dhKeySettingTips,
-          SettingsSearchKey.encryptKey,
+          .dhKeySettingName,
+          .dhKeySettingDesc,
+          .dhKeySettingTips,
+          .encryptKey,
         ],
         title: Row(
           children: [

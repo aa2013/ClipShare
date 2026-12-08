@@ -1124,6 +1124,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tag => '标签';
 
   @override
+  String get addTag => '添加标签';
+
+  @override
   String get pleaseInput => '请输入';
 
   @override
@@ -1696,6 +1699,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get source => '来源';
 
   @override
+  String get clearSource => '清除来源';
+
+  @override
   String get clearSourceConfirmText => '确认清除该记录的来源信息吗？';
 
   @override
@@ -1786,6 +1792,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get time => '时间';
+
+  @override
+  String get wordCount => '字数';
+
+  @override
+  String get contentSize => '大小';
 
   @override
   String get type => '类型';

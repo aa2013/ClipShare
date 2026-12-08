@@ -1,3 +1,4 @@
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:re_editor/re_editor.dart';
@@ -239,7 +240,7 @@ class CodeFindPanelView extends StatelessWidget implements PreferredSizeWidget {
     required VoidCallback onPressed,
   }) {
     final Color selectedColor =
-        iconSelectedColor ?? Theme.of(context).primaryColor;
+        iconSelectedColor ?? context.currentTheme.primaryColor;
     return GestureDetector(
       onTap: onPressed,
       child: MouseRegion(

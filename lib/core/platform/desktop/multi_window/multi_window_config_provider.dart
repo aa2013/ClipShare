@@ -47,7 +47,7 @@ class MultiWindowConfigNotifier extends _$MultiWindowConfigNotifier
     Map<String, dynamic> args,
     int fromWindowId,
   ) async {
-    if (method != MultiWindowMethod.updateConfig) {
+    if (method != .updateConfig) {
       return;
     }
     // 仅处理载荷中携带的已知配置键，未知键直接忽略以保持前向兼容。
@@ -58,7 +58,7 @@ class MultiWindowConfigNotifier extends _$MultiWindowConfigNotifier
       try {
         final value = args[key.name];
         switch (key) {
-          case MultiWindowConfig.language:
+          case .language:
             if (value is! Map) {
               logger.warn(_tag, 'language expects Map, got ${value.runtimeType}');
               break;
@@ -67,21 +67,21 @@ class MultiWindowConfigNotifier extends _$MultiWindowConfigNotifier
               value.map((key, val) => MapEntry(key.toString(), val)),
             );
             break;
-          case MultiWindowConfig.themeMode:
+          case .themeMode:
             if (value is! String) {
               logger.warn(_tag, 'themeMode expects String, got ${value.runtimeType}');
               break;
             }
             _onThemeModeChanged(value);
             break;
-          case MultiWindowConfig.autoClosePopupOnBlur:
+          case .autoClosePopupOnBlur:
             if (value is! bool) {
               logger.warn(_tag, 'autoClosePopupOnBlur expects bool, got ${value.runtimeType}');
               break;
             }
             _onAutoClosePopupOnBlurChanged(value);
             break;
-          case MultiWindowConfig.clickToPaste:
+          case .clickToPaste:
             if (value is! bool) {
               logger.warn(_tag, 'clickToPaste expects bool, got ${value.runtimeType}');
               break;

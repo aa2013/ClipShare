@@ -44,11 +44,11 @@ Color quickBarItemColor(BuildContext context, QuickBarItemConfig item) {
 Color quickBarToneColor(BuildContext context, QuickBarTone tone) {
   final colors = context.appColors;
   return switch (tone) {
-    QuickBarTone.brand => colors.brandFill,
-    QuickBarTone.info => colors.info,
-    QuickBarTone.success => colors.success,
-    QuickBarTone.warning => colors.warning,
-    QuickBarTone.danger => colors.danger,
+    .brand => colors.brandFill,
+    .info => colors.info,
+    .success => colors.success,
+    .warning => colors.warning,
+    .danger => colors.danger,
   };
 }
 
@@ -65,27 +65,27 @@ List<CColorOption> quickBarColorOptions(
     ),
     CColorOption(
       value: QuickBarTone.brand.name,
-      color: quickBarToneColor(context, QuickBarTone.brand),
+      color: quickBarToneColor(context, .brand),
       label: l10n.sidebarQuickAccessToneBrand,
     ),
     CColorOption(
       value: QuickBarTone.info.name,
-      color: quickBarToneColor(context, QuickBarTone.info),
+      color: quickBarToneColor(context, .info),
       label: l10n.sidebarQuickAccessToneInfo,
     ),
     CColorOption(
       value: QuickBarTone.success.name,
-      color: quickBarToneColor(context, QuickBarTone.success),
+      color: quickBarToneColor(context, .success),
       label: l10n.sidebarQuickAccessToneSuccess,
     ),
     CColorOption(
       value: QuickBarTone.warning.name,
-      color: quickBarToneColor(context, QuickBarTone.warning),
+      color: quickBarToneColor(context, .warning),
       label: l10n.sidebarQuickAccessToneWarning,
     ),
     CColorOption(
       value: QuickBarTone.danger.name,
-      color: quickBarToneColor(context, QuickBarTone.danger),
+      color: quickBarToneColor(context, .danger),
       label: l10n.sidebarQuickAccessToneDanger,
     ),
   ];

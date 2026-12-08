@@ -3,7 +3,6 @@ import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.da
 import 'package:clipshare/features/guide/models/guide_step.dart';
 import 'package:clipshare/features/guide/providers/guide_controller_provider.dart';
 import 'package:clipshare/features/guide/widgets/guide_step_scaffold.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/widgets/env/environment_selections.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:flutter/material.dart';
@@ -30,7 +29,7 @@ class WorkingModeGuideBody extends ConsumerWidget {
         .workingMode;
     final completed = ref.watch(
       guideControllerProvider.select(
-        (state) => state.isCompleted(GuideStep.workingMode),
+        (state) => state.isCompleted(.workingMode),
       ),
     );
     return GuideStepScaffold(
@@ -49,7 +48,7 @@ class WorkingModeGuideBody extends ConsumerWidget {
   Future<void> _onSelected(WidgetRef ref, EnvironmentType? selected) async {
     final configDao = ref.read(appDbProvider).requireValue.configDao;
     await configDao.addOrUpdate(
-      ConfigKey.workingMode,
+      .workingMode,
       (selected ?? EnvironmentType.none).name,
     );
     final _ = await ref.refresh(clipboardSettingsProvider.future);

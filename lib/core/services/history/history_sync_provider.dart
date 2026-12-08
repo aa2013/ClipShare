@@ -404,7 +404,7 @@ class HistorySyncNotifier extends _$HistorySyncNotifier {
       _idGenerator,
       _baseDevInfo,
       module,
-      OpMethod.add,
+      .add,
       data,
     );
     await _opRecordDao.add(record);

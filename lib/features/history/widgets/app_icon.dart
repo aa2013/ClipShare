@@ -51,6 +51,7 @@ class _AppIconState extends ConsumerState<AppIcon> {
   @override
   Widget build(BuildContext context) {
     final source = widget.appId;
+    final size = widget.iconSize ?? iconSize;
     final appInfo = getAppInfoByAppId(source);
     if (appInfo == null) return notFoundIcon;
     if (appInfo.iconB64 == this.appInfo?.iconB64 && appIconImage != null) {
@@ -62,8 +63,8 @@ class _AppIconState extends ConsumerState<AppIcon> {
       key: appIconImageKey,
       bytes: appInfo.iconBytes,
       notFoundIcon: notFoundIcon,
-      width: iconSize,
-      height: iconSize,
+      width: size,
+      height: size,
     );
     if (widget.onDeleteClicked != null) {
       return RoundedChip(

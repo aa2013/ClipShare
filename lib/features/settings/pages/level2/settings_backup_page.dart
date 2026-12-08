@@ -17,8 +17,6 @@ import 'package:clipshare/core/services/transport/extensions/storage_config_exte
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
-import 'package:clipshare/features/settings/enums/settings_search_key.dart';
-import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
@@ -27,6 +25,7 @@ import 'package:clipshare/features/settings/widgets/dialog/s3_config_edit_dialog
 import 'package:clipshare/features/settings/widgets/dialog/webdav_config_edit_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/exceptions/user_cancel_backup_exception.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -45,7 +44,7 @@ import 'package:flutter_material_design_icons/flutter_material_design_icons.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SettingsBackupPage extends SettingsSectionView {
-  const SettingsBackupPage({super.key, super.embedded}) : super(section: SettingsSection.backup);
+  const SettingsBackupPage({super.key, super.embedded}) : super(section: .backup);
 
   @override
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
@@ -64,8 +63,8 @@ class SettingsBackupPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.backup,
-          SettingsSearchKey.backupSettingDesc,
+          .backup,
+          .backupSettingDesc,
         ],
         title: Text(l10n.backup),
         description: Text(l10n.backupSettingDesc),
@@ -79,8 +78,8 @@ class SettingsBackupPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.restore,
-          SettingsSearchKey.restoreSettingDesc,
+          .restore,
+          .restoreSettingDesc,
         ],
         title: Text(l10n.restore),
         description: Text(l10n.restoreSettingDesc),
@@ -105,7 +104,7 @@ const _backupDirName = 'backup';
 ///选择备份恢复项
 Future<List<BackupType>> _showBackupTypesDialog(BuildContext context) {
   Completer<List<BackupType>> completer = Completer();
-  final types = BackupType.values.where((item) => item != BackupType.version).toList();
+  final types = BackupType.values.where((item) => item != .version).toList();
   late DialogController dlgController;
   dlgController = showMultiSelectDialog<BackupType>(
     context: context,
@@ -179,13 +178,13 @@ class _BackupSourceOptionBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     final textStyle = theme.textTheme.labelMedium?.copyWith(
       fontWeight: FontWeight.w400,
       color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
     );
     final forwardSettings = ref.watch(forwardSettingsProvider).requireValue;
-    final isS3 = source == BackupSource.s3;
+    final isS3 = source == .s3;
     final configName = isS3 ? forwardSettings.s3Config?.displayName : forwardSettings.webdavConfig?.displayName;
     return Row(
       children: [
@@ -230,7 +229,7 @@ Future<BackupSource?> _showBackupSourceDialog(BuildContext context, WidgetRef re
   dlgController = SingleSelectDialog.show<BackupSource>(
     context: context,
     onSelected: (BackupSource source) async {
-      if (source == BackupSource.s3 && ref.read(forwardSettingsProvider).requireValue.s3Config == null) {
+      if (source == .s3 && ref.read(forwardSettingsProvider).requireValue.s3Config == null) {
         //配置s3
         if (!await _configS3(context, ref)) {
           completer.complete(null);
@@ -238,7 +237,7 @@ Future<BackupSource?> _showBackupSourceDialog(BuildContext context, WidgetRef re
           return;
         }
       }
-      if (source == BackupSource.webdav && ref.read(forwardSettingsProvider).requireValue.webdavConfig == null) {
+      if (source == .webdav && ref.read(forwardSettingsProvider).requireValue.webdavConfig == null) {
         //配置 webDAV
         if (!context.mounted) {
           completer.complete(null);
@@ -253,12 +252,12 @@ Future<BackupSource?> _showBackupSourceDialog(BuildContext context, WidgetRef re
       }
       completer.complete(source);
     },
-    defaultValue: BackupSource.unknown,
-    selections: BackupSource.values.where((item) => item != BackupSource.unknown).map((item) {
+    defaultValue: .unknown,
+    selections: BackupSource.values.where((item) => item != .unknown).map((item) {
       return RadioData(
         value: item,
         label: item.label,
-        widget: item == BackupSource.local ? null : _BackupSourceOptionBody(source: item),
+        widget: item == .local ? null : _BackupSourceOptionBody(source: item),
       );
     }).toList(),
     title: Text(l10n.selectBackupSource),
@@ -291,7 +290,7 @@ Future<void> _startBackup(BuildContext context, WidgetRef ref) async {
   //若为存储服务，文件写入临时位置，备份完毕后上传至存储服务
   String? path;
   StorageClient? storageClient;
-  if (backupSource == BackupSource.local) {
+  if (backupSource == .local) {
     final result = await FileUtil.pickWritableDirectory();
     if (!context.mounted) {
       return;
@@ -304,14 +303,14 @@ Future<void> _startBackup(BuildContext context, WidgetRef ref) async {
   } else {
     final forwardSettings = ref.read(forwardSettingsProvider).requireValue;
     path = ref.read(appPathsProvider).requireValue.documentsPath;
-    if (backupSource == BackupSource.webdav) {
+    if (backupSource == .webdav) {
       storageClient = forwardSettings.webdavConfig?.toClient();
     } else {
       storageClient = forwardSettings.s3Config?.toClient();
     }
     if (storageClient == null) {
       var text = l10n.forwardSettingsForwardEnableRequiredWebDAVText;
-      if (backupSource != BackupSource.webdav) {
+      if (backupSource != .webdav) {
         text = l10n.forwardSettingsForwardEnableRequiredS3Text;
       }
       dialogManager.tips(context, text: text);
@@ -417,7 +416,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
   String? localFilePath;
   StorageClient? storageClient;
   //若为存储服务，显示文件列表然后下载到临时目录执行解压，显示下载进度弹窗
-  if (backupSource == BackupSource.local) {
+  if (backupSource == .local) {
     final result = await FilePicker.platform.pickFiles();
     if (result == null) {
       return;
@@ -425,14 +424,14 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
     localFilePath = result.files[0].path!;
   } else {
     final forwardSettings = ref.read(forwardSettingsProvider).requireValue;
-    if (backupSource == BackupSource.webdav) {
+    if (backupSource == .webdav) {
       storageClient = forwardSettings.webdavConfig?.toClient();
     } else {
       storageClient = forwardSettings.s3Config?.toClient();
     }
     if (storageClient == null) {
       var text = l10n.forwardSettingsForwardEnableRequiredWebDAVText;
-      if (backupSource != BackupSource.webdav) {
+      if (backupSource != .webdav) {
         text = l10n.forwardSettingsForwardEnableRequiredS3Text;
       }
       dialogManager.tips(context, text: text);
@@ -542,7 +541,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
       return;
     }
     if (exInfo != null) {
-      if (backupSource != BackupSource.local) {
+      if (backupSource != .local) {
         File(localFilePath).delete();
       }
       if (exInfo.err is UserCancelBackup) {

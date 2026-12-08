@@ -1,5 +1,6 @@
 import 'package:clipshare/core/runtime/app_update/utils/app_update_installer.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/widgets/base/single_group_chip.dart';
 import 'package:flutter/material.dart';
 
@@ -12,7 +13,7 @@ class AppUpdateInstallerSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     return ValueListenableBuilder<String?>(
       valueListenable: selectedType,
       builder: (context, value, child) => Column(

@@ -29,7 +29,7 @@ class DataCleanupConfig {
     required this.saveTopData,
     required this.removeFiles,
     this.autoClean = false,
-    this.autoCleanFreq = DataCleanupFreq.day,
+    this.autoCleanFreq = .day,
     this.cron,
     this.lastCleanTime,
     this.nextCleanTime,
@@ -76,8 +76,8 @@ class DataCleanupConfig {
 
   factory DataCleanupConfig.fromJson(String json) {
     final map = jsonDecode(json);
-    final freq = DataCleanupFreq.parse(map['autoCleanFreq']?.toString() ?? '');
-    return DataCleanupConfig(tags: (map['tags'] as List<dynamic>).cast<String>(), devIds: (map['devIds'] as List<dynamic>).cast<String>(), contentTypes: (map['contentTypes'] as List<dynamic>).cast<String>().map(HistoryContentType.parse).where((e) => e != HistoryContentType.unknown).toList(), saveTopData: map['saveTopData'].toString().toBool(), removeFiles: map['removeFiles'].toString().toBool(), autoClean: map['autoClean'].toString().toBool(), cron: map['cron'], autoCleanFreq: freq == DataCleanupFreq.unknown ? DataCleanupFreq.day : freq, lastCleanTime: DateTime.tryParse(map['lastCleanTime']?.toString() ?? ''), nextCleanTime: DateTime.tryParse(map['nextCleanTime']?.toString() ?? ''), saveDays: map['saveDays']?.toString().toInt());
+    final DataCleanupFreq freq = .parse(map['autoCleanFreq']?.toString() ?? '');
+    return DataCleanupConfig(tags: (map['tags'] as List<dynamic>).cast<String>(), devIds: (map['devIds'] as List<dynamic>).cast<String>(), contentTypes: (map['contentTypes'] as List<dynamic>).cast<String>().map(HistoryContentType.parse).where((e) => e != HistoryContentType.unknown).toList(), saveTopData: map['saveTopData'].toString().toBool(), removeFiles: map['removeFiles'].toString().toBool(), autoClean: map['autoClean'].toString().toBool(), cron: map['cron'], autoCleanFreq: freq == .unknown ? .day : freq, lastCleanTime: DateTime.tryParse(map['lastCleanTime']?.toString() ?? ''), nextCleanTime: DateTime.tryParse(map['nextCleanTime']?.toString() ?? ''), saveDays: map['saveDays']?.toString().toInt());
   }
 
   Map<String, dynamic> toJson() {

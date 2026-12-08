@@ -11,7 +11,7 @@ enum DataCleanupFreq {
       (e) => e.name.toUpperCase() == value.toUpperCase(),
       orElse: () {
         logger.debug('DataCleanupFreq', "key '$value' unknown");
-        return DataCleanupFreq.unknown;
+        return .unknown;
       },
     );
   }

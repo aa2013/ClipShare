@@ -27,7 +27,6 @@ import 'package:clipshare/shared/utils/parallerl_task.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../enums/msg_type.dart';
 import '../../models/message_data.dart';
 
 part 'discovery_provider.g.dart';
@@ -247,7 +246,7 @@ class DiscoveryNotifier extends _$DiscoveryNotifier {
         await Future<void>.delayed(delay.ms);
         if (!token.isCanceled) {
           _directNotifier.sendMulticastMsg(
-            MsgType.broadcastInfo,
+            .broadcastInfo,
             {
               'port': _directNotifier.serverPort,
             },

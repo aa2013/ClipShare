@@ -5,6 +5,12 @@ extension ContextExtension on BuildContext {
   /// 当前 MediaQuery 数据。
   MediaQueryData get media => MediaQuery.of(this);
 
+  /// 屏幕宽度。
+  double get screenWidth => media.size.width;
+
+  /// 屏幕高度。
+  double get screenHeight => media.size.height;
+
   /// 是否横屏。
   bool get isLandscape => media.orientation == Orientation.landscape;
 
@@ -13,6 +19,15 @@ extension ContextExtension on BuildContext {
 
   /// 当前主题数据。
   ThemeData get currentTheme => Theme.of(this);
+
+  /// 当前主题的排版。
+  TextTheme get textTheme => currentTheme.textTheme;
+
+  /// 当前主题配色。
+  ColorScheme get colorScheme => currentTheme.colorScheme;
+
+  /// 当前主题的页面底色。
+  Color get scaffoldBackgroundColor => currentTheme.scaffoldBackgroundColor;
 
   /// 系统亮度。
   Brightness get platformBrightness => media.platformBrightness;

@@ -7,9 +7,9 @@ enum ObjStorageType {
 
   String get displayName {
     switch (this) {
-      case ObjStorageType.aliyunOss:
+      case .aliyunOss:
         return l10n.aliyunOss;
-      case ObjStorageType.s3:
+      case .s3:
         return l10n.standardS3Protocol;
     }
   }

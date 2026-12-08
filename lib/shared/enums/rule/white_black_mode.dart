@@ -7,11 +7,11 @@ enum WhiteBlackMode {
 
   String get label {
     switch (this) {
-      case WhiteBlackMode.white:
+      case .white:
         return l10n.ruleDetailModeWhitelist;
-      case WhiteBlackMode.black:
+      case .black:
         return l10n.ruleDetailModeBlacklist;
-      case WhiteBlackMode.defaultMode:
+      case .defaultMode:
         return l10n.ruleDetailModeDefault;
     }
   }

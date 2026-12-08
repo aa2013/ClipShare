@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -113,7 +114,7 @@ class _FileBrowserState extends State<FileBrowser> {
             Expanded(
               child: Text(
                 '${l10n.current}: $_currentPath',
-                style: Theme.of(context).textTheme.bodyMedium,
+                style: context.textTheme.bodyMedium,
               ),
             ),
             if (widget.onCreateDirectory != null)

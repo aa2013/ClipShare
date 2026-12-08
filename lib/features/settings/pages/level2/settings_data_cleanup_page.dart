@@ -10,7 +10,7 @@ class SettingsDataCleanupPage extends SettingsSectionView {
   const SettingsDataCleanupPage({
     super.key,
     super.embedded,
-  }) : super(section: SettingsSection.dataCleanup);
+  }) : super(section: .dataCleanup);
 
   @override
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
@@ -22,7 +22,7 @@ class SettingsDataCleanupPage extends SettingsSectionView {
     return [
       SettingsSearchItem(
         section: section,
-        searchKeys: const [SettingsSearchKey.dataCleanup],
+        searchKeys: const [.dataCleanup],
         searchId: SettingsSearchKey.dataCleanup.name,
       ),
     ];

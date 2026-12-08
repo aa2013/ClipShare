@@ -23,25 +23,25 @@ enum BackupType {
 
   String get label {
     switch (this) {
-      case BackupType.config:
+      case .config:
         return l10n.backupTypeConfig;
-      case BackupType.appInfo:
+      case .appInfo:
         return l10n.backupTypeAppInfo;
-      case BackupType.device:
+      case .device:
         return l10n.backupTypeDevice;
-      case BackupType.history:
+      case .history:
         return l10n.backupTypeHistory;
-      case BackupType.historyTag:
+      case .historyTag:
         return l10n.backupTypeHistoryTag;
-      case BackupType.operationRecord:
+      case .operationRecord:
         return l10n.backupTypeOperationRecord;
-      case BackupType.operationSync:
+      case .operationSync:
         return l10n.backupTypeOperationSync;
-      case BackupType.rule:
+      case .rule:
         return l10n.rules;
-      case BackupType.scriptModule:
+      case .scriptModule:
         return l10n.scriptModules;
-      case BackupType.version:
+      case .version:
         return l10n.version;
     }
   }

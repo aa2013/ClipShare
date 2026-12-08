@@ -10,7 +10,6 @@ import 'package:clipshare/core/services/device/events/device_discovery_event.dar
 import 'package:clipshare/core/services/device/events/device_lifecycle_event.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
-import 'package:clipshare/core/services/transport/enums/msg_type.dart';
 import 'package:clipshare/core/services/transport/socket/discovery/discovery_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/reconnect_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
@@ -22,7 +21,6 @@ import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/features/device/widgets/network_address_dialog.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
@@ -153,7 +151,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
     required int count,
     Color? iconColor,
   }) {
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     final sp = context.cSpacings;
     final colors = context.appColors;
     return Row(
@@ -185,7 +183,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
 
   /// 已配对设备筛选：仅展示状态图标，文案走 Tooltip。
   Widget _buildFilterControl(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     final isDark = context.isDarkMode;
     final filterStatus = ref.watch(deviceSettingsProvider.select((state) => state.requireValue.pairedStatusFilter));
     final selectedIndex = DevicePairedStatusFilter.values.indexOf(filterStatus);
@@ -205,7 +203,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
         );
       }).toList(),
       onSelected: (index) async {
-        await _setPairedFilter(DevicePairedStatusFilter.values[index]);
+        await _setPairedFilter(.values[index]);
       },
       contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
       segmentSpacing: 2,
@@ -220,7 +218,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
   /// 保存筛选后等待异步配置重建完成，避免后续读取到旧值。
   Future<void> _setPairedFilter(DevicePairedStatusFilter filter) async {
     final db = ref.read(appDbProvider).requireValue;
-    await db.configDao.addOrUpdate(ConfigKey.devicePairedStatusFilter, filter.name);
+    await db.configDao.addOrUpdate(.devicePairedStatusFilter, filter.name);
     final _ = await ref.refresh(deviceSettingsProvider.future);
   }
 
@@ -614,7 +612,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
       await sessionNotifier.forgetDevice(baseInfo);
       if (connected) {
         try {
-          await sessionNotifier.sendData(baseInfo, MsgType.forgetDev, {}, false);
+          await sessionNotifier.sendData(baseInfo, .forgetDev, {}, false);
         } catch (err, stack) {
           logger.debug(tag, 'send forgetDev failed. device=${baseInfo.guid}, $err $stack');
         }
@@ -788,7 +786,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
   /// 配对结果由弹窗自身监听生命周期事件处理：成功关闭弹窗，失败清空重输。
   Future<void> _requestPairing(BaseDeviceInfo device, BuildContext context) async {
     final sessions = sessionNotifier;
-    await sessions.sendData(device, MsgType.reqPairing, {}, false);
+    await sessions.sendData(device, .reqPairing, {}, false);
     if (!context.mounted) {
       return;
     }
@@ -816,7 +814,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
             .cast<DevicePairingCanceled>(),
         onSendCode: (code) => sessions.sendData(
           device,
-          MsgType.pairing,
+          .pairing,
           {'code': CryptoUtil.toMD5(code)},
           false,
         ),

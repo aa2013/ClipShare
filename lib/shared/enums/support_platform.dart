@@ -12,30 +12,30 @@ enum SupportPlatForm {
   @override
   String toString() {
     switch (this) {
-      case SupportPlatForm.android:
+      case .android:
         return 'Android';
-      case SupportPlatForm.iOS:
+      case .iOS:
         return 'iOS';
-      case SupportPlatForm.linux:
+      case .linux:
         return 'Linux';
-      case SupportPlatForm.macos:
+      case .macos:
         return 'macOS';
-      case SupportPlatForm.windows:
+      case .windows:
         return 'Windows';
     }
   }
 
   IconData get icon {
     switch (this) {
-      case SupportPlatForm.android:
+      case .android:
         return SimpleIcons.android;
-      case SupportPlatForm.iOS:
+      case .iOS:
         return SimpleIcons.ios;
-      case SupportPlatForm.linux:
+      case .linux:
         return SimpleIcons.linux;
-      case SupportPlatForm.macos:
+      case .macos:
         return SimpleIcons.macos;
-      case SupportPlatForm.windows:
+      case .windows:
         return Icons.laptop_windows_outlined;
     }
   }

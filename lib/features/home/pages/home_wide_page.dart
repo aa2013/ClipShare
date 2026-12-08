@@ -16,8 +16,6 @@ import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_swatch.dart
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_bar_host.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
-import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/widgets/base/multi_drawer.dart';
@@ -290,7 +288,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
   /// 快捷项激活态：全部要求无类型与标签筛选；类型与标签按各自条件匹配。
   bool _isQuickItemActive(QuickBarItemConfig item, SearchFilter filter) {
     if (item.isAll) {
-      return filter.type == HistoryContentType.all && filter.tags.isEmpty;
+      return filter.type == .all && filter.tags.isEmpty;
     }
     final tag = item.tag;
     if (tag != null) {
@@ -309,7 +307,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
     final next = tag != null
         ? filter.copyWith(tags: {tag})
         : item.isAll
-        ? filter.copyWith(type: HistoryContentType.all, tags: {})
+        ? filter.copyWith(type: .all, tags: {})
         : filter.copyWith(type: item.type);
     if (next.toString() == filter.toString()) {
       return;
@@ -322,7 +320,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
     final config = QuickBarConfig(items: items);
     final container = ProviderScope.containerOf(context, listen: false);
     final db = await container.read(appDbProvider.future);
-    await db.configDao.addOrUpdate(ConfigKey.quickBarConfig, config.toString());
+    await db.configDao.addOrUpdate(.quickBarConfig, config.toString());
     await container.refresh(quickBarConfigProvider.future);
   }
 

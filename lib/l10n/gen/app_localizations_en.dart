@@ -1165,6 +1165,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tag => 'Tag';
 
   @override
+  String get addTag => 'Add tag';
+
+  @override
   String get pleaseInput => 'Please Enter';
 
   @override
@@ -1767,6 +1770,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get source => 'Source';
 
   @override
+  String get clearSource => 'Clear source';
+
+  @override
   String get clearSourceConfirmText => 'Clear the source info for this record?';
 
   @override
@@ -1863,6 +1869,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get time => 'Time';
+
+  @override
+  String get wordCount => 'Words';
+
+  @override
+  String get contentSize => 'Size';
 
   @override
   String get type => 'Type';

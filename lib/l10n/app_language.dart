@@ -21,11 +21,11 @@ enum AppLanguage {
   static const Locale enUsLocale = Locale('en', 'US');
   static const Locale defaultLocale = enUsLocale;
   static const List<AppLanguage> supportedValues = [
-    AppLanguage.zhCN,
-    AppLanguage.enUS,
+    .zhCN,
+    .enUS,
   ];
   static const List<AppLanguage> selectableValues = [
-    AppLanguage.auto,
+    .auto,
     ...supportedValues,
   ];
 
@@ -35,16 +35,16 @@ enum AppLanguage {
   final String storageValue;
 
   /// 标记当前语言是否跟随系统。
-  bool get isAuto => this == AppLanguage.auto;
+  bool get isAuto => this == .auto;
 
   /// 返回当前语言对应的显示名称。
   String get label {
     switch (this) {
-      case AppLanguage.auto:
+      case .auto:
         return l10n.auto;
-      case AppLanguage.zhCN:
+      case .zhCN:
         return _zhCnLabel;
-      case AppLanguage.enUS:
+      case .enUS:
         return _enUsLabel;
     }
   }
@@ -52,11 +52,11 @@ enum AppLanguage {
   /// 返回语言徽标文本；跟随系统时返回空以显示图标。
   String? get badgeText {
     switch (this) {
-      case AppLanguage.auto:
+      case .auto:
         return null;
-      case AppLanguage.zhCN:
+      case .zhCN:
         return _zhCnBadgeText;
-      case AppLanguage.enUS:
+      case .enUS:
         return _enUsBadgeText;
     }
   }
@@ -64,11 +64,11 @@ enum AppLanguage {
   /// 返回语言徽标的字号，便于统一复用展示逻辑。
   double get badgeFontSize {
     switch (this) {
-      case AppLanguage.auto:
+      case .auto:
         return _enUsBadgeFontSize;
-      case AppLanguage.zhCN:
+      case .zhCN:
         return _zhCnBadgeFontSize;
-      case AppLanguage.enUS:
+      case .enUS:
         return _enUsBadgeFontSize;
     }
   }
@@ -76,10 +76,10 @@ enum AppLanguage {
   /// 返回当前语言固定绑定的 Locale。
   Locale get locale {
     switch (this) {
-      case AppLanguage.zhCN:
+      case .zhCN:
         return zhCnLocale;
-      case AppLanguage.auto:
-      case AppLanguage.enUS:
+      case .auto:
+      case .enUS:
         return enUsLocale;
     }
   }
@@ -91,7 +91,7 @@ enum AppLanguage {
         return language;
       }
     }
-    return AppLanguage.auto;
+    return .auto;
   }
 
   /// 基于设备语言解析当前应生效的 Locale。

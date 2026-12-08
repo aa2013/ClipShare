@@ -12,20 +12,17 @@ import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/features/history/widgets/card/history_tag_row.dart';
-import 'package:clipshare/features/history/widgets/clipboard_source_chip.dart';
+import 'package:clipshare/features/history/widgets/clipboard_source_head.dart';
 import 'package:clipshare/features/history/widgets/history_drawer_content.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/condition_widget.dart';
-import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
+import 'package:clipshare/shared/widgets/base/drawer_info_row.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
@@ -48,7 +45,7 @@ class ClipboardDetailDrawer extends ConsumerStatefulWidget {
 }
 
 class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
-  bool modifyMode = false;
+  bool _editing = false;
   final editController = TextEditingController();
 
   /// 展示态使用的历史记录快照。
@@ -64,229 +61,230 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
 
   SyncPushNotifier get _syncPushNotifier => ref.read(syncPushProvider.notifier);
 
+  /// 是否允许修改内容：文本与短信记录可直接编辑。
+  bool get _editable => _history.isText || _history.isSms;
+
   @override
   void initState() {
     super.initState();
-    modifyMode = widget.modifyMode;
     _history = widget.history;
+    _editing = widget.modifyMode && _editable;
     editController.text = widget.history.content;
+  }
+
+  @override
+  void dispose() {
+    editController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final drawer = ref.watch(drawerProvider);
     final drawerWidth = drawer.width;
-    final showFullPage = drawerWidth > defaultDrawerWidth;
-    final fullPageWidth = MediaQuery.of(context).size.width * 0.9;
-    return Card(
-      color: context.currentTheme.cardTheme.color,
-      elevation: 0,
-      margin: const EdgeInsets.all(8),
-      child: Padding(
-        padding: const EdgeInsets.all(5),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ///标题
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    CIconButton(
-                      tooltip: l10n.fold,
-                      onPressed: () {
-                        drawer.controller.popWithAnimation();
-                      },
-                      icon: const Icon(
-                        Icons.keyboard_double_arrow_right,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 5),
-                      child: Text(
-                        l10n.clipboardContent,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ),
-                    if (_history.isText)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 5),
-                        child: CIconButton(
-                          tooltip: modifyMode
-                              ? l10n.done
-                              : l10n.modifyContent,
-                          onPressed: () {
-                            if (modifyMode) {
-                              dialogManager.tips(
-                                context,
-                                text: l10n.confirmModifyContent,
-                                actions: DialogActions(
-                                  confirm: DialogAction(
-                                    onPressed: _confirmModify,
-                                  ),
-                                  cancel: const DialogAction(),
-                                ),
-                              );
-                            } else {
-                              setState(() {
-                                modifyMode = true;
-                              });
-                            }
-                          },
-                          icon: Icon(
-                            modifyMode ? Icons.check : Icons.edit_note,
-                            color: modifyMode
-                                ? Colors.blueAccent
-                                : Colors.blueGrey,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                CIconButton(
-                  tooltip: l10n.close,
-                  onPressed: () {
-                    drawer.controller.popWithAnimation();
-                  },
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-
-            ///标签栏
-            Padding(
-              padding: const EdgeInsets.only(top: 5, bottom: 5),
-              child: Row(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(right: 5),
-                    child: ClipboardSourceChip(
-                      history: _history,
-                      onAdded: (appInfo) {
-                        // 抽屉使用本地快照渲染，来源新增后需同步快照，否则 header 仍展示旧来源
-                        setState(() {
-                          _history = _history.copyWith(
-                            source: Value(appInfo.appId),
-                          );
-                        });
-                      },
-                      onDeleted: () {
-                        // 抽屉使用本地快照渲染，来源清除后需同步快照，否则 header 仍展示旧来源
-                        setState(() {
-                          _history = _history.copyWith(
-                            source: const Value<String?>(null),
-                          );
-                        });
-                      },
-                    ),
-                  ),
-
-                  ///来源设备
-                  consumerWrapper(
-                    (context, ref) => _buildDeviceChip(_history, context, ref),
-                  ),
-                  const SizedBox(width: 5),
-
-                  ///持有标签
-                  Expanded(
-                    child: HistoryTagRow(hisId: _history.id),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 0.1),
-
-            ///剪贴板内容
-            Expanded(
-              child: Align(
-                alignment: AlignmentGeometry.topLeft,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 5, bottom: 5),
-                  child: ConditionWidget(
-                    visible: modifyMode,
-                    replacement: HistoryDrawerContentView(
-                      history: _history,
-                      filePathSelectable: true,
-                    ),
-                    child: SizedBox.expand(
-                      child: TextField(
-                        textAlignVertical: TextAlignVertical.top,
-                        textAlign: TextAlign.left,
-                        controller: editController,
-                        decoration: const InputDecoration(
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                              color: Colors.blue,
-                              width: 1,
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                              color: Colors.blue,
-                              width: 1.5,
-                            ),
-                          ),
-                          border: OutlineInputBorder(),
-                        ),
-                        maxLines: null,
-                        expands: true,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const Divider(height: 0.1),
-
-            ///底部操作栏
-            Padding(
-              padding: const EdgeInsets.only(top: 5),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  CIconButton(
-                    tooltip: showFullPage
-                        ? l10n.fold
-                        : l10n.unfold,
-                    onPressed: () {
-                      final drawer = ref.read(drawerProvider.notifier);
-                      drawer.resetWidth(
-                        showFullPage ? defaultDrawerWidth : fullPageWidth,
-                      );
-                    },
-                    icon: Icon(
-                      showFullPage
-                          ? Icons.keyboard_double_arrow_right
-                          : Icons.keyboard_double_arrow_left,
-                    ),
-                  ),
-                  Text(_history.timeStr),
-                  Text(_history.sizeText),
-                ],
-              ),
-            ),
-          ],
-        ),
+    final wide = drawerWidth > defaultDrawerWidth;
+    final fullPageWidth = context.screenWidth * wideDrawerWidthRatio;
+    final sp = context.cSpacings;
+    return CDrawerPanel(
+      title: l10n.clipboardContent,
+      closeTooltip: l10n.close,
+      onClose: () {
+        drawer.controller.popWithAnimation();
+      },
+      footer: _buildFooter(context, wide, fullPageWidth),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ClipboardSourceHead(
+            history: _history,
+            onAdded: (appInfo) {
+              // 抽屉使用本地快照渲染，来源新增后需同步快照，否则 header 仍展示旧来源
+              setState(() {
+                _history = _history.copyWith(
+                  source: Value(appInfo.appId),
+                );
+              });
+            },
+            onDeleted: () {
+              // 抽屉使用本地快照渲染，来源清除后需同步快照，否则 header 仍展示旧来源
+              setState(() {
+                _history = _history.copyWith(
+                  source: const Value<String?>(null),
+                );
+              });
+            },
+          ),
+          SizedBox(height: sp.sp5),
+          _buildInfoRows(context),
+          SizedBox(height: sp.sp5),
+          HistoryTagRow(
+            hisId: _history.id,
+            wrap: true,
+            showAddButton: true,
+          ),
+          SizedBox(height: sp.sp5),
+          Expanded(child: _buildContent(context)),
+        ],
       ),
     );
   }
 
-  Widget _buildDeviceChip(
-    History history,
-    BuildContext context,
+  /// 设备 / 时间 / 字数或大小。
+  Widget _buildInfoRows(BuildContext context) {
+    final theme = context.currentTheme;
+    final colors = context.appColors;
+    final valueStyle = theme.textTheme.bodyMedium?.copyWith(color: colors.ink);
+    return Column(
+      children: [
+        DrawerInfoRow(
+          label: l10n.device,
+          value: consumerWrapper(
+            (context, ref) => _buildDeviceValue(ref, valueStyle),
+          ),
+        ),
+        DrawerInfoRow(
+          label: l10n.time,
+          value: Text(_history.timeStr, style: valueStyle),
+        ),
+        DrawerInfoRow(
+          label: _history.sizeByWords ? l10n.wordCount : l10n.contentSize,
+          value: Text(_history.sizeText, style: valueStyle),
+        ),
+      ],
+    );
+  }
+
+  /// 来源设备名称。
+  Widget _buildDeviceValue(
     WidgetRef ref,
+    TextStyle? style,
   ) {
     final deviceState = ref.watch(deviceProvider).requireValue;
+    return Text(
+      deviceState.getStoredName(_history.devId) ?? unknownDeviceName,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.right,
+      style: style,
+    );
+  }
 
-    return RoundedChip(
-      avatar: const Icon(Icons.devices_rounded),
-      label: Text(
-        deviceState.getStoredName(history.devId) ?? unknownDeviceName,
-        style: const TextStyle(fontSize: 12),
+  /// 底栏：展示态为展开/收起与修改内容；编辑态为取消/保存。
+  Widget _buildFooter(
+    BuildContext context,
+    bool wide,
+    double fullPageWidth,
+  ) {
+    if (_editing) {
+      final sp = context.cSpacings;
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          CButton(
+            tone: .plain,
+            label: l10n.dialogCancelText,
+            onPressed: _cancelEdit,
+          ),
+          SizedBox(width: sp.sp2),
+          CButton(
+            label: l10n.save,
+            onPressed: _requestSave,
+          ),
+        ],
+      );
+    }
+    final drawerNotifier = ref.read(drawerProvider.notifier);
+    return Row(
+      children: [
+        CIconButton(
+          tooltip: wide ? l10n.fold : l10n.unfold,
+          onPressed: () {
+            drawerNotifier.resetWidth(
+              wide ? defaultDrawerWidth : fullPageWidth,
+            );
+          },
+          icon: Icon(
+            wide ? Icons.keyboard_double_arrow_right : Icons.keyboard_double_arrow_left,
+          ),
+        ),
+        const Spacer(),
+        if (_editable)
+          CIconButton(
+            tooltip: l10n.modifyContent,
+            onPressed: _beginEdit,
+            icon: const Icon(Icons.edit),
+          ),
+      ],
+    );
+  }
+
+  /// 内容区：编辑态为输入框，展示态按类型渲染。
+  Widget _buildContent(BuildContext context) {
+    if (_editing) {
+      return _buildEditor(context);
+    }
+    return HistoryDrawerContentView(
+      history: _history,
+      filePathSelectable: true,
+      detailMode: true,
+    );
+  }
+
+  /// 全内容编辑框，铺满内容区。
+  Widget _buildEditor(BuildContext context) {
+    final theme = context.currentTheme;
+    final colors = context.appColors;
+    final radii = context.cRadii;
+    final sp = context.cSpacings;
+    final border = OutlineInputBorder(
+      borderRadius: radii.borderMd,
+      borderSide: BorderSide.none,
+    );
+    return TextField(
+      controller: editController,
+      textAlignVertical: TextAlignVertical.top,
+      textAlign: TextAlign.left,
+      expands: true,
+      maxLines: null,
+      style: theme.textTheme.bodyMedium?.copyWith(color: colors.ink),
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: colors.panelFill,
+        border: border,
+        enabledBorder: border,
+        focusedBorder: OutlineInputBorder(
+          borderRadius: radii.borderMd,
+          borderSide: BorderSide(color: colors.brand, width: 1.5),
+        ),
+        contentPadding: EdgeInsets.all(sp.sp3),
+      ),
+    );
+  }
+
+  void _beginEdit() {
+    setState(() {
+      editController.text = _history.content;
+      _editing = true;
+    });
+  }
+
+  void _cancelEdit() {
+    setState(() {
+      editController.text = _history.content;
+      _editing = false;
+    });
+  }
+
+  /// 保存前二次确认。
+  void _requestSave() {
+    dialogManager.tips(
+      context,
+      text: l10n.confirmModifyContent,
+      actions: DialogActions(
+        confirm: DialogAction(
+          onPressed: _confirmModify,
+        ),
+        cancel: const DialogAction(),
       ),
     );
   }
@@ -303,14 +301,14 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
     final success = cnt == 1;
     if (success) {
       setState(() {
-        modifyMode = false;
+        _editing = false;
         _history = history;
       });
       var opRecord = newOperationRecord(
         idGenerator,
         self,
-        Module.history,
-        OpMethod.update,
+        .history,
+        .update,
         history.id.toString(),
       );
       await db.operationRecordDao.add(opRecord);
@@ -321,13 +319,13 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
       toast.success(context, l10n.updateSuccess);
       final histories = ref.read(historiesProvider.notifier);
       histories.addDelta(
-        HistoryDeltaEvent(history: history, operation: OpMethod.update),
+        HistoryDeltaEvent(history: history, operation: .update),
       );
     } else {
       if (!mounted) {
         return;
       }
-      toast.success(context, l10n.updateFailed);
+      toast.error(context, l10n.updateFailed);
     }
   }
 }

@@ -17,7 +17,6 @@ import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -118,7 +117,7 @@ class ClipboardNotifier extends _$ClipboardNotifier with ClipboardListener {
 
   Future<void> _persistExcludeFormat(bool enabled) async {
     final db = await ref.read(appDbProvider.future);
-    await db.configDao.addOrUpdate(ConfigKey.excludeFormat, enabled.toString());
+    await db.configDao.addOrUpdate(.excludeFormat, enabled.toString());
     ref.invalidate(clipboardSettingsProvider);
   }
 
@@ -128,7 +127,7 @@ class ClipboardNotifier extends _$ClipboardNotifier with ClipboardListener {
     String content,
     ClipboardSource? source,
   ) async {
-    final contentType = HistoryContentType.parse(type.name);
+    final HistoryContentType contentType = .parse(type.name);
     logger.debug(tag, 'onChange ${content.substring(0, min(content.length, 200))}');
     var size = content.length;
     if (contentType == .image || contentType == .file) {

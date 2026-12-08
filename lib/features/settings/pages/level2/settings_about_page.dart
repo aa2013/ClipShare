@@ -5,8 +5,6 @@ import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/features/licenses/pages/licenses_page.dart';
-import 'package:clipshare/features/settings/enums/settings_search_key.dart';
-import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
@@ -28,7 +26,7 @@ const aboutPageInstructionsSearchId = 'about_page_instructions';
 const aboutPageFaqSearchId = 'about_page_faq';
 
 class SettingsAboutPage extends SettingsSectionView {
-  const SettingsAboutPage({super.key, super.embedded}) : super(section: SettingsSection.aboutLog);
+  const SettingsAboutPage({super.key, super.embedded}) : super(section: .aboutLog);
 
   @override
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
@@ -150,7 +148,7 @@ List<SettingEntry> buildSettingsAboutSupportEntries({
       padding: const EdgeInsets.all(16),
       // Use the item label as the primary search title and let the section
       // subtitle cover broader "about" matches.
-      searchKeys: const [SettingsSearchKey.aboutPageInstructionsItemName],
+      searchKeys: const [.aboutPageInstructionsItemName],
       searchAliases: const [appName],
       searchId: aboutPageInstructionsSearchId,
       title: _buildAboutItemTitle(
@@ -162,7 +160,7 @@ List<SettingEntry> buildSettingsAboutSupportEntries({
     ),
     SettingCard(
       padding: const EdgeInsets.all(16),
-      searchKeys: const [SettingsSearchKey.faq],
+      searchKeys: const [.faq],
       searchAliases: const ['FAQ'],
       searchId: aboutPageFaqSearchId,
       title: _buildAboutItemTitle(
@@ -194,7 +192,7 @@ List<SettingEntry> buildSettingsAboutSupportEntries({
     ),
     SettingCard(
       padding: const EdgeInsets.all(16),
-      searchKeys: const [SettingsSearchKey.aboutPageJoinQQGroupItemName],
+      searchKeys: const [.aboutPageJoinQQGroupItemName],
       title: _buildAboutItemTitle(
         icon: SimpleIcons.qq,
         text: l10n.aboutPageJoinQQGroupItemName,
@@ -204,7 +202,7 @@ List<SettingEntry> buildSettingsAboutSupportEntries({
     ),
     SettingCard(
       padding: const EdgeInsets.all(16),
-      searchKeys: const [SettingsSearchKey.aboutPageWebsiteItemName],
+      searchKeys: const [.aboutPageWebsiteItemName],
       title: _buildAboutItemTitle(
         icon: MdiIcons.web,
         text: l10n.aboutPageWebsiteItemName,
@@ -225,7 +223,7 @@ List<SettingEntry> buildSettingsAboutDetailEntries({
   return [
     SettingCard(
       padding: const EdgeInsets.all(16),
-      searchKeys: const [SettingsSearchKey.aboutPageLogsItemName],
+      searchKeys: const [.aboutPageLogsItemName],
       title: _buildAboutItemTitle(
         icon: MdiIcons.update,
         text: l10n.aboutPageLogsItemName,
@@ -235,7 +233,7 @@ List<SettingEntry> buildSettingsAboutDetailEntries({
     ),
     SettingCard(
       padding: const EdgeInsets.all(16),
-      searchKeys: const [SettingsSearchKey.aboutPageVersionItemName],
+      searchKeys: const [.aboutPageVersionItemName],
       title: _buildAboutDetailTitle(
         icon: Icons.info_outline,
         title: l10n.aboutPageVersionItemName,
@@ -247,8 +245,8 @@ List<SettingEntry> buildSettingsAboutDetailEntries({
     SettingCard(
       padding: const EdgeInsets.all(16),
       searchKeys: const [
-        SettingsSearchKey.aboutPageDatabaseVersionItemName,
-        SettingsSearchKey.editDb,
+        .aboutPageDatabaseVersionItemName,
+        .editDb,
       ],
       title: _buildAboutDetailTitle(
         icon: MdiIcons.databaseOutline,

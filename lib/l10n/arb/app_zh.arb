@@ -1415,6 +1415,10 @@
   "@tag": {
     "description": "translated key: tag"
   },
+  "addTag": "添加标签",
+  "@addTag": {
+    "description": "历史详情添加标签按钮提示"
+  },
   "pleaseInput": "请输入",
   "@pleaseInput": {
     "description": "translated key: pleaseInput"
@@ -2283,6 +2287,10 @@
   "@source": {
     "description": "translated key: source"
   },
+  "clearSource": "清除来源",
+  "@clearSource": {
+    "description": "历史详情清除来源按钮提示"
+  },
   "clearSourceConfirmText": "确认清除该记录的来源信息吗？",
   "@clearSourceConfirmText": {
     "description": "translated key: clearSourceConfirmText"
@@ -2407,6 +2415,14 @@
   "time": "时间",
   "@time": {
     "description": "translated key: time"
+  },
+  "wordCount": "字数",
+  "@wordCount": {
+    "description": "历史详情文本记录的字数标签"
+  },
+  "contentSize": "大小",
+  "@contentSize": {
+    "description": "历史详情非文本记录的大小标签"
   },
   "type": "类型",
   "@type": {

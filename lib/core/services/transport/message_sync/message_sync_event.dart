@@ -35,8 +35,8 @@ sealed class MessageSyncEvent {
   });
 
   bool? get storageSync => switch (source) {
-    SyncSource.storage || SyncSource.storageMissing => true,
-    SyncSource.direct || SyncSource.missingData => null,
+    .storage || .storageMissing => true,
+    .direct || .missingData => null,
   };
 }
 
@@ -59,7 +59,7 @@ class DeviceSyncEvent extends MessageSyncEvent {
   final Device device;
 
   @override
-  Module get module => Module.device;
+  Module get module => .device;
 
   const DeviceSyncEvent({
     required super.sender,
@@ -76,7 +76,7 @@ class HistorySyncEvent extends MessageSyncEvent {
   final History history;
 
   @override
-  Module get module => Module.history;
+  Module get module => .history;
 
   const HistorySyncEvent({
     required super.sender,
@@ -135,7 +135,7 @@ class HistoryTopSyncEvent extends MessageSyncEvent {
   final bool top;
 
   @override
-  Module get module => Module.historyTop;
+  Module get module => .historyTop;
 
   const HistoryTopSyncEvent({
     required super.sender,
@@ -155,7 +155,7 @@ class HistorySourceSyncEvent extends MessageSyncEvent {
   final String? sourceAppId;
 
   @override
-  Module get module => Module.historySource;
+  Module get module => .historySource;
 
   const HistorySourceSyncEvent({
     required super.sender,
@@ -173,7 +173,7 @@ class HistoryTagSyncEvent extends MessageSyncEvent {
   final HistoryTag tag;
 
   @override
-  Module get module => Module.tag;
+  Module get module => .tag;
 
   const HistoryTagSyncEvent({
     required super.sender,
@@ -190,7 +190,7 @@ class AppInfoSyncEvent extends MessageSyncEvent {
   final AppInfo appInfo;
 
   @override
-  Module get module => Module.appInfo;
+  Module get module => .appInfo;
 
   const AppInfoSyncEvent({
     required super.sender,
@@ -207,7 +207,7 @@ class RuleSyncEvent extends MessageSyncEvent {
   final Rule rule;
 
   @override
-  Module get module => Module.rule;
+  Module get module => .rule;
 
   const RuleSyncEvent({
     required super.sender,
@@ -224,7 +224,7 @@ class ScriptModuleSyncEvent extends MessageSyncEvent {
   final ScriptModule scriptModule;
 
   @override
-  Module get module => Module.scriptModule;
+  Module get module => .scriptModule;
 
   const ScriptModuleSyncEvent({
     required super.sender,
@@ -239,7 +239,7 @@ class ScriptModuleSyncEvent extends MessageSyncEvent {
 /// 设备模块 ack
 class DeviceAckSyncEvent extends MessageAckSyncEvent {
   @override
-  Module get module => Module.device;
+  Module get module => .device;
 
   const DeviceAckSyncEvent({required super.sender, required super.opId});
 }
@@ -247,7 +247,7 @@ class DeviceAckSyncEvent extends MessageAckSyncEvent {
 /// 历史记录模块 ack（图片、通知载荷同属 history 模块）
 class HistoryAckSyncEvent extends MessageAckSyncEvent {
   @override
-  Module get module => Module.history;
+  Module get module => .history;
 
   const HistoryAckSyncEvent({required super.sender, required super.opId});
 }
@@ -255,7 +255,7 @@ class HistoryAckSyncEvent extends MessageAckSyncEvent {
 /// 历史记录置顶模块 ack
 class HistoryTopAckSyncEvent extends MessageAckSyncEvent {
   @override
-  Module get module => Module.historyTop;
+  Module get module => .historyTop;
 
   const HistoryTopAckSyncEvent({required super.sender, required super.opId});
 }
@@ -263,7 +263,7 @@ class HistoryTopAckSyncEvent extends MessageAckSyncEvent {
 /// 历史记录来源模块 ack
 class HistorySourceAckSyncEvent extends MessageAckSyncEvent {
   @override
-  Module get module => Module.historySource;
+  Module get module => .historySource;
 
   const HistorySourceAckSyncEvent({required super.sender, required super.opId});
 }
@@ -271,7 +271,7 @@ class HistorySourceAckSyncEvent extends MessageAckSyncEvent {
 /// 标签模块 ack
 class HistoryTagAckSyncEvent extends MessageAckSyncEvent {
   @override
-  Module get module => Module.tag;
+  Module get module => .tag;
 
   const HistoryTagAckSyncEvent({required super.sender, required super.opId});
 }
@@ -279,7 +279,7 @@ class HistoryTagAckSyncEvent extends MessageAckSyncEvent {
 /// App 来源信息模块 ack
 class AppInfoAckSyncEvent extends MessageAckSyncEvent {
   @override
-  Module get module => Module.appInfo;
+  Module get module => .appInfo;
 
   const AppInfoAckSyncEvent({required super.sender, required super.opId});
 }
@@ -287,7 +287,7 @@ class AppInfoAckSyncEvent extends MessageAckSyncEvent {
 /// 规则模块 ack
 class RuleAckSyncEvent extends MessageAckSyncEvent {
   @override
-  Module get module => Module.rule;
+  Module get module => .rule;
 
   const RuleAckSyncEvent({required super.sender, required super.opId});
 }
@@ -295,7 +295,7 @@ class RuleAckSyncEvent extends MessageAckSyncEvent {
 /// 脚本模块模块 ack
 class ScriptModuleAckSyncEvent extends MessageAckSyncEvent {
   @override
-  Module get module => Module.scriptModule;
+  Module get module => .scriptModule;
 
   const ScriptModuleAckSyncEvent({required super.sender, required super.opId});
 }
@@ -308,15 +308,15 @@ MessageAckSyncEvent? ackEventOfModule(
   required BaseDeviceInfo sender,
   required int opId,
 }) => switch (module) {
-  Module.device => DeviceAckSyncEvent(sender: sender, opId: opId),
-  Module.history => HistoryAckSyncEvent(sender: sender, opId: opId),
-  Module.historyTop => HistoryTopAckSyncEvent(sender: sender, opId: opId),
-  Module.historySource => HistorySourceAckSyncEvent(sender: sender, opId: opId),
-  Module.tag => HistoryTagAckSyncEvent(sender: sender, opId: opId),
-  Module.appInfo => AppInfoAckSyncEvent(sender: sender, opId: opId),
-  Module.rule => RuleAckSyncEvent(sender: sender, opId: opId),
-  Module.scriptModule => ScriptModuleAckSyncEvent(sender: sender, opId: opId),
-  Module.unknown || Module.rules => null,
+  .device => DeviceAckSyncEvent(sender: sender, opId: opId),
+  .history => HistoryAckSyncEvent(sender: sender, opId: opId),
+  .historyTop => HistoryTopAckSyncEvent(sender: sender, opId: opId),
+  .historySource => HistorySourceAckSyncEvent(sender: sender, opId: opId),
+  .tag => HistoryTagAckSyncEvent(sender: sender, opId: opId),
+  .appInfo => AppInfoAckSyncEvent(sender: sender, opId: opId),
+  .rule => RuleAckSyncEvent(sender: sender, opId: opId),
+  .scriptModule => ScriptModuleAckSyncEvent(sender: sender, opId: opId),
+  .unknown || .rules => null,
 };
 
 /// 根据已应用的同步事件构造待回传的确认事件。

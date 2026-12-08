@@ -29,7 +29,7 @@ enum ForwardMsgType {
     (e) => e.name == name,
     orElse: () {
       logger.debug('ForwardMsgType', "key '$name' unknown");
-      return ForwardMsgType.unknown;
+      return .unknown;
     },
   );
 }

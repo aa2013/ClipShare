@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/runtime/app_update/app_update_provider.dart';
-import 'package:clipshare/core/runtime/app_update/enums/app_update_check_status.dart';
 import 'package:clipshare/core/runtime/app_update/models/app_update_check_result.dart';
 import 'package:clipshare/core/settings/app_update/app_update_settings_provider.dart';
 import 'package:clipshare/features/app_update/utils/app_update_dialog.dart';
@@ -44,7 +43,7 @@ class _AppUpdateListenerState extends ConsumerState<AppUpdateListener> {
 
   /// 自动失败不打扰用户；可展示结果只保留最近一次。
   void _onResult(AppUpdateCheckResult result) {
-    if (!mounted || result.status != AppUpdateCheckStatus.available) {
+    if (!mounted || result.status != .available) {
       return;
     }
     _pending = result;

@@ -89,7 +89,7 @@ class _QuickBarManageRowState extends State<QuickBarManageRow> {
                   widget.onChanged(item.withoutColorOverride());
                   return;
                 }
-                final tone = QuickBarTone.parse(value);
+                final QuickBarTone? tone = .parse(value);
                 if (tone == null) {
                   return;
                 }

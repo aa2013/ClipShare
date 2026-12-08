@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:flutter/material.dart';
 
 /// 轻量级分段控件
@@ -186,8 +187,7 @@ class _TinySegmentedControlState extends State<TinySegmentedControl> {
     required Color darkColor,
   }) {
     if (customColor != null) return customColor;
-    final brightness = Theme.of(context).brightness;
-    return brightness == Brightness.light ? lightColor : darkColor;
+    return context.isDarkMode ? darkColor : lightColor;
   }
 
   @override
@@ -259,7 +259,7 @@ class _TinySegmentedControlState extends State<TinySegmentedControl> {
                   key: _keys[index],
                   padding: widget.contentPadding ?? _defaultContentPadding,
                   child: AnimatedDefaultTextStyle(
-                    style: DefaultTextStyle.of(context).style.copyWith(
+                    style: context.defaultTextStyle.copyWith(
                       color: color,
                       fontWeight: widget.fontWeight,
                     ),

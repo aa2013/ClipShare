@@ -47,7 +47,7 @@ class _TagEditFormState extends ConsumerState<TagEditForm> {
       loading: () => const Loading(),
       error: (err, stack) => Center(child: Text(l10n.failedToLoad)),
       data: (state) {
-        final colorScheme = context.currentTheme.colorScheme;
+        final colorScheme = context.colorScheme;
         final showCreate = state.keyword.isNotEmpty && !state.tagExists;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -122,7 +122,7 @@ class _TagEditFormState extends ConsumerState<TagEditForm> {
 
   /// 单个标签行：左侧复选框，点击整行或复选框均可切换选中。
   Widget _buildTagRow(TagEditState state, String tagName) {
-    final colorScheme = context.currentTheme.colorScheme;
+    final colorScheme = context.colorScheme;
     final selected = state.isSelected(tagName);
     return InkWell(
       borderRadius: BorderRadius.circular(50),
@@ -143,7 +143,7 @@ class _TagEditFormState extends ConsumerState<TagEditForm> {
               child: _HighlightedText(
                 text: tagName,
                 keyword: state.keyword,
-                style: context.currentTheme.textTheme.bodyLarge,
+                style: context.textTheme.bodyLarge,
               ),
             ),
           ],
@@ -177,7 +177,7 @@ class _HighlightedText extends StatelessWidget {
       );
     }
     final highlightStyle = (style ?? const TextStyle()).copyWith(
-      color: context.currentTheme.colorScheme.primary,
+      color: context.colorScheme.primary,
       fontWeight: FontWeight.bold,
     );
     return Text.rich(

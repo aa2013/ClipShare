@@ -23,7 +23,7 @@ class _OutdateTimeInputDialogState extends State<OutdateTimeInputDialog> {
   final TextEditingController _controller = TextEditingController();
   final Map<TimeSpanUnit, String> unitMap = {};
 
-  TimeSpanUnit _selectedUnit = TimeSpanUnit.day;
+  TimeSpanUnit _selectedUnit = .day;
 
   int get numericValue => double.tryParse(_controller.text)?.toInt() ?? 0;
 
@@ -33,7 +33,7 @@ class _OutdateTimeInputDialogState extends State<OutdateTimeInputDialog> {
     for (var unit in TimeSpanUnit.values) {
       unitMap[unit] = unit.label;
     }
-    _selectedUnit = TimeSpanUnit.parse(widget.initValue);
+    _selectedUnit = .parse(widget.initValue);
     var val = widget.initValue / _selectedUnit.magnification;
     if ('${val.toInt()}.0' == val.toString()) {
       _controller.text = val.toInt().toString();

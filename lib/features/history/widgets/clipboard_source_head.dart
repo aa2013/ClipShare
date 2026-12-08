@@ -12,24 +12,24 @@ import 'package:clipshare/core/services/transport/message_sync/sync_push_provide
 import 'package:clipshare/features/app_selection/app_selection_entry.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
-import 'package:clipshare/shared/models/op_method.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
-import 'package:drift/drift.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_icon.dart';
 
-/// 历史记录来源入口：未设置来源时展示添加按钮，已设置时展示来源图标。
-class ClipboardSourceChip extends ConsumerWidget {
+/// 历史详情抽屉的来源区：来源图标、名称与清除入口；无来源时展示添加入口。
+class ClipboardSourceHead extends ConsumerWidget {
   final History history;
   final Function(AppInfo appInfo) onAdded;
   final Function() onDeleted;
 
-  const ClipboardSourceChip({
+  const ClipboardSourceHead({
     super.key,
     required this.history,
     required this.onAdded,
@@ -38,38 +38,80 @@ class ClipboardSourceChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (history.source == null) {
-      return RoundedChip(
-        onPressed: () {
-          unawaited(_openSourceSelection(context, ref));
-        },
-        avatar: const Icon(Icons.add),
-        label: Text(
-          l10n.source,
-          style: const TextStyle(fontSize: 12),
+    final source = history.source;
+    if (source == null) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: CChip(
+          onTap: () {
+            unawaited(_openSourceSelection(context, ref));
+          },
+          leading: const Icon(Icons.add),
+          label: l10n.source,
         ),
       );
     }
-    return AppIcon(
-      appId: history.source!,
-      onDeleteClicked: () {
-        unawaited(_confirmClearSource(context, ref));
-      },
+    final theme = context.currentTheme;
+    final colors = context.appColors;
+    final radii = context.cRadii;
+    final sp = context.cSpacings;
+    final appInfo = ref.watch(clipboardSourceProvider).value?.getAppInfoByAppId(source);
+    return Row(
+      children: [
+        ClipRRect(
+          borderRadius: radii.borderMd,
+          child: AppIcon(
+            appId: source,
+            iconSize: 44,
+          ),
+        ),
+        SizedBox(width: sp.sp3),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                appInfo?.name ?? l10n.unknown,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                l10n.source,
+                style: theme.textTheme.bodyMedium?.copyWith(color: colors.muted),
+              ),
+            ],
+          ),
+        ),
+        CIconButton(
+          tooltip: l10n.clearSource,
+          onPressed: () {
+            unawaited(_confirmClearSource(context, ref));
+          },
+          icon: const Icon(Icons.link_off),
+          size: .sm,
+          color: colors.muted,
+        ),
+      ],
     );
   }
 
-  /// 打开来源选择页，仅列出来源库中本机设备展示的应用；选中后写入来源并通知列表刷新。
+  /// 打开来源选择页，按当前条目所属设备列出来源库中的应用；选中后写入来源并通知列表刷新。
   Future<void> _openSourceSelection(BuildContext context, WidgetRef ref) async {
     final deviceState = ref.read(deviceProvider).value;
-    final selfId = ref.read(localDeviceInfoProvider).value?.baseDeviceInfo.guid ?? '';
+    final devId = history.devId;
     await showAppSelection(
       context,
       AppSelectionRouteArgs(
         limit: 1,
-        loadDeviceName: (devId) => deviceState?.getStoredName(devId) ?? l10n.unknown,
+        loadDeviceName: (deviceId) => deviceState?.getStoredName(deviceId) ?? l10n.unknown,
         loadAppInfos: () async {
           final sourceState = ref.read(clipboardSourceProvider).value;
-          final list = (sourceState?.appInfos ?? <AppInfo>[]).where((item) => item.devId == selfId).map((item) => LocalAppInfo.fromAppInfo(item, false)).toList();
+          final list = (sourceState?.appInfos ?? <AppInfo>[])
+              .where((item) => item.devId == devId)
+              .map((item) => LocalAppInfo.fromAppInfo(item, false))
+              .toList();
           return list;
         },
         onSelectedDone: (selected) async {
@@ -97,7 +139,7 @@ class ClipboardSourceChip extends ConsumerWidget {
                 .addDelta(
                   HistoryDeltaEvent(
                     history: updated,
-                    operation: OpMethod.update,
+                    operation: .update,
                   ),
                 );
             toast.success(context, l10n.updateSuccess);
@@ -147,7 +189,7 @@ class ClipboardSourceChip extends ConsumerWidget {
           .addDelta(
             HistoryDeltaEvent(
               history: history.copyWith(source: const Value<String?>(null)),
-              operation: OpMethod.update,
+              operation: .update,
             ),
           );
       // 移除未使用的剪贴板来源信息

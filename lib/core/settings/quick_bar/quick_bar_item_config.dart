@@ -29,7 +29,7 @@ class QuickBarItemConfig {
 
   /// 固定首位的「全部」。
   const QuickBarItemConfig.all()
-      : type = HistoryContentType.all,
+      : type = .all,
         tag = null,
         tone = null,
         colorArgb = null;
@@ -42,7 +42,7 @@ class QuickBarItemConfig {
   final int? colorArgb;
 
   /// 是否为固定首位的「全部」。
-  bool get isAll => tag == null && type == HistoryContentType.all;
+  bool get isAll => tag == null && type == .all;
 
   /// 列表 key 与标签筛选的稳定标识。
   String get key {
@@ -73,7 +73,7 @@ class QuickBarItemConfig {
   /// 解析存储的条目；type/tag 均非法时返回 null。
   static QuickBarItemConfig? tryFromJson(Map<String, dynamic> map) {
     final tag = map['tag']?.toString() ?? '';
-    final tone = QuickBarTone.parse(map['tone']?.toString());
+    final QuickBarTone? tone = .parse(map['tone']?.toString());
     final rawColor = map['color'];
     final colorArgb = rawColor is num ? rawColor.toInt() : null;
     if (tag.isNotEmpty) {
@@ -83,7 +83,7 @@ class QuickBarItemConfig {
         colorArgb: colorArgb,
       );
     }
-    final type = HistoryContentType.parse(map['type']?.toString() ?? '');
+    final HistoryContentType type = .parse(map['type']?.toString() ?? '');
     if (!HistoryContentType.filterable.contains(type)) {
       return null;
     }

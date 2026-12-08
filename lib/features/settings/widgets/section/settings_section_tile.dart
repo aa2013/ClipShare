@@ -72,10 +72,10 @@ class SettingsSectionTile extends ConsumerWidget {
 
   /// 生成设置分区副标题，语言分区需要展示当前生效的语言名称。
   String _sectionSubtitle(AppLanguage currentLanguage) {
-    if (section == SettingsSection.log) {
+    if (section == .log) {
       return '';
     }
-    if (section == SettingsSection.language) {
+    if (section == .language) {
       for (final lg in languageSelections) {
         if (lg.value == currentLanguage) {
           return lg.label;

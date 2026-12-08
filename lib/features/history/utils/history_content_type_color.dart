@@ -6,12 +6,12 @@ import 'package:flutter/material.dart';
 Color historyContentTypeColor(BuildContext context, HistoryContentType type) {
   final colors = context.appColors;
   return switch (type) {
-    HistoryContentType.all => colors.brandFill,
-    HistoryContentType.text => colors.info,
-    HistoryContentType.image => colors.success,
-    HistoryContentType.file => colors.warning,
-    HistoryContentType.sms => colors.danger,
-    HistoryContentType.notification => colors.muted,
-    HistoryContentType.unknown || HistoryContentType.richText => colors.muted,
+    .all => colors.brandFill,
+    .text => colors.info,
+    .image => colors.success,
+    .file => colors.warning,
+    .sms => colors.danger,
+    .notification => colors.muted,
+    .unknown || .richText => colors.muted,
   };
 }

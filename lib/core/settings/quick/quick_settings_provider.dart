@@ -7,7 +7,6 @@ import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings.dart';
 import 'package:clipshare/l10n/app_language.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:flutter/material.dart';
 import 'package:launch_at_startup/launch_at_startup.dart';
@@ -43,7 +42,7 @@ Future<bool> appLaunchAtStartup(Ref ref) async {
 @Riverpod(keepAlive: true)
 Future<bool> startMini(Ref ref) async {
   final db = await ref.watch(appDbProvider.future);
-  return db.configDao.getConfigByKey(ConfigKey.startMini, false);
+  return db.configDao.getConfigByKey(.startMini, false);
 }
 
 /// 读取应用语言偏好，返回已解析的语言枚举以便 UI 直接展示生效选项。
@@ -51,10 +50,10 @@ Future<bool> startMini(Ref ref) async {
 Future<AppLanguage> language(Ref ref) async {
   final db = await ref.watch(appDbProvider.future);
   final storageValue = await db.configDao.getConfigByKey(
-    ConfigKey.appLanguage,
+    .appLanguage,
     AppLanguage.auto.storageValue,
   );
-  return AppLanguage.fromStorageValue(storageValue);
+  return .fromStorageValue(storageValue);
 }
 
 /// 读取应用主题模式偏好，供启动主题、系统主题同步和设置页选择器共用。
@@ -62,7 +61,7 @@ Future<AppLanguage> language(Ref ref) async {
 Future<ThemeMode> appTheme(Ref ref) async {
   final db = await ref.read(appDbProvider.future);
   return db.configDao.getConfigByKey(
-    ConfigKey.appTheme,
+    .appTheme,
     ThemeMode.system,
     convert: _parseThemeMode,
   );

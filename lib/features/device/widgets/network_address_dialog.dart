@@ -90,7 +90,7 @@ class _CompactNetworkAddressDialog extends StatelessWidget {
     return CDialogPanel(
       title: l10n.localIpAddress,
       maxWidth: CDialogPanel.defaultMaxWidth,
-      maxHeight: context.media.size.height * _compactHeightRatio,
+      maxHeight: context.screenHeight * _compactHeightRatio,
       insetPadding: EdgeInsets.symmetric(horizontal: sp.sp5, vertical: sp.sp6),
       padding: EdgeInsets.all(sp.sp6),
       body: SingleChildScrollView(

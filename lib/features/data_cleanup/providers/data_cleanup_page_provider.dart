@@ -88,7 +88,7 @@ class DataCleanupPageState {
     this.selectedTags = const {},
     this.selectedSources = const {},
     this.selectedContentTypes = const {},
-    this.frequency = DataCleanupFreq.day,
+    this.frequency = .day,
     this.autoClean = false,
     this.saveTopData = true,
     this.removeFiles = false,

@@ -1,6 +1,7 @@
 import 'package:clipshare/features/settings/utils/settings_text_styles.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_search_highlight_scope.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,12 +34,12 @@ class SettingsSectionContentPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(appLocalizationsProvider);
-    final targetSection = section ?? SettingsSection.preference;
+    final targetSection = section ?? .preference;
     final content = SettingSearchHighlightScope(
       searchId: highlightedSearchId,
       child: buildSettingsSectionContent(targetSection, embedded: embedded),
     );
-    if (targetSection == SettingsSection.statistics) {
+    if (targetSection == .statistics) {
       return content;
     }
     if (embedded) {
@@ -58,7 +59,7 @@ class SettingsSectionContentPage extends ConsumerWidget {
     SettingsSection targetSection,
     Widget content,
   ) {
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     final iconBg = _sectionIconBackground(context);
     return Material(
       color: Colors.transparent,
@@ -125,7 +126,7 @@ class _SettingsSectionAppBarTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -142,8 +143,8 @@ class _SettingsSectionAppBarTitle extends StatelessWidget {
 }
 
 Color _sectionIconBackground(BuildContext context) {
-  final theme = Theme.of(context);
-  if (theme.brightness == Brightness.light) {
+  final theme = context.currentTheme;
+  if (!context.isDarkMode) {
     return Color.alphaBlend(
       Colors.blueGrey.withValues(alpha: 0.12),
       theme.colorScheme.surface,

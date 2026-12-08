@@ -1,7 +1,6 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -16,23 +15,23 @@ Future<ClipboardSettings> clipboardSettings(Ref ref) async {
   final db = await ref.watch(appDbProvider.future);
   final configDao = db.configDao;
   return ClipboardSettings(
-    sourceRecord: await configDao.getConfigByKey(ConfigKey.sourceRecord, isDesktop),
+    sourceRecord: await configDao.getConfigByKey(.sourceRecord, isDesktop),
     sendBroadcastOnAdd: await configDao.getConfigByKey(
-      ConfigKey.sendBroadcastOnAdd,
+      .sendBroadcastOnAdd,
       false,
     ),
-    isExcludeFormat: await configDao.getConfigByKey(ConfigKey.excludeFormat, true),
+    isExcludeFormat: await configDao.getConfigByKey(.excludeFormat, true),
     recordMaxLength: await configDao.getConfigByKey(
-      ConfigKey.recordMaxLength,
+      .recordMaxLength,
       200000,
     ),
     workingMode: await configDao.getConfigByKey(
-      ConfigKey.workingMode,
+      .workingMode,
       EnvironmentType.none,
       convert: _parseEnvironmentType,
     ),
     listeningWay: await configDao.getConfigByKey(
-      ConfigKey.clipboardListeningWay,
+      .clipboardListeningWay,
       ClipboardListeningWay.logs,
       convert: _parseClipboardListeningWay,
     ),

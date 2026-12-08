@@ -1,3 +1,4 @@
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:flutter/material.dart';
 
 class SingleGroupChip extends StatelessWidget {
@@ -15,7 +16,7 @@ class SingleGroupChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     final colorScheme = theme.colorScheme;
     return InkWell(
       onTap: onTap,

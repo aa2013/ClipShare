@@ -10,10 +10,6 @@ import 'package:clipshare/features/rules/enums/rules_page_tab.dart';
 import 'package:clipshare/features/rules/widgets/rule_card.dart';
 import 'package:clipshare/features/rules/widgets/script_module_card.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/enums/rule/rule_content_type.dart';
-import 'package:clipshare/shared/enums/rule/rule_script_language.dart';
-import 'package:clipshare/shared/enums/rule/rule_trigger.dart';
-import 'package:clipshare/shared/enums/rule/white_black_mode.dart';
 import 'package:clipshare/shared/enums/support_platform.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -90,9 +86,9 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
   List<RuleItem> searchRules = [];
   List<ScriptModule> searchScriptModules = [];
 
-  RulesPageTab currentTab = RulesPageTab.rules;
+  RulesPageTab currentTab = .rules;
 
-  bool get isRulesTab => currentTab == RulesPageTab.rules;
+  bool get isRulesTab => currentTab == .rules;
 
   @override
   void initState() {
@@ -198,7 +194,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
       key: Key('${rule.id}'),
       orderedIndex: orderedIndex,
       rule: rule,
-      isActive: !isSmallScreen && rule.id == activeRuleItem?.id && currentTab == RulesPageTab.rules,
+      isActive: !isSmallScreen && rule.id == activeRuleItem?.id && currentTab == .rules,
       selected: selectedRules.contains(rule.id),
       selectMode: multiSelectMode,
       showDragTooltip: isDesktop,
@@ -348,7 +344,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
           final isSmallScreen = context.isCompactScreen;
           return ScriptModuleCard(
             scriptModule: lib,
-            isActive: !isSmallScreen && lib.moduleName == activeScriptModuleItem?.moduleName && currentTab == RulesPageTab.modules,
+            isActive: !isSmallScreen && lib.moduleName == activeScriptModuleItem?.moduleName && currentTab == .modules,
             onTap: () async {
               final success = await widget.onScriptModuleItemTap(lib);
               if (success) {
@@ -535,8 +531,8 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                         name: 'Rule${widget.rules.length + 1}',
                         platforms: SupportPlatForm.values.toSet(),
                         sources: {},
-                        trigger: RuleTrigger.onCopy,
-                        type: RuleContentType.regex,
+                        trigger: .onCopy,
+                        type: .regex,
                         regex: RuleRegexContent(
                           mainRegex: '',
                           allowExtractData: false,
@@ -545,10 +541,10 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                           tags: {},
                           preventSync: false,
                           isFinal: false,
-                          mode: WhiteBlackMode.defaultMode,
+                          mode: .defaultMode,
                         ),
                         script: RuleScriptContent(
-                          language: RuleScriptLanguage.lua,
+                          language: .lua,
                           content: '',
                         ),
                         enabled: false,
@@ -561,7 +557,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                       var newScriptModule = ScriptModule(
                         moduleName: 'Module${widget.scriptModules.length + 1}',
                         displayName: 'Module${widget.scriptModules.length + 1}',
-                        language: RuleScriptLanguage.lua,
+                        language: .lua,
                         source: '',
                         version: 0,
                       );

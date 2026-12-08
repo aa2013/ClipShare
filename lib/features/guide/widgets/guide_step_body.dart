@@ -24,8 +24,8 @@ class GuideStepBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (step) {
-      GuideStep.workingMode => WorkingModeGuideBody(step: step),
-      GuideStep.finish => FinishGuideBody(
+      .workingMode => WorkingModeGuideBody(step: step),
+      .finish => FinishGuideBody(
         step: step,
         onEnterApp: onEnterApp,
       ),

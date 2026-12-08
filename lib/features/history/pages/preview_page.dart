@@ -13,7 +13,6 @@ import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/app_paths/image_save_path.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -116,8 +115,8 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
       return;
     }
     _didSetDarkOverlay = true;
-    _wasDarkTheme = context.currentTheme.brightness == Brightness.dark;
-    final scheme = context.currentTheme.colorScheme;
+    _wasDarkTheme = context.isDarkMode;
+    final scheme = context.colorScheme;
     // 离开时需要按进入前主题还原系统栏，记录与 context_extension 自动样式一致的配置
     _restoreNavColor = _wasDarkTheme ? scheme.surfaceBright : scheme.surface;
     _restoreNavIconBrightness = _wasDarkTheme ? Brightness.light : Brightness.dark;
@@ -354,7 +353,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                           Visibility(
                             visible: _showInfo &&
                                 _canPre &&
-                                context.media.size.width >= smallScreenWidth,
+                                !context.isCompactScreen,
                             child: Positioned(
                               left: 10,
                               top: 0,
@@ -390,7 +389,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                           Visibility(
                             visible: _showInfo &&
                                 _canNext &&
-                                context.media.size.width >= smallScreenWidth,
+                                !context.isCompactScreen,
                             child: Positioned(
                               right: 10,
                               top: 0,

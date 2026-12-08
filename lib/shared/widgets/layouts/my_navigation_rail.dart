@@ -1,3 +1,4 @@
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -153,7 +154,7 @@ class _MyNavigationRailState extends State<MyNavigationRail> {
 
   /// 构建左侧导航项，并让菜单项进入 Flutter 焦点遍历链路以支持桌面键盘导航。
   Widget buildNavItem(int index) {
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     final item = widget.items[index];
     final selected = widget.selectedIndex == index;
     final hovered = hoveredIndex == index;
@@ -214,7 +215,7 @@ class _MyNavigationRailState extends State<MyNavigationRail> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     final selectedColor = theme.bottomNavigationBarTheme.selectedItemColor ?? theme.colorScheme.primary;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),

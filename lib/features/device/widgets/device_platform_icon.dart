@@ -1,3 +1,4 @@
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:simple_icons/simple_icons.dart';
@@ -49,8 +50,8 @@ class DevicePlatformIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = context.colorScheme;
+    final isDark = context.isDarkMode;
     final foregroundColor = isConnected ? Colors.green : colorScheme.onSurfaceVariant;
     final backgroundColor = isConnected
         ? Colors.green.withValues(alpha: isDark ? 0.20 : 0.14)

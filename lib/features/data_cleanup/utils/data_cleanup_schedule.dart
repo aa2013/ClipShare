@@ -14,10 +14,10 @@ String buildCronExpression({
   WeekDay? weekDay,
   required String cronInput,
 }) {
-  if (frequency == DataCleanupFreq.day) {
+  if (frequency == .day) {
     return '$minute $hour * * *';
   }
-  if (frequency == DataCleanupFreq.week) {
+  if (frequency == .week) {
     return '$minute $hour * * ${weekDay?.value ?? 1}';
   }
   return cronInput.trim();

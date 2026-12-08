@@ -47,7 +47,7 @@ ForwardWay _parseForwardWay(String value) {
     return ForwardWay.values.byName(value);
   } catch (err, stack) {
     logger.error(_tag, err, stack);
-    return ForwardWay.none;
+    return .none;
   }
 }
 
@@ -74,13 +74,13 @@ WebDAVConfig? _parseWebDavConfig(String value) {
 /// Returns the icon used for one forward transport option.
 IconData forwardWayIcon(ForwardWay way) {
   switch (way) {
-    case ForwardWay.server:
+    case .server:
       return Icons.cloud_queue_rounded;
-    case ForwardWay.webdav:
+    case .webdav:
       return Icons.dns_rounded;
-    case ForwardWay.s3:
+    case .s3:
       return Icons.inventory_2_outlined;
-    case ForwardWay.none:
+    case .none:
       return Icons.cloud_off_rounded;
   }
 }
@@ -88,13 +88,13 @@ IconData forwardWayIcon(ForwardWay way) {
 /// Returns the visible label for one forward transport option.
 String forwardWayLabel(ForwardWay way) {
   switch (way) {
-    case ForwardWay.server:
+    case .server:
       return l10n.forwardServer;
-    case ForwardWay.webdav:
+    case .webdav:
       return 'WebDAV';
-    case ForwardWay.s3:
+    case .s3:
       return l10n.s3;
-    case ForwardWay.none:
+    case .none:
       return l10n.none;
   }
 }
@@ -105,7 +105,7 @@ String forwardOverviewStatusText({
   required bool enabled,
   required ForwardServerStatus status,
 }) {
-  if (way == ForwardWay.none || !enabled) {
+  if (way == .none || !enabled) {
     return l10n.settingsOverviewForwardClosed;
   }
   return status.label;
@@ -117,17 +117,17 @@ Color forwardOverviewTone({
   required bool enabled,
   required ForwardServerStatus status,
 }) {
-  if (way == ForwardWay.none || !enabled) {
+  if (way == .none || !enabled) {
     return Colors.blueGrey;
   }
   switch (status) {
-    case ForwardServerStatus.initializing:
+    case .initializing:
       return Colors.amber;
-    case ForwardServerStatus.connected:
+    case .connected:
       return Colors.green;
-    case ForwardServerStatus.connecting:
+    case .connecting:
       return Colors.blue;
-    case ForwardServerStatus.disconnected:
+    case .disconnected:
       return Colors.orange;
   }
 }

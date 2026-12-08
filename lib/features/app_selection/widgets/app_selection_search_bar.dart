@@ -101,7 +101,7 @@ class _AppSelectionSearchBarState extends State<AppSelectionSearchBar> {
   Widget _buildInputField() {
     // 大屏下对齐标签管理的胶囊填充搜索框样式。
     if (!context.isCompactScreen) {
-      final colorScheme = context.currentTheme.colorScheme;
+      final colorScheme = context.colorScheme;
       return TextField(
         controller: _textController,
         autofocus: true,

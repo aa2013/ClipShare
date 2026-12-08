@@ -31,7 +31,6 @@ import 'package:clipshare/features/settings/widgets/settings_overview_group.dart
 import 'package:clipshare/features/settings/widgets/theme_mode_selector.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
@@ -551,7 +550,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage> wit
     final clipboardListeningWay = ref.watch(clipboardSettingsProvider.select((state) => state.requireValue.listeningWay));
     Future<void> toggleListeningWay(ClipboardListeningWay listeningWay) async {
       final db = await ref.read(appDbProvider.future);
-      await db.configDao.addOrUpdate(ConfigKey.clipboardListeningWay, listeningWay.name);
+      await db.configDao.addOrUpdate(.clipboardListeningWay, listeningWay.name);
       //等待配置重新加载完成，确保按切换后的方式重启监听
       final _ = await ref.refresh(clipboardSettingsProvider.future);
       final clipboardService = ref.read(clipboardProvider.notifier);

@@ -5,14 +5,12 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/settings/float/float_window_settings_provider.dart';
-import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -24,7 +22,7 @@ import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SettingsFloatWindowPage extends SettingsSectionView {
-  const SettingsFloatWindowPage({super.key, super.embedded}) : super(section: SettingsSection.floatWindow);
+  const SettingsFloatWindowPage({super.key, super.embedded}) : super(section: .floatWindow);
 
   static const tag = 'SettingsFloatWindowPage';
   static const _colorSyncDebounce = Duration(milliseconds: 32);
@@ -50,8 +48,8 @@ class SettingsFloatWindowPage extends SettingsSectionView {
     return [
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.commonSettingsEnhanceBackgroundKeepAliveTitle,
-          SettingsSearchKey.commonSettingsEnhanceBackgroundKeepAliveDesc,
+          .commonSettingsEnhanceBackgroundKeepAliveTitle,
+          .commonSettingsEnhanceBackgroundKeepAliveDesc,
         ],
         title: Text(l10n.commonSettingsEnhanceBackgroundKeepAliveTitle),
         description: Text(l10n.commonSettingsEnhanceBackgroundKeepAliveDesc),
@@ -70,7 +68,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
             } else {
               await androidChannel.closeKeepAliveFloatWindow();
             }
-            await configDao.addOrUpdate(ConfigKey.enhanceBackgroundKeepAlive, checked.toString());
+            await configDao.addOrUpdate(.enhanceBackgroundKeepAlive, checked.toString());
             final _ = await ref.refresh(floatWindowSettingsProvider.future);
             return true;
           },
@@ -79,9 +77,9 @@ class SettingsFloatWindowPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.commonSettingsShowHistoriesFloatWindow,
-          SettingsSearchKey.commonSettingsShowHistoriesFloatWindowTips,
-          SettingsSearchKey.commonSettingsHistoriesFloatWindowHandleWidthValue,
+          .commonSettingsShowHistoriesFloatWindow,
+          .commonSettingsShowHistoriesFloatWindowTips,
+          .commonSettingsHistoriesFloatWindowHandleWidthValue,
         ],
         title: Row(
           children: [
@@ -122,7 +120,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
                           await HapticFeedback.mediumImpact();
                           final width = value.round();
                           await androidChannel.setHistoryFloatHandleWidth(width);
-                          await configDao.addOrUpdate(ConfigKey.historyFloatHandleWidth, width.toString());
+                          await configDao.addOrUpdate(.historyFloatHandleWidth, width.toString());
                           final _ = await ref.refresh(floatWindowSettingsProvider.future);
                         }
                       : null,
@@ -152,7 +150,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
               await androidChannel.closeHistoryFloatWindow();
             }
             await HapticFeedback.mediumImpact();
-            await configDao.addOrUpdate(ConfigKey.showHistoryFloat, checked.toString());
+            await configDao.addOrUpdate(.showHistoryFloat, checked.toString());
             final _ = await ref.refresh(floatWindowSettingsProvider.future);
             return true;
           },
@@ -161,8 +159,8 @@ class SettingsFloatWindowPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.commonSettingsHistoriesFloatWindowHandleColor,
-          SettingsSearchKey.commonSettingsHistoriesFloatWindowHandleColorTips,
+          .commonSettingsHistoriesFloatWindowHandleColor,
+          .commonSettingsHistoriesFloatWindowHandleColorTips,
         ],
         title: Text(l10n.commonSettingsHistoriesFloatWindowHandleColor),
         description: Text(l10n.commonSettingsHistoriesFloatWindowHandleColorTips),
@@ -179,8 +177,8 @@ class SettingsFloatWindowPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandle,
-          SettingsSearchKey.commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandleTips,
+          .commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandle,
+          .commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandleTips,
         ],
         title: Text(
           l10n.commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandle,
@@ -193,7 +191,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
           value: v,
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
-            await configDao.addOrUpdate(ConfigKey.historyFloatHandleApplyAlphaToWholeHandle, checked.toString());
+            await configDao.addOrUpdate(.historyFloatHandleApplyAlphaToWholeHandle, checked.toString());
             await androidChannel.setHistoryFloatHandleApplyAlphaToWholeHandle(
               checked,
             );
@@ -205,7 +203,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.commonSettingsLockHistoriesFloatWindowPosition,
+          .commonSettingsLockHistoriesFloatWindowPosition,
         ],
         title: Text(
           l10n.commonSettingsLockHistoriesFloatWindowPosition,
@@ -216,7 +214,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
             await androidChannel.lockHistoryFloatLoc(checked);
-            await configDao.addOrUpdate(ConfigKey.lockHistoryFloatLoc, checked.toString());
+            await configDao.addOrUpdate(.lockHistoryFloatLoc, checked.toString());
             final _ = await ref.refresh(floatWindowSettingsProvider.future);
             return true;
           },
@@ -225,8 +223,8 @@ class SettingsFloatWindowPage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          SettingsSearchKey.enablePIP,
-          SettingsSearchKey.enablePIPTip,
+          .enablePIP,
+          .enablePIPTip,
         ],
         title: Text(l10n.enablePIP, maxLines: 1),
         description: Text(l10n.enablePIPTip, maxLines: 1),
@@ -237,7 +235,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
             value: v,
             onChanged: (checked) async {
               await HapticFeedback.mediumImpact();
-              await configDao.addOrUpdate(ConfigKey.enablePIP, checked.toString());
+              await configDao.addOrUpdate(.enablePIP, checked.toString());
               if (checked) {
                 final tempPath = await FileUtil.copyAssetToTemp(iosPIPDefaultVideoPath);
                 final result = await clipboardManager.startPIP(tempPath);
@@ -328,7 +326,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
                       CButton(
                         onPressed: () async {
                           finalColorValue = pickerColor.toARGB32();
-                          await configDao.addOrUpdate(ConfigKey.historyFloatHandleColor, finalColorValue.toString());
+                          await configDao.addOrUpdate(.historyFloatHandleColor, finalColorValue.toString());
                           final _ = await ref.refresh(floatWindowSettingsProvider.future);
                           await dialogController?.close();
                         },

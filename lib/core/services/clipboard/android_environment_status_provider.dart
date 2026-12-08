@@ -70,7 +70,7 @@ class AndroidEnvironmentStatusNotifier extends _$AndroidEnvironmentStatusNotifie
     if (!isAndroid) {
       return AndroidEnvironmentStatus(
         workingMode: workingMode,
-        health: AndroidEnvironmentHealth.ignored,
+        health: .ignored,
       );
     }
     // 标记新一轮检查：进行中的 refresh 结论随之作废，避免旧模式的状态覆盖新模式
@@ -104,7 +104,7 @@ class AndroidEnvironmentStatusNotifier extends _$AndroidEnvironmentStatusNotifie
       return;
     }
     final current = state.value;
-    if (current == null || current.health != AndroidEnvironmentHealth.warning) {
+    if (current == null || current.health != .warning) {
       return;
     }
     await clipboardManager.requestPermission(current.workingMode);
@@ -122,25 +122,25 @@ class AndroidEnvironmentStatusNotifier extends _$AndroidEnvironmentStatusNotifie
         if (!granted) {
           return AndroidEnvironmentStatus(
             workingMode: workingMode,
-            health: AndroidEnvironmentHealth.warning,
+            health: .warning,
           );
         }
         final listening = await _checkListenerRunning();
         return AndroidEnvironmentStatus(
           workingMode: workingMode,
-          health: listening ? AndroidEnvironmentHealth.normal : AndroidEnvironmentHealth.warning,
+          health: listening ? .normal : .warning,
           shizukuVersion: workingMode == EnvironmentType.shizuku ? await clipboardManager.getShizukuVersion() : null,
         );
       case EnvironmentType.androidPre10:
         // Android 10 以下系统不限制后台读取剪贴板，无需特权环境即可监听
         return const AndroidEnvironmentStatus(
           workingMode: EnvironmentType.androidPre10,
-          health: AndroidEnvironmentHealth.normal,
+          health: .normal,
         );
       case EnvironmentType.none:
         return const AndroidEnvironmentStatus(
           workingMode: EnvironmentType.none,
-          health: AndroidEnvironmentHealth.ignored,
+          health: .ignored,
         );
     }
   }

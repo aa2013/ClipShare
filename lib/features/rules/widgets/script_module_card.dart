@@ -57,7 +57,7 @@ class ScriptModuleCard extends StatelessWidget {
                         duration: duration,
                         style: context.defaultTextStyle.copyWith(
                           fontSize: 17,
-                          color: isActive ? Colors.blueGrey : Theme.of(context).textTheme.bodyMedium!.color,
+                          color: isActive ? Colors.blueGrey : context.textTheme.bodyMedium!.color,
                           fontWeight: isActive ? FontWeight.bold : null,
                         ),
                         child: Text(scriptModule.displayName),

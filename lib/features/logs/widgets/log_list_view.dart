@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/features/logs/pages/log_detail_page.dart';
@@ -126,7 +127,7 @@ class LogListView extends ConsumerWidget {
       return;
     }
     final drawerNotifier = ref.read(drawerProvider.notifier);
-    drawerNotifier.resetWidth(context.media.size.width * 0.8);
+    drawerNotifier.resetWidth(context.screenWidth * wideDrawerWidthRatio);
     final drawer = ref.read(drawerProvider);
     drawer.controller.push(
       LogDetailPage(file: file),

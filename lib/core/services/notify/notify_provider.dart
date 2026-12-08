@@ -6,7 +6,6 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/services/notify/notification_payload.dart';
-import 'package:clipshare/core/services/notify/notification_payload_type.dart';
 import 'package:clipshare/core/services/permission/permission_helper.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
@@ -109,7 +108,7 @@ class NotifyNotifier extends _$NotifyNotifier {
   Future<bool> _handleNotificationPayload(NotificationPayload payload) async {
     try {
       switch (payload.type) {
-        case NotificationPayloadType.openFile:
+        case .openFile:
           return await _openFileFromPayload(payload);
       }
     } catch (err, stack) {

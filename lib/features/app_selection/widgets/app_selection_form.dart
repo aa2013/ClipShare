@@ -278,7 +278,7 @@ class _GroupHeaderState extends State<_GroupHeader> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.currentTheme;
     final colorScheme = theme.colorScheme;
     // 分组头底色随宿主背景（小屏页面背景/大屏弹窗背景），滚动时遮挡其下滚过的条目。
     final baseColor = context.isCompactScreen
@@ -363,7 +363,7 @@ class _AppListItemState extends State<_AppListItem> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final colorScheme = context.colorScheme;
     final app = widget.app;
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),

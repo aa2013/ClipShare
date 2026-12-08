@@ -1,7 +1,6 @@
 import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -11,9 +10,9 @@ part 'preference_settings_provider.g.dart';
 @Riverpod(keepAlive: true)
 Future<PreferenceSettings> preferenceSettings(Ref ref) async {
   final cfg = (await ref.read(appDbProvider.future)).configDao;
-  final rememberWindowSize = await cfg.getConfigByKey(ConfigKey.rememberWindowSize, false);
+  final rememberWindowSize = await cfg.getConfigByKey(.rememberWindowSize, false);
   final windowSize = await cfg.getConfigByKey(
-    ConfigKey.windowSize,
+    .windowSize,
     defaultWindowSize,
     convert: (value) {
       if (rememberWindowSize) {
@@ -27,12 +26,12 @@ Future<PreferenceSettings> preferenceSettings(Ref ref) async {
       return defaultWindowSize;
     },
   );
-  final showOnRecentTasks = await cfg.getConfigByKey(ConfigKey.showOnRecentTasks, true);
-  final showMoreItemsInRow = await cfg.getConfigByKey(ConfigKey.showMoreItemsInRow, true);
-  final useTrayFlashingForConnection = await cfg.getConfigByKey(ConfigKey.useTrayFlashingForConnection, false);
-  final recordHistoryDialogPosition = await cfg.getConfigByKey(ConfigKey.recordHistoryDialogPosition, false);
+  final showOnRecentTasks = await cfg.getConfigByKey(.showOnRecentTasks, true);
+  final showMoreItemsInRow = await cfg.getConfigByKey(.showMoreItemsInRow, true);
+  final useTrayFlashingForConnection = await cfg.getConfigByKey(.useTrayFlashingForConnection, false);
+  final recordHistoryDialogPosition = await cfg.getConfigByKey(.recordHistoryDialogPosition, false);
   final historyDialogPosition = await cfg.getConfigByKey(
-    ConfigKey.historyDialogPosition,
+    .historyDialogPosition,
     null,
     convert: (value) {
       if (value == '') {
@@ -47,7 +46,7 @@ Future<PreferenceSettings> preferenceSettings(Ref ref) async {
     },
   );
   final historyWindowSize = await cfg.getConfigByKey(
-    ConfigKey.historyWindowSize,
+    .historyWindowSize,
     null,
     convert: (value) {
       try {
@@ -59,9 +58,9 @@ Future<PreferenceSettings> preferenceSettings(Ref ref) async {
       return null;
     },
   );
-  final rememberPopupWindowSize = await cfg.getConfigByKey(ConfigKey.rememberPopupWindowSize, false);
+  final rememberPopupWindowSize = await cfg.getConfigByKey(.rememberPopupWindowSize, false);
   final fileSenderWindowSize = await cfg.getConfigByKey(
-    ConfigKey.fileSenderWindowSize,
+    .fileSenderWindowSize,
     null,
     convert: (sizeStr) {
       try {
@@ -73,10 +72,10 @@ Future<PreferenceSettings> preferenceSettings(Ref ref) async {
       return null;
     },
   );
-  final autoClosePopupOnBlur = await cfg.getConfigByKey(ConfigKey.autoClosePopupOnBlur, false);
-  final closeOnSameHotKey = await cfg.getConfigByKey(ConfigKey.closeOnSameHotKey, false);
-  final clickToPaste = await cfg.getConfigByKey(ConfigKey.clickToPaste, false);
-  final lastSqlEditContent = await cfg.getConfigByKey(ConfigKey.lastSqlEditContent, '');
+  final autoClosePopupOnBlur = await cfg.getConfigByKey(.autoClosePopupOnBlur, false);
+  final closeOnSameHotKey = await cfg.getConfigByKey(.closeOnSameHotKey, false);
+  final clickToPaste = await cfg.getConfigByKey(.clickToPaste, false);
+  final lastSqlEditContent = await cfg.getConfigByKey(.lastSqlEditContent, '');
 
   return PreferenceSettings(
     rememberWindowSize: rememberWindowSize,

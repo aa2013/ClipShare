@@ -1,4 +1,3 @@
-import 'package:clipshare/shared/enums/rule/rule_script_language.dart';
 
 import '../app_database.dart';
 
@@ -20,7 +19,7 @@ ScriptModule scriptModuleFromJson(Map<String, dynamic> json) {
   final module = ScriptModule(
     moduleName: json['moduleName'],
     displayName: json['displayName'],
-    language: RuleScriptLanguage.getValue(json['language']),
+    language: .getValue(json['language']),
     source: json['source'],
     version: json['version'],
   );
@@ -33,7 +32,7 @@ ScriptModule emptyScriptModule() {
   return const ScriptModule(
     moduleName: '',
     displayName: '',
-    language: RuleScriptLanguage.unknown,
+    language: .unknown,
     source: '',
     version: 0,
   );

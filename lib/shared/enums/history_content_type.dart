@@ -31,30 +31,30 @@ enum HistoryContentType {
 
   String get label {
     switch (this) {
-      case HistoryContentType.unknown:
+      case .unknown:
         return l10n.unknownHistoryContentType;
-      case HistoryContentType.all:
+      case .all:
         return l10n.allHistoryContentType;
-      case HistoryContentType.text:
+      case .text:
         return l10n.textHistoryContentType;
-      case HistoryContentType.image:
+      case .image:
         return l10n.imageHistoryContentType;
-      case HistoryContentType.richText:
+      case .richText:
         return l10n.richTextHistoryContentType;
-      case HistoryContentType.sms:
+      case .sms:
         return l10n.smsHistoryContentType;
-      case HistoryContentType.file:
+      case .file:
         return l10n.fileHistoryContentType;
-      case HistoryContentType.notification:
+      case .notification:
         return l10n.notification;
     }
   }
 
   bool get isClipboard {
     switch (this) {
-      case HistoryContentType.text:
-      case HistoryContentType.image:
-      case HistoryContentType.richText:
+      case .text:
+      case .image:
+      case .richText:
         return true;
       default:
         return false;
@@ -65,12 +65,12 @@ enum HistoryContentType {
         (e) => e.value.toUpperCase() == value.toUpperCase(),
         orElse: () {
           logger.debug('HistoryContentType', "key '$value' unknown");
-          return HistoryContentType.unknown;
+          return .unknown;
         },
       );
 
   static Map<String, String> get typeMap {
-    var lst = HistoryContentType.values.where((e) => e != HistoryContentType.unknown).toList();
+    var lst = HistoryContentType.values.where((e) => e != .unknown).toList();
     Map<String, String> res = {};
     for (var t in lst) {
       res[t.label] = t.value;

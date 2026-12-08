@@ -7,7 +7,6 @@ import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/platform/desktop/hotkey/hot_key_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/main_window_visibility_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/size_extension.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -133,7 +132,7 @@ class WindowNotifier extends _$WindowNotifier with WindowListener {
 
   /// 保存窗口尺寸到配置并刷新偏好设置缓存。
   Future<void> _saveWindowSize(Size size) async {
-    await _db.configDao.addOrUpdate(ConfigKey.windowSize, size.str);
+    await _db.configDao.addOrUpdate(.windowSize, size.str);
     ref.invalidate(preferenceSettingsProvider);
   }
 }
