@@ -969,6 +969,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sidebarQuickAccessToneDanger => '红色';
 
   @override
+  String get sidebarQuickAccessColorPickerTitle => '选择颜色';
+
+  @override
   String get sidebarQrConnect => '本机IP信息';
 
   @override

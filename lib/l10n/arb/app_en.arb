@@ -1299,6 +1299,10 @@
   "@sidebarQuickAccessToneDanger": {
     "description": "translated key: sidebarQuickAccessToneDanger"
   },
+  "sidebarQuickAccessColorPickerTitle": "Pick a color",
+  "@sidebarQuickAccessColorPickerTitle": {
+    "description": "translated key: sidebarQuickAccessColorPickerTitle"
+  },
   "sidebarQrConnect": "Local IP Info",
   "@sidebarQrConnect": {
     "description": "translated key: sidebarQrConnect"

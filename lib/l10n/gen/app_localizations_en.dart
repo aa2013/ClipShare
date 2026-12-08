@@ -1010,6 +1010,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sidebarQuickAccessToneDanger => 'Red';
 
   @override
+  String get sidebarQuickAccessColorPickerTitle => 'Pick a color';
+
+  @override
   String get sidebarQrConnect => 'Local IP Info';
 
   @override

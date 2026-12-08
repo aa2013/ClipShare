@@ -1934,6 +1934,12 @@ abstract class AppLocalizations {
   /// **'Red'**
   String get sidebarQuickAccessToneDanger;
 
+  /// translated key: sidebarQuickAccessColorPickerTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a color'**
+  String get sidebarQuickAccessColorPickerTitle;
+
   /// translated key: sidebarQrConnect
   ///
   /// In en, this message translates to:
