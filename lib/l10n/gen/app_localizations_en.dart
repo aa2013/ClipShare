@@ -3093,6 +3093,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionLanguageSubtitle => 'Display language';
 
   @override
+  String get settingsSectionGeneral => 'General';
+
+  @override
+  String get settingsSearchNoMatch => 'No matching settings';
+
+  @override
   String get settingsSectionPreferenceSubtitle => 'UI & interaction';
 
   @override

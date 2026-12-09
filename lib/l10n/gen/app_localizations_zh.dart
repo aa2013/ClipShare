@@ -2974,6 +2974,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSectionLanguageSubtitle => '显示语言';
 
   @override
+  String get settingsSectionGeneral => '通用';
+
+  @override
+  String get settingsSearchNoMatch => '没有匹配的设置项';
+
+  @override
   String get settingsSectionPreferenceSubtitle => '界面与交互';
 
   @override

@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'forward_server_config.dart';
-import 'forward_server_status.dart';
 import 'forward_way.dart';
 
 part 'forward_settings_provider.g.dart';
@@ -96,38 +95,5 @@ String forwardWayLabel(ForwardWay way) {
       return l10n.s3;
     case .none:
       return l10n.none;
-  }
-}
-
-/// Builds the compact status text shown on the promoted forward overview card.
-String forwardOverviewStatusText({
-  required ForwardWay way,
-  required bool enabled,
-  required ForwardServerStatus status,
-}) {
-  if (way == .none || !enabled) {
-    return l10n.settingsOverviewForwardClosed;
-  }
-  return status.label;
-}
-
-/// Chooses the promoted forward overview card color from its current status.
-Color forwardOverviewTone({
-  required ForwardWay way,
-  required bool enabled,
-  required ForwardServerStatus status,
-}) {
-  if (way == .none || !enabled) {
-    return Colors.blueGrey;
-  }
-  switch (status) {
-    case .initializing:
-      return Colors.amber;
-    case .connected:
-      return Colors.green;
-    case .connecting:
-      return Colors.blue;
-    case .disconnected:
-      return Colors.orange;
   }
 }

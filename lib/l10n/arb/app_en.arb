@@ -3970,6 +3970,14 @@
   "@settingsSectionLanguageSubtitle": {
     "description": "translated key: settingsSectionLanguageSubtitle"
   },
+  "settingsSectionGeneral": "General",
+  "@settingsSectionGeneral": {
+    "description": "translated key: settingsSectionGeneral"
+  },
+  "settingsSearchNoMatch": "No matching settings",
+  "@settingsSearchNoMatch": {
+    "description": "translated key: settingsSearchNoMatch"
+  },
   "settingsSectionPreferenceSubtitle": "UI & interaction",
   "@settingsSectionPreferenceSubtitle": {
     "description": "translated key: settingsSectionPreferenceSubtitle"

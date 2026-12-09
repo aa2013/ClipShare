@@ -3962,6 +3962,14 @@
   "@settingsSectionLanguageSubtitle": {
     "description": "translated key: settingsSectionLanguageSubtitle"
   },
+  "settingsSectionGeneral": "通用",
+  "@settingsSectionGeneral": {
+    "description": "translated key: settingsSectionGeneral"
+  },
+  "settingsSearchNoMatch": "没有匹配的设置项",
+  "@settingsSearchNoMatch": {
+    "description": "translated key: settingsSearchNoMatch"
+  },
   "settingsSectionPreferenceSubtitle": "界面与交互",
   "@settingsSectionPreferenceSubtitle": {
     "description": "translated key: settingsSectionPreferenceSubtitle"

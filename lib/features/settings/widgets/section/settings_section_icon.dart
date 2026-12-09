@@ -26,8 +26,3 @@ class SettingsSectionIcon extends StatelessWidget {
     );
   }
 }
-
-Color selectedSettingsTileColor(BuildContext context, Color baseColor) {
-  final alpha = context.isDarkMode ? 0.24 : 0.16;
-  return Color.alphaBlend(Colors.blueGrey.withValues(alpha: alpha), baseColor);
-}

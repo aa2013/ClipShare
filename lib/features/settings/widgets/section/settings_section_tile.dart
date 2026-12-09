@@ -10,13 +10,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class SettingsSectionTile extends ConsumerWidget {
   final SettingsSection section;
   final VoidCallback onTap;
-  final bool selected;
 
   const SettingsSectionTile({
     super.key,
     required this.section,
     required this.onTap,
-    this.selected = false,
   });
 
   @override
@@ -24,10 +22,9 @@ class SettingsSectionTile extends ConsumerWidget {
     final quickSettings = ref.watch(quickSettingsProvider).requireValue;
     final theme = context.currentTheme;
     final cardColor = theme.cardTheme.color ?? theme.colorScheme.surface;
-    final bgColor = selected ? selectedSettingsTileColor(context, cardColor) : cardColor;
     final subtitle = _sectionSubtitle(quickSettings.language);
     return Material(
-      color: bgColor,
+      color: cardColor,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),

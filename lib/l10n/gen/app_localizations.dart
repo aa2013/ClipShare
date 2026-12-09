@@ -5825,6 +5825,18 @@ abstract class AppLocalizations {
   /// **'Display language'**
   String get settingsSectionLanguageSubtitle;
 
+  /// translated key: settingsSectionGeneral
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsSectionGeneral;
+
+  /// translated key: settingsSearchNoMatch
+  ///
+  /// In en, this message translates to:
+  /// **'No matching settings'**
+  String get settingsSearchNoMatch;
+
   /// translated key: settingsSectionPreferenceSubtitle
   ///
   /// In en, this message translates to:

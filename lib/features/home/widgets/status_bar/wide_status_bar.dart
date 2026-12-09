@@ -2,6 +2,7 @@ import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_devices_popover.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_tap.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/widgets/app_version_label.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -9,6 +10,9 @@ import 'wide_status_device.dart';
 
 /// 宽屏主区底部状态条。
 class WideStatusBar extends StatelessWidget {
+  /// 底栏版本号字号，比正文更小一档。
+  static const _versionFontSize = 11.0;
+
   const WideStatusBar({
     super.key,
     required this.devices,
@@ -80,55 +84,22 @@ class WideStatusBar extends StatelessWidget {
                         value: transferSpeed == null ? null : Text('· $transferSpeed'),
                       ),
                     )
-                  : Text(
-                      version ?? '',
+                  : AppVersionLabel(
+                      // Beta 徽标不参与版本号/传输状态的切换动画，因此单独渲染。
                       key: const ValueKey('version'),
-                      style: TextStyle(
-                        fontSize: 11,
+                      version: version ?? '',
+                      showBeta: false,
+                      textStyle: TextStyle(
+                        fontSize: _versionFontSize,
                         color: colors.faint.withValues(alpha: 0.75),
                       ),
                     ),
             ),
             if (beta) ...[
               SizedBox(width: sp.sp1),
-              const _BetaBadge(),
+              const AppBetaBadge(),
             ],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// 底栏右下角的 Beta 标识：16 高、8 圆角胶囊，品牌色低透明度着色做底，
-/// 随舞台背景自适应深浅，有标签轮廓又不显白块；文字用同色系深色。
-/// 与版本号同处一行且不随版本号/传输状态切换。
-class _BetaBadge extends StatelessWidget {
-  const _BetaBadge();
-
-  /// 胶囊底色的品牌色透明度
-  static const double _tintAlpha = 0.14;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final radii = context.cRadii;
-    return Container(
-      height: 16,
-      padding: const EdgeInsets.symmetric(horizontal: 5),
-      decoration: BoxDecoration(
-        color: colors.brand.withValues(alpha: _tintAlpha),
-        borderRadius: radii.borderMd,
-      ),
-      child: Center(
-        widthFactor: 1,
-        child: Text(
-          'Beta',
-          style: TextStyle(
-            fontSize: 11,
-            height: 1.0,
-            color: colors.brandSoftInk,
-          ),
         ),
       ),
     );

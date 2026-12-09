@@ -4,6 +4,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 enum SettingsSection {
+  general(icon: Icons.space_dashboard_outlined),
   language(icon: Icons.language_rounded),
   preference(icon: Icons.tune),
   notification(icon: Icons.notifications_active_outlined),
@@ -36,6 +37,7 @@ enum SettingsSection {
 
   /// 当前语言下的分区标题。
   String get title => switch (this) {
+    .general => l10n.settingsSectionGeneral,
     .language => l10n.language,
     .preference => l10n.preference,
     .notification => l10n.notification,
@@ -57,6 +59,7 @@ enum SettingsSection {
 
   /// 当前语言下的分区副标题；无副标题的分区返回空串。
   String get subtitle => switch (this) {
+    .general => '',
     .language => l10n.settingsSectionLanguageSubtitle,
     .preference => l10n.settingsSectionPreferenceSubtitle,
     .notification => l10n.settingsSectionNotificationSubtitle,
@@ -117,7 +120,11 @@ class SettingsSearchItem {
 }
 
 bool isSettingsSectionListVisible(SettingsSection section, bool isSmallScreen) {
-  if (section == .language || section == .permission || section == .forward) {
+  // 通用页内容在小屏概览顶部内联展示，不再作为可跳转分区列入列表。
+  if (section == .general) {
+    return false;
+  }
+  if (section == .language || section == .permission) {
     return false;
   }
   return isSettingsSectionAvailable(section, isSmallScreen);

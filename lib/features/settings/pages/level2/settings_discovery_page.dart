@@ -45,7 +45,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
     final localDevice = ref.watch(localDeviceInfoProvider).requireValue;
     final discoverySettings = ref.watch(discoverySettingsProvider).requireValue;
     final configDao = ref.read(appDbProvider).requireValue.configDao;
-    final selfDev = localDevice.baseDeviceInfo;
+    final deviceId = localDevice.baseDeviceInfo.guid;
     final localName = localDevice.localName;
     return [
       SettingCard(
@@ -65,7 +65,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
               onClick: () {
                 HapticFeedback.mediumImpact();
                 Clipboard.setData(
-                  ClipboardData(text: selfDev.guid),
+                  ClipboardData(text: deviceId),
                 );
                 toast.success(
                   context,
@@ -76,7 +76,11 @@ class SettingsDiscoveryPage extends SettingsSectionView {
             ),
           ],
         ),
-        description: Text('id: ${selfDev.guid}'),
+        description: Text(
+          'id: $deviceId',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         value: localName,
         action: (v) => Text(v),
         onTap: () {

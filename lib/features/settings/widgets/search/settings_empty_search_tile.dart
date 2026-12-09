@@ -15,7 +15,7 @@ class SettingsEmptySearchTile extends StatelessWidget {
         color: theme.cardTheme.color ?? theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: CEmpty(text: l10n.emptyData, padding: EdgeInsets.zero),
+      child: CEmpty(text: l10n.settingsSearchNoMatch, padding: EdgeInsets.zero),
     );
   }
 }
