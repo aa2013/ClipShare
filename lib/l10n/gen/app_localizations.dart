@@ -5507,12 +5507,6 @@ abstract class AppLocalizations {
   /// **'Actions'**
   String get ruleDetailActionLabel;
 
-  /// translated key: ruleDetailAddTagLabel
-  ///
-  /// In en, this message translates to:
-  /// **'Add tags:'**
-  String get ruleDetailAddTagLabel;
-
   /// translated key: ruleDetailAddTagDialogTitle
   ///
   /// In en, this message translates to:

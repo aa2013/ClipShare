@@ -3745,10 +3745,6 @@
   "@ruleDetailActionLabel": {
     "description": "translated key: ruleDetailActionLabel"
   },
-  "ruleDetailAddTagLabel": "添加标签：",
-  "@ruleDetailAddTagLabel": {
-    "description": "translated key: ruleDetailAddTagLabel"
-  },
   "ruleDetailAddTagDialogTitle": "添加标签",
   "@ruleDetailAddTagDialogTitle": {
     "description": "translated key: ruleDetailAddTagDialogTitle"

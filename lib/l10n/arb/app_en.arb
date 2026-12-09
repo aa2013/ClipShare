@@ -3753,10 +3753,6 @@
   "@ruleDetailActionLabel": {
     "description": "translated key: ruleDetailActionLabel"
   },
-  "ruleDetailAddTagLabel": "Add tags:",
-  "@ruleDetailAddTagLabel": {
-    "description": "translated key: ruleDetailAddTagLabel"
-  },
   "ruleDetailAddTagDialogTitle": "Add tag",
   "@ruleDetailAddTagDialogTitle": {
     "description": "translated key: ruleDetailAddTagDialogTitle"

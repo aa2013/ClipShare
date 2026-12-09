@@ -94,7 +94,6 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
   var isAllowExtractData = false;
   var isPreventSync = false;
   var isFinalRule = false;
-  var isAllowPostAddTags = false;
   var postTags = <String>{};
   final regexTextController = TextEditingController();
   final extractTextController = TextEditingController();
@@ -130,7 +129,8 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
         mainRegex: regexTextController.text,
         allowExtractData: isAllowExtractData,
         extractRegex: extractTextController.text,
-        allowAddTag: isAllowPostAddTags,
+        // 标签非空即允许打标，不再单独维护开关
+        allowAddTag: postTags.isNotEmpty,
         tags: {...postTags},
         preventSync: isPreventSync,
         isFinal: isFinal,
@@ -155,7 +155,6 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
     isAllowExtractData = rule.regex.allowExtractData;
     isPreventSync = rule.regex.preventSync;
     isFinalRule = rule.regex.isFinal;
-    isAllowPostAddTags = rule.regex.allowAddTag;
     postTags = rule.regex.tags;
     regexTextController.text = rule.regex.mainRegex;
     extractTextController.text = rule.regex.extractRegex;
@@ -606,22 +605,24 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             ),
           ],
         ),
-        Row(
-          children: [
-            CCheckbox(
-              checked: isBlacklistMode ? false : isAllowPostAddTags,
-              disabled: isBlacklistMode,
-              label: l10n.ruleDetailAddTagLabel,
-              onChanged: (checked) {
-                setState(() {
-                  isAllowPostAddTags = checked;
-                });
-              },
-            ),
-            if (isAllowPostAddTags && !isBlacklistMode)
+        if (!isBlacklistMode)
+          Wrap(
+            spacing: 5,
+            runSpacing: 5,
+            children: [
+              for (var tag in postTags)
+                CChip(
+                  label: tag,
+                  selected: true,
+                  onDeleted: () {
+                    setState(() {
+                      postTags.remove(tag);
+                    });
+                  },
+                ),
               CChip(
                 leading: const Icon(Icons.add),
-                label: l10n.add,
+                label: l10n.addTag,
                 onTap: () {
                   dialogManager.open(
                     context,
@@ -640,24 +641,6 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                   );
                 },
               ),
-          ],
-        ),
-        if (isAllowPostAddTags && !isBlacklistMode)
-          Wrap(
-            children: [
-              for (var tag in postTags)
-                Container(
-                  margin: const EdgeInsets.only(right: 5, bottom: 5),
-                  child: CChip(
-                    label: tag,
-                    selected: true,
-                    onDeleted: () {
-                      setState(() {
-                        postTags.remove(tag);
-                      });
-                    },
-                  ),
-                ),
             ],
           ),
         CCheckbox(

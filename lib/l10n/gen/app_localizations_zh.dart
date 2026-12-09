@@ -2812,9 +2812,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ruleDetailActionLabel => '动作';
 
   @override
-  String get ruleDetailAddTagLabel => '添加标签：';
-
-  @override
   String get ruleDetailAddTagDialogTitle => '添加标签';
 
   @override

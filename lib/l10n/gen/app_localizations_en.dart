@@ -2920,9 +2920,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ruleDetailActionLabel => 'Actions';
 
   @override
-  String get ruleDetailAddTagLabel => 'Add tags:';
-
-  @override
   String get ruleDetailAddTagDialogTitle => 'Add tag';
 
   @override
