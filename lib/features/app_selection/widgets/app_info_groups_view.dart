@@ -1,8 +1,11 @@
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/shared/extensions/list_extension.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
-import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
+
+/// chip 内应用图标尺寸，与 chips 行图标规格保持一致。
+const _chipIconSize = 16.0;
 
 /// 已选来源按设备分组展示；点击 chip 可切换选中状态。
 class AppInfoGroupsView extends StatelessWidget {
@@ -48,12 +51,15 @@ class AppInfoGroupsView extends StatelessWidget {
                 for (var app in appList)
                   Container(
                     margin: const EdgeInsets.only(right: 5, bottom: 5),
-                    child: RoundedChip(
-                      onPressed: () => onPress?.call(app),
+                    child: CChip(
+                      onTap: () => onPress?.call(app),
                       selected: true,
-                      showCheckmark: false,
-                      label: Text(app.name),
-                      avatar: Image.memory(app.iconBytes),
+                      label: app.name,
+                      leading: Image.memory(
+                        app.iconBytes,
+                        width: _chipIconSize,
+                        height: _chipIconSize,
+                      ),
                     ),
                   ),
               ],

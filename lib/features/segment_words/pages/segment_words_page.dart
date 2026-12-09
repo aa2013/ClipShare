@@ -18,7 +18,6 @@ import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/blur_background.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
-import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
@@ -260,11 +259,10 @@ class _SegmentWordsPageState extends ConsumerState<SegmentWordsPage> {
         children: List.generate(end - start, (offset) {
           final index = start + offset;
           final token = tokens[index];
-          return RoundedChip(
-            label: Text(token.word),
-            showCheckmark: false,
+          return CChip(
+            label: token.word,
             selected: selectedTokens.contains(index),
-            onSelected: (selected) => _toggleTokenSelection(index, selected),
+            onTap: () => _toggleTokenSelection(index, !selectedTokens.contains(index)),
           );
         }),
       ),

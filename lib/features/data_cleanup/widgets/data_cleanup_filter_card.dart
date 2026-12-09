@@ -17,7 +17,6 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/condition_widget.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
-import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:clipshare/shared/widgets/dialogs/date_range_picker.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -111,11 +110,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
     final state = ref.watch(dataCleanupPageProvider);
     final notifier = ref.read(dataCleanupPageProvider.notifier);
     final theme = context.currentTheme;
-    final colorScheme = theme.colorScheme;
     const sectionColor = Colors.blueGrey;
-    const chipLabelStyle = TextStyle(fontSize: 12);
-    final filterChipSelectedColor = colorScheme.primaryContainer;
-    final filterChipCheckmarkColor = colorScheme.onPrimaryContainer;
     final appInfos = ref.watch(clipboardSourceProvider).requireValue.appInfos;
     final selectedApps = appInfos.where((app) => state.selectedSources.contains(app.appId)).toList();
 
@@ -170,15 +165,12 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                   for (var tag in state.allTags)
                     Container(
                       margin: const EdgeInsets.only(right: 5, bottom: 5),
-                      child: RoundedChip(
-                        onPressed: () {
+                      child: CChip(
+                        onTap: () {
                           notifier.toggleTag(tag);
                         },
                         selected: state.selectedTags.contains(tag),
-                        labelStyle: chipLabelStyle,
-                        selectedColor: filterChipSelectedColor,
-                        checkmarkColor: filterChipCheckmarkColor,
-                        label: Text(tag),
+                        label: tag,
                       ),
                     ),
                 ],
@@ -202,15 +194,12 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                 for (var dev in state.allDevices)
                   Container(
                     margin: const EdgeInsets.only(right: 5, bottom: 5),
-                    child: RoundedChip(
-                      onPressed: () {
+                    child: CChip(
+                      onTap: () {
                         notifier.toggleDev(dev.guid);
                       },
                       selected: state.selectedDevs.contains(dev.guid),
-                      labelStyle: chipLabelStyle,
-                      selectedColor: filterChipSelectedColor,
-                      checkmarkColor: filterChipCheckmarkColor,
-                      label: Text(dev.displayName),
+                      label: dev.displayName,
                     ),
                   ),
               ],
@@ -230,11 +219,10 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                     ],
                   ),
                 ),
-                RoundedChip(
-                  avatar: const Icon(Icons.add, color: sectionColor),
-                  labelStyle: chipLabelStyle,
-                  label: Text(l10n.selection),
-                  onPressed: _openAppSelection,
+                CChip(
+                  leading: const Icon(Icons.add),
+                  label: l10n.selection,
+                  onTap: _openAppSelection,
                 ),
               ],
             ),
@@ -261,13 +249,10 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                     ],
                   ),
                 ),
-                RoundedChip(
-                  labelStyle: chipLabelStyle,
-                  label: Text(l10n.retainDays),
-                  selectedColor: filterChipSelectedColor,
-                  checkmarkColor: filterChipCheckmarkColor,
-                  onSelected: (selected) {
-                    notifier.setUseDaysFilter(selected);
+                CChip(
+                  label: l10n.retainDays,
+                  onTap: () {
+                    notifier.setUseDaysFilter(!state.useDaysFilter);
                   },
                   selected: state.useDaysFilter,
                 ),
@@ -280,18 +265,12 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                 margin: 10.insetB,
                 child: Row(
                   children: [
-                    RoundedChip(
-                      onPressed: () => _showDateRangeSelectDialog(),
-                      label: Text(
-                        state.startDate ?? l10n.startDate,
-                        style: const TextStyle(color: sectionColor),
-                      ),
-                      avatar: const Icon(Icons.date_range_outlined, color: sectionColor),
-                      labelStyle: chipLabelStyle,
-                      deleteIcon: Visibility(
-                        visible: state.startDate == null,
-                        replacement: const Icon(Icons.close, size: 17, color: Colors.blue),
-                        child: const Icon(Icons.location_on, size: 17, color: Colors.blue),
+                    CChip(
+                      onTap: _showDateRangeSelectDialog,
+                      label: state.startDate ?? l10n.startDate,
+                      leading: const Icon(Icons.date_range_outlined),
+                      deleteIcon: Icon(
+                        state.startDate == null ? Icons.location_on : Icons.close,
                       ),
                       deleteButtonTooltipMessage: state.startDate == null ? l10n.toToday : l10n.clear,
                       onDeleted: () {
@@ -306,18 +285,12 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                       margin: const EdgeInsets.only(right: 10, left: 10),
                       child: const Text('-'),
                     ),
-                    RoundedChip(
-                      onPressed: () => _showDateRangeSelectDialog(),
-                      label: Text(
-                        state.endDate ?? l10n.endDate,
-                        style: const TextStyle(color: sectionColor),
-                      ),
-                      avatar: const Icon(Icons.date_range_outlined, color: sectionColor),
-                      labelStyle: chipLabelStyle,
-                      deleteIcon: Visibility(
-                        visible: state.endDate == null,
-                        replacement: const Icon(Icons.close, size: 17, color: Colors.blue),
-                        child: const Icon(Icons.location_on, size: 17, color: Colors.blue),
+                    CChip(
+                      onTap: _showDateRangeSelectDialog,
+                      label: state.endDate ?? l10n.endDate,
+                      leading: const Icon(Icons.date_range_outlined),
+                      deleteIcon: Icon(
+                        state.endDate == null ? Icons.location_on : Icons.close,
                       ),
                       deleteButtonTooltipMessage: state.endDate == null ? l10n.toToday : l10n.clear,
                       onDeleted: () {
@@ -374,15 +347,12 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                   ])
                     Row(
                       children: [
-                        RoundedChip(
+                        CChip(
                           selected: state.selectedContentTypes.contains(type),
-                          onPressed: () {
+                          onTap: () {
                             notifier.toggleContentType(type);
                           },
-                          labelStyle: chipLabelStyle,
-                          selectedColor: theme.chipTheme.selectedColor ?? filterChipSelectedColor,
-                          checkmarkColor: filterChipCheckmarkColor,
-                          label: Text(type.label),
+                          label: type.label,
                         ),
                         const SizedBox(width: 5),
                       ],

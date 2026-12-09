@@ -29,7 +29,6 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
-import 'package:clipshare/shared/widgets/base/rounded_chip.dart';
 import 'package:clipshare/shared/widgets/base/tiny_segmented_control.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -46,6 +45,9 @@ const _segmentLightBackgroundColor = Color(0xffdde1e3);
 const _segmentDarkBackgroundColor = Color(0xff2e3b42);
 
 ///endregion
+
+/// chip 内应用图标尺寸，与 chips 行图标规格保持一致。
+const _chipIconSize = 16.0;
 
 /// 规则详情入口页。
 ///
@@ -221,8 +223,6 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
   }
 
   Widget buildRuleInfo(BuildContext context) {
-    final theme = context.currentTheme;
-    final isDark = context.isDarkMode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -273,25 +273,18 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             for (var pf in SupportPlatForm.values)
               Container(
                 margin: 5.insetLT,
-                child: RoundedChip(
-                  showCheckmark: false,
-                  backgroundColor: isDark ? theme.cardTheme.color ?? theme.colorScheme.surfaceBright : null,
-                  selectedColor: isDark ? theme.colorScheme.primary.withValues(alpha: 0.22) : null,
-                  labelStyle: isDark ? TextStyle(color: selectedPlatforms.contains(pf) ? theme.colorScheme.onSurface : theme.colorScheme.onSurface.withValues(alpha: 0.72)) : null,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                  ),
-                  avatar: Icon(pf.icon),
-                  label: Text(pf.toString()),
+                child: CChip(
+                  leading: Icon(pf.icon),
+                  label: pf.toString(),
                   selected: selectedPlatforms.contains(pf),
-                  onPressed: () {
-                    var selected = selectedPlatforms.contains(pf);
-                    if (selected) {
-                      selectedPlatforms.remove(pf);
-                    } else {
-                      selectedPlatforms.add(pf);
-                    }
-                    setState(() {});
+                  onTap: () {
+                    setState(() {
+                      if (selectedPlatforms.contains(pf)) {
+                        selectedPlatforms.remove(pf);
+                      } else {
+                        selectedPlatforms.add(pf);
+                      }
+                    });
                   },
                 ),
               ),
@@ -320,12 +313,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             for (var app in selectedAppInfos)
               Container(
                 margin: const EdgeInsets.only(right: 5, bottom: 5),
-                child: RoundedChip(
-                  showCheckmark: false,
-                  deleteIcon: const Icon(
-                    Icons.delete,
-                    color: Colors.blueGrey,
-                  ),
+                child: CChip(
                   onDeleted: () {
                     final appId = app.appId;
                     setState(() {
@@ -335,14 +323,18 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                       );
                     });
                   },
-                  label: Text(app.name),
-                  avatar: Image.memory(app.iconBytes),
+                  label: app.name,
+                  leading: Image.memory(
+                    app.iconBytes,
+                    width: _chipIconSize,
+                    height: _chipIconSize,
+                  ),
                 ),
               ),
-            RoundedChip(
-              avatar: const Icon(Icons.add),
-              label: Text(l10n.selection),
-              onPressed: () {
+            CChip(
+              leading: const Icon(Icons.add),
+              label: l10n.selection,
+              onTap: () {
                 final devState = ref.read(deviceProvider).requireValue;
                 showAppSelection(
                   context,
@@ -678,10 +670,10 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             ),
             Text(l10n.ruleDetailAddTagLabel),
             if (isAllowPostAddTags && !isBlacklistMode)
-              RoundedChip(
-                avatar: const Icon(Icons.add),
-                label: Text(l10n.add),
-                onPressed: () {
+              CChip(
+                leading: const Icon(Icons.add),
+                label: l10n.add,
+                onTap: () {
                   dialogManager.open(
                     context,
                     TextEditDialog(
@@ -707,17 +699,14 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
               for (var tag in postTags)
                 Container(
                   margin: const EdgeInsets.only(right: 5, bottom: 5),
-                  child: RoundedChip(
-                    label: Text(tag),
+                  child: CChip(
+                    label: tag,
+                    selected: true,
                     onDeleted: () {
                       setState(() {
                         postTags.remove(tag);
                       });
                     },
-                    deleteIcon: const Icon(
-                      Icons.delete,
-                      color: Colors.blueGrey,
-                    ),
                   ),
                 ),
             ],
