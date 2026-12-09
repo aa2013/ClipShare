@@ -20,6 +20,7 @@ class HomeNavigationItemData {
 }
 
 const _rulesNavItemKey = Key('rules-nav');
+const settingsNavItemKey = Key('settings-nav');
 
 /// 生成首页导航项统一数据源。
 ///
@@ -54,6 +55,7 @@ List<HomeNavigationItemData> _buildHomeNavigationItems() {
       showInCompact: false,
     ),
     HomeNavigationItemData(
+      key: settingsNavItemKey,
       icon: Icons.settings,
       label: l10n.appSettings,
     ),

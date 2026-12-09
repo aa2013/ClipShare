@@ -14,11 +14,13 @@ import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_footer_item
 import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_rail_button.dart';
 import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_swatch.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_bar_host.dart';
+import 'package:clipshare/features/settings/pages/settings_tablet.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
+import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/base/multi_drawer.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -41,6 +43,9 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
   static const historyPageIndex = 0;
 
   static const itemGap = 2.0;
+
+  /// 设置弹窗尺寸
+  static const settingsDialogSize = Size(720, 520);
 
   var extended = true;
 
@@ -225,8 +230,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
           padding: EdgeInsets.only(top: 2, bottom: sp.sp1),
           itemCount: items.length,
           separatorBuilder: (context, index) => const SizedBox(height: itemGap),
-          itemBuilder: (context, i) =>
-              _buildQuickRow(context, items[i], filter, onHistoryPage),
+          itemBuilder: (context, i) => _buildQuickRow(context, items[i], filter, onHistoryPage),
         ),
       ),
     );
@@ -274,15 +278,37 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
                 icon: items[i].icon,
                 label: items[i].label,
                 selected: index == i,
-                onTap: () => _selectPage(i),
+                onTap: () => _onNavItemTap(i, items[i]),
               ),
               collapsedChild: WideSidebarRailButton(
                 selected: index == i,
-                onTap: () => _selectPage(i),
+                onTap: () => _onNavItemTap(i, items[i]),
                 child: Icon(items[i].icon),
               ),
             ),
       ],
+    );
+  }
+
+  /// 底部入口点击
+  void _onNavItemTap(int pageIndex, HomeNavigationItemData item) {
+    if (item.key == settingsNavItemKey) {
+      _openSettingsDialog();
+      return;
+    }
+    _selectPage(pageIndex);
+  }
+
+  /// 打开设置弹窗：内容复用宽屏设置壳层（左导航 + 右内容）。
+  void _openSettingsDialog() {
+    dialogManager.frame(
+      context,
+      icon: Icons.settings,
+      title: l10n.appSettings,
+      width: settingsDialogSize.width,
+      height: settingsDialogSize.height,
+      scrollable: false,
+      content: const SettingsTabletPage(),
     );
   }
 

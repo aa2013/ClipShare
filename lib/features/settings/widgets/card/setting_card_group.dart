@@ -41,6 +41,7 @@ class SettingCardGroup extends StatelessWidget {
         if (showHeader)
           headerBuilder == null ? SettingHeader(title: groupName!, icon: icon!) : headerBuilder!.call(context),
         CCard(
+          tone: .glass,
           padding: CCardPadding.sm,
           borderRadius: BorderRadius.circular(radius),
           child: Column(
