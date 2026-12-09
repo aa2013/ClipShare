@@ -2,11 +2,22 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
-/// 弹层底部入口：分割线 + 「管理设备」+ 右箭头，点击带水波纹、悬停变色。
+/// 弹层底部入口：可选分割线 + 文案 + 右箭头，点击带水波纹、悬停变色。
 class WideStatusManageRow extends StatefulWidget {
+  /// 入口文案；为空时使用「管理设备」。
+  final String? label;
+
+  /// 是否在入口上方绘制分割线；底部连续多个入口时只在首个保留。
+  final bool showDivider;
+
   final VoidCallback? onTap;
 
-  const WideStatusManageRow({super.key, this.onTap});
+  const WideStatusManageRow({
+    super.key,
+    this.label,
+    this.showDivider = true,
+    this.onTap,
+  });
 
   @override
   State<WideStatusManageRow> createState() => _WideStatusManageRowState();
@@ -25,10 +36,11 @@ class _WideStatusManageRowState extends State<WideStatusManageRow> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // 分割线独立于可点行，避免悬浮底色和分割线粘连。
-        Padding(
-          padding: EdgeInsets.only(top: sp.sp1),
-          child: Container(height: 1, color: colors.line),
-        ),
+        if (widget.showDivider)
+          Padding(
+            padding: EdgeInsets.only(top: sp.sp1),
+            child: Container(height: 1, color: colors.line),
+          ),
         Padding(
           padding: EdgeInsets.only(top: sp.sp1),
           child: Material(
@@ -45,7 +57,7 @@ class _WideStatusManageRowState extends State<WideStatusManageRow> {
                   children: [
                     Expanded(
                       child: Text(
-                        l10n.manageDevices,
+                        widget.label ?? l10n.manageDevices,
                         style: TextStyle(fontSize: 11, color: foreground),
                       ),
                     ),

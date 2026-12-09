@@ -11,11 +11,15 @@ class HomeNavigationItemData {
   final String label;
   final bool showInCompact;
 
+  /// 是否出现在宽屏侧栏底部入口；宽屏传输队列改由底栏弹层承载，不占导航位。
+  final bool showInWide;
+
   const HomeNavigationItemData({
     this.key,
     required this.icon,
     required this.label,
     this.showInCompact = true,
+    this.showInWide = true,
   });
 }
 
@@ -47,6 +51,7 @@ List<HomeNavigationItemData> _buildHomeNavigationItems() {
     HomeNavigationItemData(
       icon: Icons.sync_alt_outlined,
       label: l10n.fileTransfer,
+      showInWide: false,
     ),
     HomeNavigationItemData(
       key: _rulesNavItemKey,

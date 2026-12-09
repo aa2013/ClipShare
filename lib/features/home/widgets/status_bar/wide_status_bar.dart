@@ -1,6 +1,7 @@
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_devices_popover.dart';
-import 'package:clipshare/features/home/widgets/status_bar/wide_status_tap.dart';
+import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfer.dart';
+import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfers_popover.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/widgets/app_version_label.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -22,10 +23,13 @@ class WideStatusBar extends StatelessWidget {
     required this.transferring,
     required this.transferPercent,
     this.transferSpeed,
+    this.transfers = const [],
     this.version,
     this.beta = isBeta,
     this.onManageDevices,
-    this.onTransferTap,
+    this.onStopTransfer,
+    this.onSendFiles,
+    this.onOpenTransferQueue,
   });
 
   /// 在线设备清单；数量与弹层内容共用同一数据源。
@@ -36,6 +40,9 @@ class WideStatusBar extends StatelessWidget {
   final bool transferring;
   final int transferPercent;
   final String? transferSpeed;
+
+  /// 传输弹层中的任务快照。
+  final List<WideStatusTransfer> transfers;
   final String? version;
 
   /// 是否在右下角展示 Beta 标识；默认跟随全局 [isBeta] 标记。
@@ -43,7 +50,15 @@ class WideStatusBar extends StatelessWidget {
 
   /// 设备弹层底部「管理设备」入口。
   final VoidCallback? onManageDevices;
-  final VoidCallback? onTransferTap;
+
+  /// 传输弹层中终止单条任务。
+  final ValueChanged<String>? onStopTransfer;
+
+  /// 传输弹层底部「发送文件」入口。
+  final VoidCallback? onSendFiles;
+
+  /// 传输弹层底部「传输队列」入口。
+  final VoidCallback? onOpenTransferQueue;
 
   @override
   Widget build(BuildContext context) {
@@ -72,28 +87,31 @@ class WideStatusBar extends StatelessWidget {
               ),
             ],
             const Spacer(),
-            AnimatedSwitcher(
-              duration: motion.micro,
-              child: transferring
-                  ? WideStatusTap(
-                      key: const ValueKey('transferring'),
-                      onTap: onTransferTap,
-                      child: CProgressStatus(
+            WideStatusTransfersPopover(
+              transfers: transfers,
+              onStopTransfer: onStopTransfer,
+              onSendFiles: onSendFiles,
+              onOpenQueue: onOpenTransferQueue,
+              trigger: AnimatedSwitcher(
+                duration: motion.micro,
+                child: transferring
+                    ? CProgressStatus(
+                        key: const ValueKey('transferring'),
                         percent: transferPercent.toDouble(),
                         label: l10n.fileTransferring,
                         value: transferSpeed == null ? null : Text('· $transferSpeed'),
+                      )
+                    : AppVersionLabel(
+                        // Beta 徽标不参与版本号/传输状态的切换动画，因此单独渲染。
+                        key: const ValueKey('version'),
+                        version: version ?? '',
+                        showBeta: false,
+                        textStyle: TextStyle(
+                          fontSize: _versionFontSize,
+                          color: colors.faint.withValues(alpha: 0.75),
+                        ),
                       ),
-                    )
-                  : AppVersionLabel(
-                      // Beta 徽标不参与版本号/传输状态的切换动画，因此单独渲染。
-                      key: const ValueKey('version'),
-                      version: version ?? '',
-                      showBeta: false,
-                      textStyle: TextStyle(
-                        fontSize: _versionFontSize,
-                        color: colors.faint.withValues(alpha: 0.75),
-                      ),
-                    ),
+              ),
             ),
             if (beta) ...[
               SizedBox(width: sp.sp1),

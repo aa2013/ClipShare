@@ -935,6 +935,58 @@
   "@syncingFilePageSendTabText": {
     "description": "translated key: syncingFilePageSendTabText"
   },
+  "transferQueue": "传输队列",
+  "@transferQueue": {
+    "description": "translated key: transferQueue"
+  },
+  "transferQueueSendTab": "发送（{count}）",
+  "@transferQueueSendTab": {
+    "description": "translated key: transferQueueSendTab",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferQueueReceiveTab": "接收（{count}）",
+  "@transferQueueReceiveTab": {
+    "description": "translated key: transferQueueReceiveTab",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferQueueEmptySend": "暂无进行中的发送",
+  "@transferQueueEmptySend": {
+    "description": "translated key: transferQueueEmptySend"
+  },
+  "transferQueueEmptyReceive": "暂无正在接收的文件",
+  "@transferQueueEmptyReceive": {
+    "description": "translated key: transferQueueEmptyReceive"
+  },
+  "transferQueueTo": "发送给 {name}",
+  "@transferQueueTo": {
+    "description": "translated key: transferQueueTo",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferQueueFrom": "来自 {name}",
+  "@transferQueueFrom": {
+    "description": "translated key: transferQueueFrom",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noActiveTransfers": "暂无传输任务",
+  "@noActiveTransfers": {
+    "description": "translated key: noActiveTransfers"
+  },
   "dragFileToSend": "拖拽文件以发送",
   "@dragFileToSend": {
     "description": "translated key: dragFileToSend"

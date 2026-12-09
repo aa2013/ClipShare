@@ -1028,6 +1028,58 @@
   "@syncingFilePageSendTabText": {
     "description": "translated key: syncingFilePageSendTabText"
   },
+  "transferQueue": "Transfer Queue",
+  "@transferQueue": {
+    "description": "translated key: transferQueue"
+  },
+  "transferQueueSendTab": "Sending ({count})",
+  "@transferQueueSendTab": {
+    "description": "translated key: transferQueueSendTab",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferQueueReceiveTab": "Receiving ({count})",
+  "@transferQueueReceiveTab": {
+    "description": "translated key: transferQueueReceiveTab",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferQueueEmptySend": "No active sends",
+  "@transferQueueEmptySend": {
+    "description": "translated key: transferQueueEmptySend"
+  },
+  "transferQueueEmptyReceive": "No files being received",
+  "@transferQueueEmptyReceive": {
+    "description": "translated key: transferQueueEmptyReceive"
+  },
+  "transferQueueTo": "To {name}",
+  "@transferQueueTo": {
+    "description": "translated key: transferQueueTo",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferQueueFrom": "From {name}",
+  "@transferQueueFrom": {
+    "description": "translated key: transferQueueFrom",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noActiveTransfers": "No active transfers",
+  "@noActiveTransfers": {
+    "description": "translated key: noActiveTransfers"
+  },
   "dragFileToSend": "Drag files here to send",
   "@dragFileToSend": {
     "description": "translated key: dragFileToSend"

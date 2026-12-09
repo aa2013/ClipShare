@@ -18,4 +18,16 @@ void main() {
     expect(settings, hasLength(1));
     expect(settings.single.label, l10n.appSettings);
   });
+
+  test('文件传输入口只在小屏底栏展示，宽屏由底栏传输弹层承载', () {
+    l10n = AppLocalizationsEn();
+    final container = ProviderContainer(overrides: [
+      appLocalizationsProvider.overrideWithValue(AppLocalizationsEn()),
+    ]);
+    addTearDown(container.dispose);
+    final items = container.read(homeNavigationItemsProvider);
+    final transfer = items.where((item) => item.label == l10n.fileTransfer).single;
+    expect(transfer.showInCompact, isTrue);
+    expect(transfer.showInWide, isFalse);
+  });
 }

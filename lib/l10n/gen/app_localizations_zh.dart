@@ -771,6 +771,38 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncingFilePageSendTabText => '发送进度';
 
   @override
+  String get transferQueue => '传输队列';
+
+  @override
+  String transferQueueSendTab(int count) {
+    return '发送（$count）';
+  }
+
+  @override
+  String transferQueueReceiveTab(int count) {
+    return '接收（$count）';
+  }
+
+  @override
+  String get transferQueueEmptySend => '暂无进行中的发送';
+
+  @override
+  String get transferQueueEmptyReceive => '暂无正在接收的文件';
+
+  @override
+  String transferQueueTo(String name) {
+    return '发送给 $name';
+  }
+
+  @override
+  String transferQueueFrom(String name) {
+    return '来自 $name';
+  }
+
+  @override
+  String get noActiveTransfers => '暂无传输任务';
+
+  @override
   String get dragFileToSend => '拖拽文件以发送';
 
   @override

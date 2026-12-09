@@ -810,6 +810,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncingFilePageSendTabText => 'Sending';
 
   @override
+  String get transferQueue => 'Transfer Queue';
+
+  @override
+  String transferQueueSendTab(int count) {
+    return 'Sending ($count)';
+  }
+
+  @override
+  String transferQueueReceiveTab(int count) {
+    return 'Receiving ($count)';
+  }
+
+  @override
+  String get transferQueueEmptySend => 'No active sends';
+
+  @override
+  String get transferQueueEmptyReceive => 'No files being received';
+
+  @override
+  String transferQueueTo(String name) {
+    return 'To $name';
+  }
+
+  @override
+  String transferQueueFrom(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String get noActiveTransfers => 'No active transfers';
+
+  @override
   String get dragFileToSend => 'Drag files here to send';
 
   @override

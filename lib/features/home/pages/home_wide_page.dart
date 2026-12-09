@@ -260,7 +260,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
     );
   }
 
-  /// 底部入口
+  /// 底部入口：历史由快捷栏承接，宽屏不展示的入口（如文件传输）跳过。
   Widget _buildFooter(
     BuildContext context,
     bool collapsed,
@@ -270,7 +270,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
       spacing: itemGap,
       children: [
         for (var i = 0; i < items.length; i++)
-          if (i != historyPageIndex)
+          if (i != historyPageIndex && items[i].showInWide)
             CSidebarItem(
               collapsed: collapsed,
               label: items[i].label,

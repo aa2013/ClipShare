@@ -1,9 +1,9 @@
 import 'package:clipshare/core/services/transport/file/enums/file_transfer_direction.dart';
-import 'package:clipshare/core/services/transport/file/enums/file_transfer_state.dart';
 import 'package:clipshare/core/services/transport/file/file_transfer_provider.dart';
 import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
 import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
 import 'package:clipshare/features/file_transfer/utils/pending_file_resolver.dart';
+import 'package:clipshare/features/file_transfer/utils/transfer_task_display.dart';
 import 'package:clipshare/features/file_transfer/widgets/file_history_list.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_group_tile.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_task_card.dart';
@@ -19,8 +19,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // 多窗口文件发送（multi_window_channel_method_call.dart 的 MultiWindowMethod.syncFiles）
 // 说明：首页整窗拖拽与 Android 系统分享/打开文件入口已接入（home_page.dart 的 DropTarget、external_file_entry_provider.dart）
 
-/// 文件传输页：历史记录、接收进度、发送进度三个 Tab。
-/// 新建发送遮罩与整窗拖拽在首页层级，本页保留"添加"入口。
+/// 文件传输页（小屏）：历史记录、接收进度、发送进度三个 Tab。
+/// 宽屏不设此页，传输进度由底栏传输弹层与队列弹窗承载。
 class FileTransferPage extends ConsumerStatefulWidget {
   const FileTransferPage({super.key});
 
@@ -181,24 +181,6 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> with Single
     );
   }
 
-  int _stateOrder(FileTransferState state) {
-    return switch (state) {
-      .transferring => 0,
-      .pending => 1,
-      .error => 2,
-      .canceled => 3,
-      .done => 4,
-    };
-  }
-
-  int _compareTask(FileTransferTask a, FileTransferTask b) {
-    final byState = _stateOrder(a.state).compareTo(_stateOrder(b.state));
-    if (byState != 0) {
-      return byState;
-    }
-    return a.devName.compareTo(b.devName);
-  }
-
   /// 构建发送/接收进度 Tab：按顶层目录分组折叠展示，散文件平铺
   Widget _buildTransferTab(FileTransferDirection direction) {
     final tasks = ref.watch(fileTransferProvider).where((task) => task.direction == direction).toList();
@@ -212,8 +194,8 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> with Single
         groups.putIfAbsent('${task.devId}:$groupKey', () => []).add(task);
       }
     }
-    final groupEntries = groups.values.toList()..sort((a, b) => _compareTask(a.first, b.first));
-    looseTasks.sort(_compareTask);
+    final groupEntries = groups.values.toList()..sort((a, b) => compareTransferTask(a.first, b.first));
+    looseTasks.sort(compareTransferTask);
     final board = ref.read(fileTransferProvider.notifier);
     return Visibility(
       visible: tasks.isNotEmpty,

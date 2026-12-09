@@ -1550,6 +1550,54 @@ abstract class AppLocalizations {
   /// **'Sending'**
   String get syncingFilePageSendTabText;
 
+  /// translated key: transferQueue
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Queue'**
+  String get transferQueue;
+
+  /// translated key: transferQueueSendTab
+  ///
+  /// In en, this message translates to:
+  /// **'Sending ({count})'**
+  String transferQueueSendTab(int count);
+
+  /// translated key: transferQueueReceiveTab
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving ({count})'**
+  String transferQueueReceiveTab(int count);
+
+  /// translated key: transferQueueEmptySend
+  ///
+  /// In en, this message translates to:
+  /// **'No active sends'**
+  String get transferQueueEmptySend;
+
+  /// translated key: transferQueueEmptyReceive
+  ///
+  /// In en, this message translates to:
+  /// **'No files being received'**
+  String get transferQueueEmptyReceive;
+
+  /// translated key: transferQueueTo
+  ///
+  /// In en, this message translates to:
+  /// **'To {name}'**
+  String transferQueueTo(String name);
+
+  /// translated key: transferQueueFrom
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String transferQueueFrom(String name);
+
+  /// translated key: noActiveTransfers
+  ///
+  /// In en, this message translates to:
+  /// **'No active transfers'**
+  String get noActiveTransfers;
+
   /// translated key: dragFileToSend
   ///
   /// In en, this message translates to:
