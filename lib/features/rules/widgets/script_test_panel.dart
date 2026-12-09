@@ -97,13 +97,12 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
   }
 
   Widget buildParamsPanel(BuildContext context) {
-    return TextField(
+    return CInput(
       controller: widget.paramsController,
+      placeholder: l10n.pleaseInput,
+      multiline: true,
+      minLines: 4,
       maxLines: 4,
-      decoration: InputDecoration(
-        border: const OutlineInputBorder(),
-        hintText: l10n.pleaseInput,
-      ),
     );
   }
 

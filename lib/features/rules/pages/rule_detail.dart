@@ -1,6 +1,5 @@
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/database/tables/device.dart';
-import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/rules/lua/template.dart';
@@ -229,12 +228,9 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             ),
           ],
         ),
-        TextField(
+        CInput(
           controller: ruleNameTextController,
-          decoration: context.noneBorderInputDecoration.copyWith(
-            contentPadding: 12.insetAll,
-            hintText: l10n.ruleDetailNameHint,
-          ),
+          placeholder: l10n.ruleDetailNameHint,
         ),
 
         ///endregion
@@ -479,13 +475,13 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
           margin: 10.insetV,
           child: Text(l10n.ruleDetailRegexLabel),
         ),
-        TextField(
-          maxLines: regexTextFieldMaxLines,
-          decoration: InputDecoration(
-            border: const OutlineInputBorder(),
-            hint: Text(l10n.ruleDetailRegexHint),
-          ),
+        CInput(
           controller: regexTextController,
+          placeholder: l10n.ruleDetailRegexHint,
+          mono: true,
+          multiline: true,
+          minLines: regexTextFieldMaxLines,
+          maxLines: regexTextFieldMaxLines,
         ),
       ],
     );
@@ -510,14 +506,14 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
           ],
         ),
         const SizedBox(height: 2),
-        TextField(
-          enabled: isAllowExtractData,
-          maxLines: regexTextFieldMaxLines,
-          decoration: InputDecoration(
-            border: const OutlineInputBorder(),
-            hint: Text(l10n.ruleDetailRegexHint),
-          ),
+        CInput(
           controller: extractTextController,
+          placeholder: l10n.ruleDetailRegexHint,
+          enabled: isAllowExtractData,
+          mono: true,
+          multiline: true,
+          minLines: regexTextFieldMaxLines,
+          maxLines: regexTextFieldMaxLines,
         ),
       ],
     );

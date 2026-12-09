@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/tables/script_module.dart';
-import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/features/rules/enums/rules_page_tab.dart';
@@ -151,37 +150,33 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
   }
 
   Widget buildSearchField() {
+    final hasText = searchEditor.text.isNotEmpty;
     return Row(
       children: [
         Expanded(
-          child: TextField(
-            autofocus: true,
+          child: CInput(
             controller: searchEditor,
-            textAlignVertical: TextAlignVertical.center,
+            autofocus: true,
+            placeholder: l10n.search,
+            prefixIcon: const Icon(Icons.search_rounded),
+            trailing: hasText
+                ? CIconButton(
+                    size: .sm,
+                    tooltip: l10n.clear,
+                    onPressed: () {
+                      setState(() {
+                        searchEditor.clear();
+                        updateSearchResult();
+                      });
+                    },
+                    icon: const Icon(Icons.close),
+                  )
+                : null,
             onChanged: (text) {
               setState(() {
                 updateSearchResult();
               });
             },
-            decoration: context.noneBorderInputDecoration.copyWith(
-              isDense: true,
-              contentPadding: 8.insetH,
-              hintText: l10n.search,
-              suffixIcon: CIconButton(
-                size: .md,
-                tooltip: l10n.search,
-                onPressed: () {
-                  setState(() {
-                    updateSearchResult();
-                  });
-                },
-                icon: const Icon(
-                  Icons.search_rounded,
-                  size: 25,
-                ),
-              ),
-            ),
-            onSubmitted: (value) {},
           ),
         ),
       ],

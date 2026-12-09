@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/script_module_dao.dart';
 import 'package:clipshare/core/database/tables/script_module.dart';
-import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/features/rules/widgets/lua_code_edit_view.dart';
 import 'package:clipshare/features/rules/widgets/script_test_panel.dart';
@@ -223,13 +222,9 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
             style: const TextStyle(color: Colors.blueGrey),
           ),
           const SizedBox(height: 5),
-          TextField(
+          CInput(
             controller: displayNameEditor,
-            decoration: context.noneBorderInputDecoration.copyWith(
-              isDense: true,
-              hintText: l10n.scriptModuleDetailDisplayNameHint,
-            ),
-            maxLines: 1,
+            placeholder: l10n.scriptModuleDetailDisplayNameHint,
           ),
           const SizedBox(height: 5),
           Text(
@@ -241,17 +236,13 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
             message: widget.module.isNewData
                 ? l10n.scriptModuleDetailModuleNameImmutableTooltip
                 : l10n.readonly,
-            child: TextField(
+            child: CInput(
               controller: moduleNameEditor,
-              decoration: context.noneBorderInputDecoration.copyWith(
-                isDense: true,
-                hintText: l10n.scriptModuleDetailModuleNameHint,
-                errorText: moduleNameEditor.text.isValidVariablePart
-                    ? null
-                    : l10n.scriptModuleDetailNameInvalid,
-              ),
+              placeholder: l10n.scriptModuleDetailModuleNameHint,
               readOnly: !widget.module.isNewData,
-              maxLines: 1,
+              errorText: moduleNameEditor.text.isValidVariablePart
+                  ? null
+                  : l10n.scriptModuleDetailNameInvalid,
               inputFormatters: [
                 FilteringTextInputFormatter.allow(
                   RegExp(r'[a-zA-Z0-9_]'),
