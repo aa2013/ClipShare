@@ -150,7 +150,6 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
   }
 
   Widget buildSearchField() {
-    final hasText = searchEditor.text.isNotEmpty;
     return Row(
       children: [
         Expanded(
@@ -159,19 +158,13 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
             autofocus: true,
             placeholder: l10n.search,
             prefixIcon: const Icon(Icons.search_rounded),
-            trailing: hasText
-                ? CIconButton(
-                    size: .sm,
-                    tooltip: l10n.clear,
-                    onPressed: () {
-                      setState(() {
-                        searchEditor.clear();
-                        updateSearchResult();
-                      });
-                    },
-                    icon: const Icon(Icons.close),
-                  )
-                : null,
+            clearable: true,
+            clearTooltip: l10n.clear,
+            onClear: () {
+              setState(() {
+                updateSearchResult();
+              });
+            },
             onChanged: (text) {
               setState(() {
                 updateSearchResult();

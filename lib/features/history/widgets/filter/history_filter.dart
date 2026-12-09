@@ -130,34 +130,19 @@ class _HistoryFilterState extends State<HistoryFilter> {
   }
 
   Widget _buildSearch(BuildContext context) {
-    final colors = context.appColors;
-    final hasText = _textController.text.isNotEmpty;
     return CInput(
       controller: _textController,
       placeholder: l10n.historySearchPlaceholder,
       prefixIcon: const Icon(Icons.search),
-      trailing: hasText ? _buildClearButton(colors) : null,
+      clearable: true,
+      clearTooltip: l10n.clear,
+      onClear: _clearSearch,
       onTap: () => windowManager.focus(),
       onChanged: (text) => widget.onChanged(widget.value.copyWith(content: text)),
       onSubmitted: (text) {
         widget.onChanged(widget.value.copyWith(content: text));
         widget.onSearch();
       },
-    );
-  }
-
-  /// 清除搜索词。
-  Widget _buildClearButton(AppColors colors) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _clearSearch,
-        child: Padding(
-          padding: const EdgeInsets.all(4),
-          child: Icon(Icons.close, size: 12, color: colors.faint),
-        ),
-      ),
     );
   }
 
