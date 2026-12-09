@@ -116,10 +116,6 @@ class RuleCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Wrap(
                           children: [
-                            Text(
-                              '${l10n.source}: ',
-                              style: const TextStyle(color: Colors.grey),
-                            ),
                             for (var appId in rule.sources)
                               Container(
                                 margin: const EdgeInsets.only(right: 2, bottom: 2),
