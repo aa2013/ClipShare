@@ -132,13 +132,10 @@ class _TagEditFormState extends ConsumerState<TagEditForm> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         child: Row(
           children: [
-            Checkbox(
-              value: selected,
-              visualDensity: VisualDensity.compact,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              onChanged: (checked) => _controller.toggleTag(tagName, checked ?? false),
+            CCheckbox(
+              checked: selected,
+              onChanged: (checked) => _controller.toggleTag(tagName, checked),
             ),
-            const SizedBox(width: 8),
             Expanded(
               child: _HighlightedText(
                 text: tagName,

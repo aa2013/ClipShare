@@ -357,16 +357,16 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
               ),
               Container(
                 margin: const EdgeInsets.only(bottom: 8),
-                child: CheckboxListTile(
-                  enabled: !detecting,
-                  title: Text(l10n.useKey),
-                  value: useKey,
+                child: CCheckbox(
+                  checked: useKey,
+                  disabled: detecting,
+                  label: l10n.useKey,
                   onChanged: (v) {
-                    if (v == false) {
+                    if (!v) {
                       keyErrText = null;
                     }
                     setState(() {
-                      useKey = v ?? false;
+                      useKey = v;
                     });
                   },
                 ),

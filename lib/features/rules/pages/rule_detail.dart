@@ -2,11 +2,9 @@ import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
-import 'package:clipshare/core/services/clipboard/local_app_info.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/rules/lua/template.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
-import 'package:clipshare/features/app_selection/app_selection_entry.dart';
 import 'package:clipshare/features/rules/widgets/lua_code_edit_view.dart';
 import 'package:clipshare/features/rules/widgets/script_edit_test_view.dart';
 import 'package:clipshare/features/rules/widgets/script_test_panel.dart';
@@ -334,32 +332,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
             CChip(
               leading: const Icon(Icons.add),
               label: l10n.selection,
-              onTap: () {
-                final devState = ref.read(deviceProvider).requireValue;
-                showAppSelection(
-                  context,
-                  AppSelectionRouteArgs(
-                    loadDeviceName: (devId) => devState.getStoredName(devId) ?? unknownDeviceName,
-                    selectedIds: selectedSourceIds,
-                    loadAppInfos: () async {
-                      // 合并已同步来源（DB）与本机已安装应用，按 设备+包名 去重
-                      // 等待来源数据加载完成后再读取，避免首次进入时来源列表为空
-                      final sourceState = await ref.read(clipboardSourceProvider.future);
-                      final list = sourceState.appInfos.map((item) => LocalAppInfo.fromAppInfo(item, false)).toList();
-                      list.addAll(sourceState.installedApps);
-                      return list.distinct((item) => item.devId + item.appId).toList();
-                    },
-                    onSelectedDone: (selected) {
-                      setState(() {
-                        selectedAppInfos = List.from(selected);
-                        selectedSourceIds.addAll(
-                          selected.map((item) => item.appId),
-                        );
-                      });
-                    },
-                  ),
-                );
-              },
+              onTap: _openSourcePicker,
             ),
           ],
         ),
@@ -541,19 +514,14 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
           children: [
             Text(l10n.ruleDetailExtractContent),
             // 启用开关，带"启用"文案标签
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(l10n.enable),
-                Checkbox(
-                  value: isAllowExtractData,
-                  onChanged: (checked) {
-                    setState(() {
-                      isAllowExtractData = checked ?? false;
-                    });
-                  },
-                ),
-              ],
+            CCheckbox(
+              checked: isAllowExtractData,
+              label: l10n.enable,
+              onChanged: (checked) {
+                setState(() {
+                  isAllowExtractData = checked;
+                });
+              },
             ),
           ],
         ),
@@ -658,17 +626,16 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
         ),
         Row(
           children: [
-            Checkbox(
-              value: isBlacklistMode ? false : isAllowPostAddTags,
-              onChanged: isBlacklistMode
-                  ? null
-                  : (checked) {
-                      setState(() {
-                        isAllowPostAddTags = checked ?? false;
-                      });
-                    },
+            CCheckbox(
+              checked: isBlacklistMode ? false : isAllowPostAddTags,
+              disabled: isBlacklistMode,
+              label: l10n.ruleDetailAddTagLabel,
+              onChanged: (checked) {
+                setState(() {
+                  isAllowPostAddTags = checked;
+                });
+              },
             ),
-            Text(l10n.ruleDetailAddTagLabel),
             if (isAllowPostAddTags && !isBlacklistMode)
               CChip(
                 leading: const Icon(Icons.add),
@@ -711,40 +678,95 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                 ),
             ],
           ),
-        Row(
-          children: [
-            Checkbox(
-              value: isBlacklistMode ? false : isPreventSync,
-              onChanged: isBlacklistMode
-                  ? null
-                  : (checked) {
-                      setState(() {
-                        isPreventSync = checked ?? false;
-                      });
-                    },
-            ),
-            Text(l10n.syncDisabled),
-          ],
+        CCheckbox(
+          checked: isBlacklistMode ? false : isPreventSync,
+          disabled: isBlacklistMode,
+          label: l10n.syncDisabled,
+          onChanged: (checked) {
+            setState(() {
+              isPreventSync = checked;
+            });
+          },
         ),
-        Row(
-          children: [
-            Checkbox(
-              value: (isFinalRule || isBlacklistMode) && !isWhitelistMode,
-              onChanged: currentMode != .defaultMode
-                  ? null
-                  : (checked) {
-                      setState(() {
-                        isFinalRule = checked ?? false;
-                      });
-                    },
-            ),
-            Text(l10n.ruleDetailFinalRule),
-          ],
+        CCheckbox(
+          checked: (isFinalRule || isBlacklistMode) && !isWhitelistMode,
+          disabled: currentMode != .defaultMode,
+          label: l10n.ruleDetailFinalRule,
+          onChanged: (checked) {
+            setState(() {
+              isFinalRule = checked;
+            });
+          },
         ),
 
         ///endregion
       ],
     );
+  }
+
+  /// 来源选择：按设备分组多选，确认后回写来源集合与展示信息。
+  Future<void> _openSourcePicker() async {
+    // 等待来源数据加载完成后再读取，避免首次进入时来源列表为空
+    final sourceState = await ref.read(clipboardSourceProvider.future);
+    if (!mounted) {
+      return;
+    }
+    final devState = ref.read(deviceProvider).requireValue;
+    // 合并已同步来源（DB）与本机已安装应用，按 设备+包名 去重后按名称排序
+    final mergedApps = <AppInfo>[
+      ...sourceState.appInfos,
+      ...sourceState.installedApps,
+    ].distinct((item) => item.devId + item.appId).toList();
+    mergedApps.sort((a, b) => a.name.compareTo(b.name));
+    final groupedApps = mergedApps.groupBy((item) => item.devId);
+    late final DialogController dialog;
+    dialog = dialogManager.open(
+      context,
+      CPickerDialog(
+        open: true,
+        title: l10n.pickSource,
+        groups: [
+          for (final entry in groupedApps.entries)
+            CPickerGroup(
+              key: entry.key,
+              title: devState.getStoredName(entry.key) ?? unknownDeviceName,
+              options: [
+                for (final app in entry.value)
+                  CPickerOption(
+                    key: app.appId,
+                    label: app.name,
+                    sub: app.appId,
+                    icon: Image.memory(
+                      app.iconBytes,
+                      width: _chipIconSize,
+                      height: _chipIconSize,
+                    ),
+                  ),
+              ],
+            ),
+        ],
+        selected: selectedSourceIds.toList(),
+        searchHint: l10n.search,
+        emptyText: l10n.noMatch,
+        cancelText: l10n.dialogCancelText,
+        confirmText: l10n.confirm,
+        onCommit: (keys) {
+          final byAppId = {for (final app in mergedApps) app.appId: app};
+          setState(() {
+            selectedSourceIds = keys.toSet();
+            // 找不到展示信息的来源用 appId 兜底占位，避免已选 chip 丢失
+            selectedAppInfos = keys
+                .map((appId) => byAppId[appId] ?? AppInfo(id: 0, appId: appId, devId: '', name: appId, iconB64: ''))
+                .toList();
+          });
+          return true;
+        },
+        onClose: () => dialog.close(),
+      ),
+      // 遮罩与模糊由 CPickerDialog 自身绘制，透明路由遮罩避免叠加变暗
+      barrierColor: Colors.transparent,
+    );
+    await dialog.future;
   }
 
   void onSaveShortcutTriggered() {

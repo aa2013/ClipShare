@@ -119,13 +119,12 @@ class _MultiSelectDialogContentState<T> extends State<MultiSelectDialogContent<T
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: widget.selections.map((item) {
-              return CheckboxListTile(
-                value: _selectedValues.contains(item.value),
-                onChanged: (bool? selected) {
+              return CCheckbox(
+                checked: _selectedValues.contains(item.value),
+                child: Text(item.text, style: widget.textStyle),
+                onChanged: (selected) {
                   _toggleSelection(item.value);
                 },
-                title: Text(item.text, style: widget.textStyle,),
-                controlAffinity: ListTileControlAffinity.leading,
               );
             }).toList(),
           ),
@@ -171,13 +170,12 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: widget.selections.map((item) {
-        return CheckboxListTile(
-          value: _selectedValues.contains(item.value),
-          onChanged: (bool? selected) {
+        return CCheckbox(
+          checked: _selectedValues.contains(item.value),
+          label: item.text,
+          onChanged: (selected) {
             _toggleSelection(item.value);
           },
-          title: Text(item.text),
-          controlAffinity: ListTileControlAffinity.leading,
         );
       }).toList(),
     );

@@ -5,6 +5,7 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/loading/downloading_dialog.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 /// 下载确认界面独立持有选择状态，关闭后释放 notifier。
@@ -74,10 +75,10 @@ class _AppUpdateDownloadDialogState extends State<AppUpdateDownloadDialog> {
           children: [
             Text(widget.fileName),
             const SizedBox(height: 5),
-            CheckboxListTile(
-              value: value,
-              title: Text(l10n.openPathAfterDownload),
-              onChanged: (value) => _openFolder.value = value ?? false,
+            CCheckbox(
+              checked: value,
+              label: l10n.openPathAfterDownload,
+              onChanged: (checked) => _openFolder.value = checked,
             ),
           ],
         ),

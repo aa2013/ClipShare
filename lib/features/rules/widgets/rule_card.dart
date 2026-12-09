@@ -81,11 +81,9 @@ class RuleCard extends StatelessWidget {
                     children: [
                       Visibility(
                         visible: selectMode,
-                        child: Checkbox(
-                          value: selected,
-                          onChanged: (v) {
-                            onSelectedChanged?.call(v ?? false);
-                          },
+                        child: CCheckbox(
+                          checked: selected,
+                          onChanged: (v) => onSelectedChanged?.call(v),
                         ),
                       ),
                     ],

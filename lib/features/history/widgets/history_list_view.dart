@@ -668,10 +668,10 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   Widget _buildOnlyLocalCheckbox(ValueNotifier<bool> notifier) {
     return ValueListenableBuilder<bool>(
       valueListenable: notifier,
-      builder: (context, value, _) => CheckboxListTile(
-        title: Text(l10n.onlyLocal),
-        value: value,
-        onChanged: (selected) => notifier.value = selected ?? false,
+      builder: (context, value, _) => CCheckbox(
+        checked: value,
+        label: l10n.onlyLocal,
+        onChanged: (selected) => notifier.value = selected,
       ),
     );
   }
