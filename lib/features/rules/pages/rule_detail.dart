@@ -128,7 +128,6 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
         mainRegex: regexTextController.text,
         allowExtractData: isAllowExtractData,
         extractRegex: extractTextController.text,
-        // 标签非空即允许打标，不再单独维护开关
         allowAddTag: postTags.isNotEmpty,
         tags: {...postTags},
         preventSync: isPreventSync,
@@ -517,22 +516,14 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
         ),
       ],
     );
-    // 小屏设备上下布局，桌面端左右并排布局
-    final inputsLayout = context.isCompactScreen
-        ? Column(
-            children: [
-              ruleInputColumn,
-              const SizedBox(height: 10),
-              extractInputColumn,
-            ],
-          )
-        : Row(
-            children: [
-              Expanded(child: ruleInputColumn),
-              const SizedBox(width: 5),
-              Expanded(child: extractInputColumn),
-            ],
-          );
+    final inputsLayout = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ruleInputColumn,
+        const SizedBox(height: 10),
+        extractInputColumn,
+      ],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
