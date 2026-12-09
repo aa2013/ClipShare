@@ -27,7 +27,6 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
-import 'package:clipshare/shared/widgets/base/tiny_segmented_control.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -35,14 +34,6 @@ import 'package:flutter_material_design_icons/flutter_material_design_icons.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:re_editor/re_editor.dart';
-
-///region 分段控件统一配色（触发时机/规则模式/规则类型三处复用）
-const _segmentSelectedBackgroundColor = Colors.blueGrey;
-const _segmentSelectedColor = Colors.white;
-const _segmentLightBackgroundColor = Color(0xffdde1e3);
-const _segmentDarkBackgroundColor = Color(0xff2e3b42);
-
-///endregion
 
 /// chip 内应用图标尺寸，与 chips 行图标规格保持一致。
 const _chipIconSize = 16.0;
@@ -355,13 +346,10 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
           ],
         ),
 
-        TinySegmentedControl.fromStrings(
+        CSeg.fromStrings(
           options: RuleTrigger.values.map((e) => e.label).toList(),
           selectedIndex: RuleTrigger.values.indexOf(selectedTrigger),
-          selectedBackgroundColor: _segmentSelectedBackgroundColor,
-          selectedColor: _segmentSelectedColor,
-          backgroundColor: context.isDarkMode ? _segmentDarkBackgroundColor : _segmentLightBackgroundColor,
-          onSelected: (i) {
+          onChanged: (i) {
             final trigger = RuleTrigger.values[i];
             setState(() {
               selectedTrigger = trigger;
@@ -404,16 +392,13 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
         Row(
           children: [
             // 切换分段即同时切换规则类型与显示内容，二者合一
-            TinySegmentedControl.fromStrings(
+            CSeg.fromStrings(
               options: [
                 l10n.ruleDetailRegexTab,
                 l10n.ruleDetailScriptTab,
               ],
               selectedIndex: tabIndex,
-              backgroundColor: context.isDarkMode ? _segmentDarkBackgroundColor : _segmentLightBackgroundColor,
-              selectedBackgroundColor: _segmentSelectedBackgroundColor,
-              selectedColor: _segmentSelectedColor,
-              onSelected: (i) {
+              onChanged: (i) {
                 setState(() {
                   ruleContentType = i == 0 ? .regex : .script;
                 });
@@ -594,13 +579,10 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
           ],
         ),
 
-        TinySegmentedControl.fromStrings(
+        CSeg.fromStrings(
           options: whiteBlackModeValues.map((mode) => mode.label).toList(),
           selectedIndex: whiteBlackModeValues.indexOf(currentMode),
-          selectedBackgroundColor: _segmentSelectedBackgroundColor,
-          selectedColor: _segmentSelectedColor,
-          backgroundColor: context.isDarkMode ? _segmentDarkBackgroundColor : _segmentLightBackgroundColor,
-          onSelected: (i) {
+          onChanged: (i) {
             setState(() {
               whiteBlackMode = whiteBlackModeValues[i];
             });

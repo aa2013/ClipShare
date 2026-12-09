@@ -7,7 +7,6 @@ import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/base/radio_group.dart';
-import 'package:clipshare/shared/widgets/base/tiny_segmented_control.dart';
 import 'package:clipshare/shared/widgets/dialogs/single_select_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -92,6 +91,9 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
     const chipLabelStyle = TextStyle(fontSize: 12);
     final freqs = [DataCleanupFreq.day, DataCleanupFreq.week, DataCleanupFreq.cron];
     final labels = [l10n.daily, l10n.weekly, 'Cron'];
+    // 无法识别的频率（unknown）回退到第一项，避免指示块缺失
+    final freqIndex = freqs.indexOf(state.frequency);
+    final selectedFreqIndex = freqIndex >= 0 ? freqIndex : 0;
 
     return Card(
       color: theme.cardTheme.color,
@@ -139,16 +141,12 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
               ],
             ),
             const SizedBox(height: 6),
-            TinySegmentedControl.fromStrings(
+            CSeg.fromStrings(
+              selectedIndex: selectedFreqIndex,
               options: labels,
-              onSelected: (int index) {
+              onChanged: (int index) {
                 notifier.setFrequency(freqs[index]);
               },
-              backgroundColor: colorScheme.surfaceContainerHighest,
-              selectedColor: colorScheme.onPrimaryContainer,
-              selectedBackgroundColor: colorScheme.primaryContainer,
-              unselectedColor: colorScheme.onSurfaceVariant,
-              contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
             ),
             const SizedBox(height: 4),
 

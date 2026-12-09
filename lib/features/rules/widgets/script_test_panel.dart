@@ -4,11 +4,9 @@ import 'package:clipshare/features/rules/enums/script_test_panel_tab.dart';
 import 'package:clipshare/features/rules/widgets/rule_result_highlight.dart';
 import 'package:clipshare/features/rules/widgets/script_compile_info_highlight.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/list_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/rule/rule_exec_result.dart';
-import 'package:clipshare/shared/widgets/base/tiny_segmented_control.dart';
 import 'package:clipshare/shared/widgets/dot.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -170,7 +168,8 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            TinySegmentedControl(
+            CSeg(
+              selectedIndex: panelIndex,
               options: tabs.map((tab) {
                 const ScriptTestPanelTab paramsTab = .params;
                 final showBadge = tab != paramsTab && (badgeShowFlags[tab] ?? false);
@@ -185,10 +184,7 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
                   ],
                 );
               }).toList(),
-              selectedBackgroundColor: Colors.blueGrey,
-              selectedColor: Colors.white,
-              backgroundColor: context.isDarkMode ? const Color(0xff2e3b42) : const Color(0xffdde1e3),
-              onSelected: (index) {
+              onChanged: (index) {
                 setState(() {
                   panelIndex = index;
                   if (tabs.length > index) {

@@ -32,7 +32,6 @@ import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/base/loading_dots.dart';
-import 'package:clipshare/shared/widgets/base/tiny_segmented_control.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
@@ -128,7 +127,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
       title: l10n.devicePageMyDevicesTitle,
       count: count,
     );
-    final filters = _buildFilterControl(context);
+    final filters = _buildFilterControl();
     return Row(
       children: [
         title,
@@ -182,36 +181,20 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
   }
 
   /// 已配对设备筛选：仅展示状态图标，文案走 Tooltip。
-  Widget _buildFilterControl(BuildContext context) {
-    final theme = context.currentTheme;
-    final isDark = context.isDarkMode;
+  Widget _buildFilterControl() {
     final filterStatus = ref.watch(deviceSettingsProvider.select((state) => state.requireValue.pairedStatusFilter));
     final selectedIndex = DevicePairedStatusFilter.values.indexOf(filterStatus);
-    return TinySegmentedControl(
-      initialSelected: selectedIndex,
+    return CSeg(
       selectedIndex: selectedIndex,
       options: DevicePairedStatusFilter.values.map((status) {
         return CTooltip(
           message: status.label,
-          child: InkWell(
-            mouseCursor: SystemMouseCursors.click,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Icon(status.icon, size: 15),
-            ),
-          ),
+          child: Icon(status.icon, size: 15),
         );
       }).toList(),
-      onSelected: (index) async {
+      onChanged: (index) async {
         await _setPairedFilter(.values[index]);
       },
-      contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
-      segmentSpacing: 2,
-      padding: EdgeInsets.zero,
-      backgroundColor: isDark ? theme.cardTheme.color ?? theme.colorScheme.surfaceBright : null,
-      selectedBackgroundColor: isDark ? theme.colorScheme.primary.withValues(alpha: 0.20) : null,
-      selectedColor: isDark ? theme.colorScheme.onSurface : Colors.blue,
-      unselectedColor: theme.colorScheme.onSurface.withValues(alpha: isDark ? 0.62 : 0.70),
     );
   }
 
