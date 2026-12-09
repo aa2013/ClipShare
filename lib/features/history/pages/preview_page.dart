@@ -214,6 +214,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                         _currentImage.content,
                         style: const TextStyle(
                           fontSize: 18,
+                          height: CTextTheme.lhTight,
                           color: Colors.white,
                         ),
                       ),
@@ -221,7 +222,11 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                   ),
                   Text(
                     _currentImage.time,
-                    style: const TextStyle(fontSize: 15, color: Colors.white70),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      height: CTextTheme.lhTight,
+                      color: Colors.white70,
+                    ),
                   ),
                 ],
               ),
@@ -543,6 +548,24 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
             }
             if (!opened) {
               toast.warn(context, l10n.openFailed);
+            }
+          },
+        ),
+        CMenuEntry.item(
+          label: l10n.copyPath,
+          icon: const Icon(Icons.copy),
+          onTap: () async {
+            final copied = await clipboardManager.copy(
+              ClipboardContentType.text,
+              imgPath,
+            );
+            if (!mounted) {
+              return;
+            }
+            if (copied) {
+              toast.success(context, l10n.copyPathSuccess);
+            } else {
+              toast.error(context, l10n.copyFailed);
             }
           },
         ),

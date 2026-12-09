@@ -818,6 +818,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get previewPageNoSuchFile => '图片不存在或已被删除';
 
   @override
+  String get copyPath => '复制路径';
+
+  @override
   String get copyPathSuccess => '复制路径成功';
 
   @override

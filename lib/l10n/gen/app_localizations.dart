@@ -1640,6 +1640,12 @@ abstract class AppLocalizations {
   /// **'Image does not exist or has been deleted'**
   String get previewPageNoSuchFile;
 
+  /// translated key: copyPath
+  ///
+  /// In en, this message translates to:
+  /// **'Copy path'**
+  String get copyPath;
+
   /// translated key: copyPathSuccess
   ///
   /// In en, this message translates to:

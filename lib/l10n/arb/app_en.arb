@@ -1093,6 +1093,10 @@
   "@previewPageNoSuchFile": {
     "description": "translated key: previewPageNoSuchFile"
   },
+  "copyPath": "Copy path",
+  "@copyPath": {
+    "description": "translated key: copyPath"
+  },
   "copyPathSuccess": "Path copied",
   "@copyPathSuccess": {
     "description": "translated key: copyPathSuccess"

@@ -858,6 +858,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Image does not exist or has been deleted';
 
   @override
+  String get copyPath => 'Copy path';
+
+  @override
   String get copyPathSuccess => 'Path copied';
 
   @override

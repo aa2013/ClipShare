@@ -1000,6 +1000,10 @@
   "@previewPageNoSuchFile": {
     "description": "translated key: previewPageNoSuchFile"
   },
+  "copyPath": "复制路径",
+  "@copyPath": {
+    "description": "translated key: copyPath"
+  },
   "copyPathSuccess": "复制路径成功",
   "@copyPathSuccess": {
     "description": "translated key: copyPathSuccess"
