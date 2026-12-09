@@ -2295,10 +2295,6 @@
   "@clearFailed": {
     "description": "translated key: clearFailed"
   },
-  "selectApplication": "Select App",
-  "@selectApplication": {
-    "description": "translated key: selectApplication"
-  },
   "preferenceSettingsDevDisconnNotification": "Notify when a device disconnects",
   "@preferenceSettingsDevDisconnNotification": {
     "description": "translated key: preferenceSettingsDevDisconnNotification"

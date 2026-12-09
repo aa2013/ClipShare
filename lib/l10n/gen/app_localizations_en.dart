@@ -1782,9 +1782,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearFailed => 'Failed to clear';
 
   @override
-  String get selectApplication => 'Select App';
-
-  @override
   String get preferenceSettingsDevDisconnNotification =>
       'Notify when a device disconnects';
 

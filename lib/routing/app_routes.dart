@@ -9,7 +9,6 @@ enum AppRoutes {
   rules('/rules', 'rules'),
   ruleDetail('/ruleDetail', 'ruleDetail'),
   scriptModuleDetail('/scriptModuleDetail', 'scriptModuleDetail'),
-  appSelection('/appSelection', 'appSelection'),
   userGuide('/userGuide', 'userGuide'),
   settingsSection('/settingsSection', 'settingsSection'),
   authentication('/authentication', 'authentication'),

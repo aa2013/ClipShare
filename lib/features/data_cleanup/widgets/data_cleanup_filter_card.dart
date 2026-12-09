@@ -1,11 +1,10 @@
 import 'package:calendar_date_picker2/calendar_date_picker2.dart' show CalendarDatePicker2Type, CalendarDatePicker2WithActionButtonsConfig;
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
-import 'package:clipshare/core/services/clipboard/local_app_info.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
-import 'package:clipshare/features/app_selection/app_selection_entry.dart';
-import 'package:clipshare/features/app_selection/widgets/app_info_groups_view.dart';
+import 'package:clipshare/features/app_selection/source_picker_entry.dart';
 import 'package:clipshare/features/data_cleanup/providers/data_cleanup_page_provider.dart';
+import 'package:clipshare/features/data_cleanup/widgets/app_info_groups_view.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
@@ -54,25 +53,22 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
     return deviceState.getStoredName(devId) ?? l10n.unknown;
   }
 
-  /// 打开来源（应用）选择入口
-  void _openAppSelection() {
+  /// 打开来源（应用）选择弹窗
+  Future<void> _openAppSelection() async {
     final notifier = ref.read(dataCleanupPageProvider.notifier);
     final state = ref.read(dataCleanupPageProvider);
     final appInfos = ref.read(clipboardSourceProvider).requireValue.appInfos;
-    showAppSelection(
+    final deviceState = ref.read(deviceProvider).requireValue;
+    final result = await showSourcePicker(
       context,
-      AppSelectionRouteArgs(
-        loadDeviceName: _getDevNameById,
-        selectedIds: state.selectedSources,
-        loadAppInfos: () {
-          final list = appInfos.map((item) => LocalAppInfo.fromAppInfo(item, false)).toList();
-          return Future<List<LocalAppInfo>>.value(list);
-        },
-        onSelectedDone: (selected) {
-          notifier.addSources(selected.map((item) => item.appId));
-        },
-      ),
+      sources: appInfos,
+      devices: deviceState.selfFirstList,
+      selectedIds: state.selectedSources,
     );
+    if (result == null || !mounted) {
+      return;
+    }
+    notifier.addSources(result);
   }
 
   /// 清理前统计命中数量并弹确认框

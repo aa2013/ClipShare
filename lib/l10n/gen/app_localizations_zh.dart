@@ -1711,9 +1711,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get clearFailed => '清除失败';
 
   @override
-  String get selectApplication => '选择应用';
-
-  @override
   String get preferenceSettingsDevDisconnNotification => '设备连接断开时发起系统通知';
 
   @override

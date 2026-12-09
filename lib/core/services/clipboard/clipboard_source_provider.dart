@@ -18,8 +18,6 @@ import 'package:get_apps/get_apps.dart' show GetApps;
 import 'package:get_apps/models.dart' as get_apps;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'local_app_info.dart';
-
 part 'clipboard_source_provider.g.dart';
 
 /// 剪贴板来源状态模型
@@ -28,12 +26,12 @@ class ClipboardSourceState {
   /// 已同步的来源库：appId -> AppInfo
   final Map<String, AppInfo> _appInfos;
 
-  /// 本机已安装应用：appId -> LocalAppInfo（仅 Android，非持久化）
-  final Map<String, LocalAppInfo> _installedApps;
+  /// 本机已安装应用：appId -> AppInfo（仅 Android，非持久化）
+  final Map<String, AppInfo> _installedApps;
 
   const ClipboardSourceState({
     required Map<String, AppInfo> appInfos,
-    required Map<String, LocalAppInfo> installedApps,
+    required Map<String, AppInfo> installedApps,
   }) : _appInfos = appInfos,
        _installedApps = installedApps;
 
@@ -44,7 +42,7 @@ class ClipboardSourceState {
   }
 
   /// 本机已安装应用列表
-  List<LocalAppInfo> get installedApps {
+  List<AppInfo> get installedApps {
     return _installedApps.values.toList(growable: false);
   }
 
@@ -91,7 +89,7 @@ class ClipboardSourceNotifier extends _$ClipboardSourceNotifier {
       state.value ??
       const ClipboardSourceState(
         appInfos: <String, AppInfo>{},
-        installedApps: <String, LocalAppInfo>{},
+        installedApps: <String, AppInfo>{},
       );
 
   @override
@@ -101,7 +99,7 @@ class ClipboardSourceNotifier extends _$ClipboardSourceNotifier {
     unawaited(_loadInstalledApps());
     return ClipboardSourceState(
       appInfos: appInfos,
-      installedApps: const <String, LocalAppInfo>{},
+      installedApps: const <String, AppInfo>{},
     );
   }
 
@@ -130,14 +128,9 @@ class ClipboardSourceNotifier extends _$ClipboardSourceNotifier {
       return;
     }
     final allApps = await _getAppsHelper.getApps();
-    final userAppIds = allApps
-        .where((item) => !item.isSystemApp)
-        .map((item) => item.appPackage)
-        .toList();
-    final installed = <String, LocalAppInfo>{};
+    final installed = <String, AppInfo>{};
     for (var item in allApps) {
-      installed[item.appPackage] = LocalAppInfo(
-        isSystemApp: !userAppIds.contains(item.appPackage),
+      installed[item.appPackage] = AppInfo(
         id: 0,
         appId: item.appPackage,
         devId: _baseDevInfo.guid,

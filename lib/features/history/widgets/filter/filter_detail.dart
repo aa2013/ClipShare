@@ -1,5 +1,6 @@
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/database/tables/device.dart';
+import 'package:clipshare/features/app_selection/source_picker_entry.dart';
 import 'package:clipshare/features/device/widgets/device_platform_icon.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
@@ -83,14 +84,6 @@ class _FilterDetailState extends State<FilterDetail> {
       ...candidates.where(selected.contains),
       ...candidates.where((key) => !selected.contains(key)),
     ];
-  }
-
-  /// 本机设备标识：设备列表约定本机在首位。
-  String? get _selfGuid {
-    if (widget.devices.isEmpty) {
-      return null;
-    }
-    return widget.devices.first.guid;
   }
 
   /// 设备全集，顺序沿用外部传入顺序。
@@ -325,11 +318,12 @@ class _FilterDetailState extends State<FilterDetail> {
 
   /// 来源选择：按设备分组折叠展示，选中项回写 appId 集合。
   Future<void> _openSourcePicker() async {
-    final result = await _showPicker(
+    final result = await showSourcePicker(
       context,
-      title: l10n.pickSource,
-      groups: _buildSourceGroups(),
-      selected: widget.value.appIds.toList(),
+      sources: widget.sources,
+      devices: widget.devices,
+      selectedIds: widget.value.appIds,
+      deviceIconOf: (guid) => _deviceIcon(_deviceByGuid(guid)),
     );
     if (result == null || !mounted) {
       return;
@@ -342,52 +336,6 @@ class _FilterDetailState extends State<FilterDetail> {
       );
     });
     widget.onChanged(widget.value.copyWith(appIds: result.toSet()));
-  }
-
-  /// 来源分组标题：本机组优先用设备名（自定义名或机器名），其余沿用展示名。
-  String _sourceGroupTitle(String guid) {
-    final device = _deviceByGuid(guid);
-    if (device == null) {
-      return l10n.unknown;
-    }
-    if (guid == _selfGuid && device.name.isNotEmpty) {
-      return device.name;
-    }
-    return device.displayName;
-  }
-
-  /// 按设备聚合来源；分组顺序跟随设备列表（本机在前），未知设备排在末尾。
-  List<CPickerGroup> _buildSourceGroups() {
-    final appsByDev = <String, List<AppInfo>>{};
-    for (final app in widget.sources) {
-      appsByDev.putIfAbsent(app.devId, () => []).add(app);
-    }
-    final deviceOrder = [for (final dev in widget.devices) dev.guid];
-    final grouped = [
-      ...deviceOrder.where(appsByDev.containsKey),
-      ...appsByDev.keys.where((guid) => !deviceOrder.contains(guid)),
-    ];
-    return [
-      for (final guid in grouped)
-        CPickerGroup(
-          key: guid,
-          title: _sourceGroupTitle(guid),
-          icon: Icon(_deviceIcon(_deviceByGuid(guid))),
-          options: [
-            for (final app in appsByDev[guid]!)
-              CPickerOption(
-                key: app.appId,
-                label: app.name,
-                sub: app.appId.isEmpty ? null : app.appId,
-                icon: Image.memory(
-                  app.iconBytes,
-                  width: _chipIconSize,
-                  height: _chipIconSize,
-                ),
-              ),
-          ],
-        ),
-    ];
   }
 
   @override

@@ -58,6 +58,16 @@ class DeviceState {
   ///本机已存储的设备列表（含取消配对的）
   List<Device> get storedList => _storedDevices.values.toList(growable: false);
 
+  /// 本机置首的设备列表：本机在前，其余按存储顺序排列。
+  ///
+  /// 选择类界面统一按此顺序展示设备分组；本机已在存储列表时不重复出现。
+  List<Device> get selfFirstList {
+    return [
+      self,
+      ...storedList.where((dev) => dev.guid != _selfId),
+    ];
+  }
+
   const DeviceState({
     required Map<String, Device> storedDevices,
     required Map<String, BaseDeviceInfo> discoveryDevices,

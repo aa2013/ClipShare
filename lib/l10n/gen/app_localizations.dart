@@ -3355,12 +3355,6 @@ abstract class AppLocalizations {
   /// **'Failed to clear'**
   String get clearFailed;
 
-  /// translated key: selectApplication
-  ///
-  /// In en, this message translates to:
-  /// **'Select App'**
-  String get selectApplication;
-
   /// translated key: preferenceSettingsDevDisconnNotification
   ///
   /// In en, this message translates to:

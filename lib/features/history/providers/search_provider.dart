@@ -119,13 +119,7 @@ class SearchNotifier extends _$SearchNotifier {
     final tagState = await ref.read(tagProvider.future);
     final sourceState = await ref.read(clipboardSourceProvider.future);
 
-    final self = deviceState.self;
-    final devices = <Device>[self];
-    for (final dev in deviceState.storedList) {
-      if (dev.guid != self.guid) {
-        devices.add(dev);
-      }
-    }
+    final devices = deviceState.selfFirstList;
     state = state.copyWith(
       devices: devices,
       tags: tagState.list,

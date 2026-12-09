@@ -97,11 +97,11 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
         children: [
           ClipboardSourceHead(
             history: _history,
-            onAdded: (appInfo) {
+            onAdded: (appId) {
               // 抽屉使用本地快照渲染，来源新增后需同步快照，否则 header 仍展示旧来源
               setState(() {
                 _history = _history.copyWith(
-                  source: Value(appInfo.appId),
+                  source: Value(appId),
                 );
               });
             },

@@ -4,12 +4,11 @@ import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
-import 'package:clipshare/core/services/clipboard/local_app_info.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
-import 'package:clipshare/features/app_selection/app_selection_entry.dart';
+import 'package:clipshare/features/app_selection/source_picker_entry.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
@@ -26,7 +25,7 @@ import 'app_icon.dart';
 /// 历史详情抽屉的来源区：来源图标、名称与清除入口；无来源时展示添加入口。
 class ClipboardSourceHead extends ConsumerWidget {
   final History history;
-  final Function(AppInfo appInfo) onAdded;
+  final Function(String appId) onAdded;
   final Function() onDeleted;
 
   const ClipboardSourceHead({
@@ -97,59 +96,54 @@ class ClipboardSourceHead extends ConsumerWidget {
     );
   }
 
-  /// 打开来源选择页，按当前条目所属设备列出来源库中的应用；选中后写入来源并通知列表刷新。
+  /// 打开来源选择弹窗，按当前条目所属设备列出来源库中的应用；选中后写入来源并通知列表刷新。
   Future<void> _openSourceSelection(BuildContext context, WidgetRef ref) async {
-    final deviceState = ref.read(deviceProvider).value;
     final devId = history.devId;
-    await showAppSelection(
+    final deviceState = ref.read(deviceProvider).value;
+    final sourceState = ref.read(clipboardSourceProvider).value;
+    final sources = (sourceState?.appInfos ?? const <AppInfo>[])
+        .where((item) => item.devId == devId)
+        .toList();
+    final result = await showSourcePicker(
       context,
-      AppSelectionRouteArgs(
-        limit: 1,
-        loadDeviceName: (deviceId) => deviceState?.getStoredName(deviceId) ?? l10n.unknown,
-        loadAppInfos: () async {
-          final sourceState = ref.read(clipboardSourceProvider).value;
-          final list = (sourceState?.appInfos ?? <AppInfo>[])
-              .where((item) => item.devId == devId)
-              .map((item) => LocalAppInfo.fromAppInfo(item, false))
-              .toList();
-          return list;
-        },
-        onSelectedDone: (selected) async {
-          if (selected.isEmpty) {
-            return;
-          }
-          final appInfo = selected[0];
-          final id = history.id;
-          final db = await ref.read(appDbProvider.future);
-          final self = ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
-          final syncPushNotifier = ref.read(syncPushProvider.notifier);
-          final success = await db.historyDao.updateHistorySourceAndNotify(
-            id,
-            appInfo.appId,
-            ref.read(idProvider),
-            self,
-            syncPushNotifier,
-          );
-          if (!context.mounted) return;
-          if (success) {
-            // 同步更新列表内存中的来源并通知刷新
-            final updated = history.copyWith(source: Value(appInfo.appId));
-            ref
-                .read(historiesProvider.notifier)
-                .addDelta(
-                  HistoryDeltaEvent(
-                    history: updated,
-                    operation: .update,
-                  ),
-                );
-            toast.success(context, l10n.updateSuccess);
-            onAdded(appInfo);
-          } else {
-            toast.warn(context, l10n.updateFailed);
-          }
-        },
-      ),
+      sources: sources,
+      devices: deviceState?.selfFirstList ?? const [],
+      multiple: false,
     );
+    if (result == null || result.isEmpty) {
+      return;
+    }
+    final appId = result.first;
+    final id = history.id;
+    final db = await ref.read(appDbProvider.future);
+    final self = ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
+    final syncPushNotifier = ref.read(syncPushProvider.notifier);
+    final success = await db.historyDao.updateHistorySourceAndNotify(
+      id,
+      appId,
+      ref.read(idProvider),
+      self,
+      syncPushNotifier,
+    );
+    if (!context.mounted) {
+      return;
+    }
+    if (success) {
+      // 同步更新列表内存中的来源并通知刷新
+      final updated = history.copyWith(source: Value(appId));
+      ref
+          .read(historiesProvider.notifier)
+          .addDelta(
+            HistoryDeltaEvent(
+              history: updated,
+              operation: .update,
+            ),
+          );
+      toast.success(context, l10n.updateSuccess);
+      onAdded(appId);
+    } else {
+      toast.warn(context, l10n.updateFailed);
+    }
   }
 
   /// 弹出清除来源确认框。

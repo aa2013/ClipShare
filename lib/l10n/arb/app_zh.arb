@@ -2303,10 +2303,6 @@
   "@clearFailed": {
     "description": "translated key: clearFailed"
   },
-  "selectApplication": "选择应用",
-  "@selectApplication": {
-    "description": "translated key: selectApplication"
-  },
   "preferenceSettingsDevDisconnNotification": "设备连接断开时发起系统通知",
   "@preferenceSettingsDevDisconnNotification": {
     "description": "translated key: preferenceSettingsDevDisconnNotification"
