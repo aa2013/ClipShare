@@ -399,7 +399,7 @@ class SettingsForwardPage extends SettingsSectionView {
                       dialogManager.open(
                         context,
                         QrImageDialog(
-                          title: Text(l10n.forwardServer),
+                          title: l10n.forwardServer,
                           data: jsonEncode(forwardSettings.serverConfig!),
                         ),
                       );
@@ -450,7 +450,7 @@ class SettingsForwardPage extends SettingsSectionView {
                       dialogManager.open(
                         context,
                         QrImageDialog(
-                          title: const Text('WebDAV'),
+                          title: 'WebDAV',
                           data: jsonEncode(forwardSettings.webdavConfig!),
                         ),
                       );
@@ -515,7 +515,7 @@ class SettingsForwardPage extends SettingsSectionView {
                       dialogManager.open(
                         context,
                         QrImageDialog(
-                          title: Text(l10n.s3),
+                          title: l10n.s3,
                           data: jsonEncode(forwardSettings.s3Config!),
                         ),
                       );

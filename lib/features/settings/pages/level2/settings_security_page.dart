@@ -199,7 +199,7 @@ class SettingsSecurityPage extends SettingsSectionView {
               );
             },
             selections: _authBackEndTimeSelections,
-            title: Text(l10n.securitySettingsReverificationTitle),
+            title: l10n.securitySettingsReverificationTitle,
           );
         },
         action: (v) {

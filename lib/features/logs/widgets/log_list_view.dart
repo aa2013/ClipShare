@@ -7,6 +7,7 @@ import 'package:clipshare/features/logs/pages/log_detail_page.dart';
 import 'package:clipshare/features/logs/providers/log_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -191,9 +192,10 @@ class LogClearButton extends ConsumerWidget {
         late DialogController dialog;
         dialog = dialogManager.open(
           context,
-          AlertDialog(
-            title: Text(l10n.tips),
-            content: Text(l10n.logSettingsDeleteLogFilesDialogContent),
+          CDialogPanel(
+            title: l10n.tips,
+            maxWidth: dialogFormMaxWidth,
+            body: Text(l10n.logSettingsDeleteLogFilesDialogContent),
             actions: [
               CButton(
                 onPressed: () {

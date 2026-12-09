@@ -46,7 +46,7 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
     dialog = SingleSelectDialog.show<int>(
       context: context,
       selections: WeekDay.values.map((w) => RadioData(value: w.value, label: w.label)).toList(),
-      title: Text(l10n.selectWeekDay),
+      title: l10n.selectWeekDay,
       defaultValue: state.selectedWeekDay?.value ?? WeekDay.monday.value,
       onSelected: (selected) {
         // 延迟关闭，保证单选 UI 先完成状态更新

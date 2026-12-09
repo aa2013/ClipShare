@@ -24,6 +24,7 @@ import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
 import 'package:clipshare/features/settings/widgets/dialog/s3_config_edit_dialog.dart';
 import 'package:clipshare/features/settings/widgets/dialog/webdav_config_edit_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/exceptions/user_cancel_backup_exception.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -115,7 +116,7 @@ Future<List<BackupType>> _showBackupTypesDialog(BuildContext context) {
     selections: types.map((item) {
       return CheckboxData(value: item, text: item.label);
     }).toList(),
-    title: Text(l10n.selectBackupItems),
+    title: l10n.selectBackupItems,
     onCancel: () {
       completer.complete([]);
       dlgController.close();
@@ -260,7 +261,7 @@ Future<BackupSource?> _showBackupSourceDialog(BuildContext context, WidgetRef re
         widget: item == .local ? null : _BackupSourceOptionBody(source: item),
       );
     }).toList(),
-    title: Text(l10n.selectBackupSource),
+    title: l10n.selectBackupSource,
     onCancel: () {
       completer.complete(null);
       dlgController.close();
@@ -456,9 +457,11 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
     fileBrowserDialog = dialogManager.open(
       context,
       SafeArea(
-        child: AlertDialog(
-          title: Text(l10n.selectStoragePath),
-          content: SizedBox(
+        child: CDialogPanel(
+          title: l10n.selectStoragePath,
+          maxWidth: dialogFormMaxWidth,
+          maxHeight: context.screenHeight * dialogMaxHeightRatio,
+          body: SizedBox(
             width: 350,
             child: FileBrowser(
               // 文件浏览器直接使用公开路径（以 '/' 表示存储根），存储客户端自行补 baseDir

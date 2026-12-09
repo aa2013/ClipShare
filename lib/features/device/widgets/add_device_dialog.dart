@@ -15,6 +15,7 @@ import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare/shared/widgets/base/dialog_footer_row.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -317,34 +318,25 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
           ),
         ),
         actions: [
-          Row(
-            children: [
-              // 小屏扫码是另一种添加入口，独立放在按钮行左侧。
+          DialogFooterRow(
+            // 小屏扫码是另一种添加入口，独立放在按钮行左侧。
+            leading: [
               if (isMobile)
                 CIconButton(
                   tooltip: l10n.scan,
                   icon: const Icon(MdiIcons.qrcodeScan),
                   onPressed: _connecting ? null : _scanAndConnect,
                 ),
-              Expanded(
-                // 主操作放进内层 Wrap：窄屏或长文案时取消/连接可纵向换行，
-                // 不会被面板外层 Wrap 当成单个子项而失去换行能力。
-                child: Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: sp.sp2,
-                  runSpacing: sp.sp2,
-                  children: [
-                    CButton(
-                      label: l10n.dialogCancelText,
-                      tone: CButtonTone.plain,
-                      onPressed: _connecting ? null : _close,
-                    ),
-                    CButton(
-                      onPressed: _connecting ? null : _connect,
-                      child: _buildConnectButtonChild(),
-                    ),
-                  ],
-                ),
+            ],
+            actions: [
+              CButton(
+                label: l10n.dialogCancelText,
+                tone: CButtonTone.plain,
+                onPressed: _connecting ? null : _close,
+              ),
+              CButton(
+                onPressed: _connecting ? null : _connect,
+                child: _buildConnectButtonChild(),
               ),
             ],
           ),

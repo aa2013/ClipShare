@@ -29,6 +29,7 @@ import 'package:clipshare/core/services/transport/socket/session/reconnect_provi
 import 'package:clipshare/core/settings/sync/sync_settings.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/enums/sync_source.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/exceptions/device_connect_exception.dart';

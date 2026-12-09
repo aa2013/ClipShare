@@ -378,9 +378,11 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                 late final DialogController dialog;
                 dialog = dialogManager.open(
                   context,
-                  AlertDialog(
-                    title: Text(l10n.noDiscoveryIfsSettingTitle),
-                    content: SizedBox(
+                  CDialogPanel(
+                    title: l10n.noDiscoveryIfsSettingTitle,
+                    // 正文宽度 280，加上面板左右内边距正好容纳空态块。
+                    maxWidth: 320,
+                    body: SizedBox(
                       width: 280,
                       height: 180,
                       child: CEmpty(text: l10n.emptyData),
@@ -417,7 +419,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                 minSelectedCnt: 0,
                 selections: selections,
                 textStyle: const TextStyle(fontSize: 13),
-                title: Text(l10n.noDiscoveryIfsSettingTitle),
+                title: l10n.noDiscoveryIfsSettingTitle,
               );
             },
           );

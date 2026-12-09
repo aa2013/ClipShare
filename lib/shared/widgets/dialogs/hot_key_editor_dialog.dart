@@ -1,8 +1,10 @@
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/enums/hot_key_type.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/hotkey_util.dart';
+import 'package:clipshare/shared/widgets/base/dialog_footer_row.dart';
 import 'package:clipshare/shared/widgets/hotkey/hot_key_editor.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -48,19 +50,14 @@ class _HotKeyEditorDialogState extends State<HotKeyEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          const Icon(Icons.keyboard_alt_outlined),
-          const SizedBox(width: 5),
-          Text(l10n.modify + l10n.hotKeySettingsGroupName),
-        ],
-      ),
-      content: HotKeyEditor(hotKey: widget.initContent, controller: hotkeyController),
+    return CDialogPanel(
+      title: l10n.modify + l10n.hotKeySettingsGroupName,
+      icon: Icons.keyboard_alt_outlined,
+      maxWidth: dialogFormMaxWidth,
+      body: HotKeyEditor(hotKey: widget.initContent, controller: hotkeyController),
       actions: [
-        Row(
-          children: [
+        DialogFooterRow(
+          leading: [
             Visibility(
               visible: widget.clearable,
               child: CTooltip(
@@ -73,32 +70,27 @@ class _HotKeyEditorDialogState extends State<HotKeyEditorDialog> {
                 ),
               ),
             ),
-            Expanded(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  CButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    label: l10n.dialogCancelText,
-                  ),
-                  CButton(
-                    onPressed: () {
-                      final verify = verifyInput();
-                      if (verify) {
-                        confirmModify();
-                      } else {
-                        dialogManager.tips(
-                          context,
-                          text: verifyErrorTips,
-                        );
-                      }
-                    },
-                    label: l10n.dialogConfirmText,
-                  ),
-                ],
-              ),
+          ],
+          actions: [
+            CButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              label: l10n.dialogCancelText,
+            ),
+            CButton(
+              onPressed: () {
+                final verify = verifyInput();
+                if (verify) {
+                  confirmModify();
+                } else {
+                  dialogManager.tips(
+                    context,
+                    text: verifyErrorTips,
+                  );
+                }
+              },
+              label: l10n.dialogConfirmText,
             ),
           ],
         ),

@@ -10,11 +10,14 @@ import 'package:clipshare/core/services/transport/socket/forward/forward_server_
 import 'package:clipshare/core/settings/forward/forward_server_config.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare/shared/widgets/base/dialog_footer_row.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -242,74 +245,61 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
     });
   }
 
+  /// 扫描中转服务器二维码并填入表单；二维码无效或解析失败时提示错误。
+  Future<void> _scanConfig() async {
+    var hasPerm = await PermissionHelper.testCameraPerm();
+    if (!hasPerm) {
+      await PermissionHelper.reqCameraPerm();
+      hasPerm = await PermissionHelper.testCameraPerm();
+      if (!hasPerm) {
+        if (!mounted) {
+          return;
+        }
+        await dialogManager.tips(
+          context,
+          text: l10n.noCameraPermission,
+          actions: const DialogActions(
+            confirm: DialogAction(onPressed: openAppSettings),
+          ),
+        );
+        return;
+      }
+    }
+    if (!mounted) {
+      return;
+    }
+    final json = await context.pushNamed<Map<String, dynamic>>(AppRoutes.qrScanner.name);
+    if (!mounted) {
+      return;
+    }
+    try {
+      if (json == null) {
+        await dialogManager.tips(context, text: l10n.qrCodeScanError);
+        logger.warn(tag, 'scan result is null');
+        return;
+      }
+      final result = ForwardServerConfig.fromJson(json);
+      setState(() {
+        reset(result);
+      });
+    } catch (err, stack) {
+      logger.error(tag, err, stack);
+      if (!mounted) {
+        return;
+      }
+      await dialogManager.tips(context, text: l10n.qrCodeScanError);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(l10n.configureForwardServerDialogTitle),
-          if (isMobile)
-            CIconButton(
-              tooltip: l10n.scan,
-              onPressed: detecting
-                  ? null
-                  : () async {
-                      var hasPerm = await PermissionHelper.testCameraPerm();
-                      if (!hasPerm) {
-                        await PermissionHelper.reqCameraPerm();
-                        hasPerm = await PermissionHelper.testCameraPerm();
-                        if (!hasPerm) {
-                          if (!context.mounted) {
-                            return;
-                          }
-                          await dialogManager.tips(
-                            context,
-                            text: l10n.noCameraPermission,
-                            actions: const DialogActions(
-                              confirm: DialogAction(
-                                onPressed: openAppSettings
-                              )
-                            ),
-                          );
-                          return;
-                        }
-                      }
-                      if (!context.mounted) {
-                        return;
-                      }
-                      final json = await context.pushNamed<Map<String, dynamic>>(AppRoutes.qrScanner.name);
-                      if (!context.mounted) {
-                        return;
-                      }
-                      try {
-                        if (json != null) {
-                          final result = ForwardServerConfig.fromJson(json);
-                          setState(() {
-                            reset(result);
-                          });
-                        } else {
-                          await dialogManager.tips(context, text: l10n.qrCodeScanError);
-                          logger.warn(tag, 'scan result is null');
-                        }
-                      } catch (err, stack) {
-                        logger.error(tag, err, stack);
-                        if (!context.mounted) {
-                          return;
-                        }
-                        await dialogManager.tips(context, text: l10n.qrCodeScanError);
-                      }
-                    },
-              icon: const Icon(
-                Icons.qr_code_scanner,
-                color: Colors.blueGrey,
-              ),
-            ),
-        ],
-      ),
-      content: SizedBox(
+    return CDialogPanel(
+      title: l10n.configureForwardServerDialogTitle,
+      maxWidth: dialogFormMaxWidth,
+      maxHeight: context.screenHeight * dialogMaxHeightRatio,
+      body: SizedBox(
         width: 350,
-        child: IntrinsicHeight(
+        child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -409,52 +399,52 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
         ),
       ),
       actions: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Visibility(
-              visible: !detecting,
-              replacement: const Loading(
-                width: 20,
+        DialogFooterRow(
+          leading: [
+            if (isMobile)
+              CIconButton(
+                tooltip: l10n.scan,
+                onPressed: detecting ? null : _scanConfig,
+                icon: const Icon(
+                  Icons.qr_code_scanner,
+                  color: Colors.blueGrey,
+                ),
               ),
-              child: CButton(
-                onPressed: () {
-                  checkConn();
-                },
+            Visibility(
+              visible: detecting,
+              replacement: CButton(
+                onPressed: checkConn,
                 label: l10n.checkConnection,
               ),
+              child: const Loading(width: 20),
             ),
-            IntrinsicWidth(
-              child: Row(
-                children: [
-                  CButton(
-                    onPressed: detecting
-                        ? null
-                        : () {
-                            Navigator.of(context).pop();
-                          },
-                    label: l10n.dialogCancelText,
-                  ),
-                  CButton(
-                    onPressed: detecting
-                        ? null
-                        : () {
-                            if (hostErrText != null || portErrText != null || keyErrText != null) {
-                              return;
-                            }
-                            widget.onOk(
-                              ForwardServerConfig(
-                                host: hostEditor.text,
-                                port: portEditor.text.toInt(),
-                                key: useKey ? keyEditor.text : null,
-                              ),
-                            );
-                            Navigator.of(context).pop();
-                          },
-                    label: l10n.dialogConfirmText,
-                  ),
-                ],
-              ),
+          ],
+          actions: [
+            CButton(
+              onPressed: detecting
+                  ? null
+                  : () {
+                      Navigator.of(context).pop();
+                    },
+              label: l10n.dialogCancelText,
+            ),
+            CButton(
+              onPressed: detecting
+                  ? null
+                  : () {
+                      if (hostErrText != null || portErrText != null || keyErrText != null) {
+                        return;
+                      }
+                      widget.onOk(
+                        ForwardServerConfig(
+                          host: hostEditor.text,
+                          port: portEditor.text.toInt(),
+                          key: useKey ? keyEditor.text : null,
+                        ),
+                      );
+                      Navigator.of(context).pop();
+                    },
+              label: l10n.dialogConfirmText,
             ),
           ],
         ),

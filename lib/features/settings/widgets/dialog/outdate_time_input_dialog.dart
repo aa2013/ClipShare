@@ -1,4 +1,5 @@
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/enums/time_span_unit.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -101,22 +102,18 @@ class _OutdateTimeInputDialogState extends State<OutdateTimeInputDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(l10n.syncOutDateSettingTitle),
-      content: buildInput(context),
+    return CDialogPanel(
+      title: l10n.syncOutDateSettingTitle,
+      maxWidth: dialogFormMaxWidth,
+      body: buildInput(context),
       actions: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            CButton(onPressed: context.pop, label: l10n.dialogCancelText),
-            CButton(
-              onPressed: () {
-                widget.onConfirm(numericValue * _selectedUnit.magnification);
-                context.pop();
-              },
-              label: l10n.dialogConfirmText,
-            ),
-          ],
+        CButton(onPressed: context.pop, label: l10n.dialogCancelText),
+        CButton(
+          onPressed: () {
+            widget.onConfirm(numericValue * _selectedUnit.magnification);
+            context.pop();
+          },
+          label: l10n.dialogConfirmText,
         ),
       ],
     );

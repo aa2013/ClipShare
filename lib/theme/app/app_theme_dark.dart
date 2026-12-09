@@ -72,12 +72,6 @@ const darkPinTheme = PinTheme(
 //     // 深色 chip 背景接近卡片色，统一补边框避免历史标签和设备 chip 融入背景。
 //     side: BorderSide(color: _darkColorScheme.outlineVariant.withAlpha(50)),
 //   ),
-//   dialogTheme: DialogThemeData(
-//     backgroundColor: _darkBackgroundColorBright,
-//     shape: RoundedRectangleBorder(
-//       borderRadius: BorderRadius.circular(dialogCornerRadius),
-//     ),
-//   ),
 // );
 
 final darkThemeData = CTheme.dark(config: _themeConfig);

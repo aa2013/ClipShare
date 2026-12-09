@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/services/device/events/device_lifecycle_event.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -135,9 +136,10 @@ class _PairingPinDialogState extends State<PairingPinDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(l10n.devicePagePairingDialogTitle),
-      content: Column(
+    return CDialogPanel(
+      title: l10n.devicePagePairingDialogTitle,
+      maxWidth: dialogFormMaxWidth,
+      body: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Pinput(

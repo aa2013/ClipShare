@@ -1,4 +1,5 @@
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -39,9 +40,10 @@ class _TextEditDialogState extends State<TextEditDialog> {
   @override
   Widget build(BuildContext context) {
     _editor.text = widget.initStr;
-    return AlertDialog(
-      title: Text(widget.title),
-      content: SizedBox(
+    return CDialogPanel(
+      title: widget.title,
+      maxWidth: dialogFormMaxWidth,
+      body: SizedBox(
         height: 80,
         child: TextField(
           controller: _editor,

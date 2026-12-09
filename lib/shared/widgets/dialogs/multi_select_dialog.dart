@@ -1,4 +1,5 @@
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -14,26 +15,8 @@ class CheckboxData<T> {
   });
 }
 
-class MultiSelectDialog<T> extends StatefulWidget {
-  final void Function(List<T> values) onSelected;
-  final List<CheckboxData<T>> selections;
-  final List<T> defaultValues;
-  final int minSelectedCnt;
-
-  const MultiSelectDialog._private({
-    super.key,
-    required this.onSelected,
-    required this.defaultValues,
-    required this.selections,
-    this.minSelectedCnt = 1,
-  });
-
-  @override
-  State<MultiSelectDialog<T>> createState() => _MultiSelectDialogState<T>();
-}
-
 class MultiSelectDialogContent<T> extends StatefulWidget {
-  final Widget title;
+  final String title;
   final List<CheckboxData<T>> selections;
   final List<T> initialSelectedValues;
   final void Function(List<T> values) onConfirmed;
@@ -110,9 +93,10 @@ class _MultiSelectDialogContentState<T> extends State<MultiSelectDialogContent<T
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return CDialogPanel(
       title: widget.title,
-      content: ConstrainedBox(
+      maxWidth: dialogFormMaxWidth,
+      body: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 400, maxHeight: 400),
         child: SingleChildScrollView(
           child: Column(
@@ -140,44 +124,6 @@ class _MultiSelectDialogContentState<T> extends State<MultiSelectDialogContent<T
           label: widget.confirmText ?? l10n.dialogConfirmText,
         ),
       ],
-    );
-  }
-}
-
-class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
-  late List<T> _selectedValues;
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedValues = List.from(widget.defaultValues);
-  }
-
-  void _toggleSelection(T value) {
-    setState(() {
-      if (_selectedValues.contains(value)) {
-        if (_selectedValues.length > 1) {
-          _selectedValues.remove(value);
-        }
-      } else {
-        _selectedValues.add(value);
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: widget.selections.map((item) {
-        return CCheckbox(
-          checked: _selectedValues.contains(item.value),
-          label: item.text,
-          onChanged: (selected) {
-            _toggleSelection(item.value);
-          },
-        );
-      }).toList(),
     );
   }
 }

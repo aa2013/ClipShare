@@ -1,5 +1,8 @@
-// 弹窗统一圆角，AlertDialog 与自定义弹窗边框共用
-const double dialogCornerRadius = 20;
+// 表单类弹窗的面板最大宽度，容纳输入框且避免过宽
+const double dialogFormMaxWidth = 400.0;
+
+// 弹窗正文最大高度占屏幕高度的比例，超出后正文滚动
+const double dialogMaxHeightRatio = 0.7;
 
 // 小屏幕宽度阈值，用于判断当前是否为紧凑屏幕
 const double smallScreenWidth = 640.0;

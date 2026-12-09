@@ -11,9 +11,12 @@ import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare/shared/widgets/base/dialog_footer_row.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -283,9 +286,11 @@ class SettingsFloatWindowPage extends SettingsSectionView {
       SafeArea(
         child: StatefulBuilder(
           builder: (context, setState) {
-            return AlertDialog(
-              title: Text(l10n.commonSettingsHistoriesFloatWindowHandleColor),
-              content: SingleChildScrollView(
+            return CDialogPanel(
+              title: l10n.commonSettingsHistoriesFloatWindowHandleColor,
+              maxWidth: dialogFormMaxWidth,
+              maxHeight: context.screenHeight * dialogMaxHeightRatio,
+              body: SingleChildScrollView(
                 child: ColorPicker(
                   pickerColor: pickerColor,
                   enableAlpha: true,
@@ -300,40 +305,37 @@ class SettingsFloatWindowPage extends SettingsSectionView {
                   },
                 ),
               ),
-              actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               actions: [
-                SizedBox(
-                  width: double.maxFinite,
-                  child: Row(
-                    children: [
-                      CButton(
-                        onPressed: () {
-                          setState(() {
-                            // Restore the shared default preview without persisting until confirm.
-                            pickerColor = _defaultHandleColor;
-                          });
-                          syncNativeColor(_defaultHandleColor);
-                        },
-                        label: l10n.dialogRestoreDefaultText,
-                      ),
-                      const Spacer(),
-                      CButton(
-                        onPressed: () {
-                          dialogController?.close();
-                        },
-                        label: l10n.dialogCancelText,
-                      ),
-                      CButton(
-                        onPressed: () async {
-                          finalColorValue = pickerColor.toARGB32();
-                          await configDao.addOrUpdate(.historyFloatHandleColor, finalColorValue.toString());
-                          final _ = await ref.refresh(floatWindowSettingsProvider.future);
-                          await dialogController?.close();
-                        },
-                        label: l10n.dialogConfirmText,
-                      ),
-                    ],
-                  ),
+                DialogFooterRow(
+                  leading: [
+                    CButton(
+                      onPressed: () {
+                        setState(() {
+                          // Restore the shared default preview without persisting until confirm.
+                          pickerColor = _defaultHandleColor;
+                        });
+                        syncNativeColor(_defaultHandleColor);
+                      },
+                      label: l10n.dialogRestoreDefaultText,
+                    ),
+                  ],
+                  actions: [
+                    CButton(
+                      onPressed: () {
+                        dialogController?.close();
+                      },
+                      label: l10n.dialogCancelText,
+                    ),
+                    CButton(
+                      onPressed: () async {
+                        finalColorValue = pickerColor.toARGB32();
+                        await configDao.addOrUpdate(.historyFloatHandleColor, finalColorValue.toString());
+                        final _ = await ref.refresh(floatWindowSettingsProvider.future);
+                        await dialogController?.close();
+                      },
+                      label: l10n.dialogConfirmText,
+                    ),
+                  ],
                 ),
               ],
             );

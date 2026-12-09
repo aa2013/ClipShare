@@ -1,4 +1,5 @@
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -22,16 +23,17 @@ class SingleSelectDialog<T> extends StatelessWidget {
     required void Function(T value) onSelected,
     required T defaultValue,
     required List<rg.RadioData<T>> selections,
-    required Widget title,
+    required String title,
     void Function()? onCancel,
     String? cancelText,
     List<Widget>? actions,
   }) {
     return dialogManager.open(
       context,
-      AlertDialog(
+      CDialogPanel(
         title: title,
-        content: SingleSelectDialog._private(
+        maxWidth: dialogFormMaxWidth,
+        body: SingleSelectDialog._private(
           onSelected: onSelected,
           defaultValue: defaultValue,
           selections: selections,

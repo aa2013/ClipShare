@@ -80,12 +80,6 @@ const lightPinTheme = PinTheme(
 //     ),
 //   ),
 //   canvasColor: Colors.white,
-//   dialogTheme: DialogThemeData(
-//     backgroundColor: const Color(0xffdde1e3),
-//     shape: RoundedRectangleBorder(
-//       borderRadius: BorderRadius.circular(dialogCornerRadius),
-//     ),
-//   ),
 // );
 
 final lightThemeData = CTheme.light(config: _themeConfig);

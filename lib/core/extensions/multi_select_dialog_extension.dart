@@ -7,7 +7,7 @@ DialogController showMultiSelectDialog<T>({
   required void Function(List<T> values) onSelected,
   required List<T> defaultValues,
   required List<CheckboxData<T>> selections,
-  required Widget title,
+  required String title,
   TextStyle? textStyle,
   int minSelectedCnt = 1,
   void Function()? onCancel,

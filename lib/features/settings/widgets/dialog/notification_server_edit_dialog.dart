@@ -1,7 +1,9 @@
 import 'package:clipshare/core/services/transport/utils/notification_server_util.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/models/exception_info.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
+import 'package:clipshare/shared/widgets/base/dialog_footer_row.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -102,38 +104,37 @@ class _NotificationServerEditDialogState extends State<NotificationServerEditDia
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.title),
-      content: IntrinsicHeight(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TextField(
-              controller: _editor,
-              autofocus: widget.autofocus,
-              decoration: InputDecoration(
-                enabled: !testingConnection,
-                hintText: widget.hint,
-                labelText: widget.labelText,
-                hintStyle: const TextStyle(color: Colors.grey),
-                border: const OutlineInputBorder(),
-                errorText: showErr ? widget.errorText : null,
-              ),
-              onChanged: (str) {
-                validateFields();
-              },
+    return CDialogPanel(
+      title: widget.title,
+      maxWidth: dialogFormMaxWidth,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _editor,
+            autofocus: widget.autofocus,
+            decoration: InputDecoration(
+              enabled: !testingConnection,
+              hintText: widget.hint,
+              labelText: widget.labelText,
+              hintStyle: const TextStyle(color: Colors.grey),
+              border: const OutlineInputBorder(),
+              errorText: showErr ? widget.errorText : null,
             ),
-            const SizedBox(height: 5),
-            Visibility(
-              visible: version.isNotEmpty,
-              child: Text('${l10n.version}: $version'),
-            ),
-          ],
-        ),
+            onChanged: (str) {
+              validateFields();
+            },
+          ),
+          const SizedBox(height: 5),
+          Visibility(
+            visible: version.isNotEmpty,
+            child: Text('${l10n.version}: $version'),
+          ),
+        ],
       ),
       actions: [
-        Row(
-          children: [
+        DialogFooterRow(
+          leading: [
             Visibility(
               visible: testingConnection,
               replacement: CButton(
@@ -142,30 +143,25 @@ class _NotificationServerEditDialogState extends State<NotificationServerEditDia
               ),
               child: const Loading(),
             ),
-            Expanded(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  CButton(
-                    onPressed: () {
+          ],
+          actions: [
+            CButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              label: l10n.dialogCancelText,
+            ),
+            CButton(
+              onPressed: testingConnection
+                  ? null
+                  : () {
+                      if (!validateFields()) {
+                        return;
+                      }
                       Navigator.of(context).pop();
+                      widget.onOk.call(_editor.text);
                     },
-                    label: l10n.dialogCancelText,
-                  ),
-                  CButton(
-                    onPressed: testingConnection
-                        ? null
-                        : () {
-                            if (!validateFields()) {
-                              return;
-                            }
-                            Navigator.of(context).pop();
-                            widget.onOk.call(_editor.text);
-                          },
-                    label: widget.okText ?? l10n.dialogConfirmText,
-                  ),
-                ],
-              ),
+              label: widget.okText ?? l10n.dialogConfirmText,
             ),
           ],
         ),

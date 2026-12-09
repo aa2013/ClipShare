@@ -21,6 +21,7 @@ import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/features/device/widgets/network_address_dialog.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
@@ -865,9 +866,10 @@ class _DeviceRenameDialogState extends State<_DeviceRenameDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(l10n.rename),
-      content: SizedBox(
+    return CDialogPanel(
+      title: l10n.rename,
+      maxWidth: dialogFormMaxWidth,
+      body: SizedBox(
         width: 300,
         child: TextField(
           autofocus: true,
