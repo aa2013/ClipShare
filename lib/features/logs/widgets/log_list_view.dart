@@ -12,7 +12,6 @@ import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -61,13 +60,13 @@ class LogListView extends ConsumerWidget {
             Expanded(
               child: logsAsync.when(
                 loading: () => const Loading(),
-                error: (error, stack) => EmptyContent(description: error.toString()),
+                error: (error, stack) => CEmpty(text: error.toString()),
                 data: (logs) {
                   if (logs.isEmpty) {
                     return Stack(
                       children: [
                         ListView(),
-                        const EmptyContent(),
+                        CEmpty(text: l10n.emptyData),
                       ],
                     );
                   }

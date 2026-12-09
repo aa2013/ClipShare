@@ -10,7 +10,6 @@ import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -64,14 +63,14 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
             child: histories.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (err, stack) => Center(
-                child: EmptyContent(description: l10n.failed),
+                child: CEmpty(text: l10n.failed),
               ),
               data: (list) => Visibility(
                 visible: list.isNotEmpty,
                 //空列表放置可滚动容器以下拉刷新
                 replacement: Stack(
                   children: [
-                    const Center(child: EmptyContent()),
+                    Center(child: CEmpty(text: l10n.emptyData)),
                     ListView(),
                   ],
                 ),

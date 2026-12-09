@@ -12,7 +12,6 @@ import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/chart/bar_chart_item.dart';
 import 'package:clipshare/shared/models/chart/pie_data_item.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/dialogs/date_range_picker.dart';
 import 'package:clipshare/shared/widgets/dot.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
@@ -308,7 +307,7 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
                       Container(
                         constraints: const BoxConstraints(maxWidth: 400),
                         child: _isAllEmpty
-                            ? const EmptyContent()
+                            ? CEmpty(text: l10n.emptyData)
                             : GridView.count(
                                 crossAxisCount: 1,
                                 children: [

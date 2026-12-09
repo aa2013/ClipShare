@@ -18,7 +18,6 @@ import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
@@ -173,9 +172,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
         height: ct.maxHeight,
       );
     }
-    return EmptyContent(
-      description: l10n.previewPageNoSuchFile,
-    );
+    return CEmpty(text: l10n.previewPageNoSuchFile);
   }
 
   @override

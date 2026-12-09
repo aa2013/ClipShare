@@ -98,17 +98,7 @@ class _QuickBarManageDialogState extends ConsumerState<QuickBarManageDialog> {
 
   Widget _buildList(BuildContext context) {
     if (_items.isEmpty) {
-      return Padding(
-        padding: EdgeInsets.all(context.cSpacings.sp4),
-        child: Text(
-          l10n.sidebarQuickAccessManageEmpty,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 13,
-            color: context.appColors.faint,
-          ),
-        ),
-      );
+      return CEmpty(text: l10n.sidebarQuickAccessManageEmpty);
     }
     return ReorderableListView.builder(
       // 列表在弹窗给定高度内按内容收缩；条目超出上限时才在面板内滚动。

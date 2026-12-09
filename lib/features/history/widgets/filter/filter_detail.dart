@@ -6,7 +6,6 @@ import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -22,9 +21,6 @@ const double _sectionLabelFontSize = 12;
 
 /// chip 行内图标边长。
 const double _chipIconSize = 16;
-
-/// 无候选项时空态图标边长，与旧筛选面板保持一致的紧凑尺寸。
-const double _emptyIconSize = 40;
 
 /// 面板内的 chip 未选中底：用主题的 [AppColors.panelFill]，比 surface2 亮、比纯白柔和。
 Color _chipBackgroundOf(BuildContext context) => context.appColors.panelFill;
@@ -534,7 +530,10 @@ class _FilterDetailState extends State<FilterDetail> {
   /// chip 行：无候选项时展示紧凑空态，避免分组只剩标题。
   Widget _buildChipWrap(List<Widget> children) {
     if (children.isEmpty) {
-      return const EmptyContent(size: _emptyIconSize);
+      return CEmpty(
+        text: l10n.emptyData,
+        padding: EdgeInsets.symmetric(vertical: context.cSpacings.sp2),
+      );
     }
     final sp = context.cSpacings;
     return Wrap(

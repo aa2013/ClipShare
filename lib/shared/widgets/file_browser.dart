@@ -8,7 +8,6 @@ import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
-import 'base/empty_content.dart';
 import 'dialogs/text_edit_dialog.dart';
 import 'loading/loading.dart';
 
@@ -184,7 +183,7 @@ class _FileBrowserState extends State<FileBrowser> {
           child: _isLoading
               ? const Loading(width: 32)
               : filesCount == 0
-              ? const EmptyContent()
+              ? CEmpty(text: l10n.emptyData)
               : ListView.builder(
                   itemCount: filesCount,
                   itemBuilder: (context, index) {

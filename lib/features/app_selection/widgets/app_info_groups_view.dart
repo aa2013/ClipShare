@@ -1,6 +1,6 @@
 import 'package:clipshare/core/database/tables/app_info.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/list_extension.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -24,7 +24,7 @@ class AppInfoGroupsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final groups = appInfos.groupBy((item) => item.devId);
     if (appInfos.isEmpty) {
-      return const EmptyContent(size: 40);
+      return CEmpty(text: l10n.emptyData);
     }
     return Column(
       children: groups.keys.map((devId) {

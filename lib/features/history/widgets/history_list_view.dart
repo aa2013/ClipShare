@@ -36,7 +36,6 @@ import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -214,7 +213,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       list = Stack(
         children: [
           ListView(),
-          const EmptyContent(),
+          CEmpty(text: l10n.emptyData),
         ],
       );
     } else {

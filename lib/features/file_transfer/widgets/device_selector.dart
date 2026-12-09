@@ -2,7 +2,7 @@ import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/features/device/widgets/device_platform_icon.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 /// 在线设备多选列表：展示在线且已配对的设备，点击切换选中态
@@ -41,11 +41,7 @@ class DeviceSelector extends StatelessWidget {
         Expanded(
           child: Visibility(
             visible: devices.isNotEmpty,
-            replacement: Center(
-              child: EmptyContent(
-                description: l10n.noOnlineDevices,
-              ),
-            ),
+            replacement: CEmpty(text: l10n.noOnlineDevices),
             child: ListView.builder(
               itemCount: devices.length,
               physics: const AlwaysScrollableScrollPhysics(),

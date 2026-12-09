@@ -7,7 +7,6 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/network_util.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -116,11 +115,9 @@ class NetworkAddressContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (interfaces.isEmpty) {
-      return const SizedBox(
+      return SizedBox(
         height: 180,
-        child: Center(
-          child: EmptyContent(size: 80),
-        ),
+        child: CEmpty(text: l10n.emptyData),
       );
     }
     final localDeviceInfo = ref.read(localDeviceInfoProvider).requireValue;

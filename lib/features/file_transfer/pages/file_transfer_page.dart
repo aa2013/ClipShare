@@ -10,7 +10,6 @@ import 'package:clipshare/features/file_transfer/widgets/transfer_task_card.dart
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
@@ -218,7 +217,7 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> with Single
     final board = ref.read(fileTransferProvider.notifier);
     return Visibility(
       visible: tasks.isNotEmpty,
-      replacement: const Center(child: EmptyContent()),
+      replacement: Center(child: CEmpty(text: l10n.emptyData)),
       child: ListView(
         padding: const EdgeInsets.all(5),
         children: [

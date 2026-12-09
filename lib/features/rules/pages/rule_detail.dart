@@ -25,7 +25,6 @@ import 'package:clipshare/shared/models/rule/rule_script_content.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -50,7 +49,7 @@ class RuleDetail extends ConsumerWidget {
       rulesExecutorProvider.select((asyncValue) => asyncValue.value?.selectedRuleItem),
     );
     if (rule == null) {
-      return const EmptyContent();
+      return CEmpty(text: l10n.emptyData);
     }
     return _RuleDetailView(key: ValueKey(rule.id), rule: rule);
   }
@@ -829,7 +828,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
   Widget build(BuildContext context) {
     late Widget body;
     if (originRule == null) {
-      body = const EmptyContent();
+      body = CEmpty(text: l10n.emptyData);
     } else {
       final newRule = toRule();
       final saveStatus = newRule != null && (newRule.isNewData || originRule.toString() != newRule.toString());

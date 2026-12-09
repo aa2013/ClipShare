@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 /// 通用资源路径常量，供各层共享使用。
-const emptyPngPath = 'assets/images/empty.png';
 const logoPngPath = 'assets/images/logo/logo.png';
 const logoWarnPngPath = 'assets/images/logo/logo-warn.png';
 const logoIcoPath = 'assets/images/logo/logo.ico';

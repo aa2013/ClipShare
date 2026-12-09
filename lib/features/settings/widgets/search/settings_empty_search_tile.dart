@@ -1,5 +1,6 @@
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/widgets.dart';
 
 class SettingsEmptySearchTile extends StatelessWidget {
@@ -14,11 +15,7 @@ class SettingsEmptySearchTile extends StatelessWidget {
         color: theme.cardTheme.color ?? theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(
-        l10n.emptyData,
-        textAlign: TextAlign.center,
-        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface.withValues(alpha: 0.56)),
-      ),
+      child: CEmpty(text: l10n.emptyData, padding: EdgeInsets.zero),
     );
   }
 }

@@ -17,7 +17,6 @@ import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/network_util.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/dialogs/multi_select_dialog.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -377,12 +376,10 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                   context,
                   AlertDialog(
                     title: Text(l10n.noDiscoveryIfsSettingTitle),
-                    content: const SizedBox(
+                    content: SizedBox(
                       width: 280,
                       height: 180,
-                      child: Center(
-                        child: EmptyContent(size: 80),
-                      ),
+                      child: CEmpty(text: l10n.emptyData),
                     ),
                     actions: [
                       CButton(

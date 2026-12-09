@@ -8,7 +8,6 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/list_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare/shared/widgets/memory_image_with_not_found.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -50,7 +49,8 @@ class AppSelectionForm extends StatefulWidget {
 
 class AppSelectionFormState extends State<AppSelectionForm> with SingleTickerProviderStateMixin {
   static final aniDuration = 200.ms;
-  final emptyContent = const EmptyContent();
+  /// 搜索/加载无结果时的空态，文案随当前语言解析。
+  Widget get emptyContent => CEmpty(text: l10n.emptyData);
   final appIconBytesCached = <String, Uint8List>{};
   var originAppList = List<LocalAppInfo>.empty(growable: true);
   var searchResultList = List<LocalAppInfo>.empty(growable: true);

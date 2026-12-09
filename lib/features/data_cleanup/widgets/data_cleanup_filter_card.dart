@@ -16,7 +16,6 @@ import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/condition_widget.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/dialogs/date_range_picker.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
@@ -155,9 +154,9 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
             const SizedBox(height: 4),
             Visibility(
               visible: state.allTags.isNotEmpty,
-              replacement: const Row(
+              replacement: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
-                children: [EmptyContent(size: 40, showText: false)],
+                children: [CEmpty(text: l10n.emptyData, padding: EdgeInsets.zero)],
               ),
               child: Wrap(
                 direction: Axis.horizontal,

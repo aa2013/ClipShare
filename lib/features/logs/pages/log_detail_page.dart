@@ -6,7 +6,6 @@ import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/features/logs/providers/log_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare/shared/widgets/re-editor/code_editor_theme.dart';
 import 'package:clipshare/shared/widgets/re-editor/large_text.dart';
@@ -129,7 +128,7 @@ class _LogDetailState extends ConsumerState<LogDetailPage> {
             ),
           ),
           loading: () => const Loading(),
-          error: (error, stack) => EmptyContent(description: error.toString()),
+          error: (error, stack) => CEmpty(text: error.toString()),
         );
   }
 }

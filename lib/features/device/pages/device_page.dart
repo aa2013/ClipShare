@@ -30,7 +30,6 @@ import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare/shared/widgets/base/loading_dots.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:drift/drift.dart' show Value;
@@ -362,7 +361,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
     final deviceState = ref.watch(deviceProvider).requireValue;
     final filteredDevices = getFilteredPairedList(settings.pairedStatusFilter, deviceState);
     if (filteredDevices.isEmpty) {
-      return const EmptyContent();
+      return CEmpty(text: l10n.emptyData);
     }
     final selfVersion = ref.read(localDeviceInfoProvider).requireValue.appVersion;
     final registry = deviceState.registry;

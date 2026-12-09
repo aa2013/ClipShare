@@ -14,7 +14,6 @@ import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -35,7 +34,7 @@ class ScriptModuleDetail extends ConsumerWidget {
       rulesExecutorProvider.select((asyncValue) => asyncValue.value?.selectedLuaModuleItem),
     );
     if (module == null) {
-      return const EmptyContent();
+      return CEmpty(text: l10n.emptyData);
     }
     return _ScriptModuleDetailView(key: ValueKey(module.moduleName), module: module);
   }

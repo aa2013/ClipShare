@@ -17,7 +17,6 @@ import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/drawer_info_row.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -218,7 +217,7 @@ class _DeviceDetailDrawerState extends ConsumerState<DeviceDetailDrawer> {
         title: l10n.deviceDetailTitle,
         closeTooltip: l10n.close,
         onClose: _closeDrawer,
-        child: const Center(child: EmptyContent(size: 80)),
+        child: Center(child: CEmpty(text: l10n.emptyData)),
       );
     }
     final protocol = deviceState.registry.getProtocol(widget.deviceGuid);

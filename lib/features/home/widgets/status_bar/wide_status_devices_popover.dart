@@ -56,13 +56,9 @@ class WideStatusDevicesPopover extends StatelessWidget {
               ),
             ),
             if (devices.isEmpty)
-              Padding(
+              CEmpty(
+                text: l10n.noOnlineDevices,
                 padding: EdgeInsets.symmetric(horizontal: sp.sp2, vertical: sp.sp3),
-                child: Text(
-                  l10n.noOnlineDevices,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11, color: colors.muted),
-                ),
               )
             else
               for (final device in devices) WideStatusDeviceRow(device: device),

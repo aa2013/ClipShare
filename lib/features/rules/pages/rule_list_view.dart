@@ -23,7 +23,6 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
-import 'package:clipshare/shared/widgets/base/empty_content.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -285,7 +284,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
 
   Widget buildRulesListView() {
     if (searchRules.isEmpty) {
-      return const EmptyContent();
+      return CEmpty(text: l10n.emptyData);
     }
     return Padding(
       padding: 2.insetH,
@@ -319,7 +318,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
 
   Widget buildLibsListView() {
     if (searchScriptModules.isEmpty) {
-      return const EmptyContent();
+      return CEmpty(text: l10n.emptyData);
     }
     return Padding(
       padding: 2.insetH,
