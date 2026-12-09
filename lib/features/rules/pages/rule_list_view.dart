@@ -244,42 +244,39 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
   Widget buildListView() {
     return Column(
       children: [
-        TabBar(
-          tabAlignment: TabAlignment.start,
-          controller: tabController,
-          isScrollable: true,
-          dividerHeight: 0,
-          tabs: [
+        CSeg(
+          stretch: true,
+          selectedIndex: tabController.index,
+          options: [
             for (var tab in categories)
-              Container(
-                margin: 5.insetV,
-                child: Row(
-                  children: [
-                    Text(tab.title),
-                    Visibility(
-                      visible: tab == RulesPageTab.modules,
-                      child: Container(
-                        margin: 3.insetL,
-                        child: CTooltip(
-                          message: l10n.tips,
-                          child: GestureDetector(
-                            onTap: () {
-                              dialogManager.tips(context, text: l10n.modulesTip);
-                            },
-                            child: const Icon(
-                              Icons.info_outline,
-                              size: 15,
-                              color: Colors.blueGrey,
-                            ),
-                          ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(tab.title),
+                  if (tab == RulesPageTab.modules) ...[
+                    const SizedBox(width: 3),
+                    CTooltip(
+                      message: l10n.tips,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
+                          dialogManager.tips(context, text: l10n.modulesTip);
+                        },
+                        child: const Padding(
+                          padding: EdgeInsets.all(3),
+                          child: Icon(Icons.info_outline, size: 14),
                         ),
                       ),
                     ),
                   ],
-                ),
+                ],
               ),
           ],
+          onChanged: (index) {
+            tabController.animateTo(index);
+          },
         ),
+        const SizedBox(height: 5),
         Expanded(
           child: TabBarView(
             controller: tabController,
