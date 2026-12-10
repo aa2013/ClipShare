@@ -4,10 +4,10 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare_ui/clipshare_ui.dart';
+import 'package:clipshare/shared/models/dialog_actions.dart';
+import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_linkify/flutter_linkify.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Unix 路径分隔符。
@@ -150,53 +150,25 @@ extension StringExt on String {
     return double.parse(this);
   }
 
+  /// 弹出"打开链接"提示弹窗，确认后跳转到当前文本对应的地址。
+  ///
+  /// 文本中不包含链接时不做任何处理。
   void askOpenUrl(BuildContext context) {
-    if (!hasUrl) return;
-    showModalBottomSheet(
-      context: context,
-      clipBehavior: Clip.antiAlias,
-      elevation: 100,
-      builder: (context) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: IntrinsicHeight(
-              child: Column(
-                children: <Widget>[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        l10n.openLink,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      CButton(
-                        onPressed: () {
-                          openUrl();
-                          Navigator.pop(context);
-                        },
-                        label: l10n.open,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  Linkify(
-                    text: this,
-                    options: const LinkifyOptions(humanize: false),
-                    linkStyle: const TextStyle(
-                      decoration: TextDecoration.none,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+    if (!hasUrl) {
+      return;
+    }
+    dialogManager.tips(
+      context,
+      title: l10n.openLink,
+      text: this,
+      selectable: true,
+      actions: DialogActions(
+        confirm: DialogAction(
+          text: l10n.open,
+          onPressed: openUrl,
+        ),
+        cancel: const DialogAction(),
+      ),
     );
   }
 
