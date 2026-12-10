@@ -34,7 +34,7 @@ class ShizukuPermissionHandler extends AbstractPermissionHandler {
       title: l10n.shizukuPermRequestDialogTitle,
       content: l10n.shizukuPermRequestDialogContent,
       // 已选择「不再提示」后，取消按钮改为普通取消，不再追加二次确认。
-      cancelText: ignoreShizuku ? l10n.dialogCancelText : l10n.dontShowAgain,
+      cancelText: ignoreShizuku ? l10n.dialogCancelText : l10n.shizukuDontShowAgain,
       onCancel: ignoreShizuku ? null : _confirmIgnoreShizuku,
       onConfirm: (ctx) => _androidChannel.grantShizukuPermission(ctx),
     );
@@ -49,7 +49,7 @@ class ShizukuPermissionHandler extends AbstractPermissionHandler {
   Future<void> _confirmIgnoreShizuku(BuildContext context) {
     return dialogManager.tips(
       context,
-      text: l10n.dontShowAgainConfirm,
+      text: l10n.shizukuDontShowAgainConfirm,
       actions: DialogActions(
         cancel: const DialogAction(),
         confirm: DialogAction(onPressed: () => _setIgnoreShizuku(true)),

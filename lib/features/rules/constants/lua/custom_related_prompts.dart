@@ -45,7 +45,7 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
       parameters: {
         'value': 'table',
       },
-      desc: .codePromptJsonDecode,
+      desc: .codePromptJsonEncode,
     ),
     FunctionPrompt(
       word: 'decode',

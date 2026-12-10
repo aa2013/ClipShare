@@ -38,10 +38,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '由于 Android 10 及以上版本的系统不允许后台读取剪贴板，需要依赖 Shizuku，否则只能被动接收剪贴板数据而不能自动同步';
 
   @override
-  String get dontShowAgain => '不再提示';
+  String get shizukuDontShowAgain => '不再提示';
 
   @override
-  String get dontShowAgainConfirm => '确认不再提示？';
+  String get shizukuDontShowAgainConfirm => '确认不再提示？';
 
   @override
   String get notificationPermRequestDialogTitle => '请求通知权限';
@@ -259,9 +259,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncRecordsCleaningConfirmation => '清理设备同步记录将会导致数据在下次连接后重新同步';
-
-  @override
-  String get onlyNotSync => '仅未同步';
 
   @override
   String get syncRecordsCleanBtn => '清理所选设备同步记录';
@@ -876,12 +873,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get failedToLoad => '加载失败';
 
   @override
-  String get addRule => '添加规则';
-
-  @override
-  String get import => '导入';
-
-  @override
   String get add => '添加';
 
   @override
@@ -895,9 +886,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get outputFailed => '导出失败';
-
-  @override
-  String get exitSelectionMode => '退出选择模式';
 
   @override
   String get selectAll => '全选';
@@ -1150,13 +1138,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unfold => '展开';
 
   @override
-  String get clipboard => '剪贴板';
-
-  @override
   String get close => '关闭';
-
-  @override
-  String get tag => '标签';
 
   @override
   String get addTag => '添加标签';
@@ -1241,9 +1223,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cannotEmpty => '不能为空';
-
-  @override
-  String get verify => '验证';
 
   @override
   String get stop => '停止';
@@ -1366,9 +1345,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get appSettings => '应用设置';
-
-  @override
-  String get syncFile => '文件同步';
 
   @override
   String get preference => '偏好';
@@ -1794,12 +1770,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pleaseEnterHotKey => '请按下快捷键';
-
-  @override
-  String get userApp => '用户应用';
-
-  @override
-  String get systemApp => '系统应用';
 
   @override
   String get fileNotFound => '未找到文件';
@@ -2361,7 +2331,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get codePromptSmsType => '短信';
 
   @override
-  String get codePromptJsonDecode => 'Json解码';
+  String get codePromptJsonEncode => 'JSON 编码';
+
+  @override
+  String get codePromptJsonDecode => 'JSON 解码';
 
   @override
   String get codePromptLogError => '输出错误级别的日志信息';
@@ -3003,7 +2976,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get length => '长度';
 
   @override
-  String get mustGreaterThanZero => '必须 >= 0';
+  String get mustBeNonNegative => '必须 >= 0';
 
   @override
   String get settingsSectionLanguageSubtitle => '显示语言';
@@ -3066,9 +3039,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String settingsOverviewPermissionIssueCount(String count) {
     return '$count 项待处理';
   }
-
-  @override
-  String get settingsOverviewForwardClosed => '未启用';
 
   @override
   String get storageWsVersionIncompatibleTitle => '通知服务版本不兼容';

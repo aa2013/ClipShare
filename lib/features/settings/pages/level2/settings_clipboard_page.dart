@@ -279,7 +279,7 @@ class SettingsClipboardPage extends SettingsSectionView {
                 if (n == null || n < 0) return false;
                 return true;
               },
-              errorText: l10n.mustGreaterThanZero,
+              errorText: l10n.mustBeNonNegative,
               onOk: (limit) async {
                 final _ = limit.toInt();
                 await configDao.addOrUpdate(.recordMaxLength, limit.toString());
