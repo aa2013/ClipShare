@@ -1,5 +1,7 @@
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_bar.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_device.dart';
+import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfer.dart';
+import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfer_tag.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
@@ -7,6 +9,7 @@ import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// 用主题与 Scaffold 承载底栏，模拟宽屏主页的宿主环境。
 Widget _wrap(Widget child) {
   return MaterialApp(
     theme: CTheme.light(material: const CMaterialConfig(useBlur: false)),
@@ -36,8 +39,6 @@ void main() {
           syncing: false,
           syncSeq: 0,
           syncTotal: 0,
-          transferring: false,
-          transferPercent: 0,
           version: 'v1.5.5',
         ),
       ),
@@ -46,7 +47,6 @@ void main() {
     expect(find.text('2'), findsOneWidget);
     expect(find.text('v1.5.5'), findsOneWidget);
     expect(find.text(l10n.homeAppBarSyncingProgressText), findsNothing);
-    expect(find.byType(CDeviceTag), findsOneWidget);
   });
 
   testWidgets('Beta 版本在右下角展示 Beta 标识', (tester) async {
@@ -57,8 +57,6 @@ void main() {
           syncing: false,
           syncSeq: 0,
           syncTotal: 0,
-          transferring: false,
-          transferPercent: 0,
           version: 'v1.5.5',
         ),
       ),
@@ -75,8 +73,6 @@ void main() {
           syncing: false,
           syncSeq: 0,
           syncTotal: 0,
-          transferring: false,
-          transferPercent: 0,
           version: 'v1.5.5',
           beta: false,
         ),
@@ -94,8 +90,6 @@ void main() {
           syncing: true,
           syncSeq: 2,
           syncTotal: 5,
-          transferring: false,
-          transferPercent: 0,
         ),
       ),
     );
@@ -104,7 +98,7 @@ void main() {
     expect(find.text('2/5'), findsOneWidget);
   });
 
-  testWidgets('传输中显示进度与速度，隐藏版本号', (tester) async {
+  testWidgets('传输状态卡展示任务数且版本号保持可见', (tester) async {
     await tester.pumpWidget(
       _wrap(
         const WideStatusBar(
@@ -112,17 +106,51 @@ void main() {
           syncing: false,
           syncSeq: 0,
           syncTotal: 0,
-          transferring: true,
-          transferPercent: 42,
-          transferSpeed: '1.2 MB/s',
+          transfers: [
+            WideStatusTransfer(
+              id: '1',
+              name: 'report.zip',
+              percent: 42,
+              speedText: '1.2 MB/s',
+              cancellable: true,
+            ),
+          ],
           version: 'v1.5.5',
         ),
       ),
     );
 
-    expect(find.text(l10n.fileTransferring), findsOneWidget);
-    expect(find.text('· 1.2 MB/s'), findsOneWidget);
-    expect(find.text('v1.5.5'), findsNothing);
-    expect(find.text('Beta'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('v1.5.5'), findsOneWidget);
+  });
+
+  testWidgets('展开传输弹层显示文件名、速度与队列入口', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const WideStatusBar(
+          devices: [],
+          syncing: false,
+          syncSeq: 0,
+          syncTotal: 0,
+          transfers: [
+            WideStatusTransfer(
+              id: '1',
+              name: 'report.zip',
+              percent: 42,
+              speedText: '1.2 MB/s',
+              cancellable: true,
+            ),
+          ],
+          version: 'v1.5.5',
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(WideStatusTransferTag));
+    await tester.pumpAndSettle();
+
+    expect(find.text('report.zip'), findsOneWidget);
+    expect(find.text('1.2 MB/s'), findsOneWidget);
+    expect(find.text(l10n.transferQueue), findsOneWidget);
   });
 }

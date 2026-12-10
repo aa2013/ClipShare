@@ -47,7 +47,7 @@ final class SyncPushNotifierProvider
   }
 }
 
-String _$syncPushNotifierHash() => r'5199d886fee458d0926b6a8c9f28bf2ae77303ab';
+String _$syncPushNotifierHash() => r'337175cc39c2cfe0adc260e5e110ce3c21e33037';
 
 /// 负责把本地操作记录补全为同步载荷并推送给对端，
 /// 与接收侧的 [MessageSyncNotifier] 事件流成对存在。
@@ -56,7 +56,7 @@ abstract class _$SyncPushNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -66,6 +66,6 @@ abstract class _$SyncPushNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

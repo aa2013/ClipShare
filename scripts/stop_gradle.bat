@@ -1,2 +1,2 @@
 @echo off
-..\android\gradlew --stop
+..\android\gradlew.bat --stop

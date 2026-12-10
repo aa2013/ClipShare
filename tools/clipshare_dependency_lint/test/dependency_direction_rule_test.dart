@@ -30,7 +30,7 @@ Future<List<String>> _diagnosticNames(
   final context = collection.contextFor(fullPath);
   final result = await context.currentSession.getErrors(fullPath);
   return (result as ErrorsResult).diagnostics
-      .map((d) => d.errorCode.name)
+      .map((d) => d.diagnosticCode.lowerCaseName)
       .toList();
 }
 

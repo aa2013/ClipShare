@@ -45,13 +45,13 @@ final class AndroidNotificationListenerNotifierProvider
 }
 
 String _$androidNotificationListenerNotifierHash() =>
-    r'744376218f174ff0d3fc85c959388d1fc3dd7850';
+    r'f1d38211da3ff10817e171953ae6c520f7da19eb';
 
 abstract class _$AndroidNotificationListenerNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -61,6 +61,6 @@ abstract class _$AndroidNotificationListenerNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

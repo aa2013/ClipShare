@@ -45,7 +45,7 @@ final class HistorySyncNotifierProvider
 }
 
 String _$historySyncNotifierHash() =>
-    r'db82ee4fa60c2b4c5fa9b8eb3a3759182c98d78c';
+    r'831b44d5439991bf926dfd7d850739a046bc82da';
 
 /// 历史记录同步处理器
 
@@ -53,7 +53,7 @@ abstract class _$HistorySyncNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -63,6 +63,6 @@ abstract class _$HistorySyncNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

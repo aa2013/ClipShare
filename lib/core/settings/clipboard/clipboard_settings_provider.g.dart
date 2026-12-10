@@ -52,4 +52,4 @@ final class ClipboardSettingsProvider
   }
 }
 
-String _$clipboardSettingsHash() => r'1eef96d3b48e3a186e94a908a6ad3d3b2993b2d5';
+String _$clipboardSettingsHash() => r'aea952ab3026cd535626582208a2250bb11a3f90';

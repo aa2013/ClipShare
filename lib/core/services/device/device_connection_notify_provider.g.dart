@@ -43,13 +43,13 @@ final class DeviceConnectionNotifyNotifierProvider
 }
 
 String _$deviceConnectionNotifyNotifierHash() =>
-    r'8f66e7b1c72d769acb750ed55e6e720d56b6e2ea';
+    r'aa943748d5d8736a87d2a2e8c74eabd0a7465ab0';
 
 abstract class _$DeviceConnectionNotifyNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -59,6 +59,6 @@ abstract class _$DeviceConnectionNotifyNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

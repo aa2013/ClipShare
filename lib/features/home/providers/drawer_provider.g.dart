@@ -47,7 +47,7 @@ abstract class _$DrawerNotifier extends $Notifier<DrawerState> {
   DrawerState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<DrawerState, DrawerState>;
     final element =
         ref.element
@@ -57,6 +57,6 @@ abstract class _$DrawerNotifier extends $Notifier<DrawerState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

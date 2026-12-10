@@ -44,7 +44,7 @@ final class ReconnectNotifierProvider
   }
 }
 
-String _$reconnectNotifierHash() => r'a80e494d6b30279e051dc59416004548fd58bf10';
+String _$reconnectNotifierHash() => r'93bec28c9ee91a0466a70573ebefbc76e69a0584';
 
 /// 独立维护每台设备的重连任务和重连窗口。
 
@@ -52,7 +52,7 @@ abstract class _$ReconnectNotifier extends $Notifier<Set<String>> {
   Set<String> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<Set<String>, Set<String>>;
     final element =
         ref.element
@@ -62,6 +62,6 @@ abstract class _$ReconnectNotifier extends $Notifier<Set<String>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

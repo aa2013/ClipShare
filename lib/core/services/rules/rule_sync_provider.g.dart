@@ -44,7 +44,7 @@ final class RuleSyncNotifierProvider
   }
 }
 
-String _$ruleSyncNotifierHash() => r'0b7a76d852a31faaffe765c8fbb24f47a5c8c515';
+String _$ruleSyncNotifierHash() => r'03b3c8598eb1f58d6b60e2d12bf6f54e848a8d04';
 
 /// 规则同步处理器。
 
@@ -52,7 +52,7 @@ abstract class _$RuleSyncNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -62,6 +62,6 @@ abstract class _$RuleSyncNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

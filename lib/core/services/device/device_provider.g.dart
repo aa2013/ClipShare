@@ -33,13 +33,13 @@ final class DeviceNotifierProvider
   DeviceNotifier create() => DeviceNotifier();
 }
 
-String _$deviceNotifierHash() => r'f8a2a83938c78f3edbe80ff2febaf442802c9f9f';
+String _$deviceNotifierHash() => r'204bf58b2085159bee95bfa3b61548ca111b3d4e';
 
 abstract class _$DeviceNotifier extends $AsyncNotifier<DeviceState> {
   FutureOr<DeviceState> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<DeviceState>, DeviceState>;
     final element =
         ref.element
@@ -49,6 +49,6 @@ abstract class _$DeviceNotifier extends $AsyncNotifier<DeviceState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

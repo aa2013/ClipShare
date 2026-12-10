@@ -42,7 +42,7 @@ final class WindowNotifierProvider
   WindowNotifier create() => WindowNotifier();
 }
 
-String _$windowNotifierHash() => r'3fec1ec6dbf0575fedae799f3aa81847564305b6';
+String _$windowNotifierHash() => r'35996556f6c305ccb891f1591621021eb10ee39d';
 
 /// 主窗口生命周期服务。
 ///
@@ -52,7 +52,7 @@ abstract class _$WindowNotifier extends $AsyncNotifier<void> {
   FutureOr<void> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<void>, void>;
     final element =
         ref.element
@@ -62,6 +62,6 @@ abstract class _$WindowNotifier extends $AsyncNotifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

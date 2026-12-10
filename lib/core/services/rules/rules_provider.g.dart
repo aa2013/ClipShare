@@ -34,13 +34,13 @@ final class RulesExecutorNotifierProvider
 }
 
 String _$rulesExecutorNotifierHash() =>
-    r'079d09dbb6d6e152869d31815b22509d233ec7d7';
+    r'7cede5be663ede4d6954fba9027164174410d875';
 
 abstract class _$RulesExecutorNotifier extends $AsyncNotifier<RuleState> {
   FutureOr<RuleState> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<RuleState>, RuleState>;
     final element =
         ref.element
@@ -50,6 +50,6 @@ abstract class _$RulesExecutorNotifier extends $AsyncNotifier<RuleState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

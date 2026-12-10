@@ -52,7 +52,7 @@ abstract class _$DbEditorNotifier extends $Notifier<DbEditorState> {
   DbEditorState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<DbEditorState, DbEditorState>;
     final element =
         ref.element
@@ -62,6 +62,6 @@ abstract class _$DbEditorNotifier extends $Notifier<DbEditorState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

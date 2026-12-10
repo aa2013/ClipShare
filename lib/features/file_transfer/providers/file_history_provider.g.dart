@@ -49,7 +49,7 @@ abstract class _$FileHistoryNotifier extends $AsyncNotifier<FileHistoryList> {
   FutureOr<FileHistoryList> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<FileHistoryList>, FileHistoryList>;
     final element =
         ref.element
@@ -59,6 +59,6 @@ abstract class _$FileHistoryNotifier extends $AsyncNotifier<FileHistoryList> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

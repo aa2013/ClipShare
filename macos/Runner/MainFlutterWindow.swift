@@ -8,6 +8,9 @@ import irondash_engine_context
 import super_native_extensions
 
 class MainFlutterWindow: NSWindow {
+  /// 启动阶段的首次排序是否已处理，保证只拦截一次。
+  private var didHideAtLaunch = false
+
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     let windowFrame = self.frame
@@ -45,6 +48,15 @@ class MainFlutterWindow: NSWindow {
 
   override public func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {
       super.order(place, relativeTo: otherWin)
-      hiddenWindowAtLaunch()
+      hideAtLaunchIfNeeded()
+  }
+
+  /// 启动时先隐藏主窗口，避免在 Dart 完成配置与“最小化启动”判定前闪现。
+  private func hideAtLaunchIfNeeded() {
+      if didHideAtLaunch {
+          return
+      }
+      didHideAtLaunch = true
+      setIsVisible(false)
   }
 }

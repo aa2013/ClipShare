@@ -51,7 +51,7 @@ final class SyncReceiveDispatcherProvider
 }
 
 String _$syncReceiveDispatcherHash() =>
-    r'e6626bb3bbedf9ba1aa5db81cfbad5a4d374d43d';
+    r'a239ad138bac93f4bd83b41e21a83b5f96481a88';
 
 /// 同步消息接收分发层
 ///
@@ -61,7 +61,7 @@ abstract class _$SyncReceiveDispatcher extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -71,6 +71,6 @@ abstract class _$SyncReceiveDispatcher extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

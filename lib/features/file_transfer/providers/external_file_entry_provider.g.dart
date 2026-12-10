@@ -42,13 +42,13 @@ final class ExternalFileEntryNotifierProvider
 }
 
 String _$externalFileEntryNotifierHash() =>
-    r'8d105287f28cb5ebedb51e84951b129a4b6dfb6e';
+    r'52bd3664a28551dee825eba964f909dba0b9d06b';
 
 abstract class _$ExternalFileEntryNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -58,6 +58,6 @@ abstract class _$ExternalFileEntryNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

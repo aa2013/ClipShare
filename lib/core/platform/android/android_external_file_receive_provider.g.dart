@@ -45,13 +45,13 @@ final class AndroidExternalFileReceiveNotifierProvider
 }
 
 String _$androidExternalFileReceiveNotifierHash() =>
-    r'0f68f26158f424dd59672d5539dd81ea1c2603ec';
+    r'588b1e27e85640d4d62627a5a07f2c58fb471899';
 
 abstract class _$AndroidExternalFileReceiveNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -61,6 +61,6 @@ abstract class _$AndroidExternalFileReceiveNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

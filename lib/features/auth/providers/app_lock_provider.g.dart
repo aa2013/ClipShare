@@ -56,7 +56,7 @@ final class AppLockNotifierProvider
   }
 }
 
-String _$appLockNotifierHash() => r'020c3a1761c3ea74796089cde4e22442b7559c8a';
+String _$appLockNotifierHash() => r'8c16d243ccfb9c9b9974461c51322e43b3376430';
 
 /// 应用锁调度器：
 /// * 打开验证页（启动锁、超时/亮屏重验、设置页前置验证）
@@ -68,7 +68,7 @@ abstract class _$AppLockNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -78,6 +78,6 @@ abstract class _$AppLockNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

@@ -45,7 +45,7 @@ final class DataCleanupPageNotifierProvider
 }
 
 String _$dataCleanupPageNotifierHash() =>
-    r'422307a7128578f00e15b36fb63f2d80d106334f';
+    r'0b65ac4e8f311bb82182219966553824e900c111';
 
 /// 数据清理页面状态与动作：负责过滤器编辑、配置保存与清理执行（含 UI 反馈）。
 
@@ -54,7 +54,7 @@ abstract class _$DataCleanupPageNotifier
   DataCleanupPageState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<DataCleanupPageState, DataCleanupPageState>;
     final element =
         ref.element
@@ -64,6 +64,6 @@ abstract class _$DataCleanupPageNotifier
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

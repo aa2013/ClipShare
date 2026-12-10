@@ -34,13 +34,13 @@ final class HistoryRecorderNotifierProvider
 }
 
 String _$historyRecorderNotifierHash() =>
-    r'c7b1c387248cd4a37418e1041f33797a8dddca12';
+    r'e4700dfcde75896135fa2b1070241a1efd25e929';
 
 abstract class _$HistoryRecorderNotifier extends $AsyncNotifier<void> {
   FutureOr<void> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<void>, void>;
     final element =
         ref.element
@@ -50,6 +50,6 @@ abstract class _$HistoryRecorderNotifier extends $AsyncNotifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

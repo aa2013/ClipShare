@@ -42,13 +42,13 @@ final class SendComposeNotifierProvider
 }
 
 String _$sendComposeNotifierHash() =>
-    r'f339de411e1093e19a2f7a0a8d984d7094ee45e7';
+    r'8d73ee12b938c3747a6414e35cf4efd413620baa';
 
 abstract class _$SendComposeNotifier extends $Notifier<SendComposeState> {
   SendComposeState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<SendComposeState, SendComposeState>;
     final element =
         ref.element
@@ -58,6 +58,6 @@ abstract class _$SendComposeNotifier extends $Notifier<SendComposeState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

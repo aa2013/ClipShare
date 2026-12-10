@@ -45,7 +45,7 @@ final class AppInfoSyncNotifierProvider
 }
 
 String _$appInfoSyncNotifierHash() =>
-    r'0677ad083e4dcc723ff05a677e21a328f8424b8b';
+    r'e37f6c0136649bddabd147a6a9b60f50b4010f2b';
 
 /// App 来源信息同步处理器。
 
@@ -53,7 +53,7 @@ abstract class _$AppInfoSyncNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -63,6 +63,6 @@ abstract class _$AppInfoSyncNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

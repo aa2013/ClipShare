@@ -42,13 +42,13 @@ final class MessageSyncNotifierProvider
 }
 
 String _$messageSyncNotifierHash() =>
-    r'b1ad3c89f8f044d3dfd8a99d5d4f5dadcf41f876';
+    r'301e64757bae4b7d3e84a35b282530d2a68fbd3c';
 
 abstract class _$MessageSyncNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -58,6 +58,6 @@ abstract class _$MessageSyncNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

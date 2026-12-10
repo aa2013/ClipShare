@@ -8,19 +8,16 @@ part of 'data_cleanup_config_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// 读取数据清理配置，未配置或格式非法时为 null。
-/// 存储键沿用历史名 cleanDataConfig，保持老版本数据兼容。
+/// 读取数据清理配置
 
 @ProviderFor(DataCleanupConfigNotifier)
 final dataCleanupConfigProvider = DataCleanupConfigNotifierProvider._();
 
-/// 读取数据清理配置，未配置或格式非法时为 null。
-/// 存储键沿用历史名 cleanDataConfig，保持老版本数据兼容。
+/// 读取数据清理配置
 final class DataCleanupConfigNotifierProvider
     extends
         $AsyncNotifierProvider<DataCleanupConfigNotifier, DataCleanupConfig?> {
-  /// 读取数据清理配置，未配置或格式非法时为 null。
-  /// 存储键沿用历史名 cleanDataConfig，保持老版本数据兼容。
+  /// 读取数据清理配置
   DataCleanupConfigNotifierProvider._()
     : super(
         from: null,
@@ -43,15 +40,14 @@ final class DataCleanupConfigNotifierProvider
 String _$dataCleanupConfigNotifierHash() =>
     r'b4c3154e45a814a1a373bdf6c78904ee8e3868a9';
 
-/// 读取数据清理配置，未配置或格式非法时为 null。
-/// 存储键沿用历史名 cleanDataConfig，保持老版本数据兼容。
+/// 读取数据清理配置
 
 abstract class _$DataCleanupConfigNotifier
     extends $AsyncNotifier<DataCleanupConfig?> {
   FutureOr<DataCleanupConfig?> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<DataCleanupConfig?>, DataCleanupConfig?>;
     final element =
@@ -62,6 +58,6 @@ abstract class _$DataCleanupConfigNotifier
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

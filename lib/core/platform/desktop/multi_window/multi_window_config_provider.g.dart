@@ -46,7 +46,7 @@ final class MultiWindowConfigNotifierProvider
 }
 
 String _$multiWindowConfigNotifierHash() =>
-    r'b656c5893321af60b8cf8fd18e521e257993d880';
+    r'89a3a700bc86127531c71f5d276e81a3ec840552';
 
 /// 子窗口配置：启动参数初始化，并监听主窗口 [MultiWindowMethod.updateConfig] 推送。
 
@@ -55,7 +55,7 @@ abstract class _$MultiWindowConfigNotifier
   MultiWindowConfigState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<MultiWindowConfigState, MultiWindowConfigState>;
     final element =
@@ -66,6 +66,6 @@ abstract class _$MultiWindowConfigNotifier
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

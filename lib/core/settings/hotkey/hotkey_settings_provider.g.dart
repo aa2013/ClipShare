@@ -46,4 +46,4 @@ final class HotkeySettingsProvider
   }
 }
 
-String _$hotkeySettingsHash() => r'6a4ccfd4b0f12321af7d951a541c620715408632';
+String _$hotkeySettingsHash() => r'84dd9aef387186f359af558021bb4ce32af819b1';
