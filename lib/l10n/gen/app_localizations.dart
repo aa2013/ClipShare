@@ -6046,6 +6046,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create \"{name}\"'**
   String createNamed(String name);
+
+  /// 小屏底部导航与节栏使用的历史短标签 / Short history label used by the compact bottom navigation and mobile bar.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get compactNavHistory;
+
+  /// 小屏底部导航与节栏使用的设备短标签 / Short devices label used by the compact bottom navigation and mobile bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get compactNavDevices;
+
+  /// 小屏底部导航与节栏使用的传输短标签 / Short transfer label used by the compact bottom navigation and mobile bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get compactNavTransfer;
+
+  /// 小屏底部导航与节栏使用的设置短标签 / Short settings label used by the compact bottom navigation and mobile bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get compactNavSettings;
 }
 
 class _AppLocalizationsDelegate

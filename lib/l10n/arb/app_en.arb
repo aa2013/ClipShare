@@ -4155,5 +4155,21 @@
         "type": "String"
       }
     }
+  },
+  "compactNavHistory": "History",
+  "@compactNavHistory": {
+    "description": "小屏底部导航与节栏使用的历史短标签 / Short history label used by the compact bottom navigation and mobile bar."
+  },
+  "compactNavDevices": "Devices",
+  "@compactNavDevices": {
+    "description": "小屏底部导航与节栏使用的设备短标签 / Short devices label used by the compact bottom navigation and mobile bar."
+  },
+  "compactNavTransfer": "Transfer",
+  "@compactNavTransfer": {
+    "description": "小屏底部导航与节栏使用的传输短标签 / Short transfer label used by the compact bottom navigation and mobile bar."
+  },
+  "compactNavSettings": "Settings",
+  "@compactNavSettings": {
+    "description": "小屏底部导航与节栏使用的设置短标签 / Short settings label used by the compact bottom navigation and mobile bar."
   }
 }

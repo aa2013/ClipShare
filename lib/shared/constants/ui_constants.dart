@@ -7,6 +7,9 @@ const double dialogMaxHeightRatio = 0.7;
 // 小屏幕宽度阈值，用于判断当前是否为紧凑屏幕
 const double smallScreenWidth = 640.0;
 
+// 小屏悬浮底部导航占用的内容底部留白：条体高度 + 条体与窗口底边的间距，滚动内容据此避免末项被遮住
+const double compactBottomNavInset = 88.0;
+
 // 验证码输入框（Pinput）单个格子的边长
 const double pinInputBoxSize = 56;
 

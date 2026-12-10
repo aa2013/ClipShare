@@ -32,6 +32,9 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage>
   String _query = '';
   static const padding = EdgeInsets.fromLTRB(16, 4, 16, 8);
 
+  /// 小屏悬浮导航占用的底部留白，滚动内容据此避免末项被遮住。
+  double get _compactBottomInset => context.isCompactScreen ? context.compactNavContentInset : 0;
+
   @override
   void initState() {
     super.initState();
@@ -111,7 +114,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage>
   Widget buildSearchingResults(bool searching) {
     final searchResults = searching ? _buildSearchResults(context) : const <SettingsSearchItem>[];
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+      padding: EdgeInsets.fromLTRB(16, 4, 16, 10 + _compactBottomInset),
       sliver: Visibility(
         visible: searchResults.isEmpty,
         replacement: SliverList.separated(
@@ -136,7 +139,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage>
   Widget buildSections() {
     final sections = getVisibleSections(context);
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
+      padding: EdgeInsets.fromLTRB(16, 8, 16, 18 + _compactBottomInset),
       sliver: SliverList.separated(
         itemCount: sections.length,
         separatorBuilder: (_, __) => const SizedBox(height: 8),

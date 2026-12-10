@@ -76,13 +76,19 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     final list = search.searching ? search.list : realtimeList;
     //用户主动查询期间用加载动画占位，避免列表闪烁
     final showLoading = search.searching && search.loading;
+    // 小屏悬浮导航叠在内容之上，列表底部留出可滚到导航上方的空间
+    final compact = context.isCompactScreen;
+    final listPadding = EdgeInsets.only(
+      right: 2,
+      bottom: compact ? context.compactNavContentInset : 0,
+    );
     final listContent = showLoading
         ? const Loading()
         : ClipListView(
             list: list,
             selectionController: _selectionController,
             grid: _grid,
-            padding: const EdgeInsets.only(right: 2),
+            padding: listPadding,
             onExport: (loadDataFunc) => exportNotifier.export(context, loadDataFunc),
             onLoadMoreData: () async {
               if (search.searching) {

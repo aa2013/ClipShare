@@ -46,7 +46,9 @@ class HomePage extends ConsumerStatefulWidget {
 class _HomeState extends ConsumerState<HomePage> {
   static const rulesPageKey = Key('rules-page');
   static const notShowCompactPageKeys = [rulesPageKey];
-  static const navIconSize = 20.0;
+
+  /// 宽屏悬浮操作按钮距窗口底边距离
+  static const wideFloatButtonBottom = 30.0;
 
   late final List<Widget> pages;
 
@@ -84,25 +86,6 @@ class _HomeState extends ConsumerState<HomePage> {
     super.initState();
   }
 
-  ///根据统一导航数据构建窄屏导航菜单。
-  List<BottomNavigationBarItem> buildCompactNavItems(List<HomeNavigationItemData> items) {
-    return items
-        .where((item) => item.showInCompact)
-        .map(
-          (item) => BottomNavigationBarItem(
-            icon: CTooltip(
-              message: item.label,
-              child: Icon(
-                item.icon,
-                size: navIconSize,
-              ),
-            ),
-            label: item.label,
-          ),
-        )
-        .toList();
-  }
-
   @override
   Widget build(BuildContext context) {
     final navItems = ref.watch(homeNavigationItemsProvider);
@@ -110,18 +93,24 @@ class _HomeState extends ConsumerState<HomePage> {
     final composeNotifier = ref.read(sendComposeProvider.notifier);
     final deviceState = ref.watch(deviceProvider).value;
     final onlineDevices = deviceState?.onlineAndPairedList ?? const [];
+    final isCompact = context.isCompactScreen;
     List<Widget> showPages;
     Widget content;
-    if (context.isCompactScreen) {
+    if (isCompact) {
       showPages = pages.where((page) => !notShowCompactPageKeys.contains(page.key)).toList();
+      final compactNavItems = navItems.where((item) => item.showInCompact).toList();
       content = HomeCompactPage(
         pages: showPages,
-        navItems: buildCompactNavItems(navItems),
+        navItems: compactNavItems,
       );
     } else {
       showPages = pages;
       content = HomeWidePage(pages: showPages);
     }
+    // 小屏悬浮按钮抬到悬浮导航条上方，避免压住导航条目。
+    final floatButtonBottom = isCompact
+        ? context.compactNavContentInset
+        : wideFloatButtonBottom;
     return CustomKeyboardListener(
       shortcuts: [
         KeyboardShortcut(
@@ -160,10 +149,10 @@ class _HomeState extends ConsumerState<HomePage> {
                 ),
               Visibility(
                 // 宽屏仅遮罩打开时展示关闭钮；小屏额外承接「查看待发文件」入口。
-                visible: compose.overlayVisible || (context.isCompactScreen && compose.files.isNotEmpty),
+                visible: compose.overlayVisible || (isCompact && compose.files.isNotEmpty),
                 child: Positioned(
                   right: 30,
-                  bottom: 30,
+                  bottom: floatButtonBottom,
                   child: Row(
                     children: [
                       Visibility(

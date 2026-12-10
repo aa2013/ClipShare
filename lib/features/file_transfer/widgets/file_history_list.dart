@@ -46,6 +46,9 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
   Widget build(BuildContext context) {
     final histories = ref.watch(fileHistoryProvider);
     final totalCount = histories.value?.length ?? 0;
+    // 小屏悬浮导航叠在内容之上，列表与底部操作条留出让位空间
+    final compact = context.isCompactScreen;
+    final bottomInset = compact ? context.compactNavContentInset : 0.0;
     return CustomKeyboardListener(
       shortcuts: [
         if (_selectMode)
@@ -75,7 +78,7 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
                   ],
                 ),
                 child: ListView.builder(
-                  padding: const EdgeInsets.all(5),
+                  padding: EdgeInsets.fromLTRB(5, 5, 5, 5 + bottomInset),
                   itemCount: list.length,
                   itemBuilder: (ctx, idx) {
                     final history = list[idx];
@@ -95,7 +98,7 @@ class _FileHistoryListState extends ConsumerState<FileHistoryList> {
           ),
           if (_selectMode)
             Positioned(
-              bottom: 16,
+              bottom: 16 + bottomInset,
               right: 16,
               child: Row(
                 children: [

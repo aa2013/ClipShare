@@ -8,6 +8,7 @@ import 'package:clipshare/features/file_transfer/widgets/file_history_list.dart'
 import 'package:clipshare/features/file_transfer/widgets/transfer_group_tile.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_task_card.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -83,6 +84,8 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> with Single
         );
     final board = ref.read(fileTransferProvider.notifier);
     final showAddFab = !compose.overlayVisible && compose.files.isEmpty && !_historySelectMode;
+    // 小屏悬浮导航叠在内容之上，右下角悬浮操作列抬到导航上方
+    final fabBottom = context.isCompactScreen ? context.compactNavContentInset : 50.0;
     return Stack(
       children: [
         Column(
@@ -115,7 +118,7 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> with Single
         //右下角悬浮操作列：清除记录 + 添加文件（同列右对齐，避免重叠）
         Positioned(
           right: 40,
-          bottom: 50,
+          bottom: fabBottom,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -197,11 +200,13 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> with Single
     final groupEntries = groups.values.toList()..sort((a, b) => compareTransferTask(a.first, b.first));
     looseTasks.sort(compareTransferTask);
     final board = ref.read(fileTransferProvider.notifier);
+    // 小屏悬浮导航叠在内容之上，列表底部留出可滚到导航上方的空间
+    final bottomInset = context.isCompactScreen ? context.compactNavContentInset : 0.0;
     return Visibility(
       visible: tasks.isNotEmpty,
       replacement: Center(child: CEmpty(text: l10n.emptyData)),
       child: ListView(
-        padding: const EdgeInsets.all(5),
+        padding: EdgeInsets.fromLTRB(5, 5, 5, 5 + bottomInset),
         children: [
           for (final group in groupEntries)
             TransferGroupTile(

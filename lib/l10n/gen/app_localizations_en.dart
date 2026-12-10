@@ -3225,4 +3225,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String createNamed(String name) {
     return 'Create \"$name\"';
   }
+
+  @override
+  String get compactNavHistory => 'History';
+
+  @override
+  String get compactNavDevices => 'Devices';
+
+  @override
+  String get compactNavTransfer => 'Transfer';
+
+  @override
+  String get compactNavSettings => 'Settings';
 }

@@ -989,5 +989,9 @@
   "pickTags": "选择标签",
   "pickDevices": "选择设备",
   "noMatch": "无匹配结果",
-  "createNamed": "创建「{name}」"
+  "createNamed": "创建「{name}」",
+  "compactNavHistory": "历史",
+  "compactNavDevices": "设备",
+  "compactNavTransfer": "传输",
+  "compactNavSettings": "设置"
 }

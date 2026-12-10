@@ -169,6 +169,8 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   Widget _buildFloatingActionButton() {
     return HistoryMultiSelectionFab(
       distance: 145,
+      // 小屏悬浮导航叠在内容之上，浮动按钮抬到导航上方
+      bottomOffset: context.isCompactScreen ? context.compactNavContentInset : 0,
       selectMode: selectMode,
       showBackToTopButton: _showBackToTopButton,
       onBackToTop: () async {

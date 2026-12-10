@@ -17,6 +17,9 @@ extension ContextExtension on BuildContext {
   /// 是否为紧凑（小）屏幕。
   bool get isCompactScreen => media.size.width <= smallScreenWidth;
 
+  /// 小屏悬浮底部导航占用的内容底部留白（含系统底部安全区）。
+  double get compactNavContentInset => compactBottomNavInset + media.padding.bottom;
+
   /// 当前主题数据。
   ThemeData get currentTheme => Theme.of(this);
 

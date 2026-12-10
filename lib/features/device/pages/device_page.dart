@@ -89,15 +89,18 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
   Widget build(BuildContext context) {
     final sp = context.cSpacings;
     final pairedList = ref.watch(deviceProvider.select((state) => state.requireValue.pairedList));
+    // 小屏悬浮导航叠在内容之上，列表底部留出可滚到导航上方的空间
+    final compact = context.isCompactScreen;
+    final bottomInset = compact ? context.compactNavContentInset : 0.0;
     return ListView(
-      padding: EdgeInsets.fromLTRB(sp.sp4, sp.sp3, sp.sp4, sp.sp4),
+      padding: EdgeInsets.fromLTRB(sp.sp4, sp.sp3, sp.sp4, sp.sp4 + bottomInset),
       children: [
         if (pairedList.isNotEmpty) ...[
           _buildPairedSection(context, pairedList),
           SizedBox(height: sp.sp4),
         ],
         _buildDiscoverySection(context),
-        if (context.isCompactScreen) ...[
+        if (compact) ...[
           SizedBox(height: sp.sp3),
           _buildLocalAddressEntry(context),
         ],

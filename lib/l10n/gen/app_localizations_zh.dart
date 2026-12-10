@@ -3100,4 +3100,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String createNamed(String name) {
     return '创建「$name」';
   }
+
+  @override
+  String get compactNavHistory => '历史';
+
+  @override
+  String get compactNavDevices => '设备';
+
+  @override
+  String get compactNavTransfer => '传输';
+
+  @override
+  String get compactNavSettings => '设置';
 }

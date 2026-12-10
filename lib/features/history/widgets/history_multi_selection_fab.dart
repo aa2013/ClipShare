@@ -29,6 +29,9 @@ class HistoryMultiSelectionFab extends StatelessWidget {
   final VoidCallback onBackToTop;
   final List<HistoryMultiSelectionFabAction> actions;
 
+  /// 底部额外抬升距离，用于给小屏悬浮导航等覆盖层让位。
+  final double bottomOffset;
+
   const HistoryMultiSelectionFab({
     super.key,
     required this.selectMode,
@@ -36,6 +39,7 @@ class HistoryMultiSelectionFab extends StatelessWidget {
     required this.showBackToTopButton,
     required this.onBackToTop,
     required this.actions,
+    this.bottomOffset = 0,
   });
 
   @override
@@ -46,7 +50,7 @@ class HistoryMultiSelectionFab extends StatelessWidget {
         visible: showBackToTopButton,
         child: AnimatedPositioned(
           right: 15,
-          bottom: selectMode ? 85 : 15,
+          bottom: (selectMode ? 85 : 15) + bottomOffset,
           duration: 300.ms,
           child: FloatingActionButton(
             onPressed: onBackToTop,
@@ -59,6 +63,7 @@ class HistoryMultiSelectionFab extends StatelessWidget {
         child: ExpandableFab(
           distance: distance,
           type: ExpandableFabType.fan,
+          margin: EdgeInsets.only(bottom: bottomOffset),
           overlayStyle: const ExpandableFabOverlayStyle(blur: 8),
           openButtonBuilder: RotateFloatingActionButtonBuilder(
             fabSize: fabSize,
