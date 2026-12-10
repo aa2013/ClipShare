@@ -1,6 +1,7 @@
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_devices_popover.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfer.dart';
+import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfer_tag.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfers_popover.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/widgets/app_version_label.dart';
@@ -20,9 +21,6 @@ class WideStatusBar extends StatelessWidget {
     required this.syncing,
     required this.syncSeq,
     required this.syncTotal,
-    required this.transferring,
-    required this.transferPercent,
-    this.transferSpeed,
     this.transfers = const [],
     this.version,
     this.beta = isBeta,
@@ -37,11 +35,8 @@ class WideStatusBar extends StatelessWidget {
   final bool syncing;
   final int syncSeq;
   final int syncTotal;
-  final bool transferring;
-  final int transferPercent;
-  final String? transferSpeed;
 
-  /// 传输弹层中的任务快照。
+  /// 传输弹层中的任务快照，数量用于状态卡。
   final List<WideStatusTransfer> transfers;
   final String? version;
 
@@ -64,7 +59,6 @@ class WideStatusBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final sp = context.cSpacings;
-    final motion = context.cMotion;
     final syncPercent = syncTotal == 0 ? 0.0 : syncSeq / syncTotal * 100;
     return SizedBox(
       height: 32,
@@ -92,31 +86,17 @@ class WideStatusBar extends StatelessWidget {
               onStopTransfer: onStopTransfer,
               onSendFiles: onSendFiles,
               onOpenQueue: onOpenTransferQueue,
-              trigger: AnimatedSwitcher(
-                duration: motion.micro,
-                child: transferring
-                    ? CProgressStatus(
-                        key: const ValueKey('transferring'),
-                        percent: transferPercent.toDouble(),
-                        label: l10n.fileTransferring,
-                        value: transferSpeed == null ? null : Text('· $transferSpeed'),
-                      )
-                    : AppVersionLabel(
-                        // Beta 徽标不参与版本号/传输状态的切换动画，因此单独渲染。
-                        key: const ValueKey('version'),
-                        version: version ?? '',
-                        showBeta: false,
-                        textStyle: TextStyle(
-                          fontSize: _versionFontSize,
-                          color: colors.faint.withValues(alpha: 0.75),
-                        ),
-                      ),
+              trigger: WideStatusTransferTag(count: transfers.length),
+            ),
+            SizedBox(width: sp.sp2),
+            AppVersionLabel(
+              version: version ?? '',
+              showBeta: beta,
+              textStyle: TextStyle(
+                fontSize: _versionFontSize,
+                color: colors.faint.withValues(alpha: 0.75),
               ),
             ),
-            if (beta) ...[
-              SizedBox(width: sp.sp1),
-              const AppBetaBadge(),
-            ],
           ],
         ),
       ),

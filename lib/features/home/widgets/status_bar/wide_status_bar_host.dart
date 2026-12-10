@@ -36,24 +36,6 @@ class WideStatusBarHost extends ConsumerWidget {
     final syncProgress = ref.watch(missingDataSyncProgressProvider);
     final tasks = ref.watch(fileTransferProvider);
     final version = ref.watch(localDeviceInfoProvider).value?.appVersion;
-    final activeTransfers = tasks
-        .where(
-          (task) => task.state == .pending || task.state == .transferring,
-        )
-        .toList();
-    final totalBytes = activeTransfers.fold<int>(
-      0,
-      (sum, task) => sum + task.totalSize,
-    );
-    final doneBytes = activeTransfers.fold<int>(
-      0,
-      (sum, task) => sum + task.transferredBytes,
-    );
-    final transferPercent = totalBytes == 0 ? 0 : (doneBytes / totalBytes * 100).round();
-    final speed = activeTransfers.fold<double>(
-      0,
-      (sum, task) => sum + task.speed,
-    );
     final sortedTasks = [...tasks]..sort(compareTransferTask);
     final board = ref.read(fileTransferProvider.notifier);
     final compose = ref.read(sendComposeProvider.notifier);
@@ -62,9 +44,6 @@ class WideStatusBarHost extends ConsumerWidget {
       syncing: syncProgress.syncing,
       syncSeq: syncProgress.sumSeq,
       syncTotal: syncProgress.sumTotal,
-      transferring: activeTransfers.isNotEmpty,
-      transferPercent: transferPercent,
-      transferSpeed: speed > 0 ? '${speed.sizeStr}/s' : null,
       transfers: [
         for (final task in sortedTasks)
           WideStatusTransfer(

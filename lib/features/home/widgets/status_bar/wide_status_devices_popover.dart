@@ -36,7 +36,10 @@ class WideStatusDevicesPopover extends StatelessWidget {
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: toggle,
-          child: CDeviceTag(count: devices.length),
+          child: CStatusTag(
+            count: devices.length,
+            icon: const Icon(Icons.devices),
+          ),
         );
       },
       contentBuilder: (context, close) {
