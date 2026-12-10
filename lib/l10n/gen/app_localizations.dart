@@ -467,6 +467,18 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get search;
 
+  /// 返回上一级或关闭子页面的图标按钮提示 / Tooltip for the icon button that goes back or closes a sub-page.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// 调试专用：标题栏切换小屏/宽屏窗口的按钮提示 / Debug-only tooltip for the title bar button that switches between compact and wide window layouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle compact/wide layout'**
+  String get debugToggleScreenSize;
+
   /// 日志记录页面顶部的标题 / Title at the top of the log records page.
   ///
   /// In en, this message translates to:

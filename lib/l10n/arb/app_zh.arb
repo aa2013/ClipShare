@@ -62,6 +62,8 @@
   "sms": "短信",
   "homeAppBarSyncingProgressText": "同步中",
   "search": "搜索",
+  "back": "返回",
+  "debugToggleScreenSize": "切换大小屏",
   "logPageAppBarTitle": "日志记录",
   "all": "全部",
   "text": "文本",

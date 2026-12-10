@@ -213,6 +213,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search => 'Search';
 
   @override
+  String get back => 'Back';
+
+  @override
+  String get debugToggleScreenSize => 'Toggle compact/wide layout';
+
+  @override
   String get logPageAppBarTitle => 'Log Records';
 
   @override

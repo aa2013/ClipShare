@@ -1,5 +1,7 @@
 import 'package:clipshare/core/services/history/missing_data_sync_progress_provider.dart';
+import 'package:clipshare/features/history/providers/history_search_ui_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
+import 'package:clipshare/features/history/widgets/search/history_search_bar.dart';
 import 'package:clipshare/features/home/pages/home_compact_page.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/features/home/providers/navigation_provider.dart';
@@ -11,10 +13,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 固定空搜索态：跳过真实 Notifier 对设备/标签/来源的异步依赖。
-class _FakeSearchNotifier extends SearchNotifier {
+import '../../helpers/search_notifier_fakes.dart';
+
+/// 固定生效关键词的搜索态，用于验证入口圆点与关键词回填。
+class _ActiveFakeSearchNotifier extends SearchNotifier {
   @override
-  SearchState build() => SearchState(filter: SearchFilter());
+  SearchState build() => SearchState(filter: SearchFilter(content: 'active'));
 }
 
 /// 固定补数进度：跳过消息同步与设备生命周期事件订阅。
@@ -68,7 +72,7 @@ void main() {
 
   ProviderContainer buildContainer() {
     return ProviderContainer(overrides: [
-      searchProvider.overrideWith(_FakeSearchNotifier.new),
+      searchProvider.overrideWith(FakeSearchNotifier.new),
       missingDataSyncProgressProvider.overrideWith(_FakeSyncProgress.new),
     ]);
   }
@@ -107,7 +111,7 @@ void main() {
 
   testWidgets('历史节挂搜索入口，补数进行中在节栏展示聚合进度', (tester) async {
     final container = ProviderContainer(overrides: [
-      searchProvider.overrideWith(_FakeSearchNotifier.new),
+      searchProvider.overrideWith(FakeSearchNotifier.new),
       missingDataSyncProgressProvider.overrideWith(_SyncingFakeSyncProgress.new),
     ]);
     addTearDown(container.dispose);
@@ -118,5 +122,55 @@ void main() {
     expect(find.descendant(of: bar, matching: find.text('Syncing(1/3)')), findsOneWidget);
     // 节名不被进度替换
     expect(find.descendant(of: bar, matching: find.text('History')), findsOneWidget);
+  });
+
+  testWidgets('搜索入口打开搜索行接管节栏，返回与切节自动收起', (tester) async {
+    final container = ProviderContainer(overrides: [
+      searchProvider.overrideWith(RecordingSearchNotifier.new),
+      missingDataSyncProgressProvider.overrideWith(_FakeSyncProgress.new),
+    ]);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(buildApp(container));
+
+    await tester.tap(find.byIcon(Icons.search_rounded));
+    await tester.pumpAndSettle();
+    expect(container.read(historySearchUiProvider).open, isTrue);
+    // 节标题与同步进度让位给搜索行
+    expect(find.byType(CMobileBar), findsNothing);
+    expect(find.byType(HistorySearchBar), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.chevron_left));
+    await tester.pumpAndSettle();
+    expect(container.read(historySearchUiProvider).open, isFalse);
+    expect(find.byType(HistorySearchBar), findsNothing);
+    expect(find.byType(CMobileBar), findsOneWidget);
+
+    // 重新进入后切节：搜索页随节切换收起
+    await tester.tap(find.byIcon(Icons.search_rounded));
+    await tester.pumpAndSettle();
+    expect(container.read(historySearchUiProvider).open, isTrue);
+    final nav = find.byType(CBottomNav);
+    await tester.tap(find.descendant(of: nav, matching: find.text('Devices')));
+    await tester.pumpAndSettle();
+    expect(container.read(historySearchUiProvider).open, isFalse);
+    expect(container.read(homePageIndexProvider), 1);
+  });
+
+  testWidgets('存在生效条件时搜索入口点亮圆点，进入搜索回填关键词', (tester) async {
+    final container = ProviderContainer(overrides: [
+      searchProvider.overrideWith(_ActiveFakeSearchNotifier.new),
+      missingDataSyncProgressProvider.overrideWith(_FakeSyncProgress.new),
+    ]);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(buildApp(container));
+
+    expect(find.byKey(HomeCompactPage.searchActiveDotKey), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.search_rounded));
+    await tester.pumpAndSettle();
+    // 搜索行接管后圆点随入口一起让位，关键词回填到输入框
+    expect(find.byKey(HomeCompactPage.searchActiveDotKey), findsNothing);
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.controller.text, 'active');
   });
 }

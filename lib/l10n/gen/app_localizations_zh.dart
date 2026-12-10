@@ -205,6 +205,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get search => '搜索';
 
   @override
+  String get back => '返回';
+
+  @override
+  String get debugToggleScreenSize => '切换大小屏';
+
+  @override
   String get logPageAppBarTitle => '日志记录';
 
   @override

@@ -1,17 +1,17 @@
 import 'dart:math';
 
 import 'package:clipshare/core/services/history/missing_data_sync_progress_provider.dart';
+import 'package:clipshare/features/history/providers/history_search_ui_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
+import 'package:clipshare/features/history/widgets/search/history_search_bar.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/features/home/providers/navigation_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/widgets/base/loading_dots.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 小屏首页壳：顶部节栏 + 页面内容 + 悬浮底部导航。
@@ -19,6 +19,9 @@ import 'package:material_ui/material_ui.dart';
 /// 底部导航叠在内容之上（原型口径），页面滚动内容自行留出底部安全间距；
 /// 节栏与底部导航共用 [HomeNavigationItemData]，语言切换时随导航数据一起重建。
 class HomeCompactPage extends ConsumerStatefulWidget {
+  /// 生效搜索条件圆点的 key，供测试定位。
+  static const searchActiveDotKey = Key('history-search-active-dot');
+
   /// 页面列表，顺序与 [navItems] 一一对应。
   final List<Widget> pages;
 
@@ -39,6 +42,10 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
   /// 紧凑模式首个页面固定为历史页
   static const historyPageIndex = 0;
 
+  /// 生效搜索条件标记：入口右上角品牌色圆点的尺寸与内缩。
+  static const searchActiveDotSize = 6.0;
+  static const searchActiveDotInset = 3.0;
+
   /// 底部导航条目：图标与节栏共用导航数据里的图标，文案用短标签避免截断
   List<CBottomNavItem> get _bottomNavItems => [
     for (final item in widget.navItems)
@@ -52,6 +59,15 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
   Widget build(BuildContext context) {
     final sp = context.cSpacings;
     final pageIndex = min(ref.watch(homePageIndexProvider), widget.pages.length - 1);
+    // 离开历史节即收起搜索页，避免切节后返回历史仍停留在搜索态。
+    ref.listen(homePageIndexProvider, (_, next) {
+      if (next != historyPageIndex) {
+        final searchUi = ref.read(historySearchUiProvider.notifier);
+        searchUi.close();
+      }
+    });
+    final searchOpen = pageIndex == historyPageIndex &&
+        ref.watch(historySearchUiProvider.select((state) => state.open));
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
@@ -61,7 +77,11 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
           children: [
             Column(
               children: [
-                _buildMobileBar(context, pageIndex),
+                // 搜索态由搜索行接管整条节栏，节标题与同步进度一并让位。
+                if (searchOpen)
+                  const HistorySearchBar()
+                else
+                  _buildMobileBar(context, pageIndex),
                 Expanded(
                   child: IndexedStack(
                     index: pageIndex,
@@ -133,19 +153,45 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
     );
   }
 
-  /// 历史节搜索入口：存在关键词或详细条件时以选中态高亮。
+  /// 历史节搜索入口：存在关键词或详细条件时在右上角点亮品牌色圆点。
   Widget _buildSearchAction() {
     final filter = ref.watch(searchProvider).filter;
     final searchActive = filter.content.isNotEmpty || filter.hasDetailCondition;
-    return CIconButton(
-      size: .md,
-      selected: searchActive,
+    final button = CIconButton(
+      size: .sm,
       tooltip: l10n.search,
-      onPressed: () => context.pushNamed(AppRoutes.historySearch.name),
-      icon: Icon(
-        searchActive ? Icons.manage_search_rounded : Icons.search_rounded,
-      ),
+      onPressed: _openSearch,
+      icon: const Icon(Icons.search_rounded),
     );
+    if (!searchActive) {
+      return button;
+    }
+    final dotColor = context.appColors.brandFill;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        button,
+        Positioned(
+          top: searchActiveDotInset,
+          right: searchActiveDotInset,
+          child: Container(
+            key: HomeCompactPage.searchActiveDotKey,
+            width: searchActiveDotSize,
+            height: searchActiveDotSize,
+            decoration: BoxDecoration(
+              color: dotColor,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 打开搜索页：草稿由状态源按当前生效条件回填。
+  void _openSearch() {
+    final searchUi = ref.read(historySearchUiProvider.notifier);
+    searchUi.open();
   }
 
   /// 切换底部导航页序。
