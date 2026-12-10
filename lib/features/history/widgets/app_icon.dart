@@ -3,8 +3,8 @@ import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/widgets/memory_image_with_not_found.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppIcon extends ConsumerStatefulWidget {
   final String appId;

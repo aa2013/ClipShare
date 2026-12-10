@@ -2,8 +2,8 @@ import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfer.
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfers_popover.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(

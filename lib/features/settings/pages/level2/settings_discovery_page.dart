@@ -21,9 +21,9 @@ import 'package:clipshare/shared/widgets/dialogs/multi_select_dialog.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SettingsDiscoveryPage extends SettingsSectionView {
   const SettingsDiscoveryPage({super.key, super.embedded}) : super(section: .discovery);

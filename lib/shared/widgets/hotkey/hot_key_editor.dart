@@ -1,9 +1,9 @@
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/keyboard_key_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 热键录入控制器：暂存用户录入的修饰键、主键与展示文本
 class HotKeyEditorController {

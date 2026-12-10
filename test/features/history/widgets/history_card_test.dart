@@ -8,9 +8,9 @@ import 'package:clipshare/features/history/widgets/card/history_card_select_mark
 import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 历史卡头部依赖设备状态：返回固定本机设备，避免测试触库。
 class _FakeDeviceNotifier extends DeviceNotifier {

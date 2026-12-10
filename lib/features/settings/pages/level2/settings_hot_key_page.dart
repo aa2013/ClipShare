@@ -21,9 +21,9 @@ import 'package:clipshare/shared/utils/hotkey_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/widgets/dialogs/hot_key_editor_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _tag = 'SettingsHotKeyPage';
 

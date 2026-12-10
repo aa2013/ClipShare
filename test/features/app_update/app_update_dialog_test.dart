@@ -8,10 +8,11 @@ import 'package:clipshare/features/app_update/widgets/app_update_installer_selec
 import 'package:clipshare/shared/models/update_log.dart';
 import 'package:clipshare/shared/models/version.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 记录界面传给 runtime 的版本，不访问真实配置数据库。
 class _RecordingUpdateNotifier extends AppUpdateNotifier {
@@ -75,7 +76,7 @@ void main() {
     ));
     await showAppUpdateDialog(host, result('ignore-me'), sendNotification: false);
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(TextButton).first);
+    await tester.tap(find.byType(CButton).first);
     await tester.pumpAndSettle();
     expect(notifier.ignored, '20');
     expect(find.byType(AppUpdateDialog), findsNothing);

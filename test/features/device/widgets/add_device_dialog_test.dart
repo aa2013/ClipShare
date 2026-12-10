@@ -3,9 +3,9 @@ import 'package:clipshare/core/services/transport/socket/forward/forward_server_
 import 'package:clipshare/features/device/widgets/add_device_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 固定中转服务器为已连接，切换中转模式时不弹未连接提示。
 class _FakeForwardServerNotifier extends ForwardServerNotifier {

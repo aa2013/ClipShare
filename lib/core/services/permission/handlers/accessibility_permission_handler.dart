@@ -1,5 +1,5 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../permission_helper.dart';
 import 'abstract_permission_handler.dart';

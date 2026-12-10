@@ -5,7 +5,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 筛选弹窗宽度，与原型面板一致。
 const double _filterDialogWidth = 380;

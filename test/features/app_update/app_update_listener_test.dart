@@ -17,9 +17,9 @@ import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/shared/models/update_log.dart';
 import 'package:clipshare/shared/models/version.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 隔离设备网络监听，只驱动根层所依赖的启动与鉴权状态。
 class _StateNotifier extends AppStateNotifier {

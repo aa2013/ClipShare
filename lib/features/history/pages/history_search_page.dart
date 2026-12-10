@@ -6,10 +6,10 @@ import 'package:clipshare/features/history/widgets/filter/filter_detail.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 历史搜索页（移动端）
 class HistorySearchPage extends ConsumerStatefulWidget {

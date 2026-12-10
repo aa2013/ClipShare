@@ -1,7 +1,7 @@
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 权限处理器基类。
 ///

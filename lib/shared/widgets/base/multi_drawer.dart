@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 //返回 true 则正常关闭，否则阻止关闭
 typedef BeforeDrawerClosed = FutureOr<bool> Function();

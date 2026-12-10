@@ -1,6 +1,6 @@
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/time_span_unit.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 extension NumberExt on num {
   static final _insetsMap = <String, EdgeInsets>{};

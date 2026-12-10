@@ -15,8 +15,8 @@ import 'package:clipshare/theme/re-editor/highlight_sqlite.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 
 /// 数据库查询编辑页：表名快捷输入、SQL 编辑执行与结果表格展示。

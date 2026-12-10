@@ -21,9 +21,9 @@ import 'package:clipshare/shared/widgets/base/radio_group.dart';
 import 'package:clipshare/shared/widgets/dialogs/single_select_dialog.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 重新验证时长可选项（分钟），0 表示切后台后立即重验
 List<RadioData<int>> get _authBackEndTimeSelections => [

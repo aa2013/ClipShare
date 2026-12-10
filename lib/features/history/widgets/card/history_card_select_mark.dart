@@ -1,5 +1,5 @@
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 多选模式卡片右上角的勾选标记：未选为淡圆占位，选中后填充品牌色并显示勾。
 ///

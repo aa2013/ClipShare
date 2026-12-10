@@ -1,5 +1,5 @@
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 底栏文件传输状态卡：常驻展示传输清单中的任务数。
 class WideStatusTransferTag extends StatelessWidget {

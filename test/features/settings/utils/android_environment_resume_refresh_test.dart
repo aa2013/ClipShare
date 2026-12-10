@@ -1,9 +1,9 @@
 import 'package:clipshare/core/services/clipboard/android_environment_status_provider.dart';
 import 'package:clipshare/features/settings/utils/android_environment_resume_refresh.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 记录复查次数，避免触达真实平台检查。
 class _FakeEnvStatusNotifier extends AndroidEnvironmentStatusNotifier {

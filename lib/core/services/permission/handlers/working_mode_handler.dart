@@ -2,7 +2,7 @@ import 'package:clipshare/core/database/dao/config_dao.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'abstract_permission_handler.dart';
 

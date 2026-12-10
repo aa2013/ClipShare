@@ -11,11 +11,11 @@ import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:local_auth_android/local_auth_android.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 验证页：应用锁密码验证与系统生物识别验证。
 ///

@@ -11,7 +11,7 @@ import 'package:clipshare/shared/widgets/layouts/dialog_frame_layout.dart';
 import 'package:clipshare/shared/widgets/loading/downloading_dialog.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:synchronized/synchronized.dart';
 
 import 'crypto.dart';

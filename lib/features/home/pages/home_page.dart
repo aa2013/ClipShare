@@ -32,9 +32,9 @@ import 'package:clipshare/shared/widgets/base/blur_background.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:desktop_drop/desktop_drop.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});

@@ -1,6 +1,6 @@
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 设置导航项：图标 + 文字，选中时为不透明品牌浅底。
 class SettingsNavItem extends StatelessWidget {

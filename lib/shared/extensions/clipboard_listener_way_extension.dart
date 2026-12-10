@@ -1,6 +1,6 @@
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension ClipboardListeningWayExt on ClipboardListeningWay {
   String get label {

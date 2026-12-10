@@ -5,9 +5,9 @@ import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/features/settings/utils/store_path_config.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 构造测试用路径集合，除被测字段外给固定值。
 AppPaths _buildPaths({

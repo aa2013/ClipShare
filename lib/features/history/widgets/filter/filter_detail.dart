@@ -8,7 +8,7 @@ import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 内联 chip 最多展示数量，超出的候选项通过「更多」按钮进入选择弹窗。
 const int _maxInlineChips = 5;

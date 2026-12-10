@@ -6,7 +6,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pinput/pinput.dart';
 
 /// 配对验证码对话框

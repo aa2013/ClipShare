@@ -1,6 +1,6 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 按宽度因子分段渲染文字颜色：因子范围内的前景内容使用 [segmentedColor]，
 /// 范围外保持 [defaultTextStyle]，用于进度条上的前景背景双色文字效果。

@@ -9,9 +9,9 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/base/radio_group.dart';
 import 'package:clipshare/shared/widgets/dialogs/single_select_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 自动清理配置卡片：开关、频率、执行时间与下次执行时间预览。
 class AutoCleanConfigCard extends ConsumerStatefulWidget {

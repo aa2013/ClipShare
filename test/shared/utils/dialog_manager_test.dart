@@ -1,9 +1,9 @@
-﻿import 'package:clipshare/shared/models/dialog_actions.dart';
+import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/layouts/dialog_frame_layout.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 测试宿主：为弹窗 API 提供合法 context。
 class _DialogHost extends StatefulWidget {

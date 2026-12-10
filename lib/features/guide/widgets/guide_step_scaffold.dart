@@ -1,5 +1,5 @@
 import 'package:clipshare/features/guide/models/guide_step.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 引导步骤的通用版式：标题 + 图标 + 说明文案 + 底部操作。
 ///

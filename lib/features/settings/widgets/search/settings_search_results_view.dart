@@ -5,8 +5,8 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 宽屏设置搜索结果：右侧结果列表，点击跳转对应分区并闪烁定位。
 class SettingsSearchResultsView extends ConsumerWidget {

@@ -7,9 +7,9 @@ import 'package:clipshare/features/settings/widgets/check_update_button.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 只替换网络运行时，验证按钮真实的等待与结果交互。
 class _UpdateNotifier extends AppUpdateNotifier {

@@ -1,5 +1,5 @@
 import 'package:clipshare/shared/extensions/number_extension.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EnvironmentSelectionCard extends StatelessWidget {
   final bool selected;

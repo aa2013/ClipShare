@@ -2,8 +2,8 @@ import 'package:clipshare/features/history/widgets/filter/history_filter.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget _wrap(HistoryFilter filter) {
   return MaterialApp(

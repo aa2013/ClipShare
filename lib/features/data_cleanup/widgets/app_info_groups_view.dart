@@ -2,7 +2,7 @@ import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/list_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// chip 内应用图标尺寸，与 chips 行图标规格保持一致。
 const _chipIconSize = 16.0;

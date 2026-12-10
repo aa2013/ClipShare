@@ -14,8 +14,8 @@ import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfer.
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 宽屏底部状态条的数据接入层。
 class WideStatusBarHost extends ConsumerWidget {

@@ -1,8 +1,8 @@
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/routing/router.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 外部 intent 可能把 content:// 之类的非路由地址推入平台导航通道，
 /// 这里用真实 onException 处理器验证不会把整页导航栈替换为错误页。

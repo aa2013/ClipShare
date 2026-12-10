@@ -8,7 +8,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/storage/s3_config.dart';
 import 'package:clipshare/shared/models/storage/web_dav_config.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'forward_server_config.dart';

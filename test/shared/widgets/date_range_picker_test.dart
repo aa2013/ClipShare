@@ -1,8 +1,11 @@
 import 'package:calendar_date_picker2/calendar_date_picker2.dart' show CalendarDatePicker2, CalendarDatePicker2Type, CalendarDatePicker2WithActionButtonsConfig;
+import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/widgets/base/legacy_material_host.dart';
 import 'package:clipshare/shared/widgets/dialogs/date_range_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 为实际弹窗入口提供指定尺寸的路由宿主。
 Future<BuildContext> pumpHost(WidgetTester tester, Size size) async {
@@ -11,10 +14,13 @@ Future<BuildContext> pumpHost(WidgetTester tester, Size size) async {
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
   late BuildContext context;
-  await tester.pumpWidget(MaterialApp(home: Builder(builder: (value) {
-    context = value;
-    return const Scaffold();
-  })));
+  await tester.pumpWidget(MaterialApp(
+    builder: (context, child) => LegacyMaterialHost(child: child!),
+    home: Builder(builder: (value) {
+      context = value;
+      return const Scaffold();
+    }),
+  ));
   return context;
 }
 
@@ -39,11 +45,11 @@ void main() {
       await tester.ensureVisible(last);
       await tester.tap(last);
       await tester.pumpAndSettle();
-      expect(tester.widget<TextButton>(find.widgetWithText(TextButton, 'Confirm')).onPressed, isNotNull);
+      expect(tester.widget<CButton>(find.widgetWithText(CButton, l10n.dialogConfirmText)).onPressed, isNotNull);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+      await tester.tap(find.widgetWithText(CButton, l10n.dialogCancelText));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(TextButton, 'Cancel'), findsNothing);
+      expect(find.widgetWithText(CButton, l10n.dialogCancelText), findsNothing);
       expect(await result, isNull);
       expect(tester.takeException(), isNull);
     });
@@ -80,9 +86,9 @@ void main() {
       expect(tester.takeException(), isNull);
       final years = find.descendant(of: find.byType(GridView), matching: find.byType(Text));
       expect(years.hitTestable(), findsNWidgets(12));
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+      await tester.tap(find.widgetWithText(CButton, l10n.dialogCancelText));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(TextButton, 'Cancel'), findsNothing);
+      expect(find.widgetWithText(CButton, l10n.dialogCancelText), findsNothing);
       expect(await result, isNull);
       expect(tester.takeException(), isNull);
     });

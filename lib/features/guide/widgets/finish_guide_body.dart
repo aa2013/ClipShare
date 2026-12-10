@@ -2,7 +2,7 @@ import 'package:clipshare/features/guide/models/guide_step.dart';
 import 'package:clipshare/features/guide/widgets/guide_step_scaffold.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 引导结束步骤的内容。
 class FinishGuideBody extends StatelessWidget {

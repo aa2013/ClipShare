@@ -12,8 +12,8 @@ import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:desktop_drop/desktop_drop.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 // todo 以下发送入口暂未接入，待基础链路跑通后再补：
 // 多窗口文件发送（multi_window_channel_method_call.dart 的 MultiWindowMethod.syncFiles）

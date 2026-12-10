@@ -4,7 +4,7 @@ import 'package:clipshare/features/rules/theme/code_theme.dart';
 import 'package:clipshare/features/rules/theme/highlight_lua.dart';
 import 'package:clipshare/shared/models/re-editor/case_insensitive_keyword_prompt.dart';
 import 'package:clipshare/shared/widgets/re-editor/code_edit_view.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:re_editor/re_editor.dart';
 
 class LuaCodeEditView extends StatelessWidget {

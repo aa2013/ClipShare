@@ -8,8 +8,8 @@ import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings.dart';
 import 'package:clipshare/l10n/app_language.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:flutter/material.dart';
 import 'package:launch_at_startup/launch_at_startup.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

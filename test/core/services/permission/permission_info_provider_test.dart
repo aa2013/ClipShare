@@ -1,8 +1,8 @@
 import 'package:clipshare/core/services/permission/permission_info.dart';
 import 'package:clipshare/core/services/permission/permission_info_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 仅提供过期缓存，不替换真实权限查询和请求方法。
 class _PermissionNotifier extends PermissionInfoNotifier {

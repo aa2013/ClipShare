@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'device_platform_icon.dart';
 

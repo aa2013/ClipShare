@@ -6,8 +6,8 @@ import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/gestures.dart'
     show PointerDeviceKind;
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 生成指定数量的测试设备，名称与 guid 均为 d1..dN。
 List<Device> _devices(int count) {

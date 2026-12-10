@@ -1,6 +1,6 @@
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 内容类型对应的色块颜色。
 Color historyContentTypeColor(BuildContext context, HistoryContentType type) {

@@ -1,6 +1,6 @@
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/shared/widgets/base/radio_group.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 应用支持的语言配置。
 enum AppLanguage {

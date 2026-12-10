@@ -4,8 +4,8 @@ import 'package:clipshare/features/guide/providers/guide_step_handler_provider.d
 import 'package:clipshare/features/guide/widgets/guide_step_scaffold.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 权限类引导步骤的内容。
 ///

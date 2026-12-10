@@ -1,7 +1,7 @@
 import 'package:clipshare/shared/constants/assets.dart';
 import 'package:clipshare/shared/models/version.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 //标记是否是多窗口
 late final bool isMultiWindow;

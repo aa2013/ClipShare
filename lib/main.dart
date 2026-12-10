@@ -6,8 +6,8 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/settings/app_paths/custom_path_resolver.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/windows_injector.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
 
 Future<void> main(List<String> args) async {

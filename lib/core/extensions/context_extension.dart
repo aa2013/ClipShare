@@ -1,8 +1,8 @@
 import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/theme/app/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pinput/pinput.dart';
 
 /// 基于 [BuildContext] 的主题相关扩展。

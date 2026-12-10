@@ -4,8 +4,8 @@ import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/features/tags/tag_edit_entry.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HistoryTagRow extends ConsumerWidget {
   final int hisId;

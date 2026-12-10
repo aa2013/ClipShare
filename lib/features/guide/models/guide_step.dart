@@ -1,6 +1,6 @@
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 引导步骤标识与展示描述。
 ///
