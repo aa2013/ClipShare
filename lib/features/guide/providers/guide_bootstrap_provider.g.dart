@@ -43,7 +43,7 @@ final class GuideBootstrapNotifierProvider
 }
 
 String _$guideBootstrapNotifierHash() =>
-    r'75a6ba797bdcc4ffccf5e544f3dab68271675e84';
+    r'ca4952b85d9d608aa18cd91491e9b8ea692ebfb8';
 
 /// 组装引导流程的步骤清单与初始完成状态。
 ///
@@ -53,7 +53,7 @@ abstract class _$GuideBootstrapNotifier extends $AsyncNotifier<GuideBootstrap> {
   FutureOr<GuideBootstrap> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<GuideBootstrap>, GuideBootstrap>;
     final element =
         ref.element
@@ -63,6 +63,6 @@ abstract class _$GuideBootstrapNotifier extends $AsyncNotifier<GuideBootstrap> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

@@ -46,4 +46,4 @@ final class LogSettingsProvider
   }
 }
 
-String _$logSettingsHash() => r'ee3696a808447c4d4bc2f04a68ba7bad1f1e8af4';
+String _$logSettingsHash() => r'2d64302f991f1954fd85007b01d851f6c6d05518';

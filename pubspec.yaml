@@ -27,12 +27,12 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  flutter_riverpod: ^3.2.1
-  riverpod_annotation: ^4.0.2
+  flutter_riverpod: ^3.5.0
+  riverpod_annotation: ^4.0.8
   go_router: ^17.5.0
   # 数据库框架
-  drift: ^2.31.0
-  drift_flutter: ^0.2.8
+  drift: ^2.36.0
+  drift_flutter: ^0.3.1
   # 仅用于定位旧 sqflite 默认数据库目录，数据库读写由 Drift 承接。
   sqflite: ^2.4.2
   # 托盘插件 linux上需要安裝：sudo apt-get install libayatana-appindicator3-dev
@@ -224,8 +224,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  riverpod_generator: ^4.0.3
-  drift_dev: ^2.31.0
+  riverpod_generator: ^4.0.10
+  drift_dev: ^2.36.0
   build_runner: ^2.15.1
   flutter_launcher_icons: ^0.13.1
   flutter_lints: ^3.0.2

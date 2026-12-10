@@ -44,7 +44,7 @@ final class TagSyncNotifierProvider
   }
 }
 
-String _$tagSyncNotifierHash() => r'45997c7b8e4fe98613049ba63db85e91f884319b';
+String _$tagSyncNotifierHash() => r'e4814ec8859814ccdf848859e6b232b7e21b59bf';
 
 /// 标签同步处理器。
 
@@ -52,7 +52,7 @@ abstract class _$TagSyncNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -62,6 +62,6 @@ abstract class _$TagSyncNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

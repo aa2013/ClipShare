@@ -44,7 +44,7 @@ final class SearchNotifierProvider
   }
 }
 
-String _$searchNotifierHash() => r'8da26a3ed6c0ae413842cb36bebcf34a3001a934';
+String _$searchNotifierHash() => r'03f08261316d9c7a210a020bdf2739180b94502c';
 
 /// 历史搜索状态源：页面负责把它接入受控过滤器组件与列表。
 
@@ -52,7 +52,7 @@ abstract class _$SearchNotifier extends $Notifier<SearchState> {
   SearchState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<SearchState, SearchState>;
     final element =
         ref.element
@@ -62,6 +62,6 @@ abstract class _$SearchNotifier extends $Notifier<SearchState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

@@ -8,9 +8,12 @@ part of 'forward_settings_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// 读取中转相关配置。
 
 @ProviderFor(forwardSettings)
 final forwardSettingsProvider = ForwardSettingsProvider._();
+
+/// 读取中转相关配置。
 
 final class ForwardSettingsProvider
     extends
@@ -20,6 +23,7 @@ final class ForwardSettingsProvider
           FutureOr<ForwardSettings>
         >
     with $FutureModifier<ForwardSettings>, $FutureProvider<ForwardSettings> {
+  /// 读取中转相关配置。
   ForwardSettingsProvider._()
     : super(
         from: null,
@@ -46,4 +50,4 @@ final class ForwardSettingsProvider
   }
 }
 
-String _$forwardSettingsHash() => r'e1b91a9e1ab67f9dc2ed565a1e31e08dd84afd0a';
+String _$forwardSettingsHash() => r'034588635f119a23054bb8158bed508bdaeeb01a';

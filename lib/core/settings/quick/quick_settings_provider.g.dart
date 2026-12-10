@@ -127,7 +127,7 @@ final class StartMiniProvider
   }
 }
 
-String _$startMiniHash() => r'd133ebc9eacd234132ee0dbf341276ad4f800df9';
+String _$startMiniHash() => r'f7250771279628f4162e9d1b9162d7e2595229c4';
 
 /// 读取应用语言偏好，返回已解析的语言枚举以便 UI 直接展示生效选项。
 
@@ -171,7 +171,7 @@ final class LanguageProvider
   }
 }
 
-String _$languageHash() => r'4399aff210d02f9ae77c266783e3ef4879095a43';
+String _$languageHash() => r'85982c7d851d3b68f6c10d21a133d94092ce8649';
 
 /// 读取应用主题模式偏好，供启动主题、系统主题同步和设置页选择器共用。
 
@@ -214,4 +214,4 @@ final class AppThemeProvider
   }
 }
 
-String _$appThemeHash() => r'eaa1f9bd2f6a90b6a587c3d3a9312058a1143653';
+String _$appThemeHash() => r'4d0cb07df4d7d29d0b2758d3cddfd65e90ec4441';

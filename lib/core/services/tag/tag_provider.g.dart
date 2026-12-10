@@ -33,13 +33,13 @@ final class TagNotifierProvider
   TagNotifier create() => TagNotifier();
 }
 
-String _$tagNotifierHash() => r'0b12ef218b89bd40d950150fe1bac23272442232';
+String _$tagNotifierHash() => r'87d39e45a17bbf11196f54eb7585a0c7ea649aaf';
 
 abstract class _$TagNotifier extends $AsyncNotifier<TagState> {
   FutureOr<TagState> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<TagState>, TagState>;
     final element =
         ref.element
@@ -49,6 +49,6 @@ abstract class _$TagNotifier extends $AsyncNotifier<TagState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

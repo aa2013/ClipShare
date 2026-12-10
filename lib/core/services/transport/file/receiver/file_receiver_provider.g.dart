@@ -48,7 +48,7 @@ final class FileReceiverNotifierProvider
 }
 
 String _$fileReceiverNotifierHash() =>
-    r'ce51af207bbdd74a134d4ad3ea7489954dd4ef05';
+    r'a8750dfe21907cceee97276d54fb12fa373812e3';
 
 /// 文件接收器：统一处理直连、中转、存储中转三条通道的接收落盘、
 /// 进度上报与完成收尾（历史记录、系统通知、媒体库扫描）。
@@ -57,7 +57,7 @@ abstract class _$FileReceiverNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -67,6 +67,6 @@ abstract class _$FileReceiverNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

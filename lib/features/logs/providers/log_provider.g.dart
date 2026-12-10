@@ -42,7 +42,7 @@ final class LogsNotifierProvider
   LogsNotifier create() => LogsNotifier();
 }
 
-String _$logsNotifierHash() => r'1eb3c5adb78425ab820f960b13d8f5622de929e7';
+String _$logsNotifierHash() => r'c4499088f174f687d2c0b77ba900c9a1131e7691';
 
 /// 日志文件列表控制器。
 ///
@@ -52,7 +52,7 @@ abstract class _$LogsNotifier extends $AsyncNotifier<List<File>> {
   FutureOr<List<File>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<List<File>>, List<File>>;
     final element =
         ref.element
@@ -62,7 +62,7 @@ abstract class _$LogsNotifier extends $AsyncNotifier<List<File>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 

@@ -45,7 +45,7 @@ final class ForwardServerNotifierProvider
 }
 
 String _$forwardServerNotifierHash() =>
-    r'd5994957e6c21ab0657417cb29b57438e43c01f0';
+    r'c5af947a299afa6ca6f23b2695fdc37421251291';
 
 /// 中转控制连接和中转设备发现
 
@@ -53,7 +53,7 @@ abstract class _$ForwardServerNotifier extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -63,6 +63,6 @@ abstract class _$ForwardServerNotifier extends $Notifier<bool> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

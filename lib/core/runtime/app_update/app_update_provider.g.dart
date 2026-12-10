@@ -44,7 +44,7 @@ final class AppUpdateNotifierProvider
   }
 }
 
-String _$appUpdateNotifierHash() => r'5fa2f603cd877a912aa83ae99996b144685a009d';
+String _$appUpdateNotifierHash() => r'784305ed32dc997abe7e11954ad73d05ad6ab4a1';
 
 /// 无界面的更新运行时，统一调度、并发检查与结果广播。
 
@@ -52,7 +52,7 @@ abstract class _$AppUpdateNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -62,6 +62,6 @@ abstract class _$AppUpdateNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

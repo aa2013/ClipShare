@@ -46,4 +46,4 @@ final class DeviceSettingsProvider
   }
 }
 
-String _$deviceSettingsHash() => r'd8f7ac5070fbda6e0718da501795c189705dfe98';
+String _$deviceSettingsHash() => r'eb5fe94b6c35e1b50602b61aec4a36d587e89dac';

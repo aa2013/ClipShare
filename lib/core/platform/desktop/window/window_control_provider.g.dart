@@ -53,7 +53,7 @@ abstract class _$WindowControlNotifier extends $Notifier<WindowControlState> {
   WindowControlState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<WindowControlState, WindowControlState>;
     final element =
         ref.element
@@ -63,6 +63,6 @@ abstract class _$WindowControlNotifier extends $Notifier<WindowControlState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

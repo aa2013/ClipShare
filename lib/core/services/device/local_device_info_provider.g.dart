@@ -46,4 +46,4 @@ final class LocalDeviceInfoProvider
   }
 }
 
-String _$localDeviceInfoHash() => r'2927b84f40d4f597c3a5bb585938e0d445ce2dc9';
+String _$localDeviceInfoHash() => r'e96584f120890f39d8fd7ee3b063dc7b4b693e32';

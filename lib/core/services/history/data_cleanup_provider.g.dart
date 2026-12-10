@@ -8,18 +8,15 @@ part of 'data_cleanup_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// 数据清理服务：级联删除、孤儿设备回收与自动清理定时器。
-/// UI 反馈（弹窗、SnackBar）由调用方负责，本服务不依赖 BuildContext。
+/// 数据清理服务
 
 @ProviderFor(DataCleanupNotifier)
 final dataCleanupProvider = DataCleanupNotifierProvider._();
 
-/// 数据清理服务：级联删除、孤儿设备回收与自动清理定时器。
-/// UI 反馈（弹窗、SnackBar）由调用方负责，本服务不依赖 BuildContext。
+/// 数据清理服务
 final class DataCleanupNotifierProvider
     extends $AsyncNotifierProvider<DataCleanupNotifier, void> {
-  /// 数据清理服务：级联删除、孤儿设备回收与自动清理定时器。
-  /// UI 反馈（弹窗、SnackBar）由调用方负责，本服务不依赖 BuildContext。
+  /// 数据清理服务
   DataCleanupNotifierProvider._()
     : super(
         from: null,
@@ -40,16 +37,15 @@ final class DataCleanupNotifierProvider
 }
 
 String _$dataCleanupNotifierHash() =>
-    r'a372b7c57d76b1070380d9c7b58b25483d5fcbb3';
+    r'b80d567103398549425111df38789fa71c7733f4';
 
-/// 数据清理服务：级联删除、孤儿设备回收与自动清理定时器。
-/// UI 反馈（弹窗、SnackBar）由调用方负责，本服务不依赖 BuildContext。
+/// 数据清理服务
 
 abstract class _$DataCleanupNotifier extends $AsyncNotifier<void> {
   FutureOr<void> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<void>, void>;
     final element =
         ref.element
@@ -59,6 +55,6 @@ abstract class _$DataCleanupNotifier extends $AsyncNotifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

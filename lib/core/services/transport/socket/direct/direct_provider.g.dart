@@ -41,13 +41,13 @@ final class DirectNotifierProvider
   }
 }
 
-String _$directNotifierHash() => r'ef093c100efe8e59101f20a878274c741ef95166';
+String _$directNotifierHash() => r'251e57971f94e09759535b8978af9abe1f52a0b8';
 
 abstract class _$DirectNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -57,6 +57,6 @@ abstract class _$DirectNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

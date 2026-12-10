@@ -33,14 +33,14 @@ final class HotKeyNotifierProvider
   HotKeyNotifier create() => HotKeyNotifier();
 }
 
-String _$hotKeyNotifierHash() => r'fc7760571a103eaaccabf2f3aa8c2e542ea0452d';
+String _$hotKeyNotifierHash() => r'08676d3fdc31ad83513b2087e04fb112b9748c2d';
 
 abstract class _$HotKeyNotifier
     extends $AsyncNotifier<Map<HotKeyType, HotKey>> {
   FutureOr<Map<HotKeyType, HotKey>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<
@@ -58,6 +58,6 @@ abstract class _$HotKeyNotifier
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

@@ -53,7 +53,7 @@ final class GuideControllerProvider
   }
 }
 
-String _$guideControllerHash() => r'7c939228d9b29ce915d190bd8300e94a0d06fd1e';
+String _$guideControllerHash() => r'fdd149e36f39696a376b227f16083d16204d2413';
 
 /// 引导流程控制。
 ///
@@ -64,7 +64,7 @@ abstract class _$GuideController extends $Notifier<GuideState> {
   GuideState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<GuideState, GuideState>;
     final element =
         ref.element
@@ -74,6 +74,6 @@ abstract class _$GuideController extends $Notifier<GuideState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

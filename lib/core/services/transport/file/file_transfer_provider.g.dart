@@ -48,7 +48,7 @@ final class FileTransferNotifierProvider
 }
 
 String _$fileTransferNotifierHash() =>
-    r'823f3e18fd47dc74b74cc3fdb9ed4f104093f017';
+    r'edca21ece923bedeccc3dffb1de41250c84334a5';
 
 /// 文件传输状态中枢：持有发送队列与全部收发任务，按设备串行调度发送。
 /// state 为任务快照，UI 直接 watch 展示队列与进度。
@@ -58,7 +58,7 @@ abstract class _$FileTransferNotifier
   List<FileTransferTask> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<List<FileTransferTask>, List<FileTransferTask>>;
     final element =
@@ -69,6 +69,6 @@ abstract class _$FileTransferNotifier
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

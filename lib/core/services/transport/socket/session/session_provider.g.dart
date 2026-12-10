@@ -44,7 +44,7 @@ final class SessionNotifierProvider
   }
 }
 
-String _$sessionNotifierHash() => r'2bc384e4085bb1080256fb91360b21d45b4e3255';
+String _$sessionNotifierHash() => r'a49a594676d77ff9f5f2ff49082996e9d8cf1142';
 
 /// 设备会话的公开入口。
 
@@ -52,7 +52,7 @@ abstract class _$SessionNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -62,22 +62,19 @@ abstract class _$SessionNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 
-/// 维护正在建立连接的设备 guid 集合，供界面展示"连接中"标记。
-/// 由 SessionNotifier 在提交连接候选时维护，覆盖排队、探活和握手的完整过程。
+/// 维护正在建立连接的设备 id 集合
 
 @ProviderFor(DeviceConnectingNotifier)
 final deviceConnectingProvider = DeviceConnectingNotifierProvider._();
 
-/// 维护正在建立连接的设备 guid 集合，供界面展示"连接中"标记。
-/// 由 SessionNotifier 在提交连接候选时维护，覆盖排队、探活和握手的完整过程。
+/// 维护正在建立连接的设备 id 集合
 final class DeviceConnectingNotifierProvider
     extends $NotifierProvider<DeviceConnectingNotifier, Set<String>> {
-  /// 维护正在建立连接的设备 guid 集合，供界面展示"连接中"标记。
-  /// 由 SessionNotifier 在提交连接候选时维护，覆盖排队、探活和握手的完整过程。
+  /// 维护正在建立连接的设备 id 集合
   DeviceConnectingNotifierProvider._()
     : super(
         from: null,
@@ -108,14 +105,13 @@ final class DeviceConnectingNotifierProvider
 String _$deviceConnectingNotifierHash() =>
     r'20afca778d96e23143570a8a1a09a5be2a979ee9';
 
-/// 维护正在建立连接的设备 guid 集合，供界面展示"连接中"标记。
-/// 由 SessionNotifier 在提交连接候选时维护，覆盖排队、探活和握手的完整过程。
+/// 维护正在建立连接的设备 id 集合
 
 abstract class _$DeviceConnectingNotifier extends $Notifier<Set<String>> {
   Set<String> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<Set<String>, Set<String>>;
     final element =
         ref.element
@@ -125,6 +121,6 @@ abstract class _$DeviceConnectingNotifier extends $Notifier<Set<String>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

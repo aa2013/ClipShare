@@ -45,7 +45,7 @@ final class TransportHeartbeatNotifierProvider
 }
 
 String _$transportHeartbeatNotifierHash() =>
-    r'28975a7ccbb8ac9aea49e912a5bef1597738ae33';
+    r'88dcec1998b3fbd3a26fa002378c04abf865da71';
 
 /// 统一管理传输层心跳生命周期，具体心跳内容由各传输服务自行实现。
 
@@ -53,7 +53,7 @@ abstract class _$TransportHeartbeatNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -63,6 +63,6 @@ abstract class _$TransportHeartbeatNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

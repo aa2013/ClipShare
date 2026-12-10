@@ -45,7 +45,7 @@ final class ScriptModuleSyncNotifierProvider
 }
 
 String _$scriptModuleSyncNotifierHash() =>
-    r'0854347c60e899ce0bf4638042ae0ab5e5d3dc59';
+    r'eace8b5eb8e28478df42daa7eeb150178c8f35b7';
 
 /// 脚本模块同步处理器。
 
@@ -53,7 +53,7 @@ abstract class _$ScriptModuleSyncNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -63,6 +63,6 @@ abstract class _$ScriptModuleSyncNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

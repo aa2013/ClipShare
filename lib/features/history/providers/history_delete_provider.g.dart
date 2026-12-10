@@ -48,7 +48,7 @@ final class HistoryDeleteNotifierProvider
 }
 
 String _$historyDeleteNotifierHash() =>
-    r'11f29619eaed96cf40ffbe8cf12f554f9e6be4bc';
+    r'e0bc6b16e41bee11c5cfe5c1ed795b79d1bd8719';
 
 /// 历史记录删除服务：级联删除记录、同步删除操作并可选清理本地文件。
 /// 供历史列表与文件传输页的历史记录列表共用。
@@ -57,7 +57,7 @@ abstract class _$HistoryDeleteNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -67,6 +67,6 @@ abstract class _$HistoryDeleteNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

@@ -47,7 +47,7 @@ final class DiscoveryNotifierProvider
   }
 }
 
-String _$discoveryNotifierHash() => r'7c9dbee4f1c81f3b5aa37c1fb7a0e18abda56997';
+String _$discoveryNotifierHash() => r'c769028eac752205709cfc5efc8a97197c4be6a9';
 
 /// 设备发现状态。
 /// 负责组播、子网、已配对设备和中转设备发现，不拥有连接会话。
@@ -56,7 +56,7 @@ abstract class _$DiscoveryNotifier extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -66,6 +66,6 @@ abstract class _$DiscoveryNotifier extends $Notifier<bool> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

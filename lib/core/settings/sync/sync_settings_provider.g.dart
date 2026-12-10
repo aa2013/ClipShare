@@ -46,4 +46,4 @@ final class SyncSettingsProvider
   }
 }
 
-String _$syncSettingsHash() => r'b3c9f0292063b1af12e09499144fb512bb5286de';
+String _$syncSettingsHash() => r'd8104fc18cb6a51bfc28845eacb414f8a0a7bf7a';

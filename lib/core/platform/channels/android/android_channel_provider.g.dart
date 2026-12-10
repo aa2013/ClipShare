@@ -42,13 +42,13 @@ final class AndroidChannelNotifierProvider
 }
 
 String _$androidChannelNotifierHash() =>
-    r'e94da6bf2b6ce61a739330573735cb9d68e0437b';
+    r'334ddcc2c4d78f6f3bca92bbda9ba1353afa4d72';
 
 abstract class _$AndroidChannelNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -58,6 +58,6 @@ abstract class _$AndroidChannelNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

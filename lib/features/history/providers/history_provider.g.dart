@@ -52,7 +52,7 @@ abstract class _$HistoriesNotifier extends $Notifier<HistoryList> {
   HistoryList build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<HistoryList, HistoryList>;
     final element =
         ref.element
@@ -62,6 +62,6 @@ abstract class _$HistoriesNotifier extends $Notifier<HistoryList> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

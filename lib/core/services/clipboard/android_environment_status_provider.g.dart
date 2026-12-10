@@ -55,7 +55,7 @@ final class AndroidEnvironmentStatusNotifierProvider
 }
 
 String _$androidEnvironmentStatusNotifierHash() =>
-    r'3ca99303d11bb1c13acc9980d10b773863ab75b5';
+    r'e0c8e0639646cff78aefb4d895c674c6bc5a267c';
 
 /// Android 剪贴板工作环境状态。
 ///
@@ -68,7 +68,7 @@ abstract class _$AndroidEnvironmentStatusNotifier
   FutureOr<AndroidEnvironmentStatus> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<
@@ -86,6 +86,6 @@ abstract class _$AndroidEnvironmentStatusNotifier
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

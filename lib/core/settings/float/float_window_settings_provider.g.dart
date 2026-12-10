@@ -49,4 +49,4 @@ final class FloatWindowSettingsProvider
 }
 
 String _$floatWindowSettingsHash() =>
-    r'd82e3da15ddc57f88aed72739eff35f06300499d';
+    r'd2b44514bde9be374f153db0096885100b030f84';

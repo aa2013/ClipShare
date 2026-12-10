@@ -36,7 +36,7 @@ final class TrayNotifierProvider
   TrayNotifier create() => TrayNotifier();
 }
 
-String _$trayNotifierHash() => r'0524c9318bc27935438687d322b667f5096580d4';
+String _$trayNotifierHash() => r'0b41799f11f4708f1c0dc3e31174550c5e849682';
 
 /// 桌面端系统托盘服务。
 
@@ -44,7 +44,7 @@ abstract class _$TrayNotifier extends $AsyncNotifier<void> {
   FutureOr<void> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<void>, void>;
     final element =
         ref.element
@@ -54,6 +54,6 @@ abstract class _$TrayNotifier extends $AsyncNotifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

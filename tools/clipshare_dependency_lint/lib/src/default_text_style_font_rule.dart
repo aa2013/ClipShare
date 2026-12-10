@@ -76,8 +76,10 @@ class _Visitor extends SimpleAstVisitor<void> {
   /// Returns the expression passed to the `style` named argument, if any.
   Expression? _styleArgument(InstanceCreationExpression node) {
     for (final argument in node.argumentList.arguments) {
-      if (argument is NamedExpression && argument.name.label.name == 'style') {
-        return argument.expression;
+      final isStyleArgument =
+          argument is NamedArgument && argument.name.lexeme == 'style';
+      if (isStyleArgument) {
+        return argument.argumentExpression;
       }
     }
     return null;

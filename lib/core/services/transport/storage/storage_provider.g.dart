@@ -119,7 +119,7 @@ final class StorageNotifierProvider
   }
 }
 
-String _$storageNotifierHash() => r'49da4586ac7d7c7a4cf1e79aa2b847503b8e3f13';
+String _$storageNotifierHash() => r'ecf2961e2a0f33eb2a6f27c00aa8eef5c6e1c99c';
 
 /// 结构：
 /// history
@@ -152,7 +152,7 @@ abstract class _$StorageNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -162,6 +162,6 @@ abstract class _$StorageNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

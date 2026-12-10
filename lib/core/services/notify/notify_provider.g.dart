@@ -33,13 +33,13 @@ final class NotifyNotifierProvider
   NotifyNotifier create() => NotifyNotifier();
 }
 
-String _$notifyNotifierHash() => r'dbb6a922bbc6fd875da664796c76fc41e8c48a3e';
+String _$notifyNotifierHash() => r'3ab32dd124deba8f406168048b90e653d050344a';
 
 abstract class _$NotifyNotifier extends $AsyncNotifier<void> {
   FutureOr<void> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<void>, void>;
     final element =
         ref.element
@@ -49,6 +49,6 @@ abstract class _$NotifyNotifier extends $AsyncNotifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

@@ -35,14 +35,14 @@ final class ClipboardSourceNotifierProvider
 }
 
 String _$clipboardSourceNotifierHash() =>
-    r'0543c6e94171c9af04e507c510a3f687a4e920d3';
+    r'8c363a1fba89470e1e884cf64a161116d80509fe';
 
 abstract class _$ClipboardSourceNotifier
     extends $AsyncNotifier<ClipboardSourceState> {
   FutureOr<ClipboardSourceState> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<AsyncValue<ClipboardSourceState>, ClipboardSourceState>;
@@ -57,6 +57,6 @@ abstract class _$ClipboardSourceNotifier
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

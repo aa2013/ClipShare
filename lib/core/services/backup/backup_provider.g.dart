@@ -41,13 +41,13 @@ final class BackupNotifierProvider
   }
 }
 
-String _$backupNotifierHash() => r'0b79a72cba35d45a26ce3dc837993663ddc8ef11';
+String _$backupNotifierHash() => r'8524f4f537821c674bcc9460613055477aa96c73';
 
 abstract class _$BackupNotifier extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -57,6 +57,6 @@ abstract class _$BackupNotifier extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

@@ -59,7 +59,7 @@ final class TagEditControllerProvider
   }
 }
 
-String _$tagEditControllerHash() => r'2fde7cb9a264a89440897c6a9cabe5bd129029ee';
+String _$tagEditControllerHash() => r'3201c078142661f7a78df698c7a660f0237ac870';
 
 /// 标签编辑控制器，按历史记录 id 独立维护编辑态。
 ///
@@ -105,7 +105,7 @@ abstract class _$TagEditController extends $AsyncNotifier<TagEditState> {
   FutureOr<TagEditState> build(int hisId);
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<TagEditState>, TagEditState>;
     final element =
         ref.element
@@ -115,6 +115,6 @@ abstract class _$TagEditController extends $AsyncNotifier<TagEditState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, () => build(_$args));
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

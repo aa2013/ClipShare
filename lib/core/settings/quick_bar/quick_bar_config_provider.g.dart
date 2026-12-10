@@ -50,4 +50,4 @@ final class QuickBarConfigProvider
   }
 }
 
-String _$quickBarConfigHash() => r'927120fe33c36b4173df59d1e686db79b79964e3';
+String _$quickBarConfigHash() => r'92f32164867d5050c00228ac32a19fec074a0aaf';

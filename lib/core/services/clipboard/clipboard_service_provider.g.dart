@@ -36,7 +36,7 @@ final class ClipboardNotifierProvider
   ClipboardNotifier create() => ClipboardNotifier();
 }
 
-String _$clipboardNotifierHash() => r'fd39835769603b3f9306e8dad8b632978871781e';
+String _$clipboardNotifierHash() => r'cee2e4b5b1cd177e5954d80147ec63e62451c3a2';
 
 /// 剪贴板核心服务
 
@@ -44,7 +44,7 @@ abstract class _$ClipboardNotifier extends $AsyncNotifier<void> {
   FutureOr<void> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<void>, void>;
     final element =
         ref.element
@@ -54,6 +54,6 @@ abstract class _$ClipboardNotifier extends $AsyncNotifier<void> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

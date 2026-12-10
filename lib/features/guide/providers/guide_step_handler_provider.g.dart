@@ -82,7 +82,7 @@ final class GuideStepHandlerProvider
   }
 }
 
-String _$guideStepHandlerHash() => r'5424a2055d7a159d251041d843df36d4739a4533';
+String _$guideStepHandlerHash() => r'455cfe000505a00e08148351b9d4422c9d3a1e3d';
 
 /// 按步骤标识提供对应的权限处理器。
 ///

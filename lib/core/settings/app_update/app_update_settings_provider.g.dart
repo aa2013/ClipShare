@@ -8,9 +8,12 @@ part of 'app_update_settings_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// 读取应用更新相关配置。
 
 @ProviderFor(appUpdateSettings)
 final appUpdateSettingsProvider = AppUpdateSettingsProvider._();
+
+/// 读取应用更新相关配置。
 
 final class AppUpdateSettingsProvider
     extends
@@ -22,6 +25,7 @@ final class AppUpdateSettingsProvider
     with
         $FutureModifier<AppUpdateSettings>,
         $FutureProvider<AppUpdateSettings> {
+  /// 读取应用更新相关配置。
   AppUpdateSettingsProvider._()
     : super(
         from: null,
@@ -48,4 +52,4 @@ final class AppUpdateSettingsProvider
   }
 }
 
-String _$appUpdateSettingsHash() => r'7aa2421dda3019b603c95e6bcaf5284975afcfd2';
+String _$appUpdateSettingsHash() => r'bbfcf2734126f7f1c0f99f515f45b90cf05398af';
