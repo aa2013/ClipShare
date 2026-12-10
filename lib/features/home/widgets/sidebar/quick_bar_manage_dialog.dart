@@ -5,6 +5,7 @@ import 'package:clipshare/features/home/widgets/sidebar/quick_bar_manage_row.dar
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
+import 'package:clipshare/shared/widgets/base/reorderable_proxy.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -106,6 +107,7 @@ class _QuickBarManageDialogState extends ConsumerState<QuickBarManageDialog> {
       padding: EdgeInsets.zero,
       itemCount: _items.length,
       buildDefaultDragHandles: false,
+      proxyDecorator: transparentReorderableProxy,
       onReorderItem: _reorder,
       itemBuilder: (context, index) {
         final item = _items[index];

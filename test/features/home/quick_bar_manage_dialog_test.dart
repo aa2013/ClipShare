@@ -102,4 +102,30 @@ void main() {
       ['type:${HistoryContentType.text.value}', 'tag:work'],
     );
   });
+
+  testWidgets('拖拽代理使用透明 Material，不垫出白底', (tester) async {
+    await pumpDialog(tester, items: [
+      const QuickBarItemConfig.all(),
+      const QuickBarItemConfig.forType(HistoryContentType.text),
+      const QuickBarItemConfig.forType(HistoryContentType.image),
+    ]);
+
+    final handle = find.byIcon(Icons.drag_indicator).first;
+    final gesture = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump();
+    await gesture.moveBy(const Offset(0, 20));
+    await tester.pump();
+
+    // 拖动中的条目被提升到 Overlay，列表内原位置只剩占位。
+    final proxyLabel = find.text('Text');
+    expect(proxyLabel, findsOneWidget);
+    final proxyMaterial = tester.widget<Material>(
+      find.ancestor(of: proxyLabel, matching: find.byType(Material)).first,
+    );
+    expect(proxyMaterial.type, MaterialType.transparency);
+    expect(proxyMaterial.elevation, 0);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
 }

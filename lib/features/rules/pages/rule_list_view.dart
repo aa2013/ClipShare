@@ -23,6 +23,7 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
+import 'package:clipshare/shared/widgets/base/reorderable_proxy.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -295,10 +296,8 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
         },
         itemCount: searchRules.length,
         buildDefaultDragHandles: false,
-        onReorder: (int oldIndex, int newIndex) {
-          if (oldIndex < newIndex) {
-            newIndex -= 1;
-          }
+        proxyDecorator: transparentReorderableProxy,
+        onReorderItem: (int oldIndex, int newIndex) {
           final oldIndexRule = widget.rules[oldIndex];
           final newIndexRule = widget.rules[newIndex];
           oldIndexRule.version = DateTime.now().yyyyMMddHHmmss;
