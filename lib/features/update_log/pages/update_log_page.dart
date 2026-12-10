@@ -4,6 +4,8 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,8 +44,10 @@ class UpdateLogPage extends StatelessWidget {
     if (showAppBar) {
       return Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: Text(l10n.updateLogPageAppBarTitle),
+        appBar: CAppBar(
+          leading: const AppBarBackButton(),
+          icon: const Icon(Icons.update),
+          title: l10n.updateLogPageAppBarTitle,
         ),
         body: SafeArea(child: content),
       );

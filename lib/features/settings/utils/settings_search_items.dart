@@ -1,14 +1,18 @@
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/utils/settings_section_view_factory.dart';
+import 'package:clipshare/features/settings/widgets/general/general_setting_entries.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 汇总所有分区当前可见的可搜索项。
 ///
-/// 结果项来自各分区自身构建的设置行，因此隐藏项不会出现在搜索里。
+/// 结果项来自各分区自身构建的设置行，因此隐藏项不会出现在搜索里；
+/// 「通用」页没有独立分区视图，可搜索项由概览行定义直接提供。
 List<SettingsSearchItem> buildAllSettingsSearchItems(BuildContext context, WidgetRef ref) {
-  final items = <SettingsSearchItem>[];
+  final items = <SettingsSearchItem>[
+    ...buildGeneralSettingSearchItems(context, ref),
+  ];
   for (final section in SettingsSection.values) {
     final view = buildSettingsSectionView(section, embedded: true);
     final sectionItems = view?.buildSearchItems(context, ref) ?? const <SettingsSearchItem>[];

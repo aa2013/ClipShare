@@ -28,7 +28,6 @@ import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/blur_background.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:desktop_drop/desktop_drop.dart';
@@ -46,7 +45,9 @@ class HomePage extends ConsumerStatefulWidget {
 class _HomeState extends ConsumerState<HomePage> {
   static const rulesPageKey = Key('rules-page');
   static const notShowCompactPageKeys = [rulesPageKey];
-  static const navIconSize = 20.0;
+
+  /// 宽屏悬浮操作按钮距窗口底边距离
+  static const wideFloatButtonBottom = 30.0;
 
   late final List<Widget> pages;
 
@@ -84,25 +85,6 @@ class _HomeState extends ConsumerState<HomePage> {
     super.initState();
   }
 
-  ///根据统一导航数据构建窄屏导航菜单。
-  List<BottomNavigationBarItem> buildCompactNavItems(List<HomeNavigationItemData> items) {
-    return items
-        .where((item) => item.showInCompact)
-        .map(
-          (item) => BottomNavigationBarItem(
-            icon: CTooltip(
-              message: item.label,
-              child: Icon(
-                item.icon,
-                size: navIconSize,
-              ),
-            ),
-            label: item.label,
-          ),
-        )
-        .toList();
-  }
-
   @override
   Widget build(BuildContext context) {
     final navItems = ref.watch(homeNavigationItemsProvider);
@@ -110,18 +92,24 @@ class _HomeState extends ConsumerState<HomePage> {
     final composeNotifier = ref.read(sendComposeProvider.notifier);
     final deviceState = ref.watch(deviceProvider).value;
     final onlineDevices = deviceState?.onlineAndPairedList ?? const [];
+    final isCompact = context.isCompactScreen;
     List<Widget> showPages;
     Widget content;
-    if (context.isCompactScreen) {
+    if (isCompact) {
       showPages = pages.where((page) => !notShowCompactPageKeys.contains(page.key)).toList();
+      final compactNavItems = navItems.where((item) => item.showInCompact).toList();
       content = HomeCompactPage(
         pages: showPages,
-        navItems: buildCompactNavItems(navItems),
+        navItems: compactNavItems,
       );
     } else {
       showPages = pages;
       content = HomeWidePage(pages: showPages);
     }
+    // 小屏悬浮按钮抬到悬浮导航条上方，避免压住导航条目。
+    final floatButtonBottom = isCompact
+        ? context.compactNavContentInset
+        : wideFloatButtonBottom;
     return CustomKeyboardListener(
       shortcuts: [
         KeyboardShortcut(
@@ -132,8 +120,13 @@ class _HomeState extends ConsumerState<HomePage> {
       child: PopScope(
         canPop: !compose.overlayVisible,
         onPopInvokedWithResult: (didPop, result) {
-          if (!didPop) {
+          if (didPop) {
+            return;
+          }
+          // 发送遮罩盖在最上层，优先关闭。
+          if (compose.overlayVisible) {
             composeNotifier.closeOverlay();
+            return;
           }
         },
         child: DropTarget(
@@ -143,7 +136,7 @@ class _HomeState extends ConsumerState<HomePage> {
               content,
               if (compose.overlayVisible)
                 Positioned.fill(
-                  child: BlurBackground(
+                  child: CGlassSurface(
                     borderRadius: BorderRadius.circular(12),
                     child: SafeArea(
                       child: SendFilesOverlay(
@@ -160,10 +153,10 @@ class _HomeState extends ConsumerState<HomePage> {
                 ),
               Visibility(
                 // 宽屏仅遮罩打开时展示关闭钮；小屏额外承接「查看待发文件」入口。
-                visible: compose.overlayVisible || (context.isCompactScreen && compose.files.isNotEmpty),
+                visible: compose.overlayVisible || (isCompact && compose.files.isNotEmpty),
                 child: Positioned(
                   right: 30,
-                  bottom: 30,
+                  bottom: floatButtonBottom,
                   child: Row(
                     children: [
                       Visibility(
@@ -173,6 +166,8 @@ class _HomeState extends ConsumerState<HomePage> {
                           child: CTooltip(
                             message: l10n.sendFiles,
                             child: FloatingActionButton(
+                              // 首页壳内多处 FAB 常驻同一路由，关闭 Hero tag 避免同 tag 断言。
+                              heroTag: null,
                               onPressed: _sendPendingFiles,
                               child: Transform.rotate(
                                 angle: -45 * (pi / 180),
@@ -187,6 +182,7 @@ class _HomeState extends ConsumerState<HomePage> {
                             ? '${l10n.close}${context.isCompactScreen ? '' : '(ESC)'}'
                             : l10n.viewPendingFiles,
                         child: FloatingActionButton(
+                          heroTag: null,
                           onPressed: () {
                             if (compose.overlayVisible) {
                               composeNotifier.closeOverlay();

@@ -1,4 +1,4 @@
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/permission/handlers/abstract_permission_handler.dart';
@@ -33,7 +33,7 @@ Future<AbstractPermissionHandler?> guideStepHandler(Ref ref, GuideStep id) async
       (await ref.read(localDeviceInfoProvider.future)).androidOsVersion,
     ),
     .workingMode => WorkingModeHandler(
-      (await ref.watch(appDbProvider.future)).configDao,
+      await ref.configDaoAsync,
     ),
     .finish => null,
   };

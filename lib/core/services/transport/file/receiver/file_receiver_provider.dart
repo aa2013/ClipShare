@@ -4,10 +4,10 @@ import 'dart:io';
 
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/history_dao.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
@@ -71,7 +71,7 @@ class FileReceiverNotifier extends _$FileReceiverNotifier {
 
   LocalDeviceInfo get _localDeviceInfo => ref.read(localDeviceInfoProvider).requireValue;
 
-  HistoryDao get _historyDao => ref.read(appDbProvider).requireValue.historyDao;
+  HistoryDao get _historyDao => ref.historyDao;
 
   HistoryRecorderNotifier get _historyRecorder => ref.read(historyRecorderProvider.notifier);
 

@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/tables/operation_record.dart';
 import 'package:clipshare/core/database/tables/script_module.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
@@ -18,6 +18,7 @@ import 'package:clipshare/shared/models/rule/rule_item.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -35,12 +36,10 @@ class RulesPage extends ConsumerWidget {
     if (context.isCompactScreen) {
       return Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: Row(
-            children: [
-              Text(l10n.rulesManagement),
-            ],
-          ),
+        appBar: CAppBar(
+          leading: const AppBarBackButton(),
+          icon: const Icon(Icons.rule_folder_outlined),
+          title: l10n.rulesManagement,
         ),
         body: _buildRuleList(context),
       );
@@ -112,9 +111,9 @@ class RulesPage extends ConsumerWidget {
       final snowflake = ref.read(idProvider);
       final baseDevInfo = ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
 
-      final ruleDao = ref.read(appDbProvider).requireValue.ruleDao;
-      final scriptModuleDao = ref.read(appDbProvider).requireValue.scriptModuleDao;
-      final opRecordDao = ref.read(appDbProvider).requireValue.operationRecordDao;
+      final ruleDao = ref.ruleDao;
+      final scriptModuleDao = ref.scriptModuleDao;
+      final opRecordDao = ref.operationRecordDao;
       final syncPushNotifier = ref.read(syncPushProvider.notifier);
 
       return RuleListView(

@@ -20,11 +20,29 @@ class HistoryDrawerContentView extends StatefulWidget {
   /// 详情抽屉模式：文件内容按“文件名 + 路径”分层展示。
   final bool detailMode;
 
+  /// 是否由视图自身滚动。
+  ///
+  /// 关闭后直接返回正文，供外层已有滚动容器的场景使用；大文本始终由组件自身
+  /// 滚动，需要有界高度，不受该开关影响。
+  final bool scrollable;
+
+  /// 文本超过该长度时改用支持查找与分块加载的大文本组件。
+  static const largeTextThreshold = 10000;
+
+  /// 文本是否需要以自带滚动的大文本组件展示。
+  static bool isLargeText(History history) {
+    if (!history.isText && !history.isSms) {
+      return false;
+    }
+    return history.content.length > largeTextThreshold;
+  }
+
   const HistoryDrawerContentView({
     super.key,
     required this.history,
     this.filePathSelectable = false,
     this.detailMode = false,
+    this.scrollable = true,
   });
 
   @override
@@ -34,56 +52,52 @@ class HistoryDrawerContentView extends StatefulWidget {
 }
 
 class _HistoryDrawerContentViewState extends State<HistoryDrawerContentView> {
-  /// 超过该长度改用支持查找与分块加载的大文本组件。
-  static const _largeTextThreshold = 10000;
-
   @override
   Widget build(BuildContext context) {
-    final showText = widget.history.content;
-    if (widget.history.isText || widget.history.isSms) {
-      if (showText.length > _largeTextThreshold) {
-        return LargeText(
-          text: showText,
-          readonly: true,
-        );
-      } else {
-        return SingleChildScrollView(
-          child: _buildSelectableLinkify(showText),
-        );
-      }
-    } else if (widget.history.isImage) {
+    final history = widget.history;
+    if (HistoryDrawerContentView.isLargeText(history)) {
+      return LargeText(text: history.content, readonly: true);
+    }
+    final body = _buildBody(history);
+    if (!widget.scrollable) {
+      return body;
+    }
+    return SingleChildScrollView(child: body);
+  }
+
+  /// 不含滚动容器的正文，按记录类型渲染。
+  Widget _buildBody(History history) {
+    if (history.isText || history.isSms) {
+      return _buildSelectableLinkify(history.content);
+    }
+    if (history.isImage) {
       return LayoutBuilder(
-        builder: (context, constraints) {
-          return SingleChildScrollView(
-            child: _buildImage(constraints.maxWidth),
-          );
-        },
+        builder: (context, constraints) => _buildImage(constraints.maxWidth),
       );
-    } else if (widget.history.isFile) {
-      final isImageFile = widget.history.content.isImageFileName;
+    }
+    if (history.isFile) {
+      final isImageFile = history.content.isImageFileName;
       if (widget.detailMode && !isImageFile) {
         return _buildFileDetail();
       }
       return HistoryCardContent(
-        history: widget.history,
+        history: history,
         filePathSelectable: widget.filePathSelectable,
       );
-    } else if (widget.history.isNotification) {
+    }
+    if (history.isNotification) {
       return LayoutBuilder(
         builder: (context, constraints) {
-          return SingleChildScrollView(
-            child: Column(
-              children: [
-                _buildSelectableLinkify(widget.history.notificationContent!),
-                _buildImage(constraints.maxWidth),
-              ],
-            ),
+          return Column(
+            children: [
+              _buildSelectableLinkify(history.notificationContent!),
+              _buildImage(constraints.maxWidth),
+            ],
           );
         },
       );
-    } else {
-      return const SizedBox.shrink();
     }
+    return const SizedBox.shrink();
   }
 
   Widget _buildSelectableLinkify(String text) {
@@ -122,37 +136,35 @@ class _HistoryDrawerContentViewState extends State<HistoryDrawerContentView> {
     final Widget pathText = widget.filePathSelectable
         ? CSelectableText(path, style: pathStyle)
         : Text(path, style: pathStyle);
-    return SingleChildScrollView(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: EdgeInsets.only(top: sp.sp1 / 2),
-            child: Icon(
-              Icons.folder_outlined,
-              size: 20,
-              color: colors.muted,
-            ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(top: sp.sp1 / 2),
+          child: Icon(
+            Icons.folder_outlined,
+            size: 20,
+            color: colors.muted,
           ),
-          SizedBox(width: sp.sp2),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: colors.ink,
-                  ),
+        ),
+        SizedBox(width: sp.sp2),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colors.ink,
                 ),
-                const SizedBox(height: 2),
-                pathText,
-              ],
-            ),
+              ),
+              const SizedBox(height: 2),
+              pathText,
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

@@ -8,12 +8,12 @@ part of 'quick_bar_config_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// 侧栏快捷栏配置；未写入过或解析失败时回退默认配置。
+/// 快捷栏配置（宽屏侧栏与小屏类别快捷区共用）；未写入过或解析失败时回退默认配置。
 
 @ProviderFor(quickBarConfig)
 final quickBarConfigProvider = QuickBarConfigProvider._();
 
-/// 侧栏快捷栏配置；未写入过或解析失败时回退默认配置。
+/// 快捷栏配置（宽屏侧栏与小屏类别快捷区共用）；未写入过或解析失败时回退默认配置。
 
 final class QuickBarConfigProvider
     extends
@@ -23,7 +23,7 @@ final class QuickBarConfigProvider
           FutureOr<QuickBarConfig>
         >
     with $FutureModifier<QuickBarConfig>, $FutureProvider<QuickBarConfig> {
-  /// 侧栏快捷栏配置；未写入过或解析失败时回退默认配置。
+  /// 快捷栏配置（宽屏侧栏与小屏类别快捷区共用）；未写入过或解析失败时回退默认配置。
   QuickBarConfigProvider._()
     : super(
         from: null,

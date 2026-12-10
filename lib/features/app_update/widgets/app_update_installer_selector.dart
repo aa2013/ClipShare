@@ -1,7 +1,7 @@
 import 'package:clipshare/core/runtime/app_update/utils/app_update_installer.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:clipshare/shared/widgets/base/single_group_chip.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 桌面安装包类型选择，状态由更新窗口持有。
@@ -28,9 +28,9 @@ class AppUpdateInstallerSelector extends StatelessWidget {
           Wrap(
             spacing: 5,
             runSpacing: 5,
-            children: types.map((type) => SingleGroupChip(
-              text: type,
-              isSelected: type == value,
+            children: types.map((type) => CChip(
+              label: type,
+              selected: type == value,
               onTap: () => selectedType.value = type,
             )).toList(),
           ),

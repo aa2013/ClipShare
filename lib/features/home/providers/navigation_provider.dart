@@ -9,6 +9,11 @@ class HomeNavigationItemData {
   final Key? key;
   final IconData icon;
   final String label;
+
+  /// 小屏底栏与节栏使用的短文案；为空时回退 [label]。
+  final String? compactLabel;
+
+  /// 是否出现在小屏底栏；规则为大屏侧栏专属，不进小屏。
   final bool showInCompact;
 
   /// 是否出现在宽屏侧栏底部入口；宽屏传输队列改由底栏弹层承载，不占导航位。
@@ -18,9 +23,13 @@ class HomeNavigationItemData {
     this.key,
     required this.icon,
     required this.label,
+    this.compactLabel,
     this.showInCompact = true,
     this.showInWide = true,
   });
+
+  /// 小屏场景实际展示的文案：短文案优先，避免底栏条目被截断。
+  String get resolvedCompactLabel => compactLabel ?? label;
 }
 
 const _rulesNavItemKey = Key('rules-nav');
@@ -43,14 +52,17 @@ List<HomeNavigationItemData> _buildHomeNavigationItems() {
     HomeNavigationItemData(
       icon: Icons.history,
       label: l10n.historyRecord,
+      compactLabel: l10n.compactNavHistory,
     ),
     HomeNavigationItemData(
       icon: Icons.devices_rounded,
       label: l10n.myDevice,
+      compactLabel: l10n.compactNavDevices,
     ),
     HomeNavigationItemData(
       icon: Icons.sync_alt_outlined,
       label: l10n.fileTransfer,
+      compactLabel: l10n.compactNavTransfer,
       showInWide: false,
     ),
     HomeNavigationItemData(
@@ -63,6 +75,7 @@ List<HomeNavigationItemData> _buildHomeNavigationItems() {
       key: settingsNavItemKey,
       icon: Icons.settings,
       label: l10n.appSettings,
+      compactLabel: l10n.compactNavSettings,
     ),
   ];
   assert(() {

@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/app_info_dao.dart';
 import 'package:clipshare/core/database/dao/device_dao.dart';
 import 'package:clipshare/core/database/dao/history_dao.dart';
@@ -18,6 +17,7 @@ import 'package:clipshare/core/database/tables/operation_record.dart';
 import 'package:clipshare/core/database/tables/rule.dart';
 import 'package:clipshare/core/database/tables/script_module.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
@@ -42,21 +42,19 @@ class SyncPushNotifier extends _$SyncPushNotifier {
   ///时区偏移配置
   final _timeZoneOffsetSeconds = DateTime.now().timeZoneOffset.inSeconds;
 
-  AppDatabase get _db => ref.read(appDbProvider).requireValue;
+  OperationRecordDao get _opRecordDao => ref.operationRecordDao;
 
-  OperationRecordDao get _opRecordDao => _db.operationRecordDao;
+  HistoryDao get _historyDao => ref.historyDao;
 
-  HistoryDao get _historyDao => _db.historyDao;
+  HistoryTagDao get _historyTagDao => ref.historyTagDao;
 
-  HistoryTagDao get _historyTagDao => _db.historyTagDao;
+  DeviceDao get _deviceDao => ref.deviceDao;
 
-  DeviceDao get _deviceDao => _db.deviceDao;
+  RuleDao get _ruleDao => ref.ruleDao;
 
-  RuleDao get _ruleDao => _db.ruleDao;
+  ScriptModuleDao get _scriptModuleDao => ref.scriptModuleDao;
 
-  ScriptModuleDao get _scriptModuleDao => _db.scriptModuleDao;
-
-  AppInfoDao get _appInfoDao => _db.appInfoDao;
+  AppInfoDao get _appInfoDao => ref.appInfoDao;
 
   MessageSenderNotifier get _messageSender => ref.read(messageSenderProvider.notifier);
 

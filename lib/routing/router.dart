@@ -4,6 +4,7 @@ import 'package:clipshare/features/auth/pages/authentication_page.dart';
 import 'package:clipshare/features/db_editor/pages/db_editor_page.dart';
 import 'package:clipshare/features/guide/pages/user_guide_page.dart';
 import 'package:clipshare/features/history/pages/history_search_page.dart';
+import 'package:clipshare/features/history/pages/modify_content_page.dart';
 import 'package:clipshare/features/history/pages/preview_page.dart';
 import 'package:clipshare/features/home/pages/home_page.dart';
 import 'package:clipshare/features/licenses/pages/licenses_page.dart';
@@ -14,9 +15,9 @@ import 'package:clipshare/features/rules/pages/rule_detail.dart';
 import 'package:clipshare/features/rules/pages/rules_page.dart';
 import 'package:clipshare/features/rules/pages/script_module_detail.dart';
 import 'package:clipshare/features/segment_words/pages/segment_words_page.dart';
+import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_content.dart';
 import 'package:clipshare/features/splash/pages/splash_page.dart';
-import 'package:clipshare/features/tags/pages/tag_edit_page.dart';
 import 'package:clipshare/features/update_log/pages/update_log_page.dart';
 import 'package:clipshare/features/working_mode_selection/pages/working_mode_selection_page.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -80,11 +81,11 @@ final appRouter = GoRouter(
       },
     ),
     GoRoute(
-      path: AppRoutes.tagEdit.path,
-      name: AppRoutes.tagEdit.name,
+      path: AppRoutes.modifyContent.path,
+      name: AppRoutes.modifyContent.name,
       builder: (context, state) {
-        final args = state.extra as TagEditRouteArgs;
-        return TagEditPage(hisId: args.hisId);
+        final args = state.extra as ModifyContentRouteArgs;
+        return ModifyContentPage(history: args.history);
       },
     ),
     GoRoute(
@@ -111,10 +112,10 @@ final appRouter = GoRouter(
       path: AppRoutes.settingsSection.path,
       name: AppRoutes.settingsSection.name,
       builder: (context, state) {
-        final args = state.extra as SettingsSectionRouteArgs;
+        // 参数从 location 恢复而非 extra：go_router 整页重建（继承依赖变更清空 page 缓存）时 extra 为 null。
         return SettingsSectionContentPage(
-          section: args.section,
-          highlightedSearchId: args.highlightedSearchId,
+          section: SettingsSection.fromRouteName(state.pathParameters['section']),
+          highlightedSearchId: state.uri.queryParameters['searchId'],
         );
       },
     ),

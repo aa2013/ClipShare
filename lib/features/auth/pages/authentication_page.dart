@@ -42,6 +42,9 @@ class _AuthenticationPageState extends ConsumerState<AuthenticationPage> {
   /// 是否允许返回（锁定模式禁止返回，验证成功后置为 true）
   var _backPage = false;
 
+  /// 生物识别底部面板是否展开
+  var _authSheetOpen = false;
+
   String? _localizedReason;
 
   /// 全局验证状态；dispose 阶段不能再通过 ref 访问 provider，初始化时缓存。
@@ -76,26 +79,22 @@ class _AuthenticationPageState extends ConsumerState<AuthenticationPage> {
   }
 
   /// 验证成功统一收口：复位验证状态、清除切后台时间并携带结果退出
-  ///
-  /// [useSystem] 为 true 表示系统生物识别验证成功，此时底部弹窗仍开启，需再退一级。
-  void onAuthenticated([bool useSystem = false]) {
+  void onAuthenticated() {
     final appLock = ref.read(appLockProvider.notifier);
     _appStateNotifier.updateAuthenticating(false);
     appLock.clearPausedTime();
     setState(() {
       _backPage = true;
+      _authSheetOpen = false;
     });
     context.pop(true);
-    if (useSystem) {
-      context.pop(true);
-    }
   }
 
   /// 拉起系统生物识别验证，成功后按系统验证流程收口
   Future<void> authenticate() async {
     final authenticated = await checkAuth();
     if (authenticated) {
-      onAuthenticated(true);
+      onAuthenticated();
     }
   }
 
@@ -119,71 +118,73 @@ class _AuthenticationPageState extends ConsumerState<AuthenticationPage> {
     return false;
   }
 
-  /// 底部生物识别验证面板：可直接开始系统验证或改用密码验证
+  /// 展开底部生物识别验证面板：可直接开始系统验证或改用密码验证
   void showBottomSheetAuthentication() {
-    showModalBottomSheet(
-      clipBehavior: Clip.antiAlias,
-      context: context,
-      showDragHandle: true,
-      isDismissible: false,
-      elevation: 100,
-      builder: (sheetContext) {
-        authenticate();
-        return SafeArea(
-          child: Container(
-            constraints: const BoxConstraints(minWidth: 500),
-            padding: const EdgeInsets.only(bottom: 30, top: 10),
-            child: IntrinsicHeight(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    l10n.authenticationPageTitle,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 30),
+    if (!mounted) {
+      return;
+    }
+    setState(() => _authSheetOpen = true);
+    authenticate();
+  }
+
+  /// 收起生物识别面板，露出密码输入。
+  void _closeAuthSheet() {
+    if (!mounted || !_authSheetOpen) {
+      return;
+    }
+    setState(() => _authSheetOpen = false);
+  }
+
+  /// 生物识别面板内容：密码入口、指纹图标与系统验证按钮。
+  Widget _buildAuthSheet() {
+    return CSheet(
+      open: _authSheetOpen,
+      // 锁定模式下不允许点遮罩关闭，仅「使用密码」主动收起
+      onClose: null,
+      scrollable: false,
+      child: IntrinsicHeight(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: <Widget>[
+            Text(
+              l10n.authenticationPageTitle,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 30),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: CButton(
+                child: Text(
+                  l10n.authenticationPageUsePassword,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.blue,
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: CButton(
-                      child: Text(
-                        l10n.authenticationPageUsePassword,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.blue,
-                        ),
-                      ),
-                      onPressed: () {
-                        Future.delayed(100.ms, () {
-                          if (!sheetContext.mounted) {
-                            return;
-                          }
-                          Navigator.pop(sheetContext);
-                        });
-                      },
-                    ),
-                  ),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      GestureDetector(
-                        onTap: authenticate,
-                        child: const Icon(
-                          Icons.fingerprint_outlined,
-                          color: Colors.blueAccent,
-                          size: 100,
-                        ),
-                      ),
-                      CButton(
-                        onPressed: authenticate,
-                        label: l10n.authenticationPageStartVerification,
-                      ),
-                    ],
-                  ),
-                ],
+                ),
+                onPressed: () {
+                  Future.delayed(100.ms, _closeAuthSheet);
+                },
               ),
             ),
-          ),
-        );
-      },
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GestureDetector(
+                  onTap: authenticate,
+                  child: const Icon(
+                    Icons.fingerprint_outlined,
+                    color: Colors.blueAccent,
+                    size: 100,
+                  ),
+                ),
+                CButton(
+                  onPressed: authenticate,
+                  label: l10n.authenticationPageStartVerification,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -201,19 +202,24 @@ class _AuthenticationPageState extends ConsumerState<AuthenticationPage> {
                 androidChannel.moveToBg();
               }
             },
-      child: Scaffold(
-        // 透明背景复用根级 CMeshBackground，避免重复绘制一层底色。
-        backgroundColor: Colors.transparent,
-        body: AuthPasswordInput(
-          onFinished: (String input, String? second) {
-            return CryptoUtil.toMD5(input) == appPassword;
-          },
-          onOk: (input) {
-            onAuthenticated();
-            return false;
-          },
-          showCancelBtn: _backPage,
-        ),
+      child: Stack(
+        children: [
+          Scaffold(
+            // 透明背景复用根级 CMeshBackground，避免重复绘制一层底色。
+            backgroundColor: Colors.transparent,
+            body: AuthPasswordInput(
+              onFinished: (String input, String? second) {
+                return CryptoUtil.toMD5(input) == appPassword;
+              },
+              onOk: (input) {
+                onAuthenticated();
+                return false;
+              },
+              showCancelBtn: _backPage,
+            ),
+          ),
+          Positioned.fill(child: _buildAuthSheet()),
+        ],
       ),
     );
   }

@@ -4,7 +4,6 @@ import 'dart:typed_data';
 
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/app_info_dao.dart';
 import 'package:clipshare/core/database/dao/history_dao.dart';
 import 'package:clipshare/core/database/dao/history_tag_dao.dart';
@@ -12,6 +11,7 @@ import 'package:clipshare/core/database/dao/operation_record_dao.dart';
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/core/database/tables/operation_record.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
@@ -62,15 +62,15 @@ class HistorySyncNotifier extends _$HistorySyncNotifier {
 
   HistoryRecorderNotifier get _recorder => ref.read(historyRecorderProvider.notifier);
 
-  HistoryDao get _historyDao => ref.read(appDbProvider).requireValue.historyDao;
+  HistoryDao get _historyDao => ref.historyDao;
 
   OperationRecordCleanup get _opRecordCleanup => ref.read(operationRecordCleanupProvider.notifier);
 
-  OperationRecordDao get _opRecordDao => ref.read(appDbProvider).requireValue.operationRecordDao;
+  OperationRecordDao get _opRecordDao => ref.operationRecordDao;
 
-  HistoryTagDao get _historyTagDao => ref.read(appDbProvider).requireValue.historyTagDao;
+  HistoryTagDao get _historyTagDao => ref.historyTagDao;
 
-  AppInfoDao get _appInfoDao => ref.read(appDbProvider).requireValue.appInfoDao;
+  AppInfoDao get _appInfoDao => ref.appInfoDao;
 
   ClipboardSourceNotifier get _sourceNotifier => ref.read(clipboardSourceProvider.notifier);
 

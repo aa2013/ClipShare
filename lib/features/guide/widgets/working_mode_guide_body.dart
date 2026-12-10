@@ -1,4 +1,4 @@
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/features/guide/models/guide_step.dart';
 import 'package:clipshare/features/guide/providers/guide_controller_provider.dart';
@@ -46,7 +46,7 @@ class WorkingModeGuideBody extends ConsumerWidget {
   ///
   /// 写库必须先于重新判定，否则处理器读到的仍是旧配置，步骤会停留在未完成状态。
   Future<void> _onSelected(WidgetRef ref, EnvironmentType? selected) async {
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     await configDao.addOrUpdate(
       .workingMode,
       (selected ?? EnvironmentType.none).name,

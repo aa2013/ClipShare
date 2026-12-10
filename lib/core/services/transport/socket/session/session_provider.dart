@@ -4,8 +4,8 @@ import 'dart:math';
 
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/device_dao.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_pairing_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
@@ -87,7 +87,7 @@ class SessionNotifier extends _$SessionNotifier implements MessageSender {
 
   BaseDeviceInfo get _self => _localDeviceInfo.baseDeviceInfo;
 
-  DeviceDao get _deviceDao => ref.read(appDbProvider).requireValue.deviceDao;
+  DeviceDao get _deviceDao => ref.deviceDao;
 
   MessageSenderNotifier get _messageSender => ref.read(messageSenderProvider.notifier);
 

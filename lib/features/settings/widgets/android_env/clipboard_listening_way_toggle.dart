@@ -97,21 +97,15 @@ class ClipboardListeningWayToggle extends StatelessWidget {
 
   /// 说明入口：桌面端悬停预览，移动端点击查看完整说明
   Widget _buildTips(BuildContext context) {
-    return CTooltip(
-      message: l10n.clipboardListeningWayTips,
-      child: GestureDetector(
-        onTap: () => dialogManager.tips(
-          context,
-          text: l10n.clipboardListeningWayTipsDetail,
-        ),
-        child: const MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: Icon(
-            Icons.info_outline,
-            color: Colors.blueGrey,
-            size: 15,
-          ),
-        ),
+    return CIconButton(
+      size: .sm,
+      iconSize: 15,
+      color: Colors.blueGrey,
+      tooltip: l10n.clipboardListeningWayTips,
+      icon: const Icon(Icons.info_outline),
+      onPressed: () => dialogManager.tips(
+        context,
+        text: l10n.clipboardListeningWayTipsDetail,
       ),
     );
   }

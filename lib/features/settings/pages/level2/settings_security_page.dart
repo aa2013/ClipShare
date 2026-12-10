@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/settings/device/device_settings_provider.dart';
 import 'package:clipshare/core/settings/security/security_settings_provider.dart';
 import 'package:clipshare/features/auth/providers/app_lock_provider.dart';
@@ -11,14 +11,11 @@ import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/radio_group.dart';
-import 'package:clipshare/shared/widgets/dialogs/single_select_dialog.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
@@ -26,13 +23,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 重新验证时长可选项（分钟），0 表示切后台后立即重验
-List<RadioData<int>> get _authBackEndTimeSelections => [
-  RadioData(value: 0, label: l10n.immediately),
-  RadioData(value: 1, label: '1 ${l10n.minute}'),
-  RadioData(value: 2, label: '2 ${l10n.minute}'),
-  RadioData(value: 5, label: '5 ${l10n.minute}'),
-  RadioData(value: 10, label: '10 ${l10n.minute}'),
-  RadioData(value: 30, label: '30 ${l10n.minute}'),
+List<CPickerOption> get _authBackEndTimeSelections => [
+  CPickerOption(key: '0', label: l10n.immediately),
+  CPickerOption(key: '1', label: '1 ${l10n.minute}'),
+  CPickerOption(key: '2', label: '2 ${l10n.minute}'),
+  CPickerOption(key: '5', label: '5 ${l10n.minute}'),
+  CPickerOption(key: '10', label: '10 ${l10n.minute}'),
+  CPickerOption(key: '30', label: '30 ${l10n.minute}'),
 ];
 
 /// 打开设置应用密码页（二次输入确认），确认后以 MD5 值保存
@@ -55,14 +52,14 @@ void _gotoSetPwd(BuildContext context, WidgetRef ref) {
 
 /// 保存应用密码（MD5 值）
 Future<void> _saveAppPassword(WidgetRef ref, String input) async {
-  final configDao = ref.read(appDbProvider).requireValue.configDao;
+  final configDao = ref.configDao;
   await configDao.addOrUpdate(.appPassword, CryptoUtil.toMD5(input));
   final _ = await ref.refresh(securitySettingsProvider.future);
 }
 
 /// 保存 DH 加密密钥并失效相关配置缓存，使传输握手使用新密钥
 Future<void> _saveDhEncryptKey(WidgetRef ref, String key) async {
-  final configDao = ref.read(appDbProvider).requireValue.configDao;
+  final configDao = ref.configDao;
   await configDao.addOrUpdate(.dhEncryptKey, key);
   final _ = await ref.refresh(securitySettingsProvider.future);
   final _ = await ref.refresh(deviceSettingsProvider.future);
@@ -104,7 +101,7 @@ class SettingsSecurityPage extends SettingsSectionView {
   @override
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) {
     final securitySettings = ref.watch(securitySettingsProvider).requireValue;
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     final appPassword = securitySettings.appPassword;
     return [
       SettingCard(
@@ -185,21 +182,30 @@ class SettingsSecurityPage extends SettingsSectionView {
         description: Text(l10n.securitySettingsReverificationDesc),
         value: securitySettings.appRevalidateDuration,
         onTap: () {
-          DialogController? dialog;
-          dialog = SingleSelectDialog.show(
-            context: context,
-            defaultValue: securitySettings.appRevalidateDuration,
-            onSelected: (duration) {
-              Future.delayed(100.ms).then(
-                (value) async {
-                  await configDao.addOrUpdate(.appRevalidateDuration, duration.toString());
-                  final _ = await ref.refresh(securitySettingsProvider.future);
-                  await dialog!.close();
-                },
-              );
-            },
-            selections: _authBackEndTimeSelections,
-            title: l10n.securitySettingsReverificationTitle,
+          late final DialogController dialog;
+          dialog = dialogManager.open(
+            context,
+            CPickerDialog(
+              open: true,
+              title: l10n.securitySettingsReverificationTitle,
+              options: _authBackEndTimeSelections,
+              selected: [securitySettings.appRevalidateDuration.toString()],
+              multiple: false,
+              searchable: false,
+              cancelText: l10n.dialogCancelText,
+              confirmText: l10n.dialogConfirmText,
+              onCommit: (keys) async {
+                if (keys.isEmpty) {
+                  return false;
+                }
+                final duration = int.parse(keys.single);
+                await configDao.addOrUpdate(.appRevalidateDuration, duration.toString());
+                final _ = await ref.refresh(securitySettingsProvider.future);
+                return true;
+              },
+              onClose: () => dialog.close(),
+            ),
+            barrierColor: Colors.transparent,
           );
         },
         action: (v) {
@@ -220,15 +226,14 @@ class SettingsSecurityPage extends SettingsSectionView {
           children: [
             Text(l10n.dhKeySettingName, maxLines: 1),
             const SizedBox(width: 5),
-            GestureDetector(
-              onTap: () {
+            CIconButton(
+              size: .sm,
+              iconSize: 15,
+              color: Colors.blueGrey,
+              icon: const Icon(Icons.info_outline),
+              onPressed: () {
                 dialogManager.tips(context, text: l10n.dhKeySettingTips);
               },
-              child: const Icon(
-                Icons.info_outline,
-                color: Colors.blueGrey,
-                size: 15,
-              ),
             ),
           ],
         ),

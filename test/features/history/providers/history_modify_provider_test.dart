@@ -1,0 +1,101 @@
+import 'package:clipshare/core/database/app_database.dart';
+import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/services/device/local_device_info_provider.dart';
+import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
+import 'package:clipshare/features/history/providers/history_modify_provider.dart';
+import 'package:clipshare/features/history/providers/history_provider.dart';
+import 'package:clipshare/l10n/gen/app_localizations_en.dart';
+import 'package:clipshare/l10n/l10n_global.dart';
+import 'package:clipshare/shared/models/module.dart';
+import 'package:clipshare/shared/models/op_method.dart';
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../helpers/history_notifier_fakes.dart';
+
+/// 落库的待修改记录 id。
+const _recordId = 7;
+
+void main() {
+  late AppDatabase db;
+  late FakeHistoriesNotifier histories;
+  late FakeSyncPushNotifier syncPush;
+  late ProviderContainer container;
+  late HistoryModifyNotifier notifier;
+
+  /// 取库中的待修改记录。
+  Future<History> storedRecord() async {
+    final record = await db.historyDao.getById(_recordId);
+    return record!;
+  }
+
+  setUp(() async {
+    l10n = AppLocalizationsEn();
+    db = AppDatabase(DatabaseConnection(NativeDatabase.memory()));
+    histories = FakeHistoriesNotifier(const []);
+    syncPush = FakeSyncPushNotifier();
+    container = ProviderContainer(
+      overrides: [
+        appDbProvider.overrideWith((ref) async => db),
+        localDeviceInfoProvider.overrideWith(
+          (ref) async => fakeLocalDeviceInfo(),
+        ),
+        historiesProvider.overrideWith(() => histories),
+        syncPushProvider.overrideWith(() => syncPush),
+      ],
+    );
+    // 雪花 id 生成依赖本机信息就绪
+    await container.read(localDeviceInfoProvider.future);
+    await db.historyDao.add(
+      testHistory(id: _recordId, content: 'old content', size: 11),
+    );
+    notifier = container.read(historyModifyProvider.notifier);
+  });
+
+  tearDown(() async {
+    container.dispose();
+    await db.close();
+  });
+
+  test('写入新内容，字数与更新时间随之刷新，返回更新后的记录', () async {
+    final origin = await storedRecord();
+
+    final updated = await notifier.modifyContent(origin, 'new text');
+
+    expect(updated, isNotNull);
+    expect(updated!.content, 'new text');
+    expect(updated.size, 'new text'.length);
+    expect(updated.updateTime, isNotNull);
+    expect(updated.updateTime, isNot(origin.updateTime));
+    final stored = await storedRecord();
+    expect(stored.content, 'new text');
+    expect(stored.size, 8);
+  });
+
+  test('登记并推送更新操作，通知列表刷新', () async {
+    final origin = await storedRecord();
+
+    await notifier.modifyContent(origin, 'new text');
+
+    final record = syncPush.pushed.single;
+    expect(record.module, Module.history);
+    expect(record.method, OpMethod.update);
+    expect(record.data, '$_recordId');
+    expect(await db.operationRecordDao.getById(record.id), isNotNull);
+    final delta = histories.deltas.single;
+    expect(delta.isUpdate, isTrue);
+    expect(delta.history.content, 'new text');
+  });
+
+  test('记录已不存在时返回 null，不登记操作也不推送', () async {
+    final ghost = testHistory(id: 99);
+
+    final result = await notifier.modifyContent(ghost, 'x');
+
+    expect(result, isNull);
+    expect(syncPush.pushed, isEmpty);
+    expect(histories.deltas, isEmpty);
+  });
+}

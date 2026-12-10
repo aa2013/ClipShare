@@ -467,6 +467,18 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get search;
 
+  /// 返回上一级或关闭子页面的图标按钮提示 / Tooltip for the icon button that goes back or closes a sub-page.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// 调试专用：标题栏切换小屏/宽屏窗口的按钮提示 / Debug-only tooltip for the title bar button that switches between compact and wide window layouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle compact/wide layout'**
+  String get debugToggleScreenSize;
+
   /// 日志记录页面顶部的标题 / Title at the top of the log records page.
   ///
   /// In en, this message translates to:
@@ -548,14 +560,20 @@ abstract class AppLocalizations {
   /// 数据清理页保存当前过滤器配置的按钮 / Button that saves the current filter preset on the data cleanup page.
   ///
   /// In en, this message translates to:
-  /// **'Save Filter Preset'**
+  /// **'Save settings'**
   String get saveFilterConfig;
 
   /// 数据清理页保存自动清理配置的按钮 / Button that saves the auto-clean settings on the data cleanup page.
   ///
   /// In en, this message translates to:
-  /// **'Save Auto-clean Settings'**
+  /// **'Save settings'**
   String get saveAutoCleanConfig;
+
+  /// 数据清理页手动清理卡片的开始清理按钮 / Action button on the manual cleanup card that starts cleaning with the current filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Start cleanup'**
+  String get startClean;
 
   /// 过滤器未查询到数据时的提示 / Message shown when the current filter matches no data.
   ///
@@ -617,6 +635,18 @@ abstract class AppLocalizations {
   /// **'Enter a valid Unix cron expression'**
   String get errorCronTips;
 
+  /// 自动清理 Cron 模式下打开未来执行时间浮层的按钮文案 / Button label that opens the upcoming run times in the auto-clean cron mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 5'**
+  String get upcomingExecTimes;
+
+  /// 未来执行时间浮层的标题 / Title of the popover that lists the upcoming run times.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 5 run times'**
+  String get upcomingExecTimesTitle;
+
   /// 数据清理筛选卡的说明弹窗，提示留空即全选，日期范围不会随配置保存 / Tip dialog on the data cleanup filter card: empty filters mean all options, dates are not saved.
   ///
   /// In en, this message translates to:
@@ -640,12 +670,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weekly'**
   String get weekly;
-
-  /// 自动清理选择每周执行时，挑选星期几的弹窗标题 / Dialog title for picking the weekday when auto-clean runs weekly.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Weekday'**
-  String get selectWeekDay;
 
   /// 删除成功提示中的数量单位，表示删除的条数 / Unit appended to the count in the delete success toast, meaning items.
   ///
@@ -671,6 +695,60 @@ abstract class AppLocalizations {
   /// **'Save a filter preset first'**
   String get pleaseSaveFilterConfig;
 
+  /// 数据清理页「手动清理」分类名，指按过滤器条件清理历史 / Name of the manual cleanup category on the data cleanup page.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual cleanup'**
+  String get manualClean;
+
+  /// 数据清理页「设备记录清理」分类名 / Name of the device records category on the data cleanup page.
+  ///
+  /// In en, this message translates to:
+  /// **'Device records'**
+  String get deviceRecordsClean;
+
+  /// 设备记录清理行右侧的清理按钮 / Button label on a device records row that starts the cleanup.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean up'**
+  String get cleanUp;
+
+  /// 「保留置顶数据」开关下方的说明 / Description under the switch that keeps pinned data.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned items are excluded from this cleanup'**
+  String get saveTopDataDesc;
+
+  /// 「同时移除本地文件」开关下方的说明 / Description under the switch that also removes local files.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the local files of removed images and files'**
+  String get removeLocalFilesDesc;
+
+  /// 保留最近 N 天模式下的说明，{n} 为填写的天数 / Hint in keep-last-N-days mode; {n} is the entered number of days.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean data older than {n} days'**
+  String cleanDataBeforeDaysHint(String n);
+
+  /// 「启用自动清理」开关的标题 / Title of the switch that enables auto-clean.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable auto-clean'**
+  String get enableAutoClean;
+
+  /// 「启用自动清理」开关下方的说明 / Description under the switch that enables auto-clean.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean local history in batches on a schedule'**
+  String get enableAutoCleanDesc;
+
+  /// 自动清理按每周执行时，星期选择行的标签 / Label of the weekday row when auto-clean runs weekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekday'**
+  String get weekday;
+
   /// 保存规则、脚本模块等配置失败时的错误提示 / Error toast shown when saving rules or script modules fails.
   ///
   /// In en, this message translates to:
@@ -694,12 +772,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm'**
   String get confirm;
-
-  /// 日期筛选按钮的提示，未选日期时点击会把日期设为今天 / Tooltip on the date filter chip; when empty, tapping sets the date to today.
-  ///
-  /// In en, this message translates to:
-  /// **'Go to Today'**
-  String get toToday;
 
   /// 快捷键编辑弹窗底部的清除按钮及其提示，用于清空当前快捷键 / Clear button and tooltip in the hotkey editor dialog, resetting the current hotkey.
   ///
@@ -899,11 +971,29 @@ abstract class AppLocalizations {
   /// **'Default Value'**
   String get preferenceSettingsWindowSizeDefaultValue;
 
-  /// 通用设置中主题选项的标题 / Title of the theme option in general settings.
+  /// 外观设置中主题选项的标题 / Title of the theme option in appearance settings.
   ///
   /// In en, this message translates to:
   /// **'Theme'**
   String get commonSettingsTheme;
+
+  /// 外观设置中渐变效果开关的标题 / Title of the gradient-effects switch in appearance settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradient Effects'**
+  String get commonSettingsGradientEffect;
+
+  /// 外观设置中毛玻璃效果开关的标题 / Title of the frosted-glass-effects switch in appearance settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Frosted Glass Effects'**
+  String get commonSettingsGlassEffect;
+
+  /// 设置页分区列表中外观分区的标题，包含主题与视觉效果 / Title of the appearance section in the settings section list, covering the theme and visual effects.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
 
   /// 通用设置中语言选项的标题 / Title of the language option in general settings.
   ///
@@ -1481,12 +1571,6 @@ abstract class AppLocalizations {
   /// **'Sync'**
   String get pieDataStatisticsSyncItemLabel;
 
-  /// 统计分析页面的标题栏文本 / App bar title of the statistics page.
-  ///
-  /// In en, this message translates to:
-  /// **'Statistics'**
-  String get statisticsPageAppBarText;
-
   /// 统计页统计范围筛选区的标题，也用作日期范围选择器的默认标题 / Section title for the statistics range filter, also the default title of the date range picker.
   ///
   /// In en, this message translates to:
@@ -1522,24 +1606,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Record Count by Tag'**
   String get statisticsPageHistoryTagCnt;
-
-  /// 文件传输页传输历史标签页的名称 / Name of the transfer history tab on the file transfer page.
-  ///
-  /// In en, this message translates to:
-  /// **'History'**
-  String get syncingFilePageHistoryTabText;
-
-  /// 文件传输页接收进度标签页的名称 / Name of the receiving progress tab on the file transfer page.
-  ///
-  /// In en, this message translates to:
-  /// **'Receiving'**
-  String get syncingFilePageReceiveTabText;
-
-  /// 文件传输页发送进度标签页的名称 / Name of the sending progress tab on the file transfer page.
-  ///
-  /// In en, this message translates to:
-  /// **'Sending'**
-  String get syncingFilePageSendTabText;
 
   /// 传输队列弹窗的标题，也用作状态栏入口标签，展示进行中的收发任务 / Title of the transfer queue dialog, also used as the status bar entry label for active transfers.
   ///
@@ -1601,12 +1667,6 @@ abstract class AppLocalizations {
   /// **'Deleting...'**
   String get deleting;
 
-  /// 文件历史批量删除后部分条目失败时的警告提示 / Warning toast when some items fail to delete in file history.
-  ///
-  /// In en, this message translates to:
-  /// **'Partial Deletion Failed'**
-  String get partialDeletionFailed;
-
   /// 规则或历史记录删除失败时的错误提示 / Error toast shown when deleting a rule or history entry fails.
   ///
   /// In en, this message translates to:
@@ -1630,18 +1690,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete with Files'**
   String get deleteWithFiles;
-
-  /// 文件页批量删除确认文案，{length} 为选中条数 / Batch delete confirmation on the file page; {length} is the selected count.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete {length} selected items?\nFiles from sent records will be kept.'**
-  String syncingFilePageDeleteSelectedDialogContent(String length);
-
-  /// 文件页批量删除弹窗的确认按钮，仅删除记录不删文件 / Confirm button in the file page batch delete dialog, keeping files.
-  ///
-  /// In en, this message translates to:
-  /// **'Records Only'**
-  String get onlyDeleteRecordsText;
 
   /// 更新日志页加载失败时显示的提示 / Message shown when the changelog page fails to load.
   ///
@@ -1690,18 +1738,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Path copied'**
   String get copyPathSuccess;
-
-  /// 标签编辑页顶部标题，表示正在选择标签 / Title of the tag edit page where a tag is being selected.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Tag'**
-  String get tagEditPageAppBarTitle;
-
-  /// 标签编辑页搜索框的占位提示 / Hint text in the tag edit page search field.
-  ///
-  /// In en, this message translates to:
-  /// **'Search or Create Tag'**
-  String get tagEditPageSearchOrCreateTag;
 
   /// 标签搜索无结果时创建新标签的选项，{tag} 为输入的标签名 / Option creating a new tag from the keyword; {tag} is the entered name.
   ///
@@ -1973,12 +2009,6 @@ abstract class AppLocalizations {
   /// **'Local IP Info'**
   String get sidebarQrConnect;
 
-  /// 状态栏显示文件正在传输的状态标签 / Status bar label indicating that files are being transferred.
-  ///
-  /// In en, this message translates to:
-  /// **'Transferring files'**
-  String get fileTransferring;
-
   /// 历史记录内容类型中的文本 / History content type label for text entries.
   ///
   /// In en, this message translates to:
@@ -2134,6 +2164,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pin to Top'**
   String get topUp;
+
+  /// 历史列表回到顶部按钮的提示 / Tooltip of the back-to-top button in the history list.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to top'**
+  String get backToTop;
 
   /// 历史卡片菜单中取消置顶的操作 / Action in the history card menu that unpins a pinned record.
   ///
@@ -3454,18 +3490,6 @@ abstract class AppLocalizations {
   /// **'Press a hotkey'**
   String get pleaseEnterHotKey;
 
-  /// 从传输记录打开文件但文件不存在时的警告提示 / Warning toast when the file opened from transfer history no longer exists.
-  ///
-  /// In en, this message translates to:
-  /// **'File not found'**
-  String get fileNotFound;
-
-  /// 文件传输历史中打开文件时显示的提示 / Toast shown when opening a file from transfer history.
-  ///
-  /// In en, this message translates to:
-  /// **'Opening File'**
-  String get openingFile;
-
   /// 设备菜单中与该设备同步数据的操作标签 / Menu action label that syncs data with the device.
   ///
   /// In en, this message translates to:
@@ -4347,12 +4371,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When clipboard content contains the ExcludeClipboardContentFromMonitorProcessing marker, it will not be recorded.'**
   String get excludePrivateFormatTips;
-
-  /// 历史记录卡片上更多操作菜单的提示文字 / Tooltip label for the more actions menu on history cards.
-  ///
-  /// In en, this message translates to:
-  /// **'More Actions'**
-  String get moreActions;
 
   /// 数据清理页保留最近筛选标签与天数输入框标签 / Label for the keep-last-days filter chip and day count input on the data cleanup page.
   ///
@@ -5840,6 +5858,12 @@ abstract class AppLocalizations {
   /// **'UI & interaction'**
   String get settingsSectionPreferenceSubtitle;
 
+  /// 设置页外观分组的副标题说明，涵盖主题与渐变、毛玻璃效果 / Subtitle under the appearance settings section, covering the theme and gradient or frosted-glass effects.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme & visual effects'**
+  String get settingsSectionAppearanceSubtitle;
+
   /// 设置页通知提醒分组的副标题说明 / Subtitle under the alerts and reminders settings section.
   ///
   /// In en, this message translates to:
@@ -5935,6 +5959,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} pending'**
   String settingsOverviewPermissionIssueCount(String count);
+
+  /// 设置概览中转入口的状态文案，表示中转未启用 / Status text of the promoted forward entry in the settings overview when forwarding is disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsOverviewForwardClosed;
 
   /// 通知服务版本过低时的提示标题，同时用于弹窗与系统通知 / Title of the prompt shown when the notification service version is too low, used for both dialog and system notification.
   ///
@@ -6046,6 +6076,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create \"{name}\"'**
   String createNamed(String name);
+
+  /// 小屏底部导航与节栏使用的历史短标签 / Short history label used by the compact bottom navigation and mobile bar.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get compactNavHistory;
+
+  /// 小屏底部导航与节栏使用的设备短标签 / Short devices label used by the compact bottom navigation and mobile bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get compactNavDevices;
+
+  /// 小屏底部导航与节栏使用的传输短标签 / Short transfer label used by the compact bottom navigation and mobile bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get compactNavTransfer;
+
+  /// 小屏底部导航与节栏使用的设置短标签 / Short settings label used by the compact bottom navigation and mobile bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get compactNavSettings;
 }
 
 class _AppLocalizationsDelegate

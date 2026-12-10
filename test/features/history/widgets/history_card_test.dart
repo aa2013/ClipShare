@@ -1,68 +1,32 @@
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
-import 'package:clipshare/core/services/device/device_registry.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
+import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/widgets/card/history_card.dart';
 import 'package:clipshare/features/history/widgets/card/history_card_header.dart';
 import 'package:clipshare/features/history/widgets/card/history_card_select_mark.dart';
 import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
-import 'package:clipshare/shared/enums/history_content_type.dart';
+import 'package:clipshare/l10n/gen/app_localizations_en.dart';
+import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 历史卡头部依赖设备状态：返回固定本机设备，避免测试触库。
-class _FakeDeviceNotifier extends DeviceNotifier {
-  @override
-  Future<DeviceState> build() async {
-    return DeviceState(
-      storedDevices: const {},
-      discoveryDevices: const {},
-      registry: DeviceRegistry(),
-      self: const Device(
-        guid: 'self',
-        devName: 'Self',
-        uid: 0,
-        type: 'Windows',
-        isPaired: true,
-      ),
-      selfId: 'self',
-    );
-  }
-}
+import '../../../helpers/history_notifier_fakes.dart';
 
-/// 标签状态固定为空，卡片不渲染标签内容。
-class _FakeTagNotifier extends TagNotifier {
-  @override
-  Future<TagState> build() async {
-    return const TagState(
-      tagsByHisId: <int, Set<String>>{},
-      tagNameCount: <String, int>{},
-    );
-  }
-}
+/// 一条内容为 hello 的文本记录。
+History _history() => testHistory(content: 'hello');
 
-History _history() {
-  return History(
-    id: 1,
-    uid: 0,
-    time: '2026-12-06 12:00:00',
-    content: 'hello',
-    type: HistoryContentType.text.value,
-    devId: 'dev',
-    top: false,
-    sync: true,
-    size: 5,
-  );
-}
+/// 右键的双击判定间隔，超过它单击动作才会触发。
+const _rightClickDelay = Duration(milliseconds: 250);
 
 /// 预取设备/标签数据态后再挂载，避免卡片头部首帧读到加载态。
 Future<void> _pump(WidgetTester tester, Widget child) async {
   final container = ProviderContainer(
     overrides: [
-      deviceProvider.overrideWith(() => _FakeDeviceNotifier()),
-      tagProvider.overrideWith(() => _FakeTagNotifier()),
+      deviceProvider.overrideWith(FakeDeviceNotifier.new),
+      tagProvider.overrideWith(FakeTagNotifier.new),
     ],
   );
   addTearDown(container.dispose);
@@ -163,6 +127,64 @@ void main() {
         card.color,
         isNot(colors.brandSoft.withValues(alpha: 0.55)),
       );
+    });
+  });
+
+  group('HistoryCard 右键菜单', () {
+    setUp(() {
+      l10n = AppLocalizationsEn();
+    });
+
+    /// 在卡片上按下右键并等双击判定结束。
+    Future<void> rightClick(WidgetTester tester) async {
+      final detector = tester.widget<GestureDetector>(
+        find.descendant(
+          of: find.byType(HistoryCard),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is GestureDetector &&
+                widget.onSecondaryTapDown != null,
+          ),
+        ),
+      );
+      const position = Offset(150, 150);
+      detector.onSecondaryTapDown!(
+        TapDownDetails(globalPosition: position),
+      );
+      await tester.pump(_rightClickDelay);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('菜单项与详情面板的「更多」共用同一份清单，点选回传对应动作', (tester) async {
+      final actions = <HistoryCardMenuAction>[];
+      await _pump(
+        tester,
+        HistoryCard(history: _history(), onMenuSelected: actions.add),
+      );
+      await tester.pumpAndSettle();
+
+      await rightClick(tester);
+
+      final menu = find.byType(CContextMenuPanel);
+      final labels = tester
+          .widget<CContextMenuPanel>(menu)
+          .entries
+          .map((entry) => entry.label);
+      expect(labels, [
+        l10n.topUp,
+        l10n.segmentWords,
+        l10n.copyContent,
+        l10n.resyncRecord,
+        l10n.tagsManagement,
+        l10n.modifyContent,
+        l10n.delete,
+      ]);
+
+      await tester.tap(find.text(l10n.delete));
+      await tester.pumpAndSettle();
+
+      expect(actions, [HistoryCardMenuAction.delete]);
+      expect(menu, findsNothing);
     });
   });
 }

@@ -1,7 +1,7 @@
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/utils/settings_layout.dart';
 import 'package:clipshare/features/settings/utils/settings_search_items.dart';
-import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/features/settings/widgets/search/settings_search_empty.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -32,13 +32,14 @@ class SettingsSearchResultsView extends ConsumerWidget {
                   })
                   .toList();
     if (items.isEmpty) {
-      return SafeArea(child: _buildEmpty(context));
+      return const SafeArea(child: SettingsSearchEmpty());
     }
     return SafeArea(
       child: ListView(
         padding: SettingsLayout.contentPadding,
         children: [
           CCard(
+            tone: .glass,
             padding: CCardPadding.sm,
             child: Column(
               spacing: sp.sp1,
@@ -56,29 +57,7 @@ class SettingsSearchResultsView extends ConsumerWidget {
       ),
     );
   }
-
-  /// 搜索空态：居中图标 + 提示文字，与原型一致。
-  Widget _buildEmpty(BuildContext context) {
-    final colors = context.appColors;
-    final sp = context.cSpacings;
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.search_off_rounded, size: _emptyIconSize, color: colors.faint),
-          SizedBox(height: sp.sp2),
-          Text(
-            l10n.settingsSearchNoMatch,
-            style: TextStyle(fontSize: CTextTheme.fs100, color: colors.faint),
-          ),
-        ],
-      ),
-    );
-  }
 }
-
-/// 空态图标尺寸，与原型一致。
-const double _emptyIconSize = 28;
 
 /// 单条搜索结果：图标 + 标题/分区描述 + 所属分区名。
 class _SettingsSearchResultRow extends StatelessWidget {

@@ -1,5 +1,5 @@
 import 'package:clipshare/features/settings/enums/settings_section.dart';
-import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare/features/settings/widgets/section/settings_icon_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsSectionIcon extends StatelessWidget {
@@ -9,20 +9,11 @@ class SettingsSectionIcon extends StatelessWidget {
   const SettingsSectionIcon({
     super.key,
     required this.section,
-    this.size = 44,
+    this.size = SettingsIconTile.defaultSize,
   });
 
   @override
   Widget build(BuildContext context) {
-    const accentColor = Colors.blueGrey;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: accentColor.withValues(alpha: context.isDarkMode ? 0.20 : 0.14),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Icon(section.icon, color: accentColor, size: size * 0.52),
-    );
+    return SettingsIconTile(icon: section.icon, size: size);
   }
 }

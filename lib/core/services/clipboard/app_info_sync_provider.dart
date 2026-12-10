@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/app_info_dao.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/message_sync_event.dart';
 import 'package:clipshare/core/services/transport/message_sync/message_sync_provider.dart';
@@ -17,7 +17,7 @@ class AppInfoSyncNotifier extends _$AppInfoSyncNotifier {
 
   MessageSyncNotifier get _syncNotifier => ref.read(messageSyncProvider.notifier);
 
-  AppInfoDao get _appInfoDao => ref.read(appDbProvider).requireValue.appInfoDao;
+  AppInfoDao get _appInfoDao => ref.appInfoDao;
 
   ClipboardSourceNotifier get _sourceNotifier => ref.read(clipboardSourceProvider.notifier);
 

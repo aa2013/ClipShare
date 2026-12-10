@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/app_info_dao.dart';
 import 'package:clipshare/core/database/dao/operation_record_dao.dart';
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/database/tables/operation_record.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
@@ -74,9 +74,9 @@ class ClipboardSourceNotifier extends _$ClipboardSourceNotifier {
   final _getAppsHelper = GetApps();
   StreamSubscription<get_apps.ActionNotification>? _appInstallStream;
 
-  AppInfoDao get _appInfoDao => ref.read(appDbProvider).requireValue.appInfoDao;
+  AppInfoDao get _appInfoDao => ref.appInfoDao;
 
-  OperationRecordDao get _opRecordDao => ref.read(appDbProvider).requireValue.operationRecordDao;
+  OperationRecordDao get _opRecordDao => ref.operationRecordDao;
 
   SyncPushNotifier get _syncPushNotifier => ref.read(syncPushProvider.notifier);
 

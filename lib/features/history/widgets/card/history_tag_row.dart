@@ -17,12 +17,16 @@ class HistoryTagRow extends ConsumerWidget {
   /// 是否在末尾展示添加标签按钮。
   final bool showAddButton;
 
+  /// 行首额外内容，排在标签之前。
+  final Widget? leading;
+
   const HistoryTagRow({
     super.key,
     required this.hisId,
     this.clipBgColor = const Color(0x1a000000),
     this.wrap = false,
     this.showAddButton = false,
+    this.leading,
   });
 
   @override
@@ -59,6 +63,7 @@ class HistoryTagRow extends ConsumerWidget {
         runSpacing: sp.sp2,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
+          if (leading != null) leading!,
           for (final tag in tags)
             CChip(
               label: '#$tag',
@@ -72,6 +77,10 @@ class HistoryTagRow extends ConsumerWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
+          if (leading != null) ...[
+            leading!,
+            const SizedBox(width: 5),
+          ],
           for (final tag in tags)
             Container(
               margin: const EdgeInsets.only(left: 5),

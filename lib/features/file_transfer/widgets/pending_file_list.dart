@@ -88,8 +88,6 @@ class PendingFileList extends StatelessWidget {
 }
 
 class _PendingFileListItem extends StatelessWidget {
-  static const borderRadius = 12.0;
-
   final PendingTransferFile file;
   final VoidCallback onRemove;
 
@@ -100,49 +98,43 @@ class _PendingFileListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      child: InkWell(
-        mouseCursor: SystemMouseCursors.basic,
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(
-            children: [
-              Icon(
-                file.isDirectory ? Icons.folder_outlined : Icons.file_present_outlined,
-                color: Colors.blueGrey,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      file.fileName,
-                      style: const TextStyle(fontSize: 17),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      //文件夹条目展示类型文案，文件展示大小
-                      file.isDirectory ? l10n.folder : file.size.sizeStr,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w100),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              CIconButton(
-                size: .sm,
-                tone: .danger,
-                tooltip: l10n.removeFromPendingList,
-                onPressed: onRemove,
-                icon: const Icon(Icons.delete),
-              ),
-            ],
+    return CCard(
+      borderRadius: context.cRadii.borderLg,
+      customPadding: const EdgeInsets.all(10),
+      child: Row(
+        children: [
+          Icon(
+            file.isDirectory ? Icons.folder_outlined : Icons.file_present_outlined,
+            color: Colors.blueGrey,
           ),
-        ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  file.fileName,
+                  style: const TextStyle(fontSize: 17),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  //文件夹条目展示类型文案，文件展示大小
+                  file.isDirectory ? l10n.folder : file.size.sizeStr,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w100),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          CIconButton(
+            size: .sm,
+            tone: .danger,
+            tooltip: l10n.removeFromPendingList,
+            onPressed: onRemove,
+            icon: const Icon(Icons.delete),
+          ),
+        ],
       ),
     );
   }

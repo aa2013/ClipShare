@@ -205,6 +205,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get search => '搜索';
 
   @override
+  String get back => '返回';
+
+  @override
+  String get debugToggleScreenSize => '切换大小屏';
+
+  @override
   String get logPageAppBarTitle => '日志记录';
 
   @override
@@ -244,10 +250,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get removeLocalFiles => '同时移除本地文件';
 
   @override
-  String get saveFilterConfig => '保存过滤器配置';
+  String get saveFilterConfig => '保存配置';
 
   @override
-  String get saveAutoCleanConfig => '保存自动清理配置';
+  String get saveAutoCleanConfig => '保存配置';
+
+  @override
+  String get startClean => '开始清理';
 
   @override
   String get noDataFromFilter => '过滤器未查询到数据';
@@ -282,6 +291,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorCronTips => '请输入正确的 UnixCron 表达式';
 
   @override
+  String get upcomingExecTimes => '未来 5 次';
+
+  @override
+  String get upcomingExecTimesTitle => '未来 5 次执行时间';
+
+  @override
   String get filterTips => '若对应过滤器不选择则表示全选\n日期范围不会作为过滤配置保存';
 
   @override
@@ -292,9 +307,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get weekly => '每周';
-
-  @override
-  String get selectWeekDay => '选择周';
 
   @override
   String get deleteItemsUnit => '条';
@@ -309,6 +321,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pleaseSaveFilterConfig => '请先保存过滤器配置';
 
   @override
+  String get manualClean => '手动清理';
+
+  @override
+  String get deviceRecordsClean => '设备记录清理';
+
+  @override
+  String get cleanUp => '清理';
+
+  @override
+  String get saveTopDataDesc => '置顶条目不参与本次清理';
+
+  @override
+  String get removeLocalFilesDesc => '删除图片/文件对应的本地文件';
+
+  @override
+  String cleanDataBeforeDaysHint(String n) {
+    return '清理 $n 天前的数据';
+  }
+
+  @override
+  String get enableAutoClean => '启用自动清理';
+
+  @override
+  String get enableAutoCleanDesc => '按计划定时批量清理本地历史';
+
+  @override
+  String get weekday => '星期';
+
+  @override
   String get saveFailed => '保存失败！';
 
   @override
@@ -319,9 +360,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get confirm => '确定';
-
-  @override
-  String get toToday => '定位到今天';
 
   @override
   String get clear => '清除';
@@ -433,6 +471,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get commonSettingsTheme => '主题';
+
+  @override
+  String get commonSettingsGradientEffect => '渐变效果';
+
+  @override
+  String get commonSettingsGlassEffect => '毛玻璃效果';
+
+  @override
+  String get appearance => '外观';
 
   @override
   String get language => '语言';
@@ -738,9 +785,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pieDataStatisticsSyncItemLabel => '同步';
 
   @override
-  String get statisticsPageAppBarText => '统计分析';
-
-  @override
   String get statisticsPageFilterRangeText => '统计范围';
 
   @override
@@ -757,15 +801,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get statisticsPageHistoryTagCnt => '各标签记录数量';
-
-  @override
-  String get syncingFilePageHistoryTabText => '历史';
-
-  @override
-  String get syncingFilePageReceiveTabText => '接收进度';
-
-  @override
-  String get syncingFilePageSendTabText => '发送进度';
 
   @override
   String get transferQueue => '传输队列';
@@ -806,9 +841,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleting => '删除中...';
 
   @override
-  String get partialDeletionFailed => '部分删除失败';
-
-  @override
   String get deletionFailed => '删除失败';
 
   @override
@@ -819,14 +851,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deleteWithFiles => '连带文件删除';
-
-  @override
-  String syncingFilePageDeleteSelectedDialogContent(String length) {
-    return '是否删除选中的 $length 项？\n发送记录的文件不会被删除';
-  }
-
-  @override
-  String get onlyDeleteRecordsText => '仅删除记录';
 
   @override
   String get failedToReadUpdateLog => '读取更新日志失败！';
@@ -851,12 +875,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get copyPathSuccess => '复制路径成功';
-
-  @override
-  String get tagEditPageAppBarTitle => '选择标签';
-
-  @override
-  String get tagEditPageSearchOrCreateTag => '搜索或创建标签';
 
   @override
   String tagEditPageCrateTagItem(String tag) {
@@ -998,9 +1016,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sidebarQrConnect => '本机IP信息';
 
   @override
-  String get fileTransferring => '文件传输中';
-
-  @override
   String get textHistoryContentType => '文本';
 
   @override
@@ -1077,6 +1092,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get topUp => '置顶';
+
+  @override
+  String get backToTop => '回到顶部';
 
   @override
   String get cancelTopUp => '取消置顶';
@@ -1772,12 +1790,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pleaseEnterHotKey => '请按下快捷键';
 
   @override
-  String get fileNotFound => '未找到文件';
-
-  @override
-  String get openingFile => '正在打开文件';
-
-  @override
   String get syncData => '同步数据';
 
   @override
@@ -2234,9 +2246,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get excludePrivateFormatTips =>
       '当检测到剪贴板内容含有 ExcludeClipboardContentFromMonitorProcessing 标记时，将不会记录该内容。';
-
-  @override
-  String get moreActions => '更多操作';
 
   @override
   String get retainDays => '保留最近';
@@ -2991,6 +3000,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSectionPreferenceSubtitle => '界面与交互';
 
   @override
+  String get settingsSectionAppearanceSubtitle => '主题与视觉效果';
+
+  @override
   String get settingsSectionNotificationSubtitle => '通知提醒';
 
   @override
@@ -3039,6 +3051,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String settingsOverviewPermissionIssueCount(String count) {
     return '$count 项待处理';
   }
+
+  @override
+  String get settingsOverviewForwardClosed => '未启用';
 
   @override
   String get storageWsVersionIncompatibleTitle => '通知服务版本不兼容';
@@ -3100,4 +3115,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String createNamed(String name) {
     return '创建「$name」';
   }
+
+  @override
+  String get compactNavHistory => '历史';
+
+  @override
+  String get compactNavDevices => '设备';
+
+  @override
+  String get compactNavTransfer => '传输';
+
+  @override
+  String get compactNavSettings => '设置';
 }

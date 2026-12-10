@@ -1,7 +1,7 @@
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/constants/url_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/features/licenses/pages/licenses_page.dart';
@@ -31,7 +31,7 @@ class SettingsAboutPage extends SettingsSectionView {
   @override
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
     final appVersion = ref.watch(localDeviceInfoProvider).requireValue.appVersion;
-    final dbVersion = ref.read(appDbProvider).requireValue.schemaVersion;
+    final dbVersion = ref.appDb.schemaVersion;
     return [
       // Keep external resources separate from diagnostics/version details.
       SettingCardGroup(
@@ -94,7 +94,7 @@ class SettingsAboutPage extends SettingsSectionView {
   @override
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) {
     final appVersion = ref.watch(localDeviceInfoProvider).requireValue.appVersion;
-    final dbVersion = ref.read(appDbProvider).requireValue.schemaVersion;
+    final dbVersion = ref.appDb.schemaVersion;
     return [
       ...buildSettingsAboutSupportEntries(
         onOpenInstructions: () {},

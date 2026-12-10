@@ -6,6 +6,8 @@ import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,8 +34,10 @@ class _QRCodeScannerPageState extends State<QRCodeScannerPage> {
     var scanArea = (context.screenWidth < 400 || context.screenHeight < 400) ? 150.0 : 300.0;
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(l10n.qrCodeScannerPageTitle),
+      appBar: CAppBar(
+        leading: const AppBarBackButton(),
+        icon: const Icon(Icons.qr_code_scanner_rounded),
+        title: l10n.qrCodeScannerPageTitle,
       ),
       body: SafeArea(
         child: QRView(

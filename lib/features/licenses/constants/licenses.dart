@@ -15,7 +15,6 @@ class LicenseInfo {
 final licenseInfos = <LicenseInfo>[
   const LicenseInfo(name: 'super_drag_and_drop', license: 'MIT', url: 'https://pub.dev/packages/super_drag_and_drop'),
   const LicenseInfo(name: 'win32_registry', license: 'BSD-3-Clause', url: 'https://pub.dev/packages/win32_registry'),
-  const LicenseInfo(name: 'flutter_colorpicker', license: 'MIT', url: 'https://pub.dev/packages/flutter_colorpicker'),
   const LicenseInfo(name: 'simple_icons', license: 'unknown', url: 'https://pub.dev/packages/simple_icons'),
   const LicenseInfo(name: 'flutter_embed_lua', license: 'BSD-3-Clause', url: 'https://github.com/aa2013/flutter_embed_lua'),
   const LicenseInfo(name: 'flutter_expandable_fab', license: 'MIT', url: 'https://pub.dev/packages/flutter_expandable_fab'),
@@ -65,7 +64,6 @@ final licenseInfos = <LicenseInfo>[
   const LicenseInfo(name: 'share_handler', license: 'MIT', url: 'https://pub.dev/packages/share_handler'),
   const LicenseInfo(name: 'share_plus', license: 'BSD-3-Clause', url: 'https://pub.dev/packages/share_plus'),
   const LicenseInfo(name: 'graphic', license: 'MIT', url: 'https://pub.dev/packages/graphic'),
-  const LicenseInfo(name: 'calendar_date_picker2', license: 'Apache-2.0', url: 'https://pub.dev/packages/calendar_date_picker2'),
   const LicenseInfo(name: 'month_picker_dialog', license: 'MIT', url: 'https://pub.dev/packages/month_picker_dialog'),
   const LicenseInfo(name: 'clipboard_listener', license: 'MIT', url: 'https://github.com/aa2013/ClipboardListener'),
   const LicenseInfo(name: 'animated_theme_switcher', license: 'MIT', url: 'https://pub.dev/packages/animated_theme_switcher'),

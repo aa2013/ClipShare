@@ -67,4 +67,74 @@ void main() {
       expect(next, isNull);
     });
   });
+
+  group('parseScheduleCron', () {
+    test('parses daily cron and pads minute and hour to two digits', () {
+      final schedule = parseScheduleCron(' 5 3 * * * ');
+
+      expect(schedule, isNotNull);
+      expect(schedule!.minute, '05');
+      expect(schedule.hour, '03');
+      expect(schedule.weekDay, isNull);
+    });
+
+    test('parses weekly cron with week day', () {
+      final schedule = parseScheduleCron('30 23 * * 0');
+
+      expect(schedule, isNotNull);
+      expect(schedule!.minute, '30');
+      expect(schedule.hour, '23');
+      expect(schedule.weekDay, WeekDay.sunday);
+    });
+
+    test('keeps minute and hour when week day is illegal', () {
+      final schedule = parseScheduleCron('15 6 * * 9');
+
+      expect(schedule, isNotNull);
+      expect(schedule!.minute, '15');
+      expect(schedule.hour, '06');
+      expect(schedule.weekDay, isNull);
+    });
+
+    test('returns null for expressions other than the day/week shapes', () {
+      expect(parseScheduleCron('*/5 * * * *'), isNull);
+      expect(parseScheduleCron('0 0 1 * *'), isNull);
+      expect(parseScheduleCron('0 0 * *'), isNull);
+      expect(parseScheduleCron(''), isNull);
+    });
+
+    test('returns null when minute or hour is out of range', () {
+      expect(parseScheduleCron('60 0 * * *'), isNull);
+      expect(parseScheduleCron('0 24 * * *'), isNull);
+    });
+
+    test('round trips with buildCronExpression', () {
+      const cases = [
+        (DataCleanupFreq.day, null),
+        (DataCleanupFreq.week, WeekDay.monday),
+        (DataCleanupFreq.week, WeekDay.sunday),
+      ];
+      for (final (frequency, weekDay) in cases) {
+        final cron = buildCronExpression(
+          frequency: frequency,
+          minute: '45',
+          hour: '08',
+          weekDay: weekDay,
+          cronInput: '',
+        );
+        final schedule = parseScheduleCron(cron);
+
+        expect(schedule, isNotNull, reason: cron);
+        expect(schedule!.weekDay, weekDay, reason: cron);
+        final rebuilt = buildCronExpression(
+          frequency: frequency,
+          minute: schedule.minute,
+          hour: schedule.hour,
+          weekDay: schedule.weekDay,
+          cronInput: '',
+        );
+        expect(rebuilt, cron);
+      }
+    });
+  });
 }

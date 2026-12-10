@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/settings/app_paths/app_path_config.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths.dart';
 import 'package:clipshare/core/settings/app_paths/custom_path_resolver.dart';
@@ -26,8 +26,7 @@ const _tag = 'appPaths';
 ///[customPathConfig] 已由 main 在 runApp 前初始化。
 @Riverpod(keepAlive: true)
 Future<AppPaths> appPaths(Ref ref) async {
-  final db = await ref.watch(appDbProvider.future);
-  final configDao = db.configDao;
+  final configDao = await ref.configDaoAsync;
   final documentsPath = await initDocumentsPath();
   final androidPrivatePicturesPath = await _initAndroidPrivatePicturesPath();
   final cachePath = await _initCachePath();

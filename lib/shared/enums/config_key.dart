@@ -38,6 +38,8 @@ enum ConfigKey {
   workingMode,
   onlyForwardMode,
   appTheme,
+  useBlurEffect,
+  useGradientEffect,
   autoCopyImageAfterSync,
   autoCopyImageAfterScreenShot,
   ignoreUpdateVersion,
@@ -85,4 +87,5 @@ enum ConfigKey {
   restoreWinVOnExit,
   scheduler,
   quickBarConfig,
+  debugCompactScreen,
 }

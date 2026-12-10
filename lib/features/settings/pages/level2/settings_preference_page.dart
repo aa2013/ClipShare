@@ -1,6 +1,6 @@
 import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
@@ -48,7 +48,7 @@ class SettingsPreferencePage extends SettingsSectionView {
 
   List<SettingEntry> buildCommonEntries(BuildContext context, WidgetRef ref) {
     final preference = ref.watch(preferenceSettingsProvider).requireValue;
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     return [
       SettingCard(
         searchKeys: const [
@@ -128,7 +128,7 @@ class SettingsPreferencePage extends SettingsSectionView {
 
   List<SettingEntry> buildPopupEntries(BuildContext context, WidgetRef ref) {
     final preference = ref.watch(preferenceSettingsProvider).requireValue;
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     return [
       //弹窗记住上次位置
       SettingCard(

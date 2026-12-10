@@ -248,18 +248,14 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                   Text(tab.title),
                   if (tab == RulesPageTab.modules) ...[
                     const SizedBox(width: 3),
-                    CTooltip(
-                      message: l10n.tips,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          dialogManager.tips(context, text: l10n.modulesTip);
-                        },
-                        child: const Padding(
-                          padding: EdgeInsets.all(3),
-                          child: Icon(Icons.info_outline, size: 14),
-                        ),
-                      ),
+                    CIconButton(
+                      size: .sm,
+                      iconSize: 14,
+                      tooltip: l10n.tips,
+                      icon: const Icon(Icons.info_outline),
+                      onPressed: () {
+                        dialogManager.tips(context, text: l10n.modulesTip);
+                      },
                     ),
                   ],
                 ],
@@ -441,6 +437,8 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
             overlayStyle: const ExpandableFabOverlayStyle(blur: 8),
             openButtonBuilder: RotateFloatingActionButtonBuilder(
               fabSize: fabSize,
+              // 首页壳内多处 FAB 共存，关闭 Hero tag 避免默认 tag 冲突。
+              heroTag: null,
               child: CTooltip(
                 message: l10n.moreFilter,
                 child: const Icon(Icons.menu),
@@ -448,6 +446,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
             ),
             closeButtonBuilder: DefaultFloatingActionButtonBuilder(
               fabSize: fabSize,
+              heroTag: null,
               child: CTooltip(
                 message: l10n.close,
                 child: const Icon(Icons.close),

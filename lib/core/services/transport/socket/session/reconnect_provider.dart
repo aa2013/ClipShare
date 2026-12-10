@@ -1,6 +1,6 @@
 import 'package:clipshare/core/constants/network_constants.dart' as net;
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/device_dao.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/app_state/app_state.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
@@ -23,7 +23,7 @@ class ReconnectNotifier extends _$ReconnectNotifier {
   final Map<String, Future<void>> _reconnectTasks = {};
   bool _disposed = false;
 
-  DeviceDao get _deviceDao => ref.read(appDbProvider).requireValue.deviceDao;
+  DeviceDao get _deviceDao => ref.deviceDao;
 
   DeviceState get _deviceState => ref.read(deviceProvider).requireValue;
 

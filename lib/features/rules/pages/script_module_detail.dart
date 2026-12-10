@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/script_module_dao.dart';
 import 'package:clipshare/core/database/tables/script_module.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/features/rules/widgets/lua_code_edit_view.dart';
 import 'package:clipshare/features/rules/widgets/script_test_panel.dart';
@@ -14,6 +14,7 @@ import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,7 +58,7 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
   final codeEditor = CodeLineEditingController();
   final moduleNameEditor = TextEditingController();
   final displayNameEditor = TextEditingController();
-  ScriptModuleDao get scriptModuleDao => ref.read(appDbProvider).requireValue.scriptModuleDao;
+  ScriptModuleDao get scriptModuleDao => ref.scriptModuleDao;
   RulesExecutorNotifier get rulesExecutor => ref.read(rulesExecutorProvider.notifier);
   var compileInfo = '';
   var compileSuccess = false;
@@ -292,8 +293,10 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
     if (context.isCompactScreen) {
       return Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: Text(l10n.scriptModuleDetailPageTitle),
+        appBar: CAppBar(
+          leading: const AppBarBackButton(),
+          icon: const Icon(Icons.code),
+          title: l10n.scriptModuleDetailPageTitle,
         ),
         body: PopScope(
           canPop: !shouldSave,

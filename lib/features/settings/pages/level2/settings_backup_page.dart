@@ -2,9 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
-import 'package:clipshare/core/extensions/multi_select_dialog_extension.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/android/screenshot_detect_provider.dart';
 import 'package:clipshare/core/services/backup/backup_provider.dart';
 import 'package:clipshare/core/services/backup/backup_source.dart';
@@ -33,9 +32,6 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/radio_group.dart';
-import 'package:clipshare/shared/widgets/dialogs/multi_select_dialog.dart';
-import 'package:clipshare/shared/widgets/dialogs/single_select_dialog.dart';
 import 'package:clipshare/shared/widgets/file_browser.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -104,31 +100,47 @@ const _backupDirName = 'backup';
 
 ///选择备份恢复项
 Future<List<BackupType>> _showBackupTypesDialog(BuildContext context) {
-  Completer<List<BackupType>> completer = Completer();
+  final completer = Completer<List<BackupType>>();
   final types = BackupType.values.where((item) => item != .version).toList();
-  late DialogController dlgController;
-  dlgController = showMultiSelectDialog<BackupType>(
-    context: context,
-    onSelected: (list) {
-      completer.complete(list);
-    },
-    defaultValues: types,
-    selections: types.map((item) {
-      return CheckboxData(value: item, text: item.label);
-    }).toList(),
-    title: l10n.selectBackupItems,
-    onCancel: () {
-      completer.complete([]);
-      dlgController.close();
-    },
+  List<BackupType>? committed;
+  late final DialogController controller;
+  controller = dialogManager.open(
+    context,
+    CPickerDialog(
+      open: true,
+      title: l10n.selectBackupItems,
+      options: [
+        for (final item in types) CPickerOption(key: item.name, label: item.label),
+      ],
+      selected: [for (final item in types) item.name],
+      searchable: false,
+      cancelText: l10n.dialogCancelText,
+      confirmText: l10n.dialogConfirmText,
+      onCommit: (keys) {
+        committed = [for (final key in keys) BackupType.values.byName(key)];
+        return true;
+      },
+      onClose: () {
+        controller.close();
+        if (!completer.isCompleted) {
+          completer.complete(committed ?? const []);
+        }
+      },
+    ),
+    barrierColor: Colors.transparent,
   );
+  unawaited(controller.future.then((_) {
+    if (!completer.isCompleted) {
+      completer.complete(const []);
+    }
+  }));
   return completer.future;
 }
 
 ///保存 WebDAV 配置并刷新转发设置
 Future<bool> _configWebdav(BuildContext context, WidgetRef ref) async {
   final completer = Completer<bool>();
-  final configDao = ref.read(appDbProvider).requireValue.configDao;
+  final configDao = ref.configDao;
   final webdavConfig = ref.read(forwardSettingsProvider).requireValue.webdavConfig;
   final dialog = dialogManager.open(
     context,
@@ -151,7 +163,7 @@ Future<bool> _configWebdav(BuildContext context, WidgetRef ref) async {
 ///保存 S3 配置并刷新转发设置
 Future<bool> _configS3(BuildContext context, WidgetRef ref) async {
   final completer = Completer<bool>();
-  final configDao = ref.read(appDbProvider).requireValue.configDao;
+  final configDao = ref.configDao;
   final s3Config = ref.read(forwardSettingsProvider).requireValue.s3Config;
   final dialog = dialogManager.open(
     context,
@@ -225,49 +237,61 @@ class _BackupSourceOptionBody extends ConsumerWidget {
 
 ///选择备份恢复来源，本地，s3，webdav
 Future<BackupSource?> _showBackupSourceDialog(BuildContext context, WidgetRef ref) {
-  Completer<BackupSource?> completer = Completer();
-  late DialogController dlgController;
-  dlgController = SingleSelectDialog.show<BackupSource>(
-    context: context,
-    onSelected: (BackupSource source) async {
-      if (source == .s3 && ref.read(forwardSettingsProvider).requireValue.s3Config == null) {
-        //配置s3
-        if (!await _configS3(context, ref)) {
-          completer.complete(null);
-          dlgController.close();
-          return;
+  final completer = Completer<BackupSource?>();
+  late final DialogController controller;
+  controller = dialogManager.open(
+    context,
+    CPickerDialog(
+      open: true,
+      title: l10n.selectBackupSource,
+      options: [
+        for (final item in BackupSource.values.where((item) => item != .unknown))
+          CPickerOption(
+            key: item.name,
+            label: item.label,
+            child: item == .local ? null : _BackupSourceOptionBody(source: item),
+          ),
+      ],
+      multiple: false,
+      searchable: false,
+      cancelText: l10n.dialogCancelText,
+      confirmText: l10n.dialogConfirmText,
+      onCommit: (keys) async {
+        if (keys.isEmpty) {
+          return false;
         }
-      }
-      if (source == .webdav && ref.read(forwardSettingsProvider).requireValue.webdavConfig == null) {
-        //配置 webDAV
-        if (!context.mounted) {
-          completer.complete(null);
-          dlgController.close();
-          return;
+        final source = BackupSource.values.byName(keys.single);
+        if (source == .s3 && ref.read(forwardSettingsProvider).requireValue.s3Config == null) {
+          //配置s3
+          if (!await _configS3(context, ref)) {
+            completer.complete(null);
+            return true;
+          }
         }
-        if (!await _configWebdav(context, ref)) {
-          completer.complete(null);
-          dlgController.close();
-          return;
+        if (source == .webdav && ref.read(forwardSettingsProvider).requireValue.webdavConfig == null) {
+          //配置 webDAV
+          if (!context.mounted) {
+            completer.complete(null);
+            return true;
+          }
+          if (!await _configWebdav(context, ref)) {
+            completer.complete(null);
+            return true;
+          }
         }
-      }
-      completer.complete(source);
-    },
-    defaultValue: .unknown,
-    selections: BackupSource.values.where((item) => item != .unknown).map((item) {
-      return RadioData(
-        value: item,
-        label: item.label,
-        widget: item == .local ? null : _BackupSourceOptionBody(source: item),
-      );
-    }).toList(),
-    title: l10n.selectBackupSource,
-    onCancel: () {
-      completer.complete(null);
-      dlgController.close();
-    },
+        completer.complete(source);
+        return true;
+      },
+      onClose: () {
+        controller.close();
+        if (!completer.isCompleted) {
+          completer.complete(null);
+        }
+      },
+    ),
+    barrierColor: Colors.transparent,
   );
-  return completer.future.whenComplete(() => dlgController.close());
+  return completer.future;
 }
 
 ///备份

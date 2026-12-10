@@ -18,9 +18,10 @@ class SettingsSearchResultTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CCard(
+      tone: .glass,
       padding: CCardPadding.none,
       child: CListRow(
-        icon: SettingsSectionIcon(section: item.section, size: 32),
+        icon: SettingsSectionIcon(section: item.section),
         action: const Icon(Icons.chevron_right_rounded),
         hoverable: true,
         ripple: true,

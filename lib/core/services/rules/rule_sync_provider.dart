@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/rule_dao.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/message_sync_event.dart';
 import 'package:clipshare/core/services/transport/message_sync/message_sync_provider.dart';
@@ -17,7 +17,7 @@ class RuleSyncNotifier extends _$RuleSyncNotifier {
 
   MessageSyncNotifier get _syncNotifier => ref.read(messageSyncProvider.notifier);
 
-  RuleDao get _ruleDao => ref.read(appDbProvider).requireValue.ruleDao;
+  RuleDao get _ruleDao => ref.ruleDao;
 
   RulesExecutorNotifier get _rulesExecutor => ref.read(rulesExecutorProvider.notifier);
 

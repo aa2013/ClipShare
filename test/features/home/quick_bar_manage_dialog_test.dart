@@ -86,6 +86,9 @@ void main() {
     expect(find.byIcon(Icons.category), findsOneWidget);
     expect(find.byIcon(Icons.tag), findsOneWidget);
 
+    // 选项行较高时标签行落在列表可视区之外，先滚入可视区再点击。
+    await tester.ensureVisible(find.text('#work'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('#work'));
     await tester.pumpAndSettle();
     final picker = find.byType(CPickerDialog);

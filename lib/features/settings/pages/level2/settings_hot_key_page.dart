@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/desktop/hotkey/hot_key_provider.dart';
 import 'package:clipshare/core/platform/desktop/hotkey/windows_win_v_takeover.dart';
 import 'package:clipshare/core/platform/desktop/tray/tray_provider.dart';
@@ -50,7 +50,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
   /// 构建 Win+V 接管入口和退出恢复选项，保持系统热键改动集中在同一组。
   List<SettingEntry> buildWinVTakeOverEntries(BuildContext context, WidgetRef ref) {
     final hotkeySettings = ref.watch(hotkeySettingsProvider).requireValue;
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     return [
       SettingCard(
         searchKeys: const [
@@ -410,7 +410,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
   }) async {
     // 保存容器而非在异步完成后访问 WidgetRef，页面关闭不应中断配置同步。
     final container = ProviderScope.containerOf(context, listen: false);
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     try {
       await register();
       await configDao.addOrUpdate(configKey, keyCodes);
@@ -442,7 +442,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
     required bool updateTray,
   }) async {
     final container = ProviderScope.containerOf(context, listen: false);
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     final hotKeyService = ref.read(hotKeyProvider.notifier);
     await dialogManager.tips(
       context,
@@ -480,7 +480,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
   ///
   /// 返回配置是否真正写入成功，供开关决定保留还是回退。
   Future<bool> _enableWinVTakeover(BuildContext context, WidgetRef ref) async {
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     final dialog = dialogManager.loading(context, loadingText: l10n.applyingSettings);
     try {
       final changed = await takeOverWinV();
@@ -513,7 +513,7 @@ class SettingsHotKeyPage extends SettingsSectionView {
   ///
   /// 返回配置是否真正写入成功，供开关决定保留还是回退。
   Future<bool> _disableWinVTakeover(BuildContext context, WidgetRef ref) async {
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     final dialog = dialogManager.loading(context, loadingText: l10n.applyingSettings);
     try {
       final changed = await restoreWinV();

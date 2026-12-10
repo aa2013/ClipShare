@@ -1,5 +1,5 @@
 import 'package:clipshare/core/constants/theme_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/features/db_editor/providers/db_editor_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
@@ -9,6 +9,7 @@ import 'package:clipshare/shared/models/re-editor/case_insensitive_keyword_promp
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare/shared/widgets/re-editor/code_edit_view.dart';
 import 'package:clipshare/theme/re-editor/highlight_sqlite.dart';
@@ -143,14 +144,16 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(dbEditorProvider);
-    final db = ref.read(appDbProvider).requireValue;
+    final db = ref.appDb;
     final tableNames = db.allTables
         .map((table) => table.actualTableName)
         .toList(growable: false);
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(l10n.editDb),
+      appBar: CAppBar(
+        leading: const AppBarBackButton(),
+        icon: const Icon(Icons.table_chart_outlined),
+        title: l10n.editDb,
       ),
       body: SafeArea(
         child: Padding(

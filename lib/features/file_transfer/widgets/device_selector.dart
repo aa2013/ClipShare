@@ -20,6 +20,8 @@ class DeviceSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final radii = context.cRadii;
     return Column(
       mainAxisAlignment: devices.isEmpty ? MainAxisAlignment.center : MainAxisAlignment.start,
       children: [
@@ -48,40 +50,45 @@ class DeviceSelector extends StatelessWidget {
               itemBuilder: (ctx, idx) {
                 final dev = devices[idx];
                 final selected = selectedIds.contains(dev.guid);
-                return InkWell(
-                  borderRadius: BorderRadius.circular(12.0),
-                  onTap: () => onToggle(dev),
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12.0),
+                      borderRadius: radii.borderLg,
                       border: Border.all(
                         //毛玻璃背景上未选中也需要边框界定
-                        color: selected ? Colors.blue : Colors.blueGrey.withValues(alpha: 0.35),
+                        color: selected ? colors.brand : colors.ink2.withValues(alpha: 0.35),
                         width: selected ? 3 : 1,
                       ),
                     ),
-                    child: Row(
-                      children: [
-                        DevicePlatformIcon(
-                          platform: PlatformType(dev.type),
-                          isConnected: true,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            dev.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                    child: CRowTile(
+                      radius: radii.borderLg,
+                      selected: selected,
+                      selectedTint: colors.selectionTint,
+                      splashColor: colors.brand.withValues(alpha: 0.12),
+                      onTap: () => onToggle(dev),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      child: Row(
+                        children: [
+                          DevicePlatformIcon(
+                            platform: PlatformType(dev.type),
+                            isConnected: true,
                           ),
-                        ),
-                        if (selected)
-                          const Icon(
-                            Icons.check_circle,
-                            color: Colors.blue,
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              dev.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                      ],
+                          if (selected)
+                            Icon(
+                              Icons.check_circle,
+                              color: colors.brand,
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 );

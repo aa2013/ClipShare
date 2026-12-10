@@ -263,6 +263,14 @@
   "@search": {
     "description": "应用选择与标签编辑等页面搜索框的占位提示 / Search field hint used in page pickers such as app selection and tag editing."
   },
+  "back": "Back",
+  "@back": {
+    "description": "返回上一级或关闭子页面的图标按钮提示 / Tooltip for the icon button that goes back or closes a sub-page."
+  },
+  "debugToggleScreenSize": "Toggle compact/wide layout",
+  "@debugToggleScreenSize": {
+    "description": "调试专用：标题栏切换小屏/宽屏窗口的按钮提示 / Debug-only tooltip for the title bar button that switches between compact and wide window layouts."
+  },
   "logPageAppBarTitle": "Log Records",
   "@logPageAppBarTitle": {
     "description": "日志记录页面顶部的标题 / Title at the top of the log records page."
@@ -315,13 +323,17 @@
   "@removeLocalFiles": {
     "description": "数据清理过滤器中同时移除本地文件开关的标签 / Label of the remove-local-files switch in the data cleanup filter."
   },
-  "saveFilterConfig": "Save Filter Preset",
+  "saveFilterConfig": "Save settings",
   "@saveFilterConfig": {
     "description": "数据清理页保存当前过滤器配置的按钮 / Button that saves the current filter preset on the data cleanup page."
   },
-  "saveAutoCleanConfig": "Save Auto-clean Settings",
+  "saveAutoCleanConfig": "Save settings",
   "@saveAutoCleanConfig": {
     "description": "数据清理页保存自动清理配置的按钮 / Button that saves the auto-clean settings on the data cleanup page."
+  },
+  "startClean": "Start cleanup",
+  "@startClean": {
+    "description": "数据清理页手动清理卡片的开始清理按钮 / Action button on the manual cleanup card that starts cleaning with the current filter."
   },
   "noDataFromFilter": "No data matched the filter",
   "@noDataFromFilter": {
@@ -368,6 +380,14 @@
   "@errorCronTips": {
     "description": "Cron 表达式非法时的错误提示 / Error message shown when the cron expression is invalid."
   },
+  "upcomingExecTimes": "Next 5",
+  "@upcomingExecTimes": {
+    "description": "自动清理 Cron 模式下打开未来执行时间浮层的按钮文案 / Button label that opens the upcoming run times in the auto-clean cron mode."
+  },
+  "upcomingExecTimesTitle": "Next 5 run times",
+  "@upcomingExecTimesTitle": {
+    "description": "未来执行时间浮层的标题 / Title of the popover that lists the upcoming run times."
+  },
   "filterTips": "If a filter is left empty, all options are included.\nThe date range is not saved in filter presets.",
   "@filterTips": {
     "description": "数据清理筛选卡的说明弹窗，提示留空即全选，日期范围不会随配置保存 / Tip dialog on the data cleanup filter card: empty filters mean all options, dates are not saved."
@@ -383,10 +403,6 @@
   "weekly": "Weekly",
   "@weekly": {
     "description": "自动清理周期选项，表示每周执行一次清理 / Auto-clean schedule option meaning the task runs once a week."
-  },
-  "selectWeekDay": "Select Weekday",
-  "@selectWeekDay": {
-    "description": "自动清理选择每周执行时，挑选星期几的弹窗标题 / Dialog title for picking the weekday when auto-clean runs weekly."
   },
   "deleteItemsUnit": "items",
   "@deleteItemsUnit": {
@@ -404,6 +420,47 @@
   "@pleaseSaveFilterConfig": {
     "description": "数据清理应用过滤器预设前的提示，要求先保存配置 / Prompt asking to save a filter preset before applying it in data cleanup."
   },
+  "manualClean": "Manual cleanup",
+  "@manualClean": {
+    "description": "数据清理页「手动清理」分类名，指按过滤器条件清理历史 / Name of the manual cleanup category on the data cleanup page."
+  },
+  "deviceRecordsClean": "Device records",
+  "@deviceRecordsClean": {
+    "description": "数据清理页「设备记录清理」分类名 / Name of the device records category on the data cleanup page."
+  },
+  "cleanUp": "Clean up",
+  "@cleanUp": {
+    "description": "设备记录清理行右侧的清理按钮 / Button label on a device records row that starts the cleanup."
+  },
+  "saveTopDataDesc": "Pinned items are excluded from this cleanup",
+  "@saveTopDataDesc": {
+    "description": "「保留置顶数据」开关下方的说明 / Description under the switch that keeps pinned data."
+  },
+  "removeLocalFilesDesc": "Delete the local files of removed images and files",
+  "@removeLocalFilesDesc": {
+    "description": "「同时移除本地文件」开关下方的说明 / Description under the switch that also removes local files."
+  },
+  "cleanDataBeforeDaysHint": "Clean data older than {n} days",
+  "@cleanDataBeforeDaysHint": {
+    "description": "保留最近 N 天模式下的说明，{n} 为填写的天数 / Hint in keep-last-N-days mode; {n} is the entered number of days.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "enableAutoClean": "Enable auto-clean",
+  "@enableAutoClean": {
+    "description": "「启用自动清理」开关的标题 / Title of the switch that enables auto-clean."
+  },
+  "enableAutoCleanDesc": "Clean local history in batches on a schedule",
+  "@enableAutoCleanDesc": {
+    "description": "「启用自动清理」开关下方的说明 / Description under the switch that enables auto-clean."
+  },
+  "weekday": "Weekday",
+  "@weekday": {
+    "description": "自动清理按每周执行时，星期选择行的标签 / Label of the weekday row when auto-clean runs weekly."
+  },
   "saveFailed": "Save failed",
   "@saveFailed": {
     "description": "保存规则、脚本模块等配置失败时的错误提示 / Error toast shown when saving rules or script modules fails."
@@ -419,10 +476,6 @@
   "confirm": "Confirm",
   "@confirm": {
     "description": "通用对话框的确认按钮文案 / Confirm button label used in shared dialogs."
-  },
-  "toToday": "Go to Today",
-  "@toToday": {
-    "description": "日期筛选按钮的提示，未选日期时点击会把日期设为今天 / Tooltip on the date filter chip; when empty, tapping sets the date to today."
   },
   "clear": "Clear",
   "@clear": {
@@ -568,7 +621,19 @@
   },
   "commonSettingsTheme": "Theme",
   "@commonSettingsTheme": {
-    "description": "通用设置中主题选项的标题 / Title of the theme option in general settings."
+    "description": "外观设置中主题选项的标题 / Title of the theme option in appearance settings."
+  },
+  "commonSettingsGradientEffect": "Gradient Effects",
+  "@commonSettingsGradientEffect": {
+    "description": "外观设置中渐变效果开关的标题 / Title of the gradient-effects switch in appearance settings."
+  },
+  "commonSettingsGlassEffect": "Frosted Glass Effects",
+  "@commonSettingsGlassEffect": {
+    "description": "外观设置中毛玻璃效果开关的标题 / Title of the frosted-glass-effects switch in appearance settings."
+  },
+  "appearance": "Appearance",
+  "@appearance": {
+    "description": "设置页分区列表中外观分区的标题，包含主题与视觉效果 / Title of the appearance section in the settings section list, covering the theme and visual effects."
   },
   "language": "Language",
   "@language": {
@@ -984,10 +1049,6 @@
   "@pieDataStatisticsSyncItemLabel": {
     "description": "统计页同步比例饼图中已同步记录的图例名称 / Legend label for synced records in the sync ratio pie chart on the statistics page."
   },
-  "statisticsPageAppBarText": "Statistics",
-  "@statisticsPageAppBarText": {
-    "description": "统计分析页面的标题栏文本 / App bar title of the statistics page."
-  },
   "statisticsPageFilterRangeText": "Range",
   "@statisticsPageFilterRangeText": {
     "description": "统计页统计范围筛选区的标题，也用作日期范围选择器的默认标题 / Section title for the statistics range filter, also the default title of the date range picker."
@@ -1011,18 +1072,6 @@
   "statisticsPageHistoryTagCnt": "Record Count by Tag",
   "@statisticsPageHistoryTagCnt": {
     "description": "统计页按标签统计记录数量的图表标题 / Title of the chart showing record counts by tag."
-  },
-  "syncingFilePageHistoryTabText": "History",
-  "@syncingFilePageHistoryTabText": {
-    "description": "文件传输页传输历史标签页的名称 / Name of the transfer history tab on the file transfer page."
-  },
-  "syncingFilePageReceiveTabText": "Receiving",
-  "@syncingFilePageReceiveTabText": {
-    "description": "文件传输页接收进度标签页的名称 / Name of the receiving progress tab on the file transfer page."
-  },
-  "syncingFilePageSendTabText": "Sending",
-  "@syncingFilePageSendTabText": {
-    "description": "文件传输页发送进度标签页的名称 / Name of the sending progress tab on the file transfer page."
   },
   "transferQueue": "Transfer Queue",
   "@transferQueue": {
@@ -1084,10 +1133,6 @@
   "@deleting": {
     "description": "删除操作进行时的加载弹窗文案 / Loading text shown in the progress dialog while deletion runs."
   },
-  "partialDeletionFailed": "Partial Deletion Failed",
-  "@partialDeletionFailed": {
-    "description": "文件历史批量删除后部分条目失败时的警告提示 / Warning toast when some items fail to delete in file history."
-  },
   "deletionFailed": "Delete Failed",
   "@deletionFailed": {
     "description": "规则或历史记录删除失败时的错误提示 / Error toast shown when deleting a rule or history entry fails."
@@ -1103,19 +1148,6 @@
   "deleteWithFiles": "Delete with Files",
   "@deleteWithFiles": {
     "description": "删除确认弹窗中的第三个操作，删除记录并同时删除本地文件 / Third action in the delete dialog that also removes local files."
-  },
-  "syncingFilePageDeleteSelectedDialogContent": "Delete {length} selected items?\nFiles from sent records will be kept.",
-  "@syncingFilePageDeleteSelectedDialogContent": {
-    "description": "文件页批量删除确认文案，{length} 为选中条数 / Batch delete confirmation on the file page; {length} is the selected count.",
-    "placeholders": {
-      "length": {
-        "type": "String"
-      }
-    }
-  },
-  "onlyDeleteRecordsText": "Records Only",
-  "@onlyDeleteRecordsText": {
-    "description": "文件页批量删除弹窗的确认按钮，仅删除记录不删文件 / Confirm button in the file page batch delete dialog, keeping files."
   },
   "failedToReadUpdateLog": "Failed to Read Update Log!",
   "@failedToReadUpdateLog": {
@@ -1148,14 +1180,6 @@
   "copyPathSuccess": "Path copied",
   "@copyPathSuccess": {
     "description": "复制文件路径成功后的提示 / Toast confirming that the file path was copied."
-  },
-  "tagEditPageAppBarTitle": "Select Tag",
-  "@tagEditPageAppBarTitle": {
-    "description": "标签编辑页顶部标题，表示正在选择标签 / Title of the tag edit page where a tag is being selected."
-  },
-  "tagEditPageSearchOrCreateTag": "Search or Create Tag",
-  "@tagEditPageSearchOrCreateTag": {
-    "description": "标签编辑页搜索框的占位提示 / Hint text in the tag edit page search field."
   },
   "tagEditPageCrateTagItem": "Create \"{tag}\" Tag",
   "@tagEditPageCrateTagItem": {
@@ -1347,10 +1371,6 @@
   "@sidebarQrConnect": {
     "description": "首页侧边栏二维码按钮的提示，展示本机 IP 供其他设备连接 / Tooltip for the home sidebar QR button that shows local IP info for connecting."
   },
-  "fileTransferring": "Transferring files",
-  "@fileTransferring": {
-    "description": "状态栏显示文件正在传输的状态标签 / Status bar label indicating that files are being transferred."
-  },
   "textHistoryContentType": "Text",
   "@textHistoryContentType": {
     "description": "历史记录内容类型中的文本 / History content type label for text entries."
@@ -1454,6 +1474,10 @@
   "topUp": "Pin to Top",
   "@topUp": {
     "description": "历史卡片菜单中的置顶操作 / Action in the history card menu that pins the record to the top."
+  },
+  "backToTop": "Back to top",
+  "@backToTop": {
+    "description": "历史列表回到顶部按钮的提示 / Tooltip of the back-to-top button in the history list."
   },
   "cancelTopUp": "Unpin from Top",
   "@cancelTopUp": {
@@ -2388,14 +2412,6 @@
   "@pleaseEnterHotKey": {
     "description": "快捷键编辑器的输入提示，表示需按下组合键 / Input hint in the hotkey editor asking the user to press a key combination."
   },
-  "fileNotFound": "File not found",
-  "@fileNotFound": {
-    "description": "从传输记录打开文件但文件不存在时的警告提示 / Warning toast when the file opened from transfer history no longer exists."
-  },
-  "openingFile": "Opening File",
-  "@openingFile": {
-    "description": "文件传输历史中打开文件时显示的提示 / Toast shown when opening a file from transfer history."
-  },
   "syncData": "Sync Data",
   "@syncData": {
     "description": "设备菜单中与该设备同步数据的操作标签 / Menu action label that syncs data with the device."
@@ -2993,10 +3009,6 @@
   "excludePrivateFormatTips": "When clipboard content contains the ExcludeClipboardContentFromMonitorProcessing marker, it will not be recorded.",
   "@excludePrivateFormatTips": {
     "description": "排除格式功能说明弹窗，介绍检测标记后不记录 / Explanation dialog for excluded formats, noting entries with the marker are not recorded."
-  },
-  "moreActions": "More Actions",
-  "@moreActions": {
-    "description": "历史记录卡片上更多操作菜单的提示文字 / Tooltip label for the more actions menu on history cards."
   },
   "retainDays": "Keep Last",
   "@retainDays": {
@@ -4002,6 +4014,10 @@
   "@settingsSectionPreferenceSubtitle": {
     "description": "设置页「界面与交互」分组的副标题说明 / Subtitle under the UI and interaction settings section."
   },
+  "settingsSectionAppearanceSubtitle": "Theme & visual effects",
+  "@settingsSectionAppearanceSubtitle": {
+    "description": "设置页外观分组的副标题说明，涵盖主题与渐变、毛玻璃效果 / Subtitle under the appearance settings section, covering the theme and gradient or frosted-glass effects."
+  },
   "settingsSectionNotificationSubtitle": "Alerts & reminders",
   "@settingsSectionNotificationSubtitle": {
     "description": "设置页通知提醒分组的副标题说明 / Subtitle under the alerts and reminders settings section."
@@ -4070,6 +4086,10 @@
         "type": "String"
       }
     }
+  },
+  "settingsOverviewForwardClosed": "Off",
+  "@settingsOverviewForwardClosed": {
+    "description": "设置概览中转入口的状态文案，表示中转未启用 / Status text of the promoted forward entry in the settings overview when forwarding is disabled."
   },
   "storageWsVersionIncompatibleTitle": "Incompatible version",
   "@storageWsVersionIncompatibleTitle": {
@@ -4155,5 +4175,21 @@
         "type": "String"
       }
     }
+  },
+  "compactNavHistory": "History",
+  "@compactNavHistory": {
+    "description": "小屏底部导航与节栏使用的历史短标签 / Short history label used by the compact bottom navigation and mobile bar."
+  },
+  "compactNavDevices": "Devices",
+  "@compactNavDevices": {
+    "description": "小屏底部导航与节栏使用的设备短标签 / Short devices label used by the compact bottom navigation and mobile bar."
+  },
+  "compactNavTransfer": "Transfer",
+  "@compactNavTransfer": {
+    "description": "小屏底部导航与节栏使用的传输短标签 / Short transfer label used by the compact bottom navigation and mobile bar."
+  },
+  "compactNavSettings": "Settings",
+  "@compactNavSettings": {
+    "description": "小屏底部导航与节栏使用的设置短标签 / Short settings label used by the compact bottom navigation and mobile bar."
   }
 }

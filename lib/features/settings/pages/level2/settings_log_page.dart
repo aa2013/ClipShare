@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/log/log_settings_provider.dart';
@@ -85,26 +85,20 @@ class SettingsLogPage extends SettingsSectionView {
               maxLines: 1,
             ),
             const SizedBox(width: 5),
-            CTooltip(
-              message: l10n.openFolder,
-              child: GestureDetector(
-                child: const MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: Icon(
-                    Icons.open_in_new_outlined,
-                    color: Colors.blueGrey,
-                    size: 17,
-                  ),
-                ),
-                onTap: () async {
-                  await Directory(appPaths.logsDirPath).create(recursive: true);
-                  try {
-                    await OpenFile.open(appPaths.logsDirPath);
-                  } catch (e) {
-                    logger.error(tag, e);
-                  }
-                },
-              ),
+            CIconButton(
+              size: .sm,
+              iconSize: 17,
+              color: Colors.blueGrey,
+              tooltip: l10n.openFolder,
+              icon: const Icon(Icons.open_in_new_outlined),
+              onPressed: () async {
+                await Directory(appPaths.logsDirPath).create(recursive: true);
+                try {
+                  await OpenFile.open(appPaths.logsDirPath);
+                } catch (e) {
+                  logger.error(tag, e);
+                }
+              },
             ),
           ],
         ),
@@ -140,15 +134,17 @@ class SettingsLogPage extends SettingsSectionView {
               maxLines: 1,
             ),
             const SizedBox(width: 5),
-            GestureDetector(
-              onTap: () {
-                dialogManager.tips(context, text: l10n.logSettingsAutoUploadCrashLogTips);
+            CIconButton(
+              size: .sm,
+              iconSize: 15,
+              color: Colors.blueGrey,
+              icon: const Icon(Icons.info_outline),
+              onPressed: () {
+                dialogManager.tips(
+                  context,
+                  text: l10n.logSettingsAutoUploadCrashLogTips,
+                );
               },
-              child: const Icon(
-                Icons.info_outline,
-                color: Colors.blueGrey,
-                size: 15,
-              ),
             ),
           ],
         ),
@@ -168,7 +164,7 @@ class SettingsLogPage extends SettingsSectionView {
 
   Future<bool> _toggleLogsRecord(WidgetRef ref, bool checked) async {
     await HapticFeedback.mediumImpact();
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     await configDao.addOrUpdate(.enableLogsRecord, checked.toString());
     final _ = await ref.refresh(logSettingsProvider.future);
     return true;
@@ -176,7 +172,7 @@ class SettingsLogPage extends SettingsSectionView {
 
   Future<bool> _toggleAutoUploadCrashLogs(WidgetRef ref, bool checked) async {
     await HapticFeedback.mediumImpact();
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     final androidChannel = ref.read(androidChannelProvider.notifier);
     await configDao.addOrUpdate(.enableAutoUploadCrashLogs, checked.toString());
     await androidChannel.setAutoReportCrashes(checked);

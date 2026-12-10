@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/device_dao.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/message_sync_event.dart';
@@ -20,7 +20,7 @@ class DeviceSyncNotifier extends _$DeviceSyncNotifier {
 
   DeviceNotifier get _deviceNotifier => ref.read(deviceProvider.notifier);
 
-  DeviceDao get _deviceDao => ref.read(appDbProvider).requireValue.deviceDao;
+  DeviceDao get _deviceDao => ref.deviceDao;
 
   String get _selfGuid => ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo.guid;
 

@@ -8,19 +8,33 @@ import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/chart/bar_chart_item.dart';
 import 'package:clipshare/shared/models/chart/pie_data_item.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/widgets/dialogs/date_range_picker.dart';
 import 'package:clipshare/shared/widgets/dot.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:graphic/graphic.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 const _tag = 'SettingsStatisticsPage';
+
+/// 柱状图鼠标悬浮的横向命中半径（画布像素），略大于默认柱宽的一半。
+const _barHoverTestRadius = 10.0;
+
+/// 月份选择器的月份标签，随应用语言本地化。
+List<String> _localizedMonthLabels(BuildContext context) {
+  final locale = Localizations.localeOf(context).toString();
+  return [
+    for (var month = 1; month <= 12; month++)
+      DateFormat.MMM(locale).format(DateTime(2026, month)),
+  ];
+}
+
+/// 统计图里内容类型原始值到当前语言展示文案的转换。
+String _contentTypeLabel(String name) => HistoryContentType.parse(name).label;
 
 /// 统计页，展示历史记录的类型、标签、设备分布与同步比例。
 class SettingsStatisticsPage extends ConsumerStatefulWidget {
@@ -37,11 +51,8 @@ class SettingsStatisticsPage extends ConsumerStatefulWidget {
 
 class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage> {
 
-  /// 月份筛选与数据库聚合使用的统一格式。
-  static const _monthFormat = 'yyyy-MM';
-
-  late String _startMonth;
-  late String _endMonth;
+  late CMonthValue _startMonth;
+  late CMonthValue _endMonth;
 
   final List<BarChartItem> _historyTypeCntItems = [];
   final List<BarChartItem> _historyTagCntItems = [];
@@ -73,9 +84,8 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
   void initState() {
     super.initState();
     final now = DateTime.now();
-    final month = DateTime(now.year, now.month).format(_monthFormat);
-    _startMonth = month;
-    _endMonth = month;
+    _startMonth = CMonthValue(now.year, now.month);
+    _endMonth = _startMonth;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refreshData();
     });
@@ -127,23 +137,25 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
     }
   }
 
-  /// 选择统计的月份范围。
-  Future<void> _selectRangeMonth() async {
-    final res = await showMonthRangePicker(context: context);
-    if (res == null || !mounted) {
+  /// 应用月份范围筛选并重新拉取统计。
+  void _onMonthRangeChanged(CMonthRange range) {
+    final start = range.start;
+    final end = range.end;
+    if (start == null || end == null) {
       return;
     }
     setState(() {
-      _startMonth = res[0].format(_monthFormat);
-      _endMonth = res[1].format(_monthFormat);
+      _startMonth = start;
+      _endMonth = end;
     });
+    _refreshData();
   }
 
   /// 不同类型的历史记录数量。
   Future<List<BarChartItem>> _loadHistoryTypeCnt(AppDatabase db) async {
     final typeCntList = await db.historyDao.getHistoryTypeCnt(
-      _startMonth,
-      _endMonth,
+      _startMonth.format(),
+      _endMonth.format(),
     );
     final items = typeCntList
         .map((e) => BarChartItem(name: e.type, index: e.date, value: e.cnt))
@@ -155,8 +167,8 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
   /// 各个标签的历史记录引用数量。
   Future<List<BarChartItem>> _loadHistoryTagCnt(AppDatabase db) async {
     final res = await db.historyTagDao.getHistoryTagCnt(
-      _startMonth,
-      _endMonth,
+      _startMonth.format(),
+      _endMonth.format(),
     );
     return res
         .map((e) => BarChartItem(name: e.tagName, index: e.tagName, value: e.cnt))
@@ -169,8 +181,8 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
     LocalDeviceInfo localDevice,
   ) async {
     final res = await db.historyDao.getHistoryCntForDevice(
-      _startMonth,
-      _endMonth,
+      _startMonth.format(),
+      _endMonth.format(),
       localDevice,
     );
     final items = res
@@ -236,26 +248,13 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
   @override
   Widget build(BuildContext context) {
     final content = _buildContent(context);
+    // 小屏页面骨架由 SettingsSectionContentPage 统一提供。
     if (context.isCompactScreen) {
-      return Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const Icon(Icons.bar_chart),
-              const SizedBox(width: 10),
-              Text(l10n.statisticsPageAppBarText),
-            ],
-          ),
-        ),
-        body: SafeArea(child: content),
-      );
+      return content;
     }
-    return Card(
-      color: context.scaffoldBackgroundColor,
-      elevation: 0,
-      margin: const EdgeInsets.all(8),
+    // 宽屏嵌入设置弹窗时不铺页面底色，仅保留外边距，与其它设置分区一致透出面板。
+    return Padding(
+      padding: const EdgeInsets.all(8),
       child: content,
     );
   }
@@ -270,19 +269,15 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
             children: <Widget>[
               Text(l10n.statisticsPageFilterRangeText),
               const SizedBox(width: 10),
-              CChip(
-                onTap: _selectRangeMonth,
-                label: _startMonth,
-                leading: const Icon(Icons.date_range_outlined),
-              ),
-              Container(
-                margin: const EdgeInsets.only(right: 10, left: 10),
-                child: const Text('-'),
-              ),
-              CChip(
-                onTap: _selectRangeMonth,
-                label: _endMonth,
-                leading: const Icon(Icons.date_range_outlined),
+              CMonthRangePicker(
+                value: CMonthRange(start: _startMonth, end: _endMonth),
+                startPlaceholder: l10n.startDate,
+                endPlaceholder: l10n.endDate,
+                cancelLabel: l10n.dialogCancelText,
+                confirmLabel: l10n.dialogConfirmText,
+                clearable: false,
+                monthLabels: _localizedMonthLabels(context),
+                onChanged: _onMonthRangeChanged,
               ),
               if (_refreshing)
                 const Padding(
@@ -315,6 +310,7 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
                                     _BarChart(
                                       data: _historyTypeCntItems,
                                       title: l10n.statisticsPageHistoryTypeCntTitle,
+                                      nameLabel: _contentTypeLabel,
                                     ),
                                   if (_syncRatePieItems.isNotEmpty)
                                     _PieChart(
@@ -423,9 +419,13 @@ class _BarChart extends StatelessWidget {
   final List<BarChartItem> data;
   final String title;
 
+  /// 数据名称到展示文案的转换；为空时直接展示原始名称。
+  final String Function(String name)? nameLabel;
+
   const _BarChart({
     required this.data,
     required this.title,
+    this.nameLabel,
   });
 
   @override
@@ -437,6 +437,16 @@ class _BarChart extends StatelessWidget {
       }
       indexNames.add(item.name);
     }
+    final nameLabel = this.nameLabel;
+    final displayNames = indexNames
+        .map((name) => nameLabel?.call(name) ?? name)
+        .toList();
+    final colors = context.appColors;
+    final tooltipTextStyle = TextStyle(
+      fontFamily: context.textTheme.bodySmall?.fontFamily,
+      fontSize: CTextTheme.fs100,
+      color: colors.ink,
+    );
     return Container(
       margin: const EdgeInsets.only(top: 10),
       child: Column(
@@ -444,7 +454,7 @@ class _BarChart extends StatelessWidget {
           Container(
             margin: const EdgeInsets.only(bottom: 5),
             child: _Indicators(
-              names: indexNames,
+              names: displayNames,
               title: title,
             ),
           ),
@@ -490,17 +500,19 @@ class _BarChart extends StatelessWidget {
                   on: {
                     GestureType.hover,
                   },
+                  // 鼠标移出图表时清除选中，提示与准星随之隐藏。
+                  clear: {
+                    GestureType.mouseExit,
+                  },
+                  // 只按横向判断命中：graphic 的悬浮距离是到柱段顶端点的距离，
+                  // 不限维度时在柱体中部悬停也会被判为很远，无法命中。
+                  nearest: false,
+                  dim: Dim.x,
+                  testRadius: _barHoverTestRadius,
                   devices: {
                     PointerDeviceKind.mouse,
                   },
                   variable: 'index',
-                ),
-                'groupMouse': PointSelection(
-                  on: {
-                    GestureType.hover,
-                  },
-                  variable: 'index',
-                  devices: {PointerDeviceKind.mouse},
                 ),
                 'tooltipTouch': PointSelection(
                   on: {
@@ -513,15 +525,6 @@ class _BarChart extends StatelessWidget {
                   },
                   variable: 'index',
                 ),
-                'groupTouch': PointSelection(
-                  on: {
-                    GestureType.scaleUpdate,
-                    GestureType.tapDown,
-                    GestureType.longPressMoveUpdate,
-                  },
-                  variable: 'index',
-                  devices: {PointerDeviceKind.touch},
-                ),
               },
               tooltip: TooltipGuide(
                 selections: {'tooltipTouch', 'tooltipMouse'},
@@ -533,6 +536,9 @@ class _BarChart extends StatelessWidget {
                     'value',
                     anchor,
                     selected,
+                    nameLabel: nameLabel,
+                    backgroundColor: colors.surface,
+                    textStyle: tooltipTextStyle,
                   );
                 },
               ),
@@ -618,17 +624,21 @@ class _PieChart extends StatelessWidget {
 }
 
 /// 柱状图悬浮提示渲染，列出当前分组内的名称与数值。
+///
+/// [nameLabel] 用于把数据名称转成展示文案，未提供时直接展示原始名称；
+/// 提示框由图表画布直接绘制，无法继承主题，背景与文字样式需由调用方传入。
 List<MarkElement> _simpleTooltip(
   String? titleKey,
   String labelKey,
   String valueKey,
   Offset anchor,
-  Map<int, Tuple> selectedTuples,
-) {
+  Map<int, Tuple> selectedTuples, {
+  String Function(String name)? nameLabel,
+  required Color backgroundColor,
+  required TextStyle textStyle,
+}) {
   final elements = <MarkElement>[];
-  const textStyle = TextStyle(fontSize: 12, color: Colors.black);
   const elevation = 4.0;
-  const backgroundColor = Colors.white;
   final selectedTupleList = selectedTuples.values;
   double maxWidth = 0.0;
   double maxHeight = 0.0;
@@ -655,7 +665,8 @@ List<MarkElement> _simpleTooltip(
         ),
       );
     }
-    final dynamic label = data[labelKey];
+    final dynamic rawLabel = data[labelKey];
+    final dynamic label = nameLabel?.call(rawLabel.toString()) ?? rawLabel;
     final dynamic value = data[valueKey];
     const radius = 5.0;
     temp.add(

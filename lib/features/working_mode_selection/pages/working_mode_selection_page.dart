@@ -1,8 +1,9 @@
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_service_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare/shared/widgets/env/environment_selections.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
@@ -58,15 +59,10 @@ class _WorkingModeSelectionPageState extends ConsumerState<WorkingModeSelectionP
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(
-          l10n.selectWorkMode,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 22,
-            color: Colors.blueGrey,
-          ),
-        ),
+      appBar: CAppBar(
+        leading: const AppBarBackButton(),
+        icon: const Icon(Icons.developer_mode),
+        title: l10n.selectWorkMode,
       ),
       body: SafeArea(
         child: Padding(
@@ -127,7 +123,7 @@ class _WorkingModeSelectionPageState extends ConsumerState<WorkingModeSelectionP
     if (selected == null) {
       return;
     }
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     await configDao.addOrUpdate(.workingMode, selected.name);
     //等待配置重新加载完成，确保重启监听使用切换后的工作模式
     final _ = await ref.refresh(clipboardSettingsProvider.future);

@@ -1,5 +1,4 @@
 import 'package:clipshare/l10n/l10n_global.dart';
-import 'package:clipshare/shared/widgets/base/radio_group.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 应用支持的语言配置。
@@ -118,13 +117,11 @@ enum AppLanguage {
   }
 }
 
-List<RadioData<AppLanguage>> get languageSelections {
+/// 语言选择项：语言值与展示名称。
+typedef LanguageSelection = ({AppLanguage value, String label});
+
+List<LanguageSelection> get languageSelections {
   return AppLanguage.selectableValues
-      .map(
-        (language) => RadioData<AppLanguage>(
-          value: language,
-          label: language.label,
-        ),
-      )
+      .map((language) => (value: language, label: language.label))
       .toList(growable: false);
 }

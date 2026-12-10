@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:clipshare/core/constants/network_constants.dart' as net;
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/device_dao.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/platform/channels/android/events/screen_opened_event.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
@@ -57,7 +57,7 @@ class DiscoveryNotifier extends _$DiscoveryNotifier {
 
   ForwardSettings get _forwardSettings => ref.read(forwardSettingsProvider).requireValue;
 
-  DeviceDao get _deviceDao => ref.read(appDbProvider).requireValue.deviceDao;
+  DeviceDao get _deviceDao => ref.deviceDao;
 
   AndroidChannelNotifier get _androidChannel => ref.read(androidChannelProvider.notifier);
 

@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/extensions/history_extension.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/scheduler/models/scheduled_task.dart';
 import 'package:clipshare/core/scheduler/schedule/cron_schedule.dart';
 import 'package:clipshare/core/scheduler/schedule/simple_task_handler.dart';
@@ -77,8 +77,6 @@ class DataCleanupNotifier extends _$DataCleanupNotifier {
   /// 已注册的自动清理任务句柄，null 表示当前没有挂载调度任务。
   TaskHandle? _taskHandle;
 
-  AppDatabase get _db => ref.read(appDbProvider).requireValue;
-
   DeviceNotifier get _deviceNotifier => ref.read(deviceProvider.notifier);
 
   SessionNotifier get _sessionNotifier => ref.read(sessionProvider.notifier);
@@ -129,18 +127,18 @@ class DataCleanupNotifier extends _$DataCleanupNotifier {
 
   /// 清理指定设备的同步记录，返回删除条数（null 表示删除失败）。
   Future<int?> cleanDeviceSyncRecords(List<String> devIds) {
-    return _db.operationSyncDao.deleteByDevIds(devIds);
+    return ref.operationSyncDao.deleteByDevIds(devIds);
   }
 
   /// 清理指定设备的操作记录，返回删除条数（null 表示删除失败）。
   Future<int?> cleanDeviceOperationRecords(List<String> devIds) {
-    return _db.operationRecordDao.removeByDevIds(devIds);
+    return ref.operationRecordDao.removeByDevIds(devIds);
   }
 
   /// 级联删除过滤命中的历史及其关联数据（操作记录、同步记录、标签、来源信息），可选删除本地文件。
   /// 返回删除的历史条数。
   Future<int> deleteCascade(DataCleanupParams params) async {
-    final historyDao = _db.historyDao;
+    final historyDao = ref.historyDao;
     final histories = await historyDao.getHistoriesWithFileContent(
       params.types,
       params.tags,
@@ -155,11 +153,11 @@ class DataCleanupNotifier extends _$DataCleanupNotifier {
     for (var part in parts) {
       final ids = part.map((item) => item.id).toList();
       // 先删除操作记录
-      await _db.operationRecordDao.deleteByDataIds(ids.map((item) => item.toString()).toList());
+      await ref.operationRecordDao.deleteByDataIds(ids.map((item) => item.toString()).toList());
       // 删除同步记录
-      await _db.operationSyncDao.deleteByIds(ids);
+      await ref.operationSyncDao.deleteByIds(ids);
       // 删除标签
-      await _db.historyTagDao.deleteByHisIds(ids);
+      await ref.historyTagDao.deleteByHisIds(ids);
       // 删除历史
       await historyDao.deleteByIds(ids);
       // 通知历史列表移除已删记录
@@ -190,7 +188,7 @@ class DataCleanupNotifier extends _$DataCleanupNotifier {
       if (devId == selfId) {
         return;
       }
-      final cnt = await _db.historyDao.countByDevId(devId);
+      final cnt = await ref.historyDao.countByDevId(devId);
       if (cnt > 0) {
         // 数据未清空，跳过
         return;
@@ -293,7 +291,7 @@ class DataCleanupNotifier extends _$DataCleanupNotifier {
 
   /// 持久化清理配置并等待只读配置 provider 重建完成，避免后续读取拿到旧配置。
   Future<void> _saveConfig(DataCleanupConfig config) async {
-    await _db.configDao.addOrUpdate(.cleanDataConfig, config.toString());
+    await ref.configDao.addOrUpdate(.cleanDataConfig, config.toString());
     final _ = await ref.refresh(dataCleanupConfigProvider.future);
   }
 }

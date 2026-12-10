@@ -213,6 +213,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search => 'Search';
 
   @override
+  String get back => 'Back';
+
+  @override
+  String get debugToggleScreenSize => 'Toggle compact/wide layout';
+
+  @override
   String get logPageAppBarTitle => 'Log Records';
 
   @override
@@ -252,10 +258,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeLocalFiles => 'Remove local files';
 
   @override
-  String get saveFilterConfig => 'Save Filter Preset';
+  String get saveFilterConfig => 'Save settings';
 
   @override
-  String get saveAutoCleanConfig => 'Save Auto-clean Settings';
+  String get saveAutoCleanConfig => 'Save settings';
+
+  @override
+  String get startClean => 'Start cleanup';
 
   @override
   String get noDataFromFilter => 'No data matched the filter';
@@ -292,6 +301,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorCronTips => 'Enter a valid Unix cron expression';
 
   @override
+  String get upcomingExecTimes => 'Next 5';
+
+  @override
+  String get upcomingExecTimesTitle => 'Next 5 run times';
+
+  @override
   String get filterTips =>
       'If a filter is left empty, all options are included.\nThe date range is not saved in filter presets.';
 
@@ -303,9 +318,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weekly => 'Weekly';
-
-  @override
-  String get selectWeekDay => 'Select Weekday';
 
   @override
   String get deleteItemsUnit => 'items';
@@ -320,6 +332,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pleaseSaveFilterConfig => 'Save a filter preset first';
 
   @override
+  String get manualClean => 'Manual cleanup';
+
+  @override
+  String get deviceRecordsClean => 'Device records';
+
+  @override
+  String get cleanUp => 'Clean up';
+
+  @override
+  String get saveTopDataDesc => 'Pinned items are excluded from this cleanup';
+
+  @override
+  String get removeLocalFilesDesc =>
+      'Delete the local files of removed images and files';
+
+  @override
+  String cleanDataBeforeDaysHint(String n) {
+    return 'Clean data older than $n days';
+  }
+
+  @override
+  String get enableAutoClean => 'Enable auto-clean';
+
+  @override
+  String get enableAutoCleanDesc =>
+      'Clean local history in batches on a schedule';
+
+  @override
+  String get weekday => 'Weekday';
+
+  @override
   String get saveFailed => 'Save failed';
 
   @override
@@ -330,9 +373,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirm => 'Confirm';
-
-  @override
-  String get toToday => 'Go to Today';
 
   @override
   String get clear => 'Clear';
@@ -448,6 +488,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonSettingsTheme => 'Theme';
+
+  @override
+  String get commonSettingsGradientEffect => 'Gradient Effects';
+
+  @override
+  String get commonSettingsGlassEffect => 'Frosted Glass Effects';
+
+  @override
+  String get appearance => 'Appearance';
 
   @override
   String get language => 'Language';
@@ -777,9 +826,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pieDataStatisticsSyncItemLabel => 'Sync';
 
   @override
-  String get statisticsPageAppBarText => 'Statistics';
-
-  @override
   String get statisticsPageFilterRangeText => 'Range';
 
   @override
@@ -796,15 +842,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statisticsPageHistoryTagCnt => 'Record Count by Tag';
-
-  @override
-  String get syncingFilePageHistoryTabText => 'History';
-
-  @override
-  String get syncingFilePageReceiveTabText => 'Receiving';
-
-  @override
-  String get syncingFilePageSendTabText => 'Sending';
 
   @override
   String get transferQueue => 'Transfer Queue';
@@ -845,9 +882,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleting => 'Deleting...';
 
   @override
-  String get partialDeletionFailed => 'Partial Deletion Failed';
-
-  @override
   String get deletionFailed => 'Delete Failed';
 
   @override
@@ -858,14 +892,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteWithFiles => 'Delete with Files';
-
-  @override
-  String syncingFilePageDeleteSelectedDialogContent(String length) {
-    return 'Delete $length selected items?\nFiles from sent records will be kept.';
-  }
-
-  @override
-  String get onlyDeleteRecordsText => 'Records Only';
 
   @override
   String get failedToReadUpdateLog => 'Failed to Read Update Log!';
@@ -891,12 +917,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copyPathSuccess => 'Path copied';
-
-  @override
-  String get tagEditPageAppBarTitle => 'Select Tag';
-
-  @override
-  String get tagEditPageSearchOrCreateTag => 'Search or Create Tag';
 
   @override
   String tagEditPageCrateTagItem(String tag) {
@@ -1039,9 +1059,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sidebarQrConnect => 'Local IP Info';
 
   @override
-  String get fileTransferring => 'Transferring files';
-
-  @override
   String get textHistoryContentType => 'Text';
 
   @override
@@ -1118,6 +1135,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get topUp => 'Pin to Top';
+
+  @override
+  String get backToTop => 'Back to top';
 
   @override
   String get cancelTopUp => 'Unpin from Top';
@@ -1848,12 +1868,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pleaseEnterHotKey => 'Press a hotkey';
 
   @override
-  String get fileNotFound => 'File not found';
-
-  @override
-  String get openingFile => 'Opening File';
-
-  @override
   String get syncData => 'Sync Data';
 
   @override
@@ -2327,9 +2341,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get excludePrivateFormatTips =>
       'When clipboard content contains the ExcludeClipboardContentFromMonitorProcessing marker, it will not be recorded.';
-
-  @override
-  String get moreActions => 'More Actions';
 
   @override
   String get retainDays => 'Keep Last';
@@ -3110,6 +3121,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionPreferenceSubtitle => 'UI & interaction';
 
   @override
+  String get settingsSectionAppearanceSubtitle => 'Theme & visual effects';
+
+  @override
   String get settingsSectionNotificationSubtitle => 'Alerts & reminders';
 
   @override
@@ -3159,6 +3173,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsOverviewPermissionIssueCount(String count) {
     return '$count pending';
   }
+
+  @override
+  String get settingsOverviewForwardClosed => 'Off';
 
   @override
   String get storageWsVersionIncompatibleTitle => 'Incompatible version';
@@ -3225,4 +3242,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String createNamed(String name) {
     return 'Create \"$name\"';
   }
+
+  @override
+  String get compactNavHistory => 'History';
+
+  @override
+  String get compactNavDevices => 'Devices';
+
+  @override
+  String get compactNavTransfer => 'Transfer';
+
+  @override
+  String get compactNavSettings => 'Settings';
 }

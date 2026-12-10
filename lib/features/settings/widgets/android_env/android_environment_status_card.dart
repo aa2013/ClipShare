@@ -83,10 +83,10 @@ class AndroidEnvironmentStatusCard extends ConsumerWidget {
     };
   }
 
-  /// 在卡片底色上叠加一层低透明度状态色，保留卡片原有质感
+  /// 在玻璃卡片底色上叠加一层低透明度状态色，保留卡片原有质感
   Color _overlayToneColor(BuildContext context, Color tone) {
-    final theme = context.currentTheme;
-    final base = theme.cardTheme.color ?? theme.colorScheme.surface;
+    final material = context.cMaterial;
+    final base = context.appColors.resolveCardGlassBg(material.resolveBlur(null));
     final alpha = context.isDarkMode ? _darkOverlayAlpha : _lightOverlayAlpha;
     return Color.alphaBlend(tone.withValues(alpha: alpha), base);
   }

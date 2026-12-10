@@ -315,14 +315,6 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
     return (update(histories)..where((tbl) => tbl.id.equals(history.id))).write(_companion(history));
   }
 
-  /// 获取所有文件历史。
-  Future<List<History>> getFiles() {
-    return (select(histories)
-          ..where((tbl) => tbl.type.equals('File'))
-          ..orderBy([(tbl) => OrderingTerm.desc(tbl.id)]))
-        .get();
-  }
-
   /// 删除某条历史记录，调用后记得再移除未使用的剪贴板来源信息。
   Future<int?> deleteHistory(int id) {
     return (delete(histories)..where((tbl) => tbl.id.equals(id))).go();

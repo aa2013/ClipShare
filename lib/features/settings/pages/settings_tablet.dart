@@ -95,7 +95,10 @@ class _SettingsTabletPageState extends ConsumerState<SettingsTabletPage>
       );
     }
     if (_selectedSection == .general) {
-      return SettingsGeneralPage(onSectionTap: _selectSection);
+      return SettingsGeneralPage(
+        onSectionTap: _selectSection,
+        highlightedSearchId: _highlightedSearchId,
+      );
     }
     return SettingsSectionContentPage(
       section: _selectedSection,

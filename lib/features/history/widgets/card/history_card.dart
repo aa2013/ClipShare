@@ -2,13 +2,11 @@ import 'dart:io';
 
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/extensions/history_data_extension.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/pages/preview_page.dart';
-import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/features/history/widgets/history_menu.dart';
 import 'package:clipshare/routing/app_routes.dart';
-import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/double_tap_wrapper.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -30,9 +28,6 @@ class HistoryCard extends StatefulWidget {
   final VoidCallback? onDoubleTap;
   final VoidCallback? onLongPress;
   final VoidCallback? onToggleSelected;
-
-  /// 平板端滑动露出的“更多操作”入口。
-  final VoidCallback? onMoreActionsTap;
   final ValueChanged<HistoryCardMenuAction> onMenuSelected;
 
   const HistoryCard({
@@ -46,7 +41,6 @@ class HistoryCard extends StatefulWidget {
     this.onDoubleTap,
     this.onLongPress,
     this.onToggleSelected,
-    this.onMoreActionsTap,
   });
 
   @override
@@ -166,13 +160,8 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
     );
   }
 
-  /// 移动端常驻的滑动容器：向终点方向滑动触发多选，平板端向起点方向滑动露出更多操作。
+  /// 移动端常驻的滑动容器：向终点方向滑动触发多选。
   Widget _buildSlidable(Widget child) {
-    final showMoreActions = shouldShowMoreActionsPane(
-      mobilePlatform: isMobile,
-      compactScreen: context.isCompactScreen,
-      selectMode: widget.selectMode,
-    );
     return Slidable(
       key: ValueKey(widget.history.id),
       controller: slidController,
@@ -190,27 +179,7 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
         ),
         children: const [],
       ),
-      endActionPane: showMoreActions ? _buildMoreActionsPane() : null,
       child: child,
-    );
-  }
-
-  /// 平板端滑动露出的“更多操作”面板。
-  ActionPane _buildMoreActionsPane() {
-    return ActionPane(
-      extentRatio: 0.3,
-      motion: const ScrollMotion(),
-      children: [
-        SlidableAction(
-          onPressed: (_) => widget.onMoreActionsTap?.call(),
-          autoClose: true,
-          backgroundColor: Colors.blueGrey,
-          foregroundColor: Colors.white,
-          icon: Icons.menu,
-          borderRadius: context.cRadii.borderMd,
-          label: l10n.moreActions,
-        ),
-      ],
     );
   }
 
@@ -251,60 +220,7 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
     CContextMenuPanel.show(
       context,
       globalPosition: position,
-      entries: [
-        CMenuEntry.item(
-          label: widget.history.top ? l10n.cancelTopUp : l10n.topUp,
-          icon: Icon(widget.history.top ? Icons.push_pin : Icons.push_pin_outlined),
-          onTap: () => widget.onMenuSelected(.top),
-        ),
-        if (widget.history.isText)
-          CMenuEntry.item(
-            label: l10n.segmentWords,
-            icon: const Icon(Icons.grain),
-            onTap: () => widget.onMenuSelected(.segment),
-          ),
-        if (widget.history.canCopy)
-          CMenuEntry.item(
-            label: l10n.copyContent,
-            icon: const Icon(Icons.copy),
-            onTap: () => widget.onMenuSelected(.copy),
-          ),
-        if (!widget.history.isFile)
-          CMenuEntry.item(
-            label: widget.history.sync ? l10n.resyncRecord : l10n.syncRecord,
-            icon: const Icon(Icons.sync),
-            onTap: () => widget.onMenuSelected(.resync),
-          ),
-        if (widget.history.isFile || widget.history.isImage)
-          CMenuEntry.item(
-            label: l10n.openFile,
-            icon: const Icon(Icons.file_open),
-            onTap: () => widget.onMenuSelected(.openFile),
-          ),
-        if (widget.history.isFile || widget.history.isImage)
-          CMenuEntry.item(
-            label: l10n.openFileFolder,
-            icon: const Icon(Icons.folder),
-            onTap: () => widget.onMenuSelected(.openFileFolder),
-          ),
-        CMenuEntry.item(
-          label: l10n.tagsManagement,
-          icon: const Icon(Icons.tag),
-          onTap: () => widget.onMenuSelected(.tagManager),
-        ),
-        if (!widget.history.isFile && !widget.history.isImage)
-          CMenuEntry.item(
-            label: l10n.modifyContent,
-            icon: const Icon(Icons.edit_note),
-            onTap: () => widget.onMenuSelected(.modify),
-          ),
-        CMenuEntry.item(
-          label: l10n.delete,
-          icon: const Icon(Icons.delete_outline),
-          danger: true,
-          onTap: () => widget.onMenuSelected(.delete),
-        ),
-      ],
+      entries: buildHistoryMenuEntries(widget.history, widget.onMenuSelected),
     );
   }
 }
@@ -318,16 +234,4 @@ bool shouldWrapSlidable({
   required bool selectMode,
 }) {
   return mobilePlatform || selectMode;
-}
-
-/// 是否展示滑动露出的“更多操作”面板。
-///
-/// 仅平板（移动端且非紧凑屏幕）的非多选态展示：手机小屏滑动专用于触发多选，
-/// 桌面端多选态滑动用于补选，均不展示更多操作。
-bool shouldShowMoreActionsPane({
-  required bool mobilePlatform,
-  required bool compactScreen,
-  required bool selectMode,
-}) {
-  return mobilePlatform && !compactScreen && !selectMode;
 }

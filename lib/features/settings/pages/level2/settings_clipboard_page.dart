@@ -1,7 +1,7 @@
 
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_service_provider.dart';
 import 'package:clipshare/core/services/permission/permission_info_provider.dart';
@@ -42,7 +42,7 @@ class SettingsClipboardPage extends SettingsSectionView {
   @override
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) {
     final clipboardSettings = ref.watch(clipboardSettingsProvider).requireValue;
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     return [
       SettingCard(
         searchKeys: const [
@@ -57,26 +57,20 @@ class SettingsClipboardPage extends SettingsSectionView {
               maxLines: 1,
             ),
             if (isAndroid)
-              Container(
-                margin: const EdgeInsets.only(left: 5),
-                child: CTooltip(
-                  message: l10n.clipboardSettingsSourceRecordTitleTooltip,
-                  child: GestureDetector(
-                    child: const MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: Icon(
-                        Icons.info_outline,
-                        color: Colors.blueGrey,
-                        size: 15,
-                      ),
-                    ),
-                    onTap: () {
-                      dialogManager.tips(
-                        context,
-                        text: l10n.clipboardSettingsSourceRecordDialogContent,
-                      );
-                    },
-                  ),
+              Padding(
+                padding: const EdgeInsets.only(left: 5),
+                child: CIconButton(
+                  size: .sm,
+                  iconSize: 15,
+                  color: Colors.blueGrey,
+                  tooltip: l10n.clipboardSettingsSourceRecordTitleTooltip,
+                  icon: const Icon(Icons.info_outline),
+                  onPressed: () {
+                    dialogManager.tips(
+                      context,
+                      text: l10n.clipboardSettingsSourceRecordDialogContent,
+                    );
+                  },
                 ),
               ),
           ],
@@ -158,25 +152,21 @@ class SettingsClipboardPage extends SettingsSectionView {
               maxLines: 1,
             ),
             const SizedBox(width: 5),
-            CTooltip(
-              message: l10n.explain,
-              child: GestureDetector(
-                child: const MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: Icon(
-                    Icons.info_outline,
-                    color: Colors.blueGrey,
-                    size: 15,
+            CIconButton(
+              size: .sm,
+              iconSize: 15,
+              color: Colors.blueGrey,
+              tooltip: l10n.explain,
+              icon: const Icon(Icons.info_outline),
+              onPressed: () {
+                dialogManager.tips(
+                  context,
+                  selectable: true,
+                  text: l10n.sendBroadcastOnAddDataTips(
+                    kOnHistoryChangedBroadcastAction,
                   ),
-                ),
-                onTap: () {
-                  dialogManager.tips(
-                    context,
-                    selectable: true,
-                    text: l10n.sendBroadcastOnAddDataTips(kOnHistoryChangedBroadcastAction),
-                  );
-                },
-              ),
+                );
+              },
             ),
           ],
         ),
@@ -210,22 +200,18 @@ class SettingsClipboardPage extends SettingsSectionView {
               maxLines: 1,
             ),
             const SizedBox(width: 5),
-            GestureDetector(
-              onTap: () {
+            CIconButton(
+              size: .sm,
+              iconSize: 15,
+              color: Colors.blueGrey,
+              icon: const Icon(Icons.info_outline),
+              onPressed: () {
                 dialogManager.tips(
                   context,
                   selectable: true,
                   text: l10n.excludePrivateFormatTips,
                 );
               },
-              child: const MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: Icon(
-                  Icons.info_outline,
-                  color: Colors.blueGrey,
-                  size: 15,
-                ),
-              ),
             ),
           ],
         ),

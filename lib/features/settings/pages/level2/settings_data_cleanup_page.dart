@@ -28,9 +28,10 @@ class SettingsDataCleanupPage extends SettingsSectionView {
     ];
   }
 
+  /// 宿主只提供标题栏并给出有界高度，分类切换常驻、内容区由页面自行滚动；
+  /// 不能走基类的卡片列表，列表高度无界，容纳不了页面内的 Expanded。
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // 设置二级页面已经提供标题和滚动容器，直接复用数据清理内容。
     return const DataCleanupPage();
   }
 }

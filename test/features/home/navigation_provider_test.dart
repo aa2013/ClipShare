@@ -30,4 +30,18 @@ void main() {
     expect(transfer.showInCompact, isTrue);
     expect(transfer.showInWide, isFalse);
   });
+
+  test('小屏底栏使用短标签，宽屏侧栏保持完整文案', () {
+    l10n = AppLocalizationsEn();
+    final container = ProviderContainer(overrides: [
+      appLocalizationsProvider.overrideWithValue(AppLocalizationsEn()),
+    ]);
+    addTearDown(container.dispose);
+    final items = container.read(homeNavigationItemsProvider);
+    final history = items.where((item) => item.label == l10n.historyRecord).single;
+    expect(history.resolvedCompactLabel, l10n.compactNavHistory);
+    final settings = items.where((item) => item.key == settingsNavItemKey).single;
+    expect(settings.resolvedCompactLabel, l10n.compactNavSettings);
+    expect(settings.label, l10n.appSettings);
+  });
 }

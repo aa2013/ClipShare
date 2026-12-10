@@ -1,8 +1,9 @@
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/utils/android_environment_resume_refresh.dart';
 import 'package:clipshare/features/settings/utils/settings_search_items.dart';
+import 'package:clipshare/features/settings/widgets/card/setting_search_highlight_scope.dart';
 import 'package:clipshare/features/settings/widgets/general/settings_general_content.dart';
-import 'package:clipshare/features/settings/widgets/search/settings_empty_search_tile.dart';
+import 'package:clipshare/features/settings/widgets/search/settings_search_empty.dart';
 import 'package:clipshare/features/settings/widgets/search/settings_search_field.dart';
 import 'package:clipshare/features/settings/widgets/search/settings_search_result_tile.dart';
 import 'package:clipshare/features/settings/widgets/section/settings_section_tile.dart';
@@ -30,14 +31,25 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage>
     with WidgetsBindingObserver, AndroidEnvironmentResumeRefresh<SettingsOverviewPage> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
+
+  /// 通用页没有独立路由，搜索结果回到概览后据此定位并闪烁对应设置行。
+  String? _highlightedSearchId;
   static const padding = EdgeInsets.fromLTRB(16, 4, 16, 8);
+
+  /// 小屏悬浮导航占用的底部留白，滚动内容据此避免末项被遮住。
+  double get _compactBottomInset => context.isCompactScreen ? context.compactNavContentInset : 0;
 
   @override
   void initState() {
     super.initState();
     _searchController.addListener(() {
+      final query = _searchController.text;
       setState(() {
-        _query = _searchController.text;
+        _query = query;
+        // 重新输入搜索词时丢弃上一次通用页定位。
+        if (query.trim().isNotEmpty) {
+          _highlightedSearchId = null;
+        }
       });
     });
   }
@@ -63,26 +75,29 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
+          child: CustomScrollView(
+            slivers: [
+              //搜索框作为滚动内容首项，与设置页一同滚动
+              SliverPadding(
                 padding: padding,
-                child: SettingsSearchField(controller: _searchController),
-              ),
-              Expanded(
-                child: CustomScrollView(
-                  slivers: [
-                    if (!searching)
-                      SliverPadding(
-                        padding: padding,
-                        sliver: SliverToBoxAdapter(
-                          child: SettingsGeneralContent(onSectionTap: widget.onSectionTap),
-                        ),
-                      ),
-                    if (searching) buildSearchingResults(searching) else buildSections(),
-                  ],
+                sliver: SliverToBoxAdapter(
+                  child: SettingsSearchField(controller: _searchController),
                 ),
               ),
+              if (!searching)
+                SliverPadding(
+                  padding: padding,
+                  sliver: SliverToBoxAdapter(
+                    child: SettingSearchHighlightScope(
+                      searchId: _highlightedSearchId,
+                      child: SettingsGeneralContent(
+                        onSectionTap: widget.onSectionTap,
+                        showForwardStatus: true,
+                      ),
+                    ),
+                  ),
+                ),
+              if (searching) buildSearchingResults(searching) else buildSections(),
             ],
           ),
         ),
@@ -111,7 +126,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage>
   Widget buildSearchingResults(bool searching) {
     final searchResults = searching ? _buildSearchResults(context) : const <SettingsSearchItem>[];
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+      padding: EdgeInsets.fromLTRB(16, 4, 16, 10 + _compactBottomInset),
       sliver: Visibility(
         visible: searchResults.isEmpty,
         replacement: SliverList.separated(
@@ -126,7 +141,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage>
           },
         ),
         child: const SliverToBoxAdapter(
-          child: SettingsEmptySearchTile(),
+          child: SettingsSearchEmpty(),
         ),
       ),
     );
@@ -136,7 +151,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage>
   Widget buildSections() {
     final sections = getVisibleSections(context);
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
+      padding: EdgeInsets.fromLTRB(16, 8, 16, 18 + _compactBottomInset),
       sliver: SliverList.separated(
         itemCount: sections.length,
         separatorBuilder: (_, __) => const SizedBox(height: 8),
@@ -160,6 +175,15 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage>
   void _onSearchItemTap(BuildContext context, SettingsSearchItem item) {
     if (!isSearchItemCurrentlyVisible(context, ref, item)) {
       setState(() {});
+      return;
+    }
+    // 通用页没有独立路由，点击结果直接回到概览并定位到对应设置行。
+    if (item.section == .general) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      setState(() {
+        _highlightedSearchId = item.searchId.isEmpty ? null : item.searchId;
+      });
+      _clearSearch();
       return;
     }
     if (widget.onSearchItemTap != null) {

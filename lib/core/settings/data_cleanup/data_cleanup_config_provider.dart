@@ -1,4 +1,4 @@
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'data_cleanup_config.dart';
@@ -10,7 +10,7 @@ part 'data_cleanup_config_provider.g.dart';
 class DataCleanupConfigNotifier extends _$DataCleanupConfigNotifier {
   @override
   Future<DataCleanupConfig?> build() async {
-    final cfg = (await ref.read(appDbProvider.future)).configDao;
+    final cfg = await ref.configDaoAsync;
     return cfg.getConfigByKey(.cleanDataConfig, null, convert: DataCleanupConfig.tryParse);
   }
 }

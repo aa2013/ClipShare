@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/device_dao.dart';
 import 'package:clipshare/core/database/tables/device.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/device/events/device_discovery_event.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
@@ -132,7 +132,7 @@ class DeviceNotifier extends _$DeviceNotifier {
   ///设备协议注册表
   final _registry = DeviceRegistry();
 
-  DeviceDao get _deviceDao => ref.read(appDbProvider).requireValue.deviceDao;
+  DeviceDao get _deviceDao => ref.deviceDao;
 
   BaseDeviceInfo get _baseDevInfo => ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
 

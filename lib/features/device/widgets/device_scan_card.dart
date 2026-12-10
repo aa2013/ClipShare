@@ -4,6 +4,7 @@ import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'device_card.dart';
 import 'device_platform_icon.dart';
 
 /// 发现列表为空时的扫描占位卡：平台图标轮播 + 名称/平台名骨架。
@@ -29,9 +30,6 @@ class _DeviceScanCardState extends State<DeviceScanCard> {
 
   /// 平台名骨架高度。
   static const _platformPlaceholderHeight = 12.0;
-
-  /// 两行骨架之间的间距。
-  static const _lineGap = 6.0;
 
   static final List<IconData> _cycleIcons = devicePlatformIconData.values.toList(growable: false);
 
@@ -88,20 +86,24 @@ class _DeviceScanCardState extends State<DeviceScanCard> {
               isConnected: false,
             ),
             SizedBox(width: sp.sp3),
-            const Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CSkeleton(
-                  width: _namePlaceholderWidth,
-                  height: _namePlaceholderHeight,
-                ),
-                SizedBox(height: _lineGap),
-                CSkeleton(
-                  width: _platformPlaceholderWidth,
-                  height: _platformPlaceholderHeight,
-                ),
-              ],
+            // 两行骨架贴信息区上下两端，与真实卡片的两行信息位置一致。
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: deviceCardInfoMinHeight),
+              child: const Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CSkeleton(
+                    width: _namePlaceholderWidth,
+                    height: _namePlaceholderHeight,
+                  ),
+                  CSkeleton(
+                    width: _platformPlaceholderWidth,
+                    height: _platformPlaceholderHeight,
+                  ),
+                ],
+              ),
             ),
           ],
         ),

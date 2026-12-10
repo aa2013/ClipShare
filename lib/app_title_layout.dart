@@ -2,8 +2,10 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/platform/desktop/multi_window/multi_window_args_provider.dart';
 import 'package:clipshare/core/platform/desktop/multi_window/multi_window_config_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/window_control_provider.dart';
+import 'package:clipshare/features/debug/widgets/debug_screen_toggle_button.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/widgets/layouts/platform_title_button.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,6 +27,8 @@ class AppTitleBarLayout extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final windowControl = ref.watch(windowControlProvider);
     final windowControlNotifier = ref.read(windowControlProvider.notifier);
+    // 主窗口参数为空；debug 大小屏切换按钮只在主窗口提供，避免改动子窗口尺寸。
+    final isMainWindow = ref.watch(multiWindowArgsProvider) == null;
     final titleLayout = Row(children: title);
     Widget body;
     if ((context.isLandscape || !context.isCompactScreen) && isMobile) {
@@ -66,6 +70,11 @@ class AppTitleBarLayout extends ConsumerWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        // 仅 debug 主窗口：窗口控制按钮左侧快速切换大小屏。
+                        if (kDebugMode && isMainWindow)
+                          DebugScreenToggleButton(
+                            size: isWindows ? windowsTitleBarHeight : defaultTitleBarHeight,
+                          ),
                         Visibility(
                           visible: windowControl.minimizable,
                           child: PlatformTitleButton(

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/settings/float/float_window_settings_provider.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
@@ -20,7 +20,6 @@ import 'package:clipshare/shared/widgets/base/dialog_footer_row.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,7 +46,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) {
     final androidChannel = ref.read(androidChannelProvider.notifier);
     final floatWindowSettings = ref.watch(floatWindowSettingsProvider).requireValue;
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     return [
       SettingCard(
         searchKeys: const [
@@ -91,53 +90,23 @@ class SettingsFloatWindowPage extends SettingsSectionView {
               maxLines: 1,
             ),
             const SizedBox(width: 5),
-            GestureDetector(
-              onTap: () {
+            CIconButton(
+              size: .sm,
+              iconSize: 15,
+              color: Colors.blueGrey,
+              icon: const Icon(Icons.info_outline),
+              onPressed: () {
                 dialogManager.tips(
                   context,
                   text: l10n.commonSettingsShowHistoriesFloatWindowTips,
                 );
               },
-              child: const Icon(
-                Icons.info_outline,
-                color: Colors.blueGrey,
-                size: 15,
-              ),
             ),
           ],
         ),
-        description: Row(
-          children: [
-            Expanded(
-              child: SizedBox(
-                height: 30,
-                child: Slider(
-                  min: 5,
-                  max: 50,
-                  divisions: 26,
-                  padding: EdgeInsets.zero,
-                  value: floatWindowSettings.historyFloatHandleWidth.toDouble(),
-                  label: l10n.commonSettingsHistoriesFloatWindowHandleWidthValue(floatWindowSettings.historyFloatHandleWidth.toString()),
-                  onChanged: floatWindowSettings.showHistoryFloat
-                      ? (value) async {
-                          await HapticFeedback.mediumImpact();
-                          final width = value.round();
-                          await androidChannel.setHistoryFloatHandleWidth(width);
-                          await configDao.addOrUpdate(.historyFloatHandleWidth, width.toString());
-                          final _ = await ref.refresh(floatWindowSettingsProvider.future);
-                        }
-                      : null,
-                ),
-              ),
-            ),
-            SizedBox(
-              width: 24,
-              child: Text(
-                floatWindowSettings.historyFloatHandleWidth.toString(),
-                textAlign: TextAlign.right,
-              ),
-            ),
-          ],
+        description: _HistoryFloatHandleWidthRow(
+          width: floatWindowSettings.historyFloatHandleWidth,
+          enabled: floatWindowSettings.showHistoryFloat,
         ),
         value: floatWindowSettings.showHistoryFloat,
         action: (v) => CSwitch(
@@ -265,7 +234,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
     DialogController? dialogController;
     Timer? syncTimer;
     final androidChannel = ref.read(androidChannelProvider.notifier);
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
 
     void syncNativeColor(Color color) {
       syncTimer?.cancel();
@@ -291,15 +260,11 @@ class SettingsFloatWindowPage extends SettingsSectionView {
               maxWidth: dialogFormMaxWidth,
               maxHeight: context.screenHeight * dialogMaxHeightRatio,
               body: SingleChildScrollView(
-                child: ColorPicker(
-                  pickerColor: pickerColor,
-                  enableAlpha: true,
-                  labelTypes: const [],
-                  portraitOnly: true,
-                  hexInputBar: true,
-                  onColorChanged: (color) {
-                    // Avoid rebuilding the picker on every drag, otherwise pure
-                    // white loses its HSV hue and the hue slider appears stuck.
+                child: CColorPickerPanel(
+                  color: pickerColor,
+                  showAlpha: true,
+                  onChanged: (color) {
+                    // 拖动中不重建面板，避免纯白丢失色相导致色相条卡住。
                     pickerColor = color;
                     syncNativeColor(color);
                   },
@@ -344,6 +309,89 @@ class SettingsFloatWindowPage extends SettingsSectionView {
       ),
     );
     dialogController.future.whenComplete(applyFinalColor);
+  }
+}
+
+/// 历史悬浮窗把手宽度滑杆行。
+///
+/// 拖动期间只更新本地预览值，松手后才下发原生、写入配置并等待 provider 重建。
+class _HistoryFloatHandleWidthRow extends ConsumerStatefulWidget {
+  const _HistoryFloatHandleWidthRow({
+    required this.width,
+    required this.enabled,
+  });
+
+  /// 已持久化的把手宽度。
+  final int width;
+
+  /// 悬浮窗关闭时滑杆不可用。
+  final bool enabled;
+
+  @override
+  ConsumerState<_HistoryFloatHandleWidthRow> createState() => _HistoryFloatHandleWidthRowState();
+}
+
+class _HistoryFloatHandleWidthRowState extends ConsumerState<_HistoryFloatHandleWidthRow> {
+  /// 交互中的本地预览宽度，保证圆点、气泡与右侧数值跟手。
+  late double _previewWidth = widget.width.toDouble();
+
+  /// 交互标记：为 true 时不用 provider 回流的值覆盖本地预览。
+  bool _interacting = false;
+
+  @override
+  void didUpdateWidget(covariant _HistoryFloatHandleWidthRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_interacting && oldWidget.width != widget.width) {
+      _previewWidth = widget.width.toDouble();
+    }
+  }
+
+  /// 松手提交：震动、下发原生与写库各一次，并等待配置 provider 重建完成。
+  Future<void> _commit(double value) async {
+    _interacting = false;
+    final width = value.round();
+    final androidChannel = ref.read(androidChannelProvider.notifier);
+    final configDao = ref.configDao;
+    await HapticFeedback.mediumImpact();
+    await androidChannel.setHistoryFloatHandleWidth(width);
+    await configDao.addOrUpdate(.historyFloatHandleWidth, width.toString());
+    if (!mounted) {
+      return;
+    }
+    final _ = await ref.refresh(floatWindowSettingsProvider.future);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.enabled;
+    return Row(
+      children: [
+        Expanded(
+          child: CSlider(
+            min: 5,
+            max: 50,
+            step: 1,
+            value: _previewWidth,
+            showStartTick: false,
+            showEndTick: false,
+            onChanged: enabled
+                ? (value) {
+                    _interacting = true;
+                    setState(() => _previewWidth = value);
+                  }
+                : null,
+            onChangeEnd: enabled ? _commit : null,
+          ),
+        ),
+        SizedBox(
+          width: 24,
+          child: Text(
+            _previewWidth.round().toString(),
+            textAlign: TextAlign.right,
+          ),
+        ),
+      ],
+    );
   }
 }
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/script_module_dao.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/message_sync_event.dart';
 import 'package:clipshare/core/services/transport/message_sync/message_sync_provider.dart';
@@ -17,7 +17,7 @@ class ScriptModuleSyncNotifier extends _$ScriptModuleSyncNotifier {
 
   MessageSyncNotifier get _syncNotifier => ref.read(messageSyncProvider.notifier);
 
-  ScriptModuleDao get _scriptModuleDao => ref.read(appDbProvider).requireValue.scriptModuleDao;
+  ScriptModuleDao get _scriptModuleDao => ref.scriptModuleDao;
 
   RulesExecutorNotifier get _rulesExecutor => ref.read(rulesExecutorProvider.notifier);
 

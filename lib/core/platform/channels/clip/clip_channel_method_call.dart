@@ -3,7 +3,7 @@ part of 'clip_channel_provider.dart';
 Future _onMethodCall(Ref ref, MethodCall call) async {
   var arguments = call.arguments;
   var method = ClipChannelMethod.values.byName(call.method);
-  final historyDao = ref.read(appDbProvider).requireValue.historyDao;
+  final historyDao = ref.historyDao;
   switch (method) {
     case .ignoreNextCopy:
       break;

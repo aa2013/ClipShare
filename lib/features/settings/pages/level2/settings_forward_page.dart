@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:clipshare/core/constants/regex_constants.dart';
 import 'package:clipshare/core/constants/url_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/transport/socket/forward/forward_server_provider.dart';
 import 'package:clipshare/core/services/transport/storage/storage_provider.dart';
@@ -11,6 +11,7 @@ import 'package:clipshare/core/settings/forward/forward_server_status.dart';
 import 'package:clipshare/core/settings/forward/forward_settings.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_way.dart';
+import 'package:clipshare/features/settings/utils/forward_actions.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
@@ -24,7 +25,6 @@ import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/dot.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
@@ -46,33 +46,6 @@ class SettingsForwardPage extends SettingsSectionView {
         cardList: buildSettingEntries(context, ref),
       ),
     ];
-  }
-
-  /// 判断远端存储的基础目录是否为根路径，根路径允许保存但不能用于中转。
-  bool _isRootStorageBaseDir(String baseDir) {
-    final normalizedBaseDir = baseDir.trim().unixPath.replaceAll(RegExp(r'/+'), unixDirSeparate);
-    return normalizedBaseDir == unixDirSeparate;
-  }
-
-  /// 判断指定中转方式当前绑定的远端存储配置是否使用根路径。
-  bool _usesRootStorageBaseDir(ForwardSettings settings, ForwardWay way) {
-    if (way == .webdav) {
-      final config = settings.webdavConfig;
-      return config != null && _isRootStorageBaseDir(config.baseDir);
-    }
-    if (way == .s3) {
-      final config = settings.s3Config;
-      return config != null && _isRootStorageBaseDir(config.baseDir);
-    }
-    return false;
-  }
-
-  /// 提示用户根路径配置只能保存，不能作为中转工作目录。
-  void _showRootPathForwardWarn(BuildContext context) {
-    toast.warn(
-      context,
-      l10n.rootPathCannotEnableForward,
-    );
   }
 
   /// 中转已启用时保存根路径配置，需要立即停止存储中转并关闭启用开关。
@@ -113,9 +86,9 @@ class SettingsForwardPage extends SettingsSectionView {
         Future<void> setup() async {
           final shouldDisableForRootPath = settings.enable
               && settings.webdavConfig != null
-              && _usesRootStorageBaseDir(settings, .webdav);
+              && usesRootStorageBaseDir(settings, .webdav);
           if (shouldDisableForRootPath) {
-            _showRootPathForwardWarn(context);
+            showRootPathForwardWarn(context);
           }
           // 无论目标是否已配置，都先停止旧中转。
           await forwardServer.disConnectForwardServer();
@@ -138,9 +111,9 @@ class SettingsForwardPage extends SettingsSectionView {
         Future<void> setup() async {
           final shouldDisableForRootPath = settings.enable
               && settings.s3Config != null
-              && _usesRootStorageBaseDir(settings, .s3);
+              && usesRootStorageBaseDir(settings, .s3);
           if (shouldDisableForRootPath) {
-            _showRootPathForwardWarn(context);
+            showRootPathForwardWarn(context);
           }
           // 无论目标是否已配置，都先停止旧中转。
           await forwardServer.disConnectForwardServer();
@@ -180,9 +153,8 @@ class SettingsForwardPage extends SettingsSectionView {
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) {
     final forwardSettings = ref.watch(forwardSettingsProvider).requireValue;
     final storageService = ref.read(storageProvider.notifier);
-    final forwardServer = ref.read(forwardServerProvider.notifier);
     final appState = ref.watch(appStateProvider);
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     return [
       SettingCard<ForwardWay>(
         searchKeys: const [.forwardWay],
@@ -218,24 +190,18 @@ class SettingsForwardPage extends SettingsSectionView {
                 maxLines: 1,
               ),
               if (forwardSettings.way != .server)
-                CTooltip(
-                  message: l10n.tips,
-                  child: GestureDetector(
-                    child: const MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: Icon(
-                        Icons.info_outline,
-                        color: Colors.blueGrey,
-                        size: 15,
-                      ),
-                    ),
-                    onTap: () {
-                      dialogManager.tips(
-                        context,
-                        text: l10n.notificationServerTips,
-                      );
-                    },
-                  ),
+                CIconButton(
+                  size: .sm,
+                  iconSize: 15,
+                  color: Colors.blueGrey,
+                  tooltip: l10n.tips,
+                  icon: const Icon(Icons.info_outline),
+                  onPressed: () {
+                    dialogManager.tips(
+                      context,
+                      text: l10n.notificationServerTips,
+                    );
+                  },
                 ),
             ],
           ),
@@ -297,21 +263,15 @@ class SettingsForwardPage extends SettingsSectionView {
               ),
               const SizedBox(width: 5),
               if (forwardSettings.way == .server)
-                CTooltip(
-                  message: l10n.forwardSettingsForwardDownloadTooltip,
-                  child: GestureDetector(
-                    child: const MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: Icon(
-                        Icons.info_outline,
-                        color: Colors.blueGrey,
-                        size: 15,
-                      ),
-                    ),
-                    onTap: () async {
-                      forwardDownloadUrl.askOpenUrl(context);
-                    },
-                  ),
+                CIconButton(
+                  size: .sm,
+                  iconSize: 15,
+                  color: Colors.blueGrey,
+                  tooltip: l10n.forwardSettingsForwardDownloadTooltip,
+                  icon: const Icon(Icons.info_outline),
+                  onPressed: () async {
+                    forwardDownloadUrl.askOpenUrl(context);
+                  },
                 ),
             ],
           ),
@@ -325,50 +285,7 @@ class SettingsForwardPage extends SettingsSectionView {
                 if (!context.mounted) {
                   return false;
                 }
-                final useServer = forwardSettings.way == .server;
-                //启用中转服务器前先校验是否填写服务器地址
-                if (useServer && forwardSettings.serverConfig == null) {
-                  toast.error(
-                    context,
-                    l10n.forwardSettingsForwardEnableRequiredText,
-                  );
-                  return false;
-                }
-                final useWebdav = forwardSettings.way == .webdav;
-                if (useWebdav && forwardSettings.webdavConfig == null) {
-                  toast.error(
-                    context,
-                    l10n.forwardSettingsForwardEnableRequiredWebDAVText,
-                  );
-                  return false;
-                }
-                final useS3 = forwardSettings.way == .s3;
-                if (useS3 && forwardSettings.s3Config == null) {
-                  toast.error(
-                    context,
-                    l10n.forwardSettingsForwardEnableRequiredS3Text,
-                  );
-                  return false;
-                }
-                if (checked && _usesRootStorageBaseDir(forwardSettings, forwardSettings.way)) {
-                  _showRootPathForwardWarn(context);
-                  return false;
-                }
-                await _setEnableForward(ref, checked);
-                if (checked) {
-                  if (useServer) {
-                    unawaited(forwardServer.connectForwardServer(true));
-                  } else {
-                    unawaited(storageService.start());
-                  }
-                } else {
-                  if (useServer) {
-                    await forwardServer.disConnectForwardServer();
-                  } else {
-                    await storageService.stop();
-                  }
-                }
-                return true;
+                return setForwardEnabled(context, ref, forwardSettings, checked);
               },
             );
           },
@@ -465,9 +382,9 @@ class SettingsForwardPage extends SettingsSectionView {
                         initValue: v,
                         onOk: (config) async {
                           final shouldDisableForRootPath = forwardSettings.enable
-                              && _isRootStorageBaseDir(config.baseDir);
+                              && isRootStorageBaseDir(config.baseDir);
                           if (shouldDisableForRootPath) {
-                            _showRootPathForwardWarn(context);
+                            showRootPathForwardWarn(context);
                           }
                           await configDao.addOrUpdate(.webdavConfig, jsonEncode(config));
                           final _ = await ref.refresh(forwardSettingsProvider.future);
@@ -529,9 +446,9 @@ class SettingsForwardPage extends SettingsSectionView {
                       S3ConfigEditDialog(
                         initValue: v,
                         onOk: (config) async {
-                          final shouldDisableForRootPath = forwardSettings.enable && _isRootStorageBaseDir(config.baseDir);
+                          final shouldDisableForRootPath = forwardSettings.enable && isRootStorageBaseDir(config.baseDir);
                           if (shouldDisableForRootPath) {
-                            _showRootPathForwardWarn(context);
+                            showRootPathForwardWarn(context);
                           }
                           await configDao.addOrUpdate(.s3Config, jsonEncode(config));
                           final _ = await ref.refresh(forwardSettingsProvider.future);
@@ -570,7 +487,7 @@ class SettingsForwardPage extends SettingsSectionView {
   }
 
   Future<void> _setEnableForward(WidgetRef ref, bool enable) async {
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     await configDao.addOrUpdate(.enableForward, enable.toString());
     //刷新值，否则别的地方（非UI）可能拿到旧值
     final _ = await ref.refresh(forwardSettingsProvider.future);
@@ -578,7 +495,7 @@ class SettingsForwardPage extends SettingsSectionView {
 
   /// 切换中转方式
   Future<void> _setForwardWay(WidgetRef ref, ForwardWay way) async {
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     await configDao.addOrUpdate(.forwardWay, way.name);
     //写库后等待配置重建完成，确保后续 start/connect 读到新 way。
     final _ = await ref.refresh(forwardSettingsProvider.future);
