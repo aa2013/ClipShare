@@ -306,7 +306,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
               Row(
                 children: [
                   Expanded(
-                    child: TextField(
+                    child: CTextField(
                       enabled: !detecting,
                       controller: hostEditor,
                       autofocus: true,
@@ -326,7 +326,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
                   const SizedBox(width: 4),
                   SizedBox(
                     width: 80,
-                    child: TextField(
+                    child: CTextField(
                       enabled: !detecting,
                       controller: portEditor,
                       decoration: InputDecoration(
@@ -366,7 +366,7 @@ class _ForwardServerEditDialogState extends ConsumerState<ForwardServerEditDialo
                 child: Row(
                   children: [
                     Expanded(
-                      child: TextField(
+                      child: CTextField(
                         enabled: !detecting,
                         keyboardType: TextInputType.multiline,
                         minLines: 3,

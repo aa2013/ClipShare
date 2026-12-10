@@ -110,7 +110,7 @@ class _NotificationServerEditDialogState extends State<NotificationServerEditDia
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TextField(
+          CTextField(
             controller: _editor,
             autofocus: widget.autofocus,
             decoration: InputDecoration(

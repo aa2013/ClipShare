@@ -240,7 +240,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
       borderRadius: radii.borderMd,
       borderSide: BorderSide.none,
     );
-    return TextField(
+    return CTextField(
       controller: editController,
       textAlignVertical: TextAlignVertical.top,
       textAlign: TextAlign.left,

@@ -248,7 +248,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextField(
+                CTextField(
                   controller: nameEditor,
                   enabled: !testingConnection,
                   decoration: InputDecoration(
@@ -261,7 +261,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                   },
                 ),
                 const SizedBox(height: 16),
-                TextField(
+                CTextField(
                   controller: serverEditor,
                   enabled: !testingConnection,
                   decoration: InputDecoration(
@@ -276,7 +276,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                   },
                 ),
                 const SizedBox(height: 16),
-                TextField(
+                CTextField(
                   controller: usernameEditor,
                   enabled: !testingConnection,
                   decoration: InputDecoration(
@@ -289,7 +289,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                   },
                 ),
                 const SizedBox(height: 16),
-                TextField(
+                CTextField(
                   controller: passwordEditor,
                   enabled: !testingConnection,
                   obscureText: _obscurePassword,
@@ -316,7 +316,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                 const SizedBox(height: 16),
 
                 //user-agent
-                TextField(
+                CTextField(
                   controller: uaEditor,
                   enabled: !testingConnection,
                   decoration: InputDecoration(
@@ -332,7 +332,7 @@ class _WebDAVConfigEditDialogState extends State<WebDAVConfigEditDialog> {
                     Expanded(
                       child: CTooltip(
                         message: l10n.readonly,
-                        child: TextField(
+                        child: CTextField(
                           controller: baseDirEditor,
                           readOnly: true,
                           decoration: InputDecoration(

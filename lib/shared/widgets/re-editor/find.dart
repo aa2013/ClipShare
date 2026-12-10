@@ -220,7 +220,7 @@ class CodeFindPanelView extends StatelessWidget implements PreferredSizeWidget {
   }) {
     return Padding(
       padding: padding,
-      child: TextField(
+      child: CTextField(
         maxLines: 1,
         focusNode: focusNode,
         style: TextStyle(color: inputTextColor, fontSize: inputFontSize),

@@ -45,7 +45,7 @@ class _TextEditDialogState extends State<TextEditDialog> {
       maxWidth: dialogFormMaxWidth,
       body: SizedBox(
         height: 80,
-        child: TextField(
+        child: CTextField(
           controller: _editor,
           autofocus: widget.autofocus,
           decoration: InputDecoration(

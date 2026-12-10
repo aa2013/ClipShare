@@ -73,7 +73,7 @@ void main() {
     // 搜索不存在的标签后展示当前全宽创建按钮，点击即选入。
     // Searching a missing tag shows the existing full-width create button.
     final createLabel = l10n.tagEditPageCrateTagItem('新标签');
-    await tester.enterText(find.byType(TextField), '新标签');
+    await tester.enterText(find.byType(CTextField), '新标签');
     await tester.pump();
     expect(find.text(createLabel), findsOneWidget);
 

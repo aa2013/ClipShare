@@ -282,7 +282,7 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
                 );
               },
               resultPanelBuilder: (context) {
-                return SelectableText(result);
+                return CSelectableText(result);
               },
             ),
           ),

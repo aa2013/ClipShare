@@ -367,7 +367,7 @@ class _DeviceDetailDrawerState extends ConsumerState<DeviceDetailDrawer> {
     return Row(
       children: [
         Expanded(
-          child: TextField(
+          child: CTextField(
             controller: _nameController,
             focusNode: _nameFocusNode,
             autofocus: true,

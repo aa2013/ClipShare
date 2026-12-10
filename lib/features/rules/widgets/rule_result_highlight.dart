@@ -1,6 +1,7 @@
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/rule/rule_exec_result.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 class RuleResultHighLight extends StatelessWidget {
@@ -26,7 +27,7 @@ class RuleResultHighLight extends StatelessWidget {
     final r = result.result;
     return SizedBox(
       width: double.infinity,
-      child: SelectableText.rich(
+      child: CSelectableText.rich(
         TextSpan(
           style: baseStyle,
           children: [

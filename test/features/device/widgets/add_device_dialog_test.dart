@@ -53,14 +53,14 @@ void main() {
   testWidgets('输入无效时点击连接在正文展示字段错误', (tester) async {
     await pumpDialog(tester);
 
-    await tester.enterText(find.byType(TextField).first, 'abc');
+    await tester.enterText(find.byType(CTextField).first, 'abc');
     await tester.tap(find.text(l10n.connect));
     await tester.pumpAndSettle();
     expect(find.text(l10n.errorFormatIp), findsOneWidget);
     expect(find.text(l10n.connectFailed), findsNothing);
 
     // 清空端口后再次连接，IP 与端口错误同时展示。
-    await tester.enterText(find.byType(TextField).last, '');
+    await tester.enterText(find.byType(CTextField).last, '');
     await tester.tap(find.text(l10n.connect));
     await tester.pumpAndSettle();
     expect(find.text(l10n.errorFormatIp), findsOneWidget);
@@ -70,7 +70,7 @@ void main() {
   testWidgets('端口输入只保留数字', (tester) async {
     await pumpDialog(tester);
 
-    await tester.enterText(find.byType(TextField).last, 'ab12cd');
+    await tester.enterText(find.byType(CTextField).last, 'ab12cd');
     expect(find.text('12'), findsOneWidget);
   });
 

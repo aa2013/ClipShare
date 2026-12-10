@@ -197,7 +197,7 @@ class _AutoCleanConfigCardState extends ConsumerState<AutoCleanConfigCard> {
                     ),
                   ],
                 ),
-                child: TextField(
+                child: CTextField(
                   controller: cronInputCtl,
                   decoration: InputDecoration(
                     label: Text('${l10n.pleaseInput} UnixCron'),

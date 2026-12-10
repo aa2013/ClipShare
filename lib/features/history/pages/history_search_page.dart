@@ -70,7 +70,7 @@ class _HistorySearchPageState extends ConsumerState<HistorySearchPage> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: TextField(
+        title: CTextField(
           controller: _textController,
           autofocus: true,
           textInputAction: TextInputAction.search,

@@ -6,7 +6,6 @@ import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/features/history/pages/preview_page.dart';
 import 'package:clipshare/features/history/widgets/card/history_card_content.dart';
-import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/widgets/re-editor/large_text.dart';
@@ -37,8 +36,6 @@ class HistoryDrawerContentView extends StatefulWidget {
 class _HistoryDrawerContentViewState extends State<HistoryDrawerContentView> {
   /// 超过该长度改用支持查找与分块加载的大文本组件。
   static const _largeTextThreshold = 10000;
-
-  bool hasSelection = false;
 
   @override
   Widget build(BuildContext context) {
@@ -107,73 +104,7 @@ class _HistoryDrawerContentViewState extends State<HistoryDrawerContentView> {
           link.url.openUrl();
         }
       },
-      onSelectionChanged:
-          (TextSelection selection, SelectionChangedCause? cause) {
-        hasSelection = selection.extentOffset != selection.baseOffset;
-      },
-      contextMenuBuilder: (toolbarContext, editableTextState) {
-        if (isDesktop) {
-          final anchor = editableTextState.contextMenuAnchors.primaryAnchor;
-          final entries = [
-            if (hasSelection)
-              CMenuEntry.item(
-                label: l10n.copyContent,
-                icon: const Icon(Icons.copy),
-                onTap: () {
-                  editableTextState.copySelection(
-                    SelectionChangedCause.toolbar,
-                  );
-                },
-              ),
-            CMenuEntry.item(
-              label: l10n.selectAll,
-              icon: const Icon(Icons.select_all),
-              onTap: () {
-                editableTextState.selectAll(
-                  SelectionChangedCause.toolbar,
-                );
-              },
-            ),
-          ];
-          // 框架同步取用本 builder 的返回值，UI 库菜单依赖 Overlay 异步弹出：
-          // 这里先返回空占位，帧末再收回框架工具栏并打开自定义菜单。
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) {
-              return;
-            }
-            // 用 State 上下文而不是 builder 上下文：工具栏随后会被收回，
-            // builder 上下文可能随之失效。
-            CContextMenuPanel.show(
-              context,
-              globalPosition: anchor,
-              entries: entries,
-            );
-            editableTextState.hideToolbar();
-          });
-          return const SizedBox.shrink();
-        }
-        return AdaptiveTextSelectionToolbar.buttonItems(
-          anchors: editableTextState.contextMenuAnchors,
-          buttonItems: <ContextMenuButtonItem>[
-            ContextMenuButtonItem(
-              onPressed: () {
-                editableTextState.copySelection(
-                  SelectionChangedCause.toolbar,
-                );
-              },
-              type: ContextMenuButtonType.copy,
-            ),
-            ContextMenuButtonItem(
-              onPressed: () {
-                editableTextState.selectAll(
-                  SelectionChangedCause.toolbar,
-                );
-              },
-              type: ContextMenuButtonType.selectAll,
-            ),
-          ],
-        );
-      },
+      contextMenuBuilder: buildCTextContextMenu,
     );
   }
 
@@ -189,7 +120,7 @@ class _HistoryDrawerContentViewState extends State<HistoryDrawerContentView> {
       color: colors.muted,
     );
     final Widget pathText = widget.filePathSelectable
-        ? SelectableText(path, style: pathStyle)
+        ? CSelectableText(path, style: pathStyle)
         : Text(path, style: pathStyle);
     return SingleChildScrollView(
       child: Row(

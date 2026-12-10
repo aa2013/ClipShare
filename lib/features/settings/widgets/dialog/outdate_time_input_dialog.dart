@@ -54,7 +54,7 @@ class _OutdateTimeInputDialogState extends State<OutdateTimeInputDialog> {
       children: [
         // 输入框
         Expanded(
-          child: TextField(
+          child: CTextField(
             controller: _controller,
             decoration: InputDecoration(
               visualDensity: VisualDensity.compact,

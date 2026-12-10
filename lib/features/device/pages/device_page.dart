@@ -871,7 +871,7 @@ class _DeviceRenameDialogState extends State<_DeviceRenameDialog> {
       maxWidth: dialogFormMaxWidth,
       body: SizedBox(
         width: 300,
-        child: TextField(
+        child: CTextField(
           autofocus: true,
           controller: _controller,
           decoration: InputDecoration(

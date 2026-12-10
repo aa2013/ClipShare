@@ -299,7 +299,7 @@ class _DataCleanupFilterCardState extends ConsumerState<DataCleanupFilterCard> {
                   ],
                 ),
               ),
-              child: TextField(
+              child: CTextField(
                 controller: saveDaysController,
                 decoration: InputDecoration(
                   border: const OutlineInputBorder(),

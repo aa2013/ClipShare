@@ -349,7 +349,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                   const SizedBox(height: 16),
 
                   // Configuration Name
-                  TextField(
+                  CTextField(
                     controller: nameEditor,
                     enabled: !testingConnection,
                     decoration: InputDecoration(
@@ -364,7 +364,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                   const SizedBox(height: 16),
 
                   // Endpoint
-                  TextField(
+                  CTextField(
                     controller: endPointEditor,
                     enabled: !testingConnection,
                     decoration: InputDecoration(
@@ -380,7 +380,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                   const SizedBox(height: 16),
 
                   // Access Key
-                  TextField(
+                  CTextField(
                     controller: accessKeyEditor,
                     enabled: !testingConnection,
                     obscureText: _obscureAccessKey,
@@ -407,7 +407,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                   const SizedBox(height: 16),
 
                   // Secret Key
-                  TextField(
+                  CTextField(
                     controller: secretKeyEditor,
                     enabled: !testingConnection,
                     obscureText: _obscureSecretKey,
@@ -434,7 +434,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                   const SizedBox(height: 16),
 
                   // Bucket Name
-                  TextField(
+                  CTextField(
                     controller: bucketNameEditor,
                     enabled: !testingConnection,
                     decoration: InputDecoration(
@@ -449,7 +449,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                   const SizedBox(height: 16),
 
                   // Region (optional)
-                  TextField(
+                  CTextField(
                     controller: regionEditor,
                     enabled: !testingConnection,
                     decoration: InputDecoration(
@@ -489,7 +489,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
 
                   //(optional)
                   if (objectStorageType == .s3)
-                    TextField(
+                    CTextField(
                       controller: uaEditor,
                       enabled: !testingConnection,
                       decoration: InputDecoration(
@@ -507,7 +507,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                       Expanded(
                         child: CTooltip(
                           message: l10n.readonly,
-                          child: TextField(
+                          child: CTextField(
                             controller: baseDirEditor,
                             readOnly: true,
                             decoration: InputDecoration(

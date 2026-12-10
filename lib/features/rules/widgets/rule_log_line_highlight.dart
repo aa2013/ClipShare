@@ -1,3 +1,4 @@
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/material.dart';
 
 class RuleLogLineHighLight extends StatelessWidget {
@@ -54,7 +55,7 @@ class RuleLogLineHighLight extends StatelessWidget {
       default:
         levelColor = const Color(0xff383a42);
     }
-    return SelectableText.rich(
+    return CSelectableText.rich(
       TextSpan(
         style: TextStyle(
           color: const Color(0xff383a42),

@@ -55,7 +55,7 @@ class _TagEditFormState extends ConsumerState<TagEditForm> {
             if (state.saving) const LinearProgressIndicator(minHeight: 2),
             Padding(
               padding: EdgeInsets.all(context.isCompactScreen ? 8 : 4),
-              child: TextField(
+              child: CTextField(
                 controller: _textController,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(

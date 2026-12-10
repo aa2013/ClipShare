@@ -261,7 +261,7 @@ class DialogManager {
                   Flexible(
                     child: SingleChildScrollView(
                       child: selectable
-                          ? SelectableText(text, style: textStyle)
+                          ? CSelectableText(text, style: textStyle)
                           : Text(text, style: textStyle),
                     ),
                   ),
