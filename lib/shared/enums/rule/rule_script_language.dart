@@ -1,5 +1,5 @@
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:simple_icons/simple_icons.dart';
 
 enum RuleScriptLanguage {

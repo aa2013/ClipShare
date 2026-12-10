@@ -12,9 +12,9 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/double_tap_wrapper.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'history_card_content.dart';
 import 'history_card_footer.dart';

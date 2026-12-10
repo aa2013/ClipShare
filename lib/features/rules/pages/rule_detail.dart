@@ -27,10 +27,10 @@ import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 
 /// chip 内应用图标尺寸，与 chips 行图标规格保持一致。

@@ -1,6 +1,6 @@
 
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 中转能力的对外展示状态。
 enum ForwardServerStatus { initializing, connecting, connected, disconnected }

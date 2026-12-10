@@ -6,8 +6,8 @@ import 'package:clipshare/features/app_update/widgets/app_update_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:synchronized/synchronized.dart';
 
 final _updateDialogLock = Lock();

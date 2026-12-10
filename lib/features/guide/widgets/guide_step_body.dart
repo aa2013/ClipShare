@@ -2,7 +2,7 @@ import 'package:clipshare/features/guide/models/guide_step.dart';
 import 'package:clipshare/features/guide/widgets/finish_guide_body.dart';
 import 'package:clipshare/features/guide/widgets/permission_guide_body.dart';
 import 'package:clipshare/features/guide/widgets/working_mode_guide_body.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 按步骤标识分发具体内容组件。
 ///

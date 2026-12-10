@@ -1,6 +1,6 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'abstract_permission_handler.dart';
 

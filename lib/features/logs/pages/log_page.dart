@@ -1,8 +1,8 @@
 import 'package:clipshare/features/logs/widgets/log_list_view.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 日志列表页，小屏使用 AppBar，大屏嵌入卡片布局。
 class LogPage extends ConsumerWidget {

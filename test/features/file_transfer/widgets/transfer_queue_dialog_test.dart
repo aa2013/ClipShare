@@ -5,9 +5,9 @@ import 'package:clipshare/core/services/transport/file/models/file_transfer_task
 import 'package:clipshare/features/file_transfer/widgets/transfer_queue_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 固定任务清单的传输中枢替身，终止操作只记录任务 id。
 class _FakeFileTransferNotifier extends FileTransferNotifier {

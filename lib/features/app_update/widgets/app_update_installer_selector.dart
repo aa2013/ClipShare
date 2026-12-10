@@ -2,7 +2,7 @@ import 'package:clipshare/core/runtime/app_update/utils/app_update_installer.dar
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/widgets/base/single_group_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 桌面安装包类型选择，状态由更新窗口持有。
 class AppUpdateInstallerSelector extends StatelessWidget {

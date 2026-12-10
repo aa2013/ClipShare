@@ -1,5 +1,5 @@
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 /// 二维码弹窗宽度，保持与 Material 弹窗默认最小宽度一致。

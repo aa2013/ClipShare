@@ -1,5 +1,5 @@
 import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SingleGroupChip extends StatelessWidget {
   final String text;

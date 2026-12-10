@@ -4,8 +4,8 @@ import 'package:clipshare/features/history/widgets/filter/filter_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
 
 /// 历史页工具栏：搜索、更多筛选、导出、布局切换与多选。

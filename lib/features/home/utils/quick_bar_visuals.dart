@@ -4,7 +4,7 @@ import 'package:clipshare/features/history/utils/history_content_type_color.dart
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 快捷栏条目展示名：类型用本地化名称，标签带 # 前缀。
 String quickBarItemLabel(QuickBarItemConfig item) {

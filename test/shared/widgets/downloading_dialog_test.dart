@@ -4,9 +4,10 @@ import 'dart:typed_data';
 
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/loading/downloading_dialog.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 在请求已开始后控制响应成功或失败，覆盖被其它弹窗遮挡的完成路径。
 class _PendingAdapter implements HttpClientAdapter {
@@ -45,11 +46,11 @@ void main() {
     final adapter = (await tester.runAsync(() async => _PendingAdapter()))!;
     (state.dio as Dio).httpClientAdapter = adapter;
     await tester.runAsync(() async {
-      await tester.tap(find.byType(TextButton).last);
+      await tester.tap(find.byType(CButton).last);
       await adapter.started.future;
     });
     await tester.pump();
-    await tester.tap(find.byType(TextButton).first);
+    await tester.tap(find.byType(CButton).first);
     adapter.response.complete(ResponseBody.fromString('cancelled', 500));
     await tester.pumpAndSettle();
     expect(cancelled, 1);
@@ -79,7 +80,7 @@ void main() {
       final adapter = (await tester.runAsync(() async => _PendingAdapter()))!;
       (state.dio as Dio).httpClientAdapter = adapter;
       await tester.runAsync(() async {
-        await tester.tap(find.byType(TextButton).last);
+        await tester.tap(find.byType(CButton).last);
         await adapter.started.future;
       });
       await tester.pump();

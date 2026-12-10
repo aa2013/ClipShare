@@ -1,5 +1,5 @@
 import 'package:clipshare/shared/extensions/number_extension.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 引导页底部的步骤指示器。
 ///

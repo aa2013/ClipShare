@@ -1,5 +1,5 @@
 import 'package:clipshare/shared/models/re-editor/case_insensitive_keyword_prompt.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:re_highlight/re_highlight.dart';
 

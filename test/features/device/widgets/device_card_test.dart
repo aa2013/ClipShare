@@ -7,8 +7,8 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/models/version.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _selfVersion = AppVersion('1.5.5', '155');
 

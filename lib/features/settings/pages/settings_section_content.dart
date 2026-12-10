@@ -5,8 +5,8 @@ import 'package:clipshare/features/settings/widgets/card/setting_group_label.dar
 import 'package:clipshare/features/settings/widgets/card/setting_search_highlight_scope.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 设置分区内容页路由参数，go_router 通过 extra 携带目标分区与需要高亮的搜索项 id。
 class SettingsSectionRouteArgs {

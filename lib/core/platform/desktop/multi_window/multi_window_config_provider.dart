@@ -6,7 +6,7 @@ import 'package:clipshare/shared/enums/multi_window/multi_window_config.dart';
 import 'package:clipshare/shared/enums/multi_window/multi_window_method.dart';
 import 'package:clipshare/shared/models/desktop_multi_window_args.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'multi_window_config_provider.g.dart';

@@ -1,5 +1,5 @@
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 侧栏底部入口行。
 class WideSidebarFooterItem extends StatefulWidget {

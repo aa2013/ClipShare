@@ -2,7 +2,7 @@ import 'package:clipshare/core/services/transport/file/models/pending_transfer_f
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 待发送文件列表：展示已加入队列的文件与操作（移除/清空/添加）
 class PendingFileList extends StatelessWidget {

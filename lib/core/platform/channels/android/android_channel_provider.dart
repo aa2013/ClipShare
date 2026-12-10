@@ -16,14 +16,13 @@ import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'android_channel_method.dart';
 
 part 'android_channel_method_call.dart';
-
 part 'android_channel_provider.g.dart';
 
 @Riverpod(keepAlive: true)

@@ -3,7 +3,7 @@ import 'package:clipshare/core/services/transport/file/models/pending_transfer_f
 import 'package:clipshare/features/file_transfer/widgets/device_selector.dart';
 import 'package:clipshare/features/file_transfer/widgets/pending_file_list.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 新建发送遮罩层：桌面端左右布局（设备多选 | 待发文件），
 /// 移动端上下布局（设备在上、文件在下）。

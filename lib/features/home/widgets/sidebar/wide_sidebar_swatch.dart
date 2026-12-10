@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 快捷栏折叠态色块。
 class WideSidebarSwatch extends StatelessWidget {

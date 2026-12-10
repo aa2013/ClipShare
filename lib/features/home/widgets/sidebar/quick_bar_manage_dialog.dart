@@ -7,8 +7,8 @@ import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/base/reorderable_proxy.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 打开「管理快捷栏」弹窗；确认后通过 [onSave] 一次性写回配置。
 Future<void> showQuickBarManageDialog(

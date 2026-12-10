@@ -1,7 +1,7 @@
 import 'package:clipshare/shared/widgets/layouts/platform_title_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 定位标题按钮内部的 InkWell，用于断言解析后的悬停参数。
 InkWell _buttonInkWell(WidgetTester tester) {

@@ -4,9 +4,9 @@ import 'package:clipshare/features/home/widgets/sidebar/quick_bar_manage_dialog.
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 固定标签候选，避免测试触库。
 class _FakeTagNotifier extends TagNotifier {

@@ -9,9 +9,9 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/widgets/base/loading_dots.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomeCompactPage extends ConsumerStatefulWidget {
   final List<Widget> pages;

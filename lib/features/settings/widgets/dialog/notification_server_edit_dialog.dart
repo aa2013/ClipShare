@@ -6,7 +6,7 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/base/dialog_footer_row.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NotificationServerEditDialog extends StatefulWidget {
   final String title;

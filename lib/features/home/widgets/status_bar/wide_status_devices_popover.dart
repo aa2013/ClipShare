@@ -1,6 +1,6 @@
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'wide_status_device.dart';
 import 'wide_status_device_row.dart';

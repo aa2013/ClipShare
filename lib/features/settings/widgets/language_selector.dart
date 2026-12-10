@@ -1,7 +1,7 @@
 import 'package:clipshare/l10n/app_language.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 语言选择：UI 库下拉选择器。
 class LanguageSelector extends StatelessWidget {

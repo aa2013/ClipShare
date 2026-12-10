@@ -25,8 +25,8 @@ import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/drawer_info_row.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ClipboardDetailDrawer extends ConsumerStatefulWidget {
   final History history;

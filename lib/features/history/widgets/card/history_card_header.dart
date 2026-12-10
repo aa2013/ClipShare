@@ -7,8 +7,8 @@ import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../app_icon.dart';
 import 'history_card_select_mark.dart';

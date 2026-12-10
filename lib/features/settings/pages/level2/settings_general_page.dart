@@ -4,8 +4,8 @@ import 'package:clipshare/features/settings/widgets/card/setting_group_label.dar
 import 'package:clipshare/features/settings/widgets/general/settings_general_content.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 宽屏「通用」导航页
 class SettingsGeneralPage extends ConsumerWidget {

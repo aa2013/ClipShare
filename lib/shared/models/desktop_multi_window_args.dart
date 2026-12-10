@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:ui';
 
 import 'package:clipshare/shared/enums/multi_window/multi_window_tag.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 可跨 Flutter 引擎传递的子窗口启动参数。
 class DesktopMultiWindowArgs {

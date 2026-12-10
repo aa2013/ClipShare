@@ -7,8 +7,8 @@ import 'package:clipshare/shared/utils/hotkey_util.dart';
 import 'package:clipshare/shared/widgets/base/dialog_footer_row.dart';
 import 'package:clipshare/shared/widgets/hotkey/hot_key_editor.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 热键编辑对话框：录入新组合键后需二次确认，[onDone] 回调转换后的系统热键与热键码串
 class HotKeyEditorDialog extends StatefulWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 子窗口运行时配置状态（由启动参数初始化，运行期可被主窗口推送更新）。
 class MultiWindowConfigState {

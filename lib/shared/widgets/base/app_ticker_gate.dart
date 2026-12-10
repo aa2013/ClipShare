@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 应用级 Ticker 开关：窗口隐藏或最小化时关闭整棵子树的 Ticker。
 ///

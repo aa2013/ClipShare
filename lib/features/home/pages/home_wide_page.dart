@@ -24,8 +24,8 @@ import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/base/multi_drawer.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomeWidePage extends ConsumerStatefulWidget {
   /// 顺序需与首页导航项一致。

@@ -1,5 +1,5 @@
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 侧栏折叠态图标轨按钮。
 class WideSidebarRailButton extends StatefulWidget {

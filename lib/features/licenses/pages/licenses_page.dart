@@ -5,7 +5,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 第三方库许可证列表页，小屏使用 AppBar，大屏嵌入卡片布局。
 class LicensesPage extends StatelessWidget {

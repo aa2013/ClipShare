@@ -1,7 +1,8 @@
 ﻿import 'package:animated_theme_switcher/animated_theme_switcher.dart';
-import 'package:flutter/src/widgets/framework.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'legacy_material_host.dart';
 import 'system_theme_mode_sync.dart';
 
 class AppThemeSwitcher extends ConsumerWidget {
@@ -20,7 +21,7 @@ class AppThemeSwitcher extends ConsumerWidget {
       child: ThemeSwitcher(builder: (ctx) {
         return SystemThemeModeSync(
           onThemeChanged: onThemeChanged,
-          child: child,
+          child: LegacyMaterialHost(child: child),
         );
       }),
     );

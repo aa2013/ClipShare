@@ -11,8 +11,8 @@ import 'package:clipshare/shared/widgets/base/dialog_actions_bar.dart';
 import 'package:clipshare/shared/widgets/layouts/dialog_frame_layout.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 非小屏日期范围弹窗宽度。
 const double _dateRangeDialogWidth = 480;

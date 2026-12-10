@@ -1,7 +1,7 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum SettingsSection {
   general(icon: Icons.space_dashboard_outlined),

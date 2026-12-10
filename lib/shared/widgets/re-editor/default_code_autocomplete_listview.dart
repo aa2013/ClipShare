@@ -4,7 +4,7 @@ import 'package:clipshare/shared/enums/code_prompt_description.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/re_editor_extension.dart';
 import 'package:clipshare/shared/models/re-editor/case_insensitive_keyword_prompt.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 
 import 'auto_scroll_listview.dart';

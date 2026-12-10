@@ -8,8 +8,8 @@ import 'package:clipshare/features/settings/widgets/search/settings_search_resul
 import 'package:clipshare/features/settings/widgets/section/settings_section_tile.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 小屏设置概览页：通用快捷区 + 分区列表，搜索时切换为结果列表。
 class SettingsOverviewPage extends ConsumerStatefulWidget {

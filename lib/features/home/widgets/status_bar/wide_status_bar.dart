@@ -6,7 +6,7 @@ import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfers
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/widgets/app_version_label.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'wide_status_device.dart';
 

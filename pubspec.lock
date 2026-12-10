@@ -28,10 +28,11 @@ packages:
   animated_theme_switcher:
     dependency: "direct main"
     description:
-      name: animated_theme_switcher
-      sha256: "24ccd74437b8db78f6d1ec701804702817bced5f925b1b3419c7a93071e3d3e9"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
+      path: "."
+      ref: "2954a18d2930f97c16fe8e07caefc3f08a7d3b03"
+      resolved-ref: "2954a18d2930f97c16fe8e07caefc3f08a7d3b03"
+      url: "https://github.com/aa2013/animated_theme_switcher"
+    source: git
     version: "2.0.10"
   archive:
     dependency: "direct main"
@@ -257,7 +258,7 @@ packages:
     source: hosted
     version: "3.0.7"
   cupertino_ui:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: cupertino_ui
       sha256: "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
@@ -459,10 +460,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_expandable_fab
-      sha256: "2a488600924fd2a041679ad889807ee5670414a7a518cf11d4854b9898b3504f"
+      sha256: fdcab005a453fa452fa68e24031cedfeb811d5bd13513fa3caa6bb3b2097353b
       url: "https://pub.flutter-io.cn"
     source: hosted
-    version: "2.5.2"
+    version: "3.0.0"
   flutter_image_gallery_saver:
     dependency: "direct main"
     description:
@@ -970,7 +971,7 @@ packages:
     source: hosted
     version: "0.13.0"
   material_ui:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: material_ui
       sha256: a18af9f26adffed477925df0217e9a34e0ec932c5a67cc5588a7fa1e21e1cad7

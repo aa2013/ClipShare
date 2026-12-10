@@ -2,9 +2,9 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/enums/time_span_unit.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OutdateTimeInputDialog extends StatefulWidget {
   final void Function(int seconds) onConfirm;

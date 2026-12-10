@@ -3,9 +3,9 @@ import 'package:clipshare/features/tags/providers/tag_edit_controller.dart';
 import 'package:clipshare/features/tags/tag_edit_entry.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 固定标签状态并记录保存结果的控制器替身，避免测试触库。
 class _FakeTagEditController extends TagEditController {

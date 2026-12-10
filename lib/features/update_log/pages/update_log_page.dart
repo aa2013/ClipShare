@@ -4,9 +4,9 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 更新日志页：渲染随包分发的当前平台 Markdown 更新日志
 class UpdateLogPage extends StatelessWidget {

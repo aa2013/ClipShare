@@ -2,8 +2,8 @@ import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 调试页：仅 debug 构建可见，用于手动验证各类组件与弹窗。
 class DebugPage extends ConsumerWidget {

@@ -3,7 +3,7 @@ import 'package:clipshare/core/settings/quick_bar/quick_bar_tone.dart';
 import 'package:clipshare/features/home/utils/quick_bar_visuals.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 管理列表行间距，与原型一致。
 const double _rowGap = 2;

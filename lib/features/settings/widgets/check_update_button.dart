@@ -3,8 +3,8 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 ///检查更新按钮：检查期间显示加载动画，无新版本时提示已是最新
 class CheckUpdateButton extends ConsumerStatefulWidget {

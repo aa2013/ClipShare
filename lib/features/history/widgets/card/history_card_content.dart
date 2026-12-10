@@ -7,8 +7,8 @@ import 'package:clipshare/features/history/pages/preview_page.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 ///历史记录中的卡片显示的内容
 class HistoryCardContent extends StatelessWidget {

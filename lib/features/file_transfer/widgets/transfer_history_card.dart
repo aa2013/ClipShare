@@ -9,7 +9,7 @@ import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 
 /// 历史文件卡片：展示历史发送/接收完成的文件记录，支持打开文件、打开文件夹与多选

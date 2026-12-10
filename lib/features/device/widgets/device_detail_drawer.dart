@@ -21,8 +21,8 @@ import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 设备详情抽屉：信息展示与重命名/连接切换/同步/取消配对动作。
 class DeviceDetailDrawer extends ConsumerStatefulWidget {

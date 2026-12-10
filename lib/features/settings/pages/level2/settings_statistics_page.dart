@@ -16,9 +16,9 @@ import 'package:clipshare/shared/widgets/dialogs/date_range_picker.dart';
 import 'package:clipshare/shared/widgets/dot.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:graphic/graphic.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _tag = 'SettingsStatisticsPage';
 

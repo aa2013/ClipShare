@@ -3,7 +3,7 @@ import 'package:clipshare/features/device/widgets/device_platform_icon.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 在线设备多选列表：展示在线且已配对的设备，点击切换选中态
 class DeviceSelector extends StatelessWidget {

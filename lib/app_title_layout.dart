@@ -4,9 +4,9 @@ import 'package:clipshare/core/platform/desktop/multi_window/multi_window_config
 import 'package:clipshare/core/platform/desktop/window/window_control_provider.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/widgets/layouts/platform_title_button.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
 
 class AppTitleBarLayout extends ConsumerWidget {

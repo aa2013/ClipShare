@@ -4,7 +4,7 @@ import 'package:clipshare/features/app_selection/utils/source_picker_groups.dart
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 打开来源（应用）选择弹窗。
 ///

@@ -1,5 +1,5 @@
 import 'package:clipshare/l10n/app_language.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class QuickSettings {
   ///开启启动

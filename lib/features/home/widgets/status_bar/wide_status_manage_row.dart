@@ -1,6 +1,6 @@
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 弹层底部入口：可选分割线 + 文案 + 右箭头，点击带水波纹、悬停变色。
 class WideStatusManageRow extends StatefulWidget {

@@ -1,6 +1,6 @@
 import 'package:clipshare/features/device/widgets/rotating_sync_icon.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(home: Scaffold(body: Center(child: child)));

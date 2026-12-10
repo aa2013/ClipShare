@@ -9,9 +9,9 @@ import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:notification_listener_service/notification_listener_service.dart';
 
 class SettingsNotificationPage extends SettingsSectionView {

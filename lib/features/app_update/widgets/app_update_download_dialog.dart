@@ -6,7 +6,7 @@ import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/loading/downloading_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 下载确认界面独立持有选择状态，关闭后释放 notifier。
 class AppUpdateDownloadDialog extends StatefulWidget {

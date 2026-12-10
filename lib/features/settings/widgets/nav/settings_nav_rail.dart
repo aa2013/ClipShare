@@ -6,8 +6,8 @@ import 'package:clipshare/features/settings/widgets/search/settings_search_field
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/shared/widgets/app_version_label.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 宽屏设置左栏：搜索 + 分类导航 + 贴底版本号。
 class SettingsNavRail extends ConsumerWidget {

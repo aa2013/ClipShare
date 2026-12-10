@@ -1,6 +1,6 @@
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/widgets/segmented_color.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 传输进度条：进度条上覆盖一行前景背景双色文字。
 /// [leftTexts] 展示在进度起点侧（大小、速度、剩余时间），
