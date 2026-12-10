@@ -8,6 +8,7 @@ import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/features/home/providers/navigation_provider.dart';
+import 'package:clipshare/features/home/utils/quick_bar_filter.dart';
 import 'package:clipshare/features/home/utils/quick_bar_visuals.dart';
 import 'package:clipshare/features/home/widgets/sidebar/quick_bar_manage_dialog.dart';
 import 'package:clipshare/features/home/widgets/sidebar/wide_sidebar_footer_item.dart';
@@ -101,7 +102,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
     final collapsed = !extended;
     return CSidebar(
       collapsed: collapsed,
-      // 快捷栏标题固定、条目区内部滚动，中段不再整体滚动。
+      // 快捷栏标题固定、条目区内部滚动。
       bodyScrollable: false,
       padding: EdgeInsets.fromLTRB(sp.sp2, sp.sp3, sp.sp2, sp.sp2),
       brand: Padding(
@@ -182,7 +183,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
     final items = quickBar.normalizedItems();
     final onHistoryPage = index == historyPageIndex;
     if (collapsed) {
-      // 中段不再由侧栏统一滚动，收起态图标轨需要自己滚。
+      // 侧栏中段不统一滚动，收起态图标轨独立滚动。
       return SingleChildScrollView(
         primary: false,
         child: Padding(
@@ -196,7 +197,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
                   label: quickBarItemLabel(item),
                   expanded: const SizedBox.shrink(),
                   collapsedChild: WideSidebarRailButton(
-                    selected: onHistoryPage && _isQuickItemActive(item, filter),
+                    selected: onHistoryPage && isQuickBarItemActive(item, filter),
                     onTap: () => _selectQuickItem(item),
                     child: WideSidebarSwatch(color: quickBarItemColor(context, item)),
                   ),
@@ -248,7 +249,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
     return CSwatchRow(
       color: quickBarItemColor(context, item),
       label: quickBarItemLabel(item),
-      active: onHistoryPage && _isQuickItemActive(item, filter),
+      active: onHistoryPage && isQuickBarItemActive(item, filter),
       onTap: () => _selectQuickItem(item),
       actionBuilder: item.isAll
           ? (_, active) => Icon(
@@ -312,33 +313,16 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
     );
   }
 
-  /// 快捷项激活态：全部要求无类型与标签筛选；类型与标签按各自条件匹配。
-  bool _isQuickItemActive(QuickBarItemConfig item, SearchFilter filter) {
-    if (item.isAll) {
-      return filter.type == .all && filter.tags.isEmpty;
-    }
-    final tag = item.tag;
-    if (tag != null) {
-      return filter.tags.contains(tag);
-    }
-    return filter.type == item.type;
-  }
-
-  /// 切到历史页并应用快捷项筛选；条件未变化时不重复触发搜索。
+  /// 切到历史页并应用快捷项筛选；类型与标签互斥，条件未变化时不重复触发搜索。
   void _selectQuickItem(QuickBarItemConfig item) {
     final pageIndexNotifier = ref.read(homePageIndexProvider.notifier);
     pageIndexNotifier.set(historyPageIndex);
-    final searchNotifier = ref.read(searchProvider.notifier);
     final filter = ref.read(searchProvider).filter;
-    final tag = item.tag;
-    final next = tag != null
-        ? filter.copyWith(tags: {tag})
-        : item.isAll
-        ? filter.copyWith(type: .all, tags: {})
-        : filter.copyWith(type: item.type);
+    final next = applyQuickBarItemFilter(filter, item);
     if (next.toString() == filter.toString()) {
       return;
     }
+    final searchNotifier = ref.read(searchProvider.notifier);
     searchNotifier.updateFilter(next);
   }
 
