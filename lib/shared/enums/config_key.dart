@@ -85,4 +85,5 @@ enum ConfigKey {
   restoreWinVOnExit,
   scheduler,
   quickBarConfig,
+  debugCompactScreen,
 }

@@ -4,6 +4,8 @@ import 'package:clipshare/core/platform/desktop/multi_window/multi_window_config
 import 'package:clipshare/core/platform/desktop/multi_window/multi_window_config_state.dart';
 import 'package:clipshare/core/platform/desktop/window/window_control_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/window_control_state.dart';
+import 'package:clipshare/core/runtime/app_state/app_state.dart';
+import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/features/debug/widgets/debug_screen_toggle_button.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
@@ -32,6 +34,12 @@ class _DefaultMultiWindowConfigNotifier extends MultiWindowConfigNotifier {
   MultiWindowConfigState build() => const MultiWindowConfigState();
 }
 
+/// 隔离网络监听，只提供初始化状态。
+class _AppStateNotifier extends AppStateNotifier {
+  @override
+  AppState build() => const AppState();
+}
+
 void main() {
   setUp(() {
     l10n = AppLocalizationsEn();
@@ -46,6 +54,7 @@ void main() {
     return ProviderScope(
       overrides: [
         windowControlProvider.overrideWith(_ResizableWindowControlNotifier.new),
+        appStateProvider.overrideWith(_AppStateNotifier.new),
         if (childWindow) ...[
           multiWindowArgsProvider.overrideWithValue(
             DesktopMultiWindowArgs.init(
