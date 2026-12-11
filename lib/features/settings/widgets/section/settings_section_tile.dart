@@ -4,6 +4,7 @@ import 'package:clipshare/features/settings/utils/settings_text_styles.dart';
 import 'package:clipshare/features/settings/widgets/section/settings_section_icon.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,48 +22,43 @@ class SettingsSectionTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final quickSettings = ref.watch(quickSettingsProvider).requireValue;
     final theme = context.currentTheme;
-    final cardColor = theme.cardTheme.color ?? theme.colorScheme.surface;
     final subtitle = _sectionSubtitle(quickSettings.language);
-    return Material(
-      color: cardColor,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              SettingsSectionIcon(section: section),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      section.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    if (subtitle.isNotEmpty) ...[
-                      const SizedBox(height: 5),
-                      Text(
-                        subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: SettingsTextStyles.sectionSubtitle(context),
-                      ),
-                    ],
-                  ],
+    // 一级卡片与设置分组统一使用玻璃底色。
+    return CCard(
+      tone: .glass,
+      customPadding: const EdgeInsets.all(14),
+      borderRadius: context.cRadii.borderLg,
+      onTap: onTap,
+      child: Row(
+        children: [
+          SettingsSectionIcon(section: section),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  section.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
-              ),
-              const SizedBox(width: 10),
-              const Icon(Icons.chevron_right_rounded, color: Colors.blueGrey),
-            ],
+                if (subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 5),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: SettingsTextStyles.sectionSubtitle(context),
+                  ),
+                ],
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: 10),
+          const Icon(Icons.chevron_right_rounded, color: Colors.blueGrey),
+        ],
       ),
     );
   }

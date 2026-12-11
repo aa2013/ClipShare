@@ -18,6 +18,7 @@ class SettingsSearchResultTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CCard(
+      tone: .glass,
       padding: CCardPadding.none,
       child: CListRow(
         icon: SettingsSectionIcon(section: item.section, size: 32),

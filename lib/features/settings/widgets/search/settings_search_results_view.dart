@@ -39,6 +39,7 @@ class SettingsSearchResultsView extends ConsumerWidget {
         padding: SettingsLayout.contentPadding,
         children: [
           CCard(
+            tone: .glass,
             padding: CCardPadding.sm,
             child: Column(
               spacing: sp.sp1,

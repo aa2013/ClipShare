@@ -1,3 +1,4 @@
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ClipboardListeningWaySettingCard extends StatelessWidget {
@@ -20,11 +21,13 @@ class ClipboardListeningWaySettingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      margin: cardMargin,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+    // 监听方式卡与设置分组统一使用玻璃底色。
+    return Padding(
+      padding: cardMargin ?? EdgeInsets.zero,
+      child: CCard(
+        tone: .glass,
+        padding: CCardPadding.none,
+        borderRadius: context.cRadii.borderLg,
         onTap: onTap ?? () {},
         child: Stack(
           children: [

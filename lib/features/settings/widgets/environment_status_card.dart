@@ -1,4 +1,4 @@
-import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EnvironmentStatusCard extends StatelessWidget {
@@ -25,37 +25,35 @@ class EnvironmentStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.currentTheme;
-    return Card(
-      color: backgroundColor ?? theme.cardTheme.color,
-      elevation: 0,
-      margin: EdgeInsets.symmetric(vertical: edgeInset),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+    // 环境状态卡与设置分组统一使用玻璃底色，状态色仅覆盖玻璃底。
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: edgeInset),
+      child: CCard(
+        tone: .glass,
+        color: backgroundColor,
+        customPadding: EdgeInsets.all(edgeInset),
+        borderRadius: context.cRadii.borderLg,
         onTap: onTap ?? () {},
-        child: Padding(
-          padding: EdgeInsets.all(edgeInset),
-          child: SizedBox(
-            height: height,
-            child: Row(
-              children: [
-                SizedBox(
-                  width: height,
-                  child: icon,
+        child: SizedBox(
+          height: height,
+          child: Row(
+            children: [
+              SizedBox(
+                width: height,
+                child: icon,
+              ),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    tipContent,
+                    tipDesc,
+                  ],
                 ),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      tipContent,
-                      tipDesc,
-                    ],
-                  ),
-                ),
-                action ?? const SizedBox.shrink(),
-              ],
-            ),
+              ),
+              action ?? const SizedBox.shrink(),
+            ],
           ),
         ),
       ),
