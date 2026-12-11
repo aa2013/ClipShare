@@ -236,21 +236,9 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
   @override
   Widget build(BuildContext context) {
     final content = _buildContent(context);
+    // 小屏页面骨架由 SettingsSectionContentPage 统一提供。
     if (context.isCompactScreen) {
-      return Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const Icon(Icons.bar_chart),
-              const SizedBox(width: 10),
-              Text(l10n.statisticsPageAppBarText),
-            ],
-          ),
-        ),
-        body: SafeArea(child: content),
-      );
+      return content;
     }
     return Card(
       color: context.scaffoldBackgroundColor,

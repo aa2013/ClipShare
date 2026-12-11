@@ -4,9 +4,6 @@ import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 搜索行高度，与节栏 [CMobileBar] 同高。
-const double _barMinHeight = 44;
-
 /// 小屏历史搜索行：接管节栏，返回 + 搜索框 + 搜索。
 ///
 /// 返回关闭搜索页并丢弃草稿；回车与搜索按钮提交关键词与筛选条件。
@@ -51,7 +48,7 @@ class _HistorySearchBarState extends ConsumerState<HistorySearchBar> {
       }
     }
     return Container(
-      constraints: const BoxConstraints(minHeight: _barMinHeight),
+      constraints: const BoxConstraints(minHeight: CAppBar.minHeight),
       padding: EdgeInsets.symmetric(horizontal: sp.sp4, vertical: sp.sp1),
       child: Row(
         spacing: sp.sp2,

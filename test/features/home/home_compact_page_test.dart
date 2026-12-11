@@ -83,7 +83,7 @@ void main() {
     await tester.pumpWidget(buildApp(container));
 
     // 节栏：当前节短文案 + 节图标
-    final bar = find.byType(CMobileBar);
+    final bar = find.byType(CAppBar);
     expect(find.descendant(of: bar, matching: find.text('History')), findsOneWidget);
     expect(find.descendant(of: bar, matching: find.byIcon(Icons.history)), findsOneWidget);
 
@@ -117,7 +117,7 @@ void main() {
     addTearDown(container.dispose);
     await tester.pumpWidget(buildApp(container));
 
-    final bar = find.byType(CMobileBar);
+    final bar = find.byType(CAppBar);
     expect(find.descendant(of: bar, matching: find.byIcon(Icons.search_rounded)), findsOneWidget);
     expect(find.descendant(of: bar, matching: find.text('Syncing(1/3)')), findsOneWidget);
     // 节名不被进度替换
@@ -136,14 +136,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(historySearchUiProvider).open, isTrue);
     // 节标题与同步进度让位给搜索行
-    expect(find.byType(CMobileBar), findsNothing);
+    expect(find.byType(CAppBar), findsNothing);
     expect(find.byType(HistorySearchBar), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.chevron_left));
     await tester.pumpAndSettle();
     expect(container.read(historySearchUiProvider).open, isFalse);
     expect(find.byType(HistorySearchBar), findsNothing);
-    expect(find.byType(CMobileBar), findsOneWidget);
+    expect(find.byType(CAppBar), findsOneWidget);
 
     // 重新进入后切节：搜索页随节切换收起
     await tester.tap(find.byIcon(Icons.search_rounded));

@@ -115,7 +115,9 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
   /// 顶部节栏：节图标 + 节名，历史节右侧追加补数进度与搜索入口。
   Widget _buildMobileBar(BuildContext context, int pageIndex) {
     final nav = widget.navItems[pageIndex];
-    return CMobileBar(
+    // 外层 SafeArea 已消费顶部安全区，栏自身不再重复处理。
+    return CAppBar(
+      primary: false,
       title: nav.resolvedCompactLabel,
       icon: Icon(nav.icon),
       showBrandLogo: false,
