@@ -1,5 +1,5 @@
 import 'package:clipshare/core/constants/default_settings_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/settings/preference/preference_settings.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:flutter/services.dart';
@@ -9,7 +9,7 @@ part 'preference_settings_provider.g.dart';
 
 @Riverpod(keepAlive: true)
 Future<PreferenceSettings> preferenceSettings(Ref ref) async {
-  final cfg = (await ref.read(appDbProvider.future)).configDao;
+  final cfg = await ref.configDaoAsync;
   final rememberWindowSize = await cfg.getConfigByKey(.rememberWindowSize, false);
   final windowSize = await cfg.getConfigByKey(
     .windowSize,

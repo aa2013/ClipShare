@@ -1,4 +1,4 @@
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -66,8 +66,7 @@ class DebugPage extends ConsumerWidget {
   /// 直接执行 SQL 删除设备表全部数据，前提是本地 DB 已打开。
   /// 仅用于开发阶段快速调整数据，不走配对/清理业务逻辑。
   Future<void> _clearAllDevices(WidgetRef ref) async {
-    final db = ref.read(appDbProvider).requireValue;
-    await db.deviceDao.removeAll();
+    await ref.deviceDao.removeAll();
     // 直接删表绕过了 DeviceNotifier 的内存态，重建 provider 重新从表加载。
     ref.invalidate(deviceProvider);
   }

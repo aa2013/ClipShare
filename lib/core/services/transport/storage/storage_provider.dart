@@ -6,10 +6,10 @@ import 'dart:typed_data';
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/network_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/tables/operation_record.dart';
 import 'package:clipshare/core/database/tables/operation_sync.dart';
 import 'package:clipshare/core/extensions/database_extension.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/platform/channels/android/events/screen_opened_event.dart';
 import 'package:clipshare/core/runtime/app_state/app_state.dart';
@@ -156,7 +156,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
 
   StorageClient? _client;
 
-  AppDatabase get _appDb => ref.read(appDbProvider).requireValue;
+  AppDatabase get _appDb => ref.appDb;
 
   DeviceState get _deviceState => ref.read(deviceProvider).requireValue;
 

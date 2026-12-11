@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/script_module_dao.dart';
 import 'package:clipshare/core/database/tables/script_module.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/features/rules/widgets/lua_code_edit_view.dart';
 import 'package:clipshare/features/rules/widgets/script_test_panel.dart';
@@ -57,7 +57,7 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
   final codeEditor = CodeLineEditingController();
   final moduleNameEditor = TextEditingController();
   final displayNameEditor = TextEditingController();
-  ScriptModuleDao get scriptModuleDao => ref.read(appDbProvider).requireValue.scriptModuleDao;
+  ScriptModuleDao get scriptModuleDao => ref.scriptModuleDao;
   RulesExecutorNotifier get rulesExecutor => ref.read(rulesExecutorProvider.notifier);
   var compileInfo = '';
   var compileSuccess = false;

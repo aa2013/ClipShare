@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/log/log_settings_provider.dart';
@@ -168,7 +168,7 @@ class SettingsLogPage extends SettingsSectionView {
 
   Future<bool> _toggleLogsRecord(WidgetRef ref, bool checked) async {
     await HapticFeedback.mediumImpact();
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     await configDao.addOrUpdate(.enableLogsRecord, checked.toString());
     final _ = await ref.refresh(logSettingsProvider.future);
     return true;
@@ -176,7 +176,7 @@ class SettingsLogPage extends SettingsSectionView {
 
   Future<bool> _toggleAutoUploadCrashLogs(WidgetRef ref, bool checked) async {
     await HapticFeedback.mediumImpact();
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     final androidChannel = ref.read(androidChannelProvider.notifier);
     await configDao.addOrUpdate(.enableAutoUploadCrashLogs, checked.toString());
     await androidChannel.setAutoReportCrashes(checked);

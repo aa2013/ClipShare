@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:clipshare/core/constants/regex_constants.dart';
 import 'package:clipshare/core/constants/url_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/transport/socket/forward/forward_server_provider.dart';
 import 'package:clipshare/core/services/transport/storage/storage_provider.dart';
@@ -182,7 +182,7 @@ class SettingsForwardPage extends SettingsSectionView {
     final storageService = ref.read(storageProvider.notifier);
     final forwardServer = ref.read(forwardServerProvider.notifier);
     final appState = ref.watch(appStateProvider);
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     return [
       SettingCard<ForwardWay>(
         searchKeys: const [.forwardWay],
@@ -570,7 +570,7 @@ class SettingsForwardPage extends SettingsSectionView {
   }
 
   Future<void> _setEnableForward(WidgetRef ref, bool enable) async {
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     await configDao.addOrUpdate(.enableForward, enable.toString());
     //刷新值，否则别的地方（非UI）可能拿到旧值
     final _ = await ref.refresh(forwardSettingsProvider.future);
@@ -578,7 +578,7 @@ class SettingsForwardPage extends SettingsSectionView {
 
   /// 切换中转方式
   Future<void> _setForwardWay(WidgetRef ref, ForwardWay way) async {
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     await configDao.addOrUpdate(.forwardWay, way.name);
     //写库后等待配置重建完成，确保后续 start/connect 读到新 way。
     final _ = await ref.refresh(forwardSettingsProvider.future);

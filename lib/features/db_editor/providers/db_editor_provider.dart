@@ -1,7 +1,7 @@
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/config_dao.dart';
 import 'package:clipshare/core/extensions/database_extension.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -37,9 +37,9 @@ class DbEditorState {
 /// 数据库编辑页状态管理：执行 SQL、维护查询结果并持久化最近编辑内容。
 @riverpod
 class DbEditorNotifier extends _$DbEditorNotifier {
-  AppDatabase get _db => ref.read(appDbProvider).requireValue;
+  AppDatabase get _db => ref.appDb;
 
-  ConfigDao get _configDao => _db.configDao;
+  ConfigDao get _configDao => ref.configDao;
 
   @override
   DbEditorState build() {

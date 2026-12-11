@@ -2,7 +2,7 @@ import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/history/history_recorder_provider.dart';
 import 'package:flutter/services.dart';

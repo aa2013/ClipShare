@@ -7,13 +7,13 @@ import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/operation_record_dao.dart';
 import 'package:clipshare/core/database/dao/rule_dao.dart';
 import 'package:clipshare/core/database/dao/script_module_dao.dart';
 import 'package:clipshare/core/database/tables/operation_record.dart';
 import 'package:clipshare/core/database/tables/rule.dart';
 import 'package:clipshare/core/database/tables/script_module.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/extensions/rule_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
@@ -71,11 +71,11 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
   static const String tag = 'RulesExecutorNotifier';
   static final List<String> _testOutputs = [];
 
-  RuleDao get _ruleDao => ref.read(appDbProvider).requireValue.ruleDao;
+  RuleDao get _ruleDao => ref.ruleDao;
 
-  ScriptModuleDao get _scriptModuleDao => ref.read(appDbProvider).requireValue.scriptModuleDao;
+  ScriptModuleDao get _scriptModuleDao => ref.scriptModuleDao;
 
-  OperationRecordDao get _opRecordDao => ref.read(appDbProvider).requireValue.operationRecordDao;
+  OperationRecordDao get _opRecordDao => ref.operationRecordDao;
 
   OperationRecordCleanup get _opRecordCleanup => ref.read(operationRecordCleanupProvider.notifier);
 
@@ -819,7 +819,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
     if (dbRulesCnt != 0) {
       return;
     }
-    final cfg = ref.read(appDbProvider).requireValue.configDao;
+    final cfg = ref.configDao;
     var rules = <Rule>[];
     int order = 1;
     final version = DateTime.now().yyyyMMddHHmmss;

@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:clipshare/core/constants/network_constants.dart' as net;
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/extensions/multi_select_dialog_extension.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
 import 'package:clipshare/core/settings/discovery/discovery_settings_provider.dart';
@@ -44,7 +44,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) {
     final localDevice = ref.watch(localDeviceInfoProvider).requireValue;
     final discoverySettings = ref.watch(discoverySettingsProvider).requireValue;
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     final deviceId = localDevice.baseDeviceInfo.guid;
     final localName = localDevice.localName;
     return [

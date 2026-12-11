@@ -1,7 +1,7 @@
 
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_service_provider.dart';
 import 'package:clipshare/core/services/permission/permission_info_provider.dart';
@@ -42,7 +42,7 @@ class SettingsClipboardPage extends SettingsSectionView {
   @override
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) {
     final clipboardSettings = ref.watch(clipboardSettingsProvider).requireValue;
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     return [
       SettingCard(
         searchKeys: const [

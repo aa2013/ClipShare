@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/core/extensions/multi_select_dialog_extension.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/android/screenshot_detect_provider.dart';
 import 'package:clipshare/core/services/backup/backup_provider.dart';
 import 'package:clipshare/core/services/backup/backup_source.dart';
@@ -128,7 +128,7 @@ Future<List<BackupType>> _showBackupTypesDialog(BuildContext context) {
 ///保存 WebDAV 配置并刷新转发设置
 Future<bool> _configWebdav(BuildContext context, WidgetRef ref) async {
   final completer = Completer<bool>();
-  final configDao = ref.read(appDbProvider).requireValue.configDao;
+  final configDao = ref.configDao;
   final webdavConfig = ref.read(forwardSettingsProvider).requireValue.webdavConfig;
   final dialog = dialogManager.open(
     context,
@@ -151,7 +151,7 @@ Future<bool> _configWebdav(BuildContext context, WidgetRef ref) async {
 ///保存 S3 配置并刷新转发设置
 Future<bool> _configS3(BuildContext context, WidgetRef ref) async {
   final completer = Completer<bool>();
-  final configDao = ref.read(appDbProvider).requireValue.configDao;
+  final configDao = ref.configDao;
   final s3Config = ref.read(forwardSettingsProvider).requireValue.s3Config;
   final dialog = dialogManager.open(
     context,

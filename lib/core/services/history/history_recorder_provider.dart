@@ -4,12 +4,12 @@ import 'dart:io';
 
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/history_dao.dart';
 import 'package:clipshare/core/database/dao/operation_record_dao.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/database/tables/operation_record.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
@@ -57,9 +57,9 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
 
   BaseDeviceInfo get _self => ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
 
-  HistoryDao get _historyDao => ref.read(appDbProvider).requireValue.historyDao;
+  HistoryDao get _historyDao => ref.historyDao;
 
-  OperationRecordDao get _opRecordDao => ref.read(appDbProvider).requireValue.operationRecordDao;
+  OperationRecordDao get _opRecordDao => ref.operationRecordDao;
 
   RulesExecutorNotifier get _rulesExecutor => ref.read(rulesExecutorProvider.notifier);
 

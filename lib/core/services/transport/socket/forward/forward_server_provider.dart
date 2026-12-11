@@ -3,8 +3,8 @@ import 'dart:convert';
 
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/network_constants.dart' as net;
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/config_dao.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
@@ -66,7 +66,7 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
 
   AppStateNotifier get _appStateNotifier => ref.read(appStateProvider.notifier);
 
-  ConfigDao get _configDao => ref.read(appDbProvider).requireValue.configDao;
+  ConfigDao get _configDao => ref.configDao;
 
   bool get _isForwardServerEnabled {
     return _forwardSettings.enable && _forwardSettings.way == .server;
@@ -110,7 +110,7 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
   /// 根据已保存设备生成中转连接候选
   Future<List<Future<void> Function()>> _forwardDiscovering() async {
     if (_forwardClient == null) return [];
-    final devices = await ref.read(appDbProvider).requireValue.deviceDao.getAllDevices();
+    final devices = await ref.deviceDao.getAllDevices();
     return [for (final device in devices) () => connectDevice(device.guid)];
   }
 

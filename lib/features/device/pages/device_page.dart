@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/tables/device.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/events/device_discovery_event.dart';
@@ -203,8 +203,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
 
   /// 保存筛选后等待异步配置重建完成，避免后续读取到旧值。
   Future<void> _setPairedFilter(DevicePairedStatusFilter filter) async {
-    final db = ref.read(appDbProvider).requireValue;
-    await db.configDao.addOrUpdate(.devicePairedStatusFilter, filter.name);
+    await ref.configDao.addOrUpdate(.devicePairedStatusFilter, filter.name);
     final _ = await ref.refresh(deviceSettingsProvider.future);
   }
 

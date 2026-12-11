@@ -2,8 +2,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/desktop/hotkey/hot_key_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/main_window_visibility_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
@@ -30,8 +29,6 @@ class WindowNotifier extends _$WindowNotifier with WindowListener {
   HotKeyNotifier get _hotKeyService => ref.read(hotKeyProvider.notifier);
 
   MainWindowVisibility get _windowVisibility => ref.read(mainWindowVisibilityProvider.notifier);
-
-  AppDatabase get _db => ref.read(appDbProvider).requireValue;
 
   bool get _rememberWindowSize =>
       ref.read(preferenceSettingsProvider).value?.rememberWindowSize ?? false;
@@ -132,7 +129,7 @@ class WindowNotifier extends _$WindowNotifier with WindowListener {
 
   /// 保存窗口尺寸到配置并刷新偏好设置缓存。
   Future<void> _saveWindowSize(Size size) async {
-    await _db.configDao.addOrUpdate(.windowSize, size.str);
+    await ref.configDao.addOrUpdate(.windowSize, size.str);
     ref.invalidate(preferenceSettingsProvider);
   }
 }

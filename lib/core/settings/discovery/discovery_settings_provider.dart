@@ -1,5 +1,5 @@
 import 'package:clipshare/core/constants/network_constants.dart' as net;
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'discovery_settings.dart';
@@ -8,7 +8,7 @@ part 'discovery_settings_provider.g.dart';
 
 @Riverpod(keepAlive: true)
 Future<DiscoverySettings> discoverySettings(Ref ref) async {
-  final cfg = (await ref.read(appDbProvider.future)).configDao;
+  final cfg = await ref.configDaoAsync;
   return DiscoverySettings(
     port: await cfg.getConfigByKey(.port, net.port),
     allowDiscovery: await cfg.getConfigByKey(.allowDiscover, true),

@@ -1,5 +1,5 @@
 import 'package:clipshare/core/constants/theme_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/features/db_editor/providers/db_editor_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
@@ -143,7 +143,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(dbEditorProvider);
-    final db = ref.read(appDbProvider).requireValue;
+    final db = ref.appDb;
     final tableNames = db.allTables
         .map((table) => table.actualTableName)
         .toList(growable: false);

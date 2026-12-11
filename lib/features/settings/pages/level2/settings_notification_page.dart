@@ -1,5 +1,5 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/android/android_notification_listener_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
@@ -33,7 +33,7 @@ class SettingsNotificationPage extends SettingsSectionView {
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) {
     final notificationSettings = ref.watch(notificationSettingsProvider).requireValue;
     final preferenceSettings = ref.watch(preferenceSettingsProvider).requireValue;
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     return [
       SettingCard(
         searchKeys: const [.recordNotification],

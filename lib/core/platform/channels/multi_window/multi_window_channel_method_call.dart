@@ -5,10 +5,10 @@ part of 'multi_window_channel_provider.dart';
 Future<void> _copyChain = Future.value();
 
 Future _onMethodCall(MultiWindowChannelNotifier self, Ref ref, MethodCall call, int fromWindowId) async {
-  final historyDao = ref.read(appDbProvider).requireValue.historyDao;
-  final deviceDao = ref.read(appDbProvider).requireValue.deviceDao;
-  final historyTagDao = ref.read(appDbProvider).requireValue.historyTagDao;
-  final opRecordDao = ref.read(appDbProvider).requireValue.operationRecordDao;
+  final historyDao = ref.historyDao;
+  final deviceDao = ref.deviceDao;
+  final historyTagDao = ref.historyTagDao;
+  final opRecordDao = ref.operationRecordDao;
   final localDevice = ref.read(localDeviceInfoProvider).requireValue;
   final devState = ref.read(deviceProvider).requireValue;
   final sourceService = ref.read(clipboardSourceProvider).requireValue;
@@ -92,7 +92,7 @@ Future _onMethodCall(MultiWindowChannelNotifier self, Ref ref, MethodCall call, 
     case .storeWindowPos:
       var pos = args['pos'].toString();
       if (preference.recordHistoryDialogPosition) {
-        final configDao = ref.read(appDbProvider).requireValue.configDao;
+        final configDao = ref.configDao;
         await configDao.addOrUpdate(.historyDialogPosition, pos);
         ref.invalidate(preferenceSettingsProvider);
       }
@@ -181,7 +181,7 @@ Future _onMethodCall(MultiWindowChannelNotifier self, Ref ref, MethodCall call, 
 ///执行复制并粘贴到上一个窗口（由 copy 消息经 _copyChain 串行调用）。
 ///等待复制并粘贴完成后再返回，确保弹窗在粘贴完成之前不会提前隐藏，避免粘贴目标窗口错乱。
 Future<void> _doCopyAndPaste(Ref ref, dynamic id) async {
-  final historyDao = ref.read(appDbProvider).requireValue.historyDao;
+  final historyDao = ref.historyDao;
   final history = await historyDao.getById(id);
   if (history != null) {
     await history.copyContent();
@@ -198,7 +198,7 @@ Future<void> _updatePopupWindowSize(Ref ref, WindowType type, Size size) async {
   if (!isWindows) {
     return;
   }
-  final configDao = ref.read(appDbProvider).requireValue.configDao;
+  final configDao = ref.configDao;
   late final ConfigKey key;
   switch (type) {
     case .history:

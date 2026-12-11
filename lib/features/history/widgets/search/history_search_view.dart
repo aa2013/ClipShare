@@ -1,4 +1,4 @@
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/features/history/providers/history_export_provider.dart';
 import 'package:clipshare/features/history/providers/history_search_ui_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
@@ -81,8 +81,7 @@ class HistorySearchView extends ConsumerWidget {
     final filter = ui.filter.copyWith(content: ui.keyword);
     final exportNotifier = ref.read(historyExportProvider.notifier);
     exportNotifier.export(context, (lastId) {
-      final db = ref.read(appDbProvider).requireValue;
-      return db.historyDao.getHistoriesPageByFilter(filter, true, lastId);
+      return ref.historyDao.getHistoriesPageByFilter(filter, true, lastId);
     });
   }
 }

@@ -1,6 +1,7 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/extensions/context_extension.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_service_provider.dart';
@@ -82,7 +83,7 @@ class SettingsGeneralContent extends ConsumerWidget {
               action: (v) => CSwitch(
                 value: v,
                 onChanged: (checked) async {
-                  final configDao = ref.read(appDbProvider).requireValue.configDao;
+                  final configDao = ref.configDao;
                   await configDao.addOrUpdate(.startMini, checked.toString());
                   final _ = await ref.refresh(startMiniProvider.future);
                   return true;
@@ -176,7 +177,7 @@ class SettingsGeneralContent extends ConsumerWidget {
 
   /// 切换应用语言并等待配置重建完成。
   Future<void> _setLanguage(WidgetRef ref, AppLanguage language) async {
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     await HapticFeedback.selectionClick();
     await configDao.addOrUpdate(.appLanguage, language.storageValue);
     final _ = await ref.refresh(languageProvider.future);

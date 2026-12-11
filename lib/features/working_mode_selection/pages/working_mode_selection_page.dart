@@ -1,4 +1,4 @@
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_service_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
@@ -127,7 +127,7 @@ class _WorkingModeSelectionPageState extends ConsumerState<WorkingModeSelectionP
     if (selected == null) {
       return;
     }
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     await configDao.addOrUpdate(.workingMode, selected.name);
     //等待配置重新加载完成，确保重启监听使用切换后的工作模式
     final _ = await ref.refresh(clipboardSettingsProvider.future);

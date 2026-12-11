@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/backup/backup_data_packet_splitter.dart';
 import 'package:clipshare/core/services/backup/backup_result.dart';
@@ -55,7 +55,7 @@ class BackupNotifier extends _$BackupNotifier {
   /// 临时目录名前缀
   static const _tempDirPrefix = 'temp_';
 
-  AppDatabase get _db => ref.read(appDbProvider).requireValue;
+  AppDatabase get _db => ref.appDb;
 
   AppPaths get _appPaths => ref.read(appPathsProvider).requireValue;
 

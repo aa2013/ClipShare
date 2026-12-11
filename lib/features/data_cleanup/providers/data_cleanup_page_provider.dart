@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/history/data_cleanup_provider.dart';
@@ -153,7 +153,6 @@ class DataCleanupPageState {
 class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
   static const tag = 'DataCleanupPageNotifier';
 
-  AppDatabase get _db => ref.read(appDbProvider).requireValue;
   Device get _self => ref.read(localDeviceInfoProvider).requireValue.self;
   DataCleanupConfig? get _config => ref.read(dataCleanupConfigProvider).requireValue;
   DataCleanupNotifier get _dataCleanup => ref.read(dataCleanupProvider.notifier);
@@ -188,7 +187,7 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
 
   /// 加载所有标签名与设备列表（含本机）
   Future<void> _loadData() async {
-    final tags = await _db.historyTagDao.getAllTagNames();
+    final tags = await ref.historyTagDao.getAllTagNames();
     final deviceState = ref.read(deviceProvider).requireValue;
     final devices = <Device>{...deviceState.storedList, _self};
     state = state.copyWith(allTags: {...tags}, allDevices: devices);
@@ -311,7 +310,7 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
   /// 按当前过滤器统计命中条数
   Future<int> countByFilter() async {
     final timeRange = _resolveTimeRange();
-    final cnt = await _db.historyDao.count(
+    final cnt = await ref.historyDao.count(
       state.selectedContentTypes.map((item) => item.value).toList(),
       state.selectedTags.toList(),
       state.selectedDevs.toList(),
@@ -524,7 +523,7 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
 
   /// 持久化清理配置并刷新只读配置 provider
   Future<void> _saveConfig(DataCleanupConfig config) async {
-    await _db.configDao.addOrUpdate(.cleanDataConfig, config.toString());
+    await ref.configDao.addOrUpdate(.cleanDataConfig, config.toString());
     final _ = await ref.refresh(dataCleanupConfigProvider.future);
   }
 }

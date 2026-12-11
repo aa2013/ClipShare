@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/tables/operation_record.dart';
 import 'package:clipshare/core/database/tables/script_module.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
@@ -112,9 +112,9 @@ class RulesPage extends ConsumerWidget {
       final snowflake = ref.read(idProvider);
       final baseDevInfo = ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
 
-      final ruleDao = ref.read(appDbProvider).requireValue.ruleDao;
-      final scriptModuleDao = ref.read(appDbProvider).requireValue.scriptModuleDao;
-      final opRecordDao = ref.read(appDbProvider).requireValue.operationRecordDao;
+      final ruleDao = ref.ruleDao;
+      final scriptModuleDao = ref.scriptModuleDao;
+      final opRecordDao = ref.operationRecordDao;
       final syncPushNotifier = ref.read(syncPushProvider.notifier);
 
       return RuleListView(

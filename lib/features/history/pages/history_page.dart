@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
@@ -157,8 +157,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       exportNotifier.export(
         context,
         (lastId) {
-          final db = ref.read(appDbProvider).requireValue;
-          return db.historyDao.getHistoriesPageByFilter(
+          return ref.historyDao.getHistoriesPageByFilter(
             ref.read(searchProvider).filter,
             true,
             lastId,

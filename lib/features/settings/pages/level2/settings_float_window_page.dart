@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/settings/float/float_window_settings_provider.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
@@ -47,7 +47,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) {
     final androidChannel = ref.read(androidChannelProvider.notifier);
     final floatWindowSettings = ref.watch(floatWindowSettingsProvider).requireValue;
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     return [
       SettingCard(
         searchKeys: const [
@@ -265,7 +265,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
     DialogController? dialogController;
     Timer? syncTimer;
     final androidChannel = ref.read(androidChannelProvider.notifier);
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
 
     void syncNativeColor(Color color) {
       syncTimer?.cancel();

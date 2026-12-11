@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/config_dao.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/android/screenshot_detect_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/permission/permission_handler_facade.dart';
@@ -50,7 +50,7 @@ class SettingsSyncPage extends SettingsSectionView {
     final syncSettings = ref.watch(syncSettingsProvider).requireValue;
     final appPaths = ref.watch(appPathsProvider).requireValue;
     final localDeviceInfo = ref.read(localDeviceInfoProvider).requireValue;
-    final configDao = ref.watch(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     final rootStorePath = appPaths.rootStorePath;
     final androidOsVersion = localDeviceInfo.androidOsVersion;
     return [

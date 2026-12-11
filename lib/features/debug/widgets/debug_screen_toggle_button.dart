@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/default_settings_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/app_state/app_state.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
@@ -81,7 +81,7 @@ class _DebugScreenToggleButtonState
 
   /// 启动完成后按记忆值还原小屏；窗口已按偏好尺寸显示，这里只负责缩到小屏。
   Future<void> _restoreRememberedMode() async {
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     final compact = await configDao.getConfigByKey(.debugCompactScreen, false);
     if (!mounted || !compact) {
       return;
@@ -135,7 +135,7 @@ class _DebugScreenToggleButtonState
 
   /// 记录大小屏切换状态，供下次 debug 启动还原。
   Future<void> _rememberCompactMode(bool compact) async {
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     await configDao.addOrUpdate(.debugCompactScreen, compact.toString());
   }
 }

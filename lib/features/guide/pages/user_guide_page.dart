@@ -1,4 +1,4 @@
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/features/guide/models/guide_state.dart';
 import 'package:clipshare/features/guide/providers/guide_bootstrap_provider.dart';
@@ -71,7 +71,7 @@ class _UserGuidePageState extends ConsumerState<UserGuidePage> with WidgetsBindi
       return;
     }
     _hasNavigatedToHome = true;
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     await configDao.addOrUpdate(.firstStartup, false.toString());
     final _ = await ref.refresh(localDeviceInfoProvider.future);
     if (mounted) {

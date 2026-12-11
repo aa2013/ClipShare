@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/settings/device/device_settings_provider.dart';
 import 'package:clipshare/core/settings/security/security_settings_provider.dart';
 import 'package:clipshare/features/auth/providers/app_lock_provider.dart';
@@ -55,14 +55,14 @@ void _gotoSetPwd(BuildContext context, WidgetRef ref) {
 
 /// 保存应用密码（MD5 值）
 Future<void> _saveAppPassword(WidgetRef ref, String input) async {
-  final configDao = ref.read(appDbProvider).requireValue.configDao;
+  final configDao = ref.configDao;
   await configDao.addOrUpdate(.appPassword, CryptoUtil.toMD5(input));
   final _ = await ref.refresh(securitySettingsProvider.future);
 }
 
 /// 保存 DH 加密密钥并失效相关配置缓存，使传输握手使用新密钥
 Future<void> _saveDhEncryptKey(WidgetRef ref, String key) async {
-  final configDao = ref.read(appDbProvider).requireValue.configDao;
+  final configDao = ref.configDao;
   await configDao.addOrUpdate(.dhEncryptKey, key);
   final _ = await ref.refresh(securitySettingsProvider.future);
   final _ = await ref.refresh(deviceSettingsProvider.future);
@@ -104,7 +104,7 @@ class SettingsSecurityPage extends SettingsSectionView {
   @override
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) {
     final securitySettings = ref.watch(securitySettingsProvider).requireValue;
-    final configDao = ref.read(appDbProvider).requireValue.configDao;
+    final configDao = ref.configDao;
     final appPassword = securitySettings.appPassword;
     return [
       SettingCard(

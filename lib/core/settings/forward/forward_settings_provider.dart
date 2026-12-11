@@ -2,7 +2,7 @@
 import 'dart:convert';
 
 import 'package:clipshare/core/constants/url_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/settings/forward/forward_settings.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/storage/s3_config.dart';
@@ -21,7 +21,7 @@ const _tag = 'forwardSettingsProvider';
 /// 读取中转相关配置。
 @Riverpod(keepAlive: true)
 Future<ForwardSettings> forwardSettings(Ref ref) async {
-  final cfg = (await ref.read(appDbProvider.future)).configDao;
+  final cfg = await ref.configDaoAsync;
   return ForwardSettings(
     enable: await cfg.getConfigByKey(.enableForward, false),
     way: await cfg.getConfigByKey(

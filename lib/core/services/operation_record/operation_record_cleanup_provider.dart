@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/dao/history_dao.dart';
 import 'package:clipshare/core/database/dao/operation_record_dao.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/transport/storage/storage_provider.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -16,11 +16,9 @@ part 'operation_record_cleanup_provider.g.dart';
 class OperationRecordCleanup extends _$OperationRecordCleanup {
   static const tag = 'OperationRecordCleanup';
 
-  AppDatabase get _db => ref.read(appDbProvider).requireValue;
+  OperationRecordDao get _opRecordDao => ref.operationRecordDao;
 
-  OperationRecordDao get _opRecordDao => _db.operationRecordDao;
-
-  HistoryDao get _historyDao => _db.historyDao;
+  HistoryDao get _historyDao => ref.historyDao;
 
   StorageNotifier get _storage => ref.read(storageProvider.notifier);
 

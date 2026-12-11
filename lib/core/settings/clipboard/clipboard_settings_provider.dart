@@ -1,5 +1,5 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
@@ -12,8 +12,7 @@ const _tag = 'clipboardSettingsProvider';
 /// 读取剪贴板相关配置。
 @Riverpod(keepAlive: true)
 Future<ClipboardSettings> clipboardSettings(Ref ref) async {
-  final db = await ref.watch(appDbProvider.future);
-  final configDao = db.configDao;
+  final configDao = await ref.configDaoAsync;
   return ClipboardSettings(
     sourceRecord: await configDao.getConfigByKey(.sourceRecord, isDesktop),
     sendBroadcastOnAdd: await configDao.getConfigByKey(

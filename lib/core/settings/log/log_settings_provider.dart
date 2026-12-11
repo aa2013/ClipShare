@@ -1,4 +1,4 @@
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -8,7 +8,7 @@ part 'log_settings_provider.g.dart';
 
 @Riverpod(keepAlive: true)
 Future<LogSettings> logSettings(Ref ref) async {
-  final cfg = (await ref.read(appDbProvider.future)).configDao;
+  final cfg = await ref.configDaoAsync;
   final settings = LogSettings(
     enableLogsRecord: await cfg.getConfigByKey(.enableLogsRecord, false),
     enableAutoUploadCrashLogs: await cfg.getConfigByKey(.enableAutoUploadCrashLogs, false),
