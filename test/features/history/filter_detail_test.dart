@@ -334,4 +334,33 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('大屏表单内日期范围贴合内容宽度', (tester) async {
+    await _pumpForm(
+      tester,
+      value: SearchFilter(),
+      onValue: (_) {},
+    );
+
+    final formWidth = tester.getSize(find.byType(FilterDetail)).width;
+    final fieldWidth = tester.getSize(find.byType(CPickerField)).width;
+    expect(fieldWidth, lessThan(formWidth));
+  });
+
+  testWidgets('小屏表单内日期范围撑满一行', (tester) async {
+    // 屏幕缩到紧凑阈值内，表单按小屏规则撑满日期范围。
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await _pumpForm(
+      tester,
+      value: SearchFilter(),
+      onValue: (_) {},
+    );
+
+    final formWidth = tester.getSize(find.byType(FilterDetail)).width;
+    final fieldWidth = tester.getSize(find.byType(CPickerField)).width;
+    expect(fieldWidth, formWidth);
+  });
 }

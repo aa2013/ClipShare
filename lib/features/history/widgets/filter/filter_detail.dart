@@ -3,6 +3,7 @@ import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/features/app_selection/source_picker_entry.dart';
 import 'package:clipshare/features/device/widgets/device_platform_icon.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
@@ -380,6 +381,8 @@ class _FilterDetailState extends State<FilterDetail> {
   Widget _buildDateRange() {
     final filter = widget.value;
     return CDateRangePicker(
+      // 小屏内联表单整列撑满，弹窗内保持贴合内容宽度。
+      stretch: context.isCompactScreen,
       value: CDateRange(
         start: DateTime.tryParse(filter.startDate),
         end: DateTime.tryParse(filter.endDate),
