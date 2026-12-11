@@ -804,15 +804,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statisticsPageHistoryTagCnt => 'Record Count by Tag';
 
   @override
-  String get syncingFilePageHistoryTabText => 'History';
-
-  @override
-  String get syncingFilePageReceiveTabText => 'Receiving';
-
-  @override
-  String get syncingFilePageSendTabText => 'Sending';
-
-  @override
   String get transferQueue => 'Transfer Queue';
 
   @override
@@ -851,9 +842,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleting => 'Deleting...';
 
   @override
-  String get partialDeletionFailed => 'Partial Deletion Failed';
-
-  @override
   String get deletionFailed => 'Delete Failed';
 
   @override
@@ -864,14 +852,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteWithFiles => 'Delete with Files';
-
-  @override
-  String syncingFilePageDeleteSelectedDialogContent(String length) {
-    return 'Delete $length selected items?\nFiles from sent records will be kept.';
-  }
-
-  @override
-  String get onlyDeleteRecordsText => 'Records Only';
 
   @override
   String get failedToReadUpdateLog => 'Failed to Read Update Log!';

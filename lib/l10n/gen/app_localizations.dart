@@ -1535,24 +1535,6 @@ abstract class AppLocalizations {
   /// **'Record Count by Tag'**
   String get statisticsPageHistoryTagCnt;
 
-  /// 文件传输页传输历史标签页的名称 / Name of the transfer history tab on the file transfer page.
-  ///
-  /// In en, this message translates to:
-  /// **'History'**
-  String get syncingFilePageHistoryTabText;
-
-  /// 文件传输页接收进度标签页的名称 / Name of the receiving progress tab on the file transfer page.
-  ///
-  /// In en, this message translates to:
-  /// **'Receiving'**
-  String get syncingFilePageReceiveTabText;
-
-  /// 文件传输页发送进度标签页的名称 / Name of the sending progress tab on the file transfer page.
-  ///
-  /// In en, this message translates to:
-  /// **'Sending'**
-  String get syncingFilePageSendTabText;
-
   /// 传输队列弹窗的标题，也用作状态栏入口标签，展示进行中的收发任务 / Title of the transfer queue dialog, also used as the status bar entry label for active transfers.
   ///
   /// In en, this message translates to:
@@ -1613,12 +1595,6 @@ abstract class AppLocalizations {
   /// **'Deleting...'**
   String get deleting;
 
-  /// 文件历史批量删除后部分条目失败时的警告提示 / Warning toast when some items fail to delete in file history.
-  ///
-  /// In en, this message translates to:
-  /// **'Partial Deletion Failed'**
-  String get partialDeletionFailed;
-
   /// 规则或历史记录删除失败时的错误提示 / Error toast shown when deleting a rule or history entry fails.
   ///
   /// In en, this message translates to:
@@ -1642,18 +1618,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete with Files'**
   String get deleteWithFiles;
-
-  /// 文件页批量删除确认文案，{length} 为选中条数 / Batch delete confirmation on the file page; {length} is the selected count.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete {length} selected items?\nFiles from sent records will be kept.'**
-  String syncingFilePageDeleteSelectedDialogContent(String length);
-
-  /// 文件页批量删除弹窗的确认按钮，仅删除记录不删文件 / Confirm button in the file page batch delete dialog, keeping files.
-  ///
-  /// In en, this message translates to:
-  /// **'Records Only'**
-  String get onlyDeleteRecordsText;
 
   /// 更新日志页加载失败时显示的提示 / Message shown when the changelog page fails to load.
   ///

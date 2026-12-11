@@ -1,5 +1,5 @@
 import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
-import 'package:clipshare/features/file_transfer/widgets/transfer_progress_bar.dart';
+import 'package:clipshare/features/file_transfer/widgets/transfer_row_container.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_task_card.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -45,7 +45,7 @@ _FolderNode _buildFolderTree(List<FileTransferTask> tasks, String groupKey) {
   return root;
 }
 
-/// 文件夹分组卡片：默认折叠展示聚合进度，展开后按层级渲染文件与子文件夹，
+/// 文件夹分组行：默认折叠展示聚合进度，展开后按层级渲染文件与子文件夹，
 /// 子文件夹可继续展开，组内任意层级均可终止
 class TransferGroupTile extends StatefulWidget {
   /// 组内任务（同设备同顶层目录），至少一个
@@ -69,7 +69,6 @@ class TransferGroupTile extends StatefulWidget {
 }
 
 class _TransferGroupTileState extends State<TransferGroupTile> {
-  static const borderRadius = 12.0;
   var _expanded = false;
 
   FileTransferTask get _first => widget.tasks.first;
@@ -81,80 +80,68 @@ class _TransferGroupTileState extends State<TransferGroupTile> {
     final totalSize = root.totalSize;
     final transferredSum = root.transferredSum;
     final cancellable = widget.tasks.any((task) => task.cancellable);
-    return Card(
-      elevation: 0,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(borderRadius),
-        onTap: () => setState(() => _expanded = !_expanded),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
+    return TransferRowContainer(
+      onTap: () => setState(() => _expanded = !_expanded),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  const Icon(
-                    color: Colors.blueGrey,
-                    Icons.folder_outlined,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          groupKey,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          '${_first.devName} · ${_doneCount(widget.tasks)}/${widget.tasks.length}',
-                          style: const TextStyle(fontSize: 12, color: Colors.grey),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (cancellable && widget.onCancelGroup != null)
-                    CIconButton(
-                      size: .md,
-                      tone: .danger,
-                      tooltip: l10n.stop,
-                      onPressed: widget.onCancelGroup,
-                      icon: const Icon(
-                        color: Colors.red,
-                        Icons.stop_circle_outlined,
-                      ),
-                    ),
-                  Icon(
-                    _expanded ? Icons.expand_less : Icons.expand_more,
-                  ),
-                ],
+              const Icon(
+                Icons.folder_outlined,
+                size: 18,
+                color: Colors.blueGrey,
               ),
-              const SizedBox(height: 10),
-              TransferProgressBar(
-                factor: totalSize <= 0 ? 0 : transferredSum / totalSize,
-                error: root.hasError,
-                leftTexts: [totalSize.sizeStr],
-                rightTexts: ['${totalSize <= 0 ? 0 : transferredSum * 100 ~/ totalSize}%'],
-              ),
-              if (_expanded) ...[
-                const SizedBox(height: 10),
-                _FolderChildren(
-                  node: root,
-                  displayPrefix: groupKey,
-                  onTaskCancel: widget.onTaskCancel,
+              SizedBox(width: context.cSpacings.sp2),
+              Expanded(
+                child: Text(
+                  groupKey,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    height: 1.2,
+                  ),
                 ),
-              ],
+              ),
+              if (cancellable && widget.onCancelGroup != null)
+                CIconButton(
+                  size: .sm,
+                  tooltip: l10n.stop,
+                  onPressed: widget.onCancelGroup,
+                  icon: const Icon(Icons.stop_rounded),
+                ),
+              Icon(
+                _expanded ? Icons.expand_less : Icons.expand_more,
+                size: 18,
+              ),
             ],
           ),
-        ),
+          SizedBox(height: context.cSpacings.sp1),
+          CXferBar(
+            value: totalSize <= 0 ? 0 : transferredSum / totalSize * 100,
+            left: '${transferredSum.sizeStr} / ${totalSize.sizeStr}',
+            right: '${_settledCount(widget.tasks)}/${widget.tasks.length}',
+            error: root.hasError,
+          ),
+          if (_expanded) ...[
+            SizedBox(height: context.cSpacings.sp2),
+            _FolderChildren(
+              node: root,
+              displayPrefix: groupKey,
+              onTaskCancel: widget.onTaskCancel,
+            ),
+          ],
+        ],
       ),
     );
   }
+}
 
-  /// 已结束（完成/取消/失败）的任务数
-  int _doneCount(List<FileTransferTask> tasks) {
-    return tasks.where((task) => task.state != .pending && task.state != .transferring).length;
-  }
+/// 已结束（完成/取消/失败）的任务数，分组与子文件夹共用
+int _settledCount(List<FileTransferTask> tasks) {
+  return tasks.where((task) => task.state != .pending && task.state != .transferring).length;
 }
 
 class _FolderChildren extends StatelessWidget {
@@ -174,12 +161,17 @@ class _FolderChildren extends StatelessWidget {
   Widget build(BuildContext context) {
     final childEntries = node.children.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final task in node.files)
-          TransferTaskCard(
-            task: task,
-            displayPrefix: displayPrefix,
-            onCancel: onTaskCancel == null ? null : () => onTaskCancel!(task),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: TransferTaskCard(
+              task: task,
+              displayPrefix: displayPrefix,
+              tinted: false,
+              onCancel: onTaskCancel == null ? null : () => onTaskCancel!(task),
+            ),
           ),
         for (final entry in childEntries)
           _SubFolderTile(
@@ -217,84 +209,75 @@ class _SubFolderTileState extends State<_SubFolderTile> {
 
   @override
   Widget build(BuildContext context) {
+    final sp = context.cSpacings;
     final node = widget.node;
     final subtreeTasks = node.collectTasks();
     final cancellable = subtreeTasks.any((task) => task.cancellable);
     final totalSize = node.totalSize;
     final transferredSum = node.transferredSum;
-    final percent = totalSize <= 0 ? 0 : transferredSum * 100 ~/ totalSize;
     return Padding(
-      padding: const EdgeInsets.only(left: 12),
-      child: Card(
-        elevation: 0,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12.0),
-          onTap: () => setState(() => _expanded = !_expanded),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
+      padding: EdgeInsets.only(left: sp.sp3, bottom: sp.sp2),
+      child: TransferRowContainer(
+        tinted: false,
+        onTap: () => setState(() => _expanded = !_expanded),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    const Icon(
-                      color: Colors.blueGrey,
-                      Icons.folder_outlined,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        widget.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    Text(
-                      '${subtreeTasks.length} 项 · $percent%',
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                    if (cancellable && widget.onTaskCancel != null)
-                      CIconButton(
-                        size: .sm,
-                        tone: .danger,
-                        tooltip: l10n.stop,
-                        onPressed: () {
-                          for (final task in subtreeTasks) {
-                            if (task.cancellable) {
-                              widget.onTaskCancel!(task);
-                            }
-                          }
-                        },
-                        icon: const Icon(
-                          color: Colors.red,
-                          Icons.stop_circle_outlined,
-                          size: 20,
-                        ),
-                      ),
-                    Icon(
-                      _expanded ? Icons.expand_less : Icons.expand_more,
-                      size: 20,
-                    ),
-                  ],
+                const Icon(
+                  Icons.folder_outlined,
+                  size: 16,
+                  color: Colors.blueGrey,
                 ),
-                const SizedBox(height: 8),
-                TransferProgressBar(
-                  factor: totalSize <= 0 ? 0 : transferredSum / totalSize,
-                  error: node.hasError,
-                  leftTexts: [totalSize.sizeStr],
-                  rightTexts: ['$percent%'],
-                ),
-                if (_expanded) ...[
-                  const SizedBox(height: 10),
-                  _FolderChildren(
-                    node: node,
-                    displayPrefix: widget.displayPrefix,
-                    onTaskCancel: widget.onTaskCancel,
+                SizedBox(width: sp.sp2),
+                Expanded(
+                  child: Text(
+                    widget.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      height: 1.2,
+                    ),
                   ),
-                ],
+                ),
+                if (cancellable && widget.onTaskCancel != null)
+                  CIconButton(
+                    size: .sm,
+                    tooltip: l10n.stop,
+                    onPressed: () {
+                      for (final task in subtreeTasks) {
+                        if (task.cancellable) {
+                          widget.onTaskCancel!(task);
+                        }
+                      }
+                    },
+                    icon: const Icon(Icons.stop_rounded, size: 16),
+                  ),
+                Icon(
+                  _expanded ? Icons.expand_less : Icons.expand_more,
+                  size: 16,
+                ),
               ],
             ),
-          ),
+            SizedBox(height: sp.sp1),
+            CXferBar(
+              value: totalSize <= 0 ? 0 : transferredSum / totalSize * 100,
+              left: '${transferredSum.sizeStr} / ${totalSize.sizeStr}',
+              right: '${_settledCount(subtreeTasks)}/${subtreeTasks.length}',
+              error: node.hasError,
+            ),
+            if (_expanded) ...[
+              SizedBox(height: sp.sp2),
+              _FolderChildren(
+                node: node,
+                displayPrefix: widget.displayPrefix,
+                onTaskCancel: widget.onTaskCancel,
+              ),
+            ],
+          ],
         ),
       ),
     );

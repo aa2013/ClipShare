@@ -1,15 +1,13 @@
 import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
-import 'package:clipshare/features/file_transfer/widgets/transfer_progress_bar.dart';
+import 'package:clipshare/features/file_transfer/utils/transfer_task_display.dart';
+import 'package:clipshare/features/file_transfer/widgets/transfer_row_container.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
-import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 传输任务卡片：展示排队/传输中任务的进度、速度与终止操作
+/// 传输任务行：文件名 + 对端方向 + 停止钮，下方双层进度条。
 class TransferTaskCard extends StatelessWidget {
-  static const borderRadius = 12.0;
-
   final FileTransferTask task;
 
   /// 终止回调；为 null 时不展示终止按钮
@@ -18,64 +16,98 @@ class TransferTaskCard extends StatelessWidget {
   /// 展示名剔除的路径前缀；为空时剔除顶层目录（组内逐层传递以体现层级）
   final String? displayPrefix;
 
+  /// 是否绘制淡色底；作为分组行内子项时关闭，避免嵌套淡底叠加。
+  final bool tinted;
+
   const TransferTaskCard({
     super.key,
     required this.task,
     this.onCancel,
     this.displayPrefix,
+    this.tinted = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final showSpeed = task.state == .transferring && task.speed > 0;
-    final leftTexts = [
-      task.totalSize.sizeStr,
-      if (showSpeed) '${task.speed.sizeStr}/s',
-      if (showSpeed) ((task.totalSize - task.transferredBytes) ~/ task.speed).to24HFormatStr,
-    ];
-    final rightTexts = [
-      _stateText,
-      task.startTime.simpleStr,
-    ];
-    return Card(
-      elevation: 0,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+    final colors = context.appColors;
+    final sp = context.cSpacings;
+    return TransferRowContainer(
+      tinted: tinted,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    height: 1.2,
+                    color: colors.ink,
                   ),
                 ),
-                if (onCancel != null && task.cancellable)
-                  CIconButton(
-                    size: .md,
-                    tone: .danger,
-                    tooltip: l10n.stop,
-                    onPressed: onCancel,
-                    icon: const Icon(
-                      color: Colors.red,
-                      Icons.stop_circle_outlined,
-                    ),
-                  ),
+              ),
+              SizedBox(width: sp.sp2),
+              Text(
+                _peerLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.2,
+                  color: colors.muted,
+                ),
+              ),
+              if (onCancel != null && task.cancellable) ...[
+                SizedBox(width: sp.sp1),
+                CIconButton(
+                  size: .sm,
+                  tooltip: l10n.stop,
+                  onPressed: onCancel,
+                  icon: const Icon(Icons.stop_rounded),
+                ),
               ],
-            ),
-            const SizedBox(height: 10),
-            TransferProgressBar(
-              factor: task.progress,
-              error: task.state == .error,
-              leftTexts: leftTexts,
-              rightTexts: rightTexts,
-            ),
-          ],
-        ),
+            ],
+          ),
+          SizedBox(height: sp.sp1),
+          CXferBar(
+            value: task.progress * 100,
+            left: '${task.transferredBytes.sizeStr} / ${task.totalSize.sizeStr}',
+            right: _rightLabel,
+            error: task.state == .error,
+          ),
+        ],
       ),
     );
+  }
+
+  /// 对端方向：发送给 / 来自某设备
+  String get _peerLabel {
+    if (task.direction == .send) {
+      return l10n.transferQueueTo(task.devName);
+    }
+    return l10n.transferQueueFrom(task.devName);
+  }
+
+  /// 进度条右值：传输中展示实时速度，其余按状态展示文案
+  String get _rightLabel {
+    if (task.state == .pending) {
+      return l10n.waitingTransfer;
+    }
+    if (task.state == .canceled) {
+      return l10n.transferCanceled;
+    }
+    if (task.state == .error) {
+      return l10n.failed;
+    }
+    if (task.speed <= 0) {
+      return '';
+    }
+    return '${task.speed.sizeStr}/s';
   }
 
   /// 展示名：剔除 [displayPrefix]（缺省为顶层目录）后的相对路径以体现层级，无目录时展示基本名
@@ -84,21 +116,6 @@ class TransferTaskCard extends StatelessWidget {
     if (prefix != null && prefix.isNotEmpty && task.fileName.startsWith('$prefix/')) {
       return task.fileName.substring(prefix.length + 1);
     }
-    return task.fileName.split(RegExp(r'[/\\]')).last;
-  }
-
-  /// 状态展示：排队/异常/取消显示文字，传输中显示百分比
-  String get _stateText {
-    switch (task.state) {
-      case .pending:
-        return l10n.waitingTransfer;
-      case .error:
-        return l10n.failed;
-      case .canceled:
-        return l10n.transferCanceled;
-      case .transferring:
-      case .done:
-        return '${(task.progress * 10000).round() / 100}%';
-    }
+    return transferTaskDisplayName(task);
   }
 }

@@ -765,15 +765,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get statisticsPageHistoryTagCnt => '各标签记录数量';
 
   @override
-  String get syncingFilePageHistoryTabText => '历史';
-
-  @override
-  String get syncingFilePageReceiveTabText => '接收进度';
-
-  @override
-  String get syncingFilePageSendTabText => '发送进度';
-
-  @override
   String get transferQueue => '传输队列';
 
   @override
@@ -812,9 +803,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleting => '删除中...';
 
   @override
-  String get partialDeletionFailed => '部分删除失败';
-
-  @override
   String get deletionFailed => '删除失败';
 
   @override
@@ -825,14 +813,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deleteWithFiles => '连带文件删除';
-
-  @override
-  String syncingFilePageDeleteSelectedDialogContent(String length) {
-    return '是否删除选中的 $length 项？\n发送记录的文件不会被删除';
-  }
-
-  @override
-  String get onlyDeleteRecordsText => '仅删除记录';
 
   @override
   String get failedToReadUpdateLog => '读取更新日志失败！';

@@ -4,7 +4,6 @@ import 'package:clipshare/core/services/transport/file/models/file_transfer_task
 import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
 import 'package:clipshare/features/file_transfer/utils/pending_file_resolver.dart';
 import 'package:clipshare/features/file_transfer/utils/transfer_task_display.dart';
-import 'package:clipshare/features/file_transfer/widgets/file_history_list.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_group_tile.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_task_card.dart';
 import 'package:clipshare/l10n/l10n.dart';
@@ -20,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 // 多窗口文件发送（multi_window_channel_method_call.dart 的 MultiWindowMethod.syncFiles）
 // 说明：首页整窗拖拽与 Android 系统分享/打开文件入口已接入（home_page.dart 的 DropTarget、external_file_entry_provider.dart）
 
-/// 文件传输页（小屏）：历史记录、接收进度、发送进度三个 Tab。
+/// 文件传输页（小屏）：发送 / 接收两向分段切换，各向按顶层目录分组展示队列。
 /// 宽屏不设此页，传输进度由底栏传输弹层与队列弹窗承载。
 class FileTransferPage extends ConsumerStatefulWidget {
   const FileTransferPage({super.key});
@@ -29,106 +28,68 @@ class FileTransferPage extends ConsumerStatefulWidget {
   ConsumerState<FileTransferPage> createState() => _FileTransferPageState();
 }
 
-class _FileTransferPageState extends ConsumerState<FileTransferPage> with SingleTickerProviderStateMixin {
-  static const _historyTabIndex = 0;
-  static const _receiveTabIndex = 1;
-  static const _sendTabIndex = 2;
+class _FileTransferPageState extends ConsumerState<FileTransferPage> {
+  /// 分段索引：0 = 发送，1 = 接收；默认落在发送向。
+  static const _sendSegmentIndex = 0;
 
-  late final TabController _tabController;
-  int? _observedTabIndex;
-  var _historySelectMode = false;
+  var _segmentIndex = _sendSegmentIndex;
 
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-    _tabController.animation!.addListener(_handleTabAnimated);
-  }
-
-  @override
-  void dispose() {
-    _tabController.animation!.removeListener(_handleTabAnimated);
-    _tabController.dispose();
-    super.dispose();
-  }
-
-  void _handleTabAnimated() {
-    final index = _tabController.animation!.value.round();
-    if (_observedTabIndex == index) {
-      return;
-    }
-    setState(() => _observedTabIndex = index);
-  }
-
-  /// 当前 Tab 对应的传输方向；历史 Tab 为 null
-  FileTransferDirection? get _currentDirection {
-    switch (_observedTabIndex ?? _historyTabIndex) {
-      case _receiveTabIndex:
-        return .receive;
-      case _sendTabIndex:
-        return .send;
-      default:
-        return null;
-    }
-  }
+  /// 当前分段对应的传输方向
+  FileTransferDirection get _direction => _segmentIndex == _sendSegmentIndex ? .send : .receive;
 
   @override
   Widget build(BuildContext context) {
+    final sp = context.cSpacings;
     final compose = ref.watch(sendComposeProvider);
-    final currentDirection = _currentDirection;
-    final transferTasks = ref.watch(fileTransferProvider);
-    final showClearFab =
-        currentDirection != null &&
-        transferTasks.any(
-          (task) => task.direction == currentDirection && (task.state == .canceled || task.state == .error),
-        );
+    final tasks = ref.watch(fileTransferProvider);
+    final direction = _direction;
+    final showClearFab = tasks.any(
+      (task) => task.direction == direction && (task.state == .canceled || task.state == .error),
+    );
+    final showAddFab = !compose.overlayVisible && compose.files.isEmpty;
     final board = ref.read(fileTransferProvider.notifier);
-    final showAddFab = !compose.overlayVisible && compose.files.isEmpty && !_historySelectMode;
-    // 小屏悬浮导航叠在内容之上，右下角悬浮操作列抬到导航上方
-    final fabBottom = context.isCompactScreen ? context.compactNavContentInset : 50.0;
+    // 小屏悬浮导航叠在内容之上，列表与悬浮操作列都抬到导航上方
+    final navInset = context.compactNavContentInset;
     return Stack(
       children: [
         Column(
           children: [
-            TabBar(
-              controller: _tabController,
-              dividerHeight: 0,
-              tabs: [
-                _buildTab(l10n.syncingFilePageHistoryTabText, Icons.history),
-                _buildTab(l10n.syncingFilePageReceiveTabText, Icons.file_download),
-                _buildTab(l10n.syncingFilePageSendTabText, Icons.upload),
-              ],
-            ),
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  FileHistoryList(
-                    onSelectModeChanged: (selectMode) {
-                      setState(() => _historySelectMode = selectMode);
-                    },
+            // 分段控件靠左、宽度随文案自适应；Align 撑满整行避免被 Column 居中，
+            // 内层横向滚动兜底窄屏与长翻译，不换行不溢出。
+            Padding(
+              padding: EdgeInsets.fromLTRB(sp.sp4, sp.sp2, sp.sp4, sp.sp3),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: CSeg.fromStrings(
+                    selectedIndex: _segmentIndex,
+                    options: [
+                      l10n.transferQueueSendTab(_countOf(tasks, .send)),
+                      l10n.transferQueueReceiveTab(_countOf(tasks, .receive)),
+                    ],
+                    onChanged: (index) => setState(() => _segmentIndex = index),
                   ),
-                  _buildTransferTab(.receive),
-                  _buildTransferTab(.send),
-                ],
+                ),
               ),
             ),
+            Expanded(child: _buildTransferList(tasks, direction, navInset)),
           ],
         ),
         //右下角悬浮操作列：清除记录 + 添加文件（同列右对齐，避免重叠）
         Positioned(
-          right: 40,
-          bottom: fabBottom,
+          right: sp.sp4,
+          bottom: navInset,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               if (showClearFab)
                 Container(
-                  margin: const EdgeInsets.only(right: 5),
+                  margin: EdgeInsets.only(right: sp.sp2),
                   child: CTooltip(
                     message: l10n.clearFailedTransfers,
                     child: FloatingActionButton(
-                      onPressed: () => board.clearFailed(currentDirection),
+                      onPressed: () => board.clearFailed(direction),
                       child: const Icon(Icons.clear_all_outlined),
                     ),
                   ),
@@ -150,6 +111,65 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> with Single
     );
   }
 
+  /// 指定方向的任务数量，供分段文案展示计数
+  int _countOf(List<FileTransferTask> tasks, FileTransferDirection direction) {
+    return tasks.where((task) => task.direction == direction).length;
+  }
+
+  /// 构建指定方向的队列：文件夹按顶层目录折叠，散文件平铺
+  Widget _buildTransferList(
+    List<FileTransferTask> tasks,
+    FileTransferDirection direction,
+    double navInset,
+  ) {
+    final sp = context.cSpacings;
+    final padding = EdgeInsets.fromLTRB(sp.sp4, 0, sp.sp4, sp.sp4 + navInset);
+    final directionTasks = tasks.where((task) => task.direction == direction).toList();
+    if (directionTasks.isEmpty) {
+      return ListView(
+        padding: padding,
+        children: [
+          CEmpty(
+            text: l10n.noActiveTransfers,
+            padding: EdgeInsets.symmetric(vertical: sp.sp6),
+          ),
+        ],
+      );
+    }
+    final groups = <String, List<FileTransferTask>>{};
+    final looseTasks = <FileTransferTask>[];
+    for (final task in directionTasks) {
+      final groupKey = task.groupKey;
+      if (groupKey == null) {
+        looseTasks.add(task);
+      } else {
+        groups.putIfAbsent('${task.devId}:$groupKey', () => []).add(task);
+      }
+    }
+    final groupEntries = groups.values.toList()..sort((a, b) => compareTransferTask(a.first, b.first));
+    looseTasks.sort(compareTransferTask);
+    final board = ref.read(fileTransferProvider.notifier);
+    final rows = <Widget>[
+      for (final group in groupEntries)
+        TransferGroupTile(
+          tasks: group,
+          onCancelGroup: () => board.cancelGroup(direction, group.first.devId, group.first.groupKey!),
+          onTaskCancel: (task) => board.cancelTask(task.id),
+        ),
+      for (final task in looseTasks)
+        TransferTaskCard(
+          task: task,
+          onCancel: () => board.cancelTask(task.id),
+        ),
+    ];
+    return ListView.separated(
+      padding: padding,
+      itemCount: rows.length,
+      separatorBuilder: (context, index) => SizedBox(height: sp.sp3),
+      itemBuilder: (context, index) => rows[index],
+    );
+  }
+
   /// 选择文件加入待发列表并打开遮罩
   Future<void> _pickFiles() async {
     final picked = await FileUtil.pickFiles();
@@ -167,60 +187,5 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> with Single
     final compose = ref.read(sendComposeProvider.notifier);
     compose.addFiles(result.files);
     compose.openOverlay();
-  }
-
-  Widget _buildTab(String text, IconData icon) {
-    return Tab(
-      child: IntrinsicWidth(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(text),
-            const SizedBox(width: 5),
-            Icon(icon, size: 18),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// 构建发送/接收进度 Tab：按顶层目录分组折叠展示，散文件平铺
-  Widget _buildTransferTab(FileTransferDirection direction) {
-    final tasks = ref.watch(fileTransferProvider).where((task) => task.direction == direction).toList();
-    final groups = <String, List<FileTransferTask>>{};
-    final looseTasks = <FileTransferTask>[];
-    for (final task in tasks) {
-      final groupKey = task.groupKey;
-      if (groupKey == null) {
-        looseTasks.add(task);
-      } else {
-        groups.putIfAbsent('${task.devId}:$groupKey', () => []).add(task);
-      }
-    }
-    final groupEntries = groups.values.toList()..sort((a, b) => compareTransferTask(a.first, b.first));
-    looseTasks.sort(compareTransferTask);
-    final board = ref.read(fileTransferProvider.notifier);
-    // 小屏悬浮导航叠在内容之上，列表底部留出可滚到导航上方的空间
-    final bottomInset = context.isCompactScreen ? context.compactNavContentInset : 0.0;
-    return Visibility(
-      visible: tasks.isNotEmpty,
-      replacement: Center(child: CEmpty(text: l10n.emptyData)),
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(5, 5, 5, 5 + bottomInset),
-        children: [
-          for (final group in groupEntries)
-            TransferGroupTile(
-              tasks: group,
-              onCancelGroup: () => board.cancelGroup(direction, group.first.devId, group.first.groupKey!),
-              onTaskCancel: (task) => board.cancelTask(task.id),
-            ),
-          for (final task in looseTasks)
-            TransferTaskCard(
-              task: task,
-              onCancel: () => board.cancelTask(task.id),
-            ),
-        ],
-      ),
-    );
   }
 }
