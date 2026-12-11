@@ -41,6 +41,12 @@ class DebugPage extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             FilledButton.icon(
+              onPressed: () => _openTips(context),
+              icon: const Icon(Icons.info_outline),
+              label: const Text('最简提示弹窗（仅通用过渡层）'),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
               onPressed: () => _clearAllDevices(ref),
               icon: const Icon(Icons.delete_forever),
               label: const Text('清除所有设备'),
@@ -50,6 +56,11 @@ class DebugPage extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// 弹出最简提示弹窗：正文与底部按钮均为空，只保留通用弹窗过渡与提示面板。
+  Future<void> _openTips(BuildContext context) async {
+    await dialogManager.tips(context, text: '最简提示弹窗');
   }
 
   /// 直接执行 SQL 删除设备表全部数据，前提是本地 DB 已打开。

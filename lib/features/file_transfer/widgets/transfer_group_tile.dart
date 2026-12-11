@@ -163,6 +163,14 @@ class _FolderChildren extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // 子文件夹优先于同级文件，与顶层列表的「文件夹在前」保持一致
+        for (final entry in childEntries)
+          _SubFolderTile(
+            name: entry.key,
+            node: entry.value,
+            displayPrefix: '$displayPrefix/${entry.key}',
+            onTaskCancel: onTaskCancel,
+          ),
         for (final task in node.files)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -172,13 +180,6 @@ class _FolderChildren extends StatelessWidget {
               tinted: false,
               onCancel: onTaskCancel == null ? null : () => onTaskCancel!(task),
             ),
-          ),
-        for (final entry in childEntries)
-          _SubFolderTile(
-            name: entry.key,
-            node: entry.value,
-            displayPrefix: '$displayPrefix/${entry.key}',
-            onTaskCancel: onTaskCancel,
           ),
       ],
     );

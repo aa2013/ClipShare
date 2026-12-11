@@ -199,4 +199,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('add.svg'), findsOneWidget);
   });
+
+  testWidgets('文件夹优先排序：顶层分组在散文件之前，组内子文件夹在同级文件之前', (tester) async {
+    final notifier = _FakeFileTransferNotifier([
+      // 散文件排在任务列表前面，验证渲染顺序由分组规则决定而非入列顺序。
+      _task(
+        id: 'send-loose',
+        direction: .send,
+        fileName: 'loose.txt',
+        transferredBytes: 1024,
+      ),
+      _task(
+        id: 'send-a',
+        direction: .send,
+        fileName: 'assets/logo.png',
+        groupKey: 'assets',
+        transferredBytes: 1024,
+      ),
+      _task(
+        id: 'send-b',
+        direction: .send,
+        fileName: 'assets/icons/add.svg',
+        groupKey: 'assets',
+      ),
+    ]);
+    await tester.pumpWidget(_wrap(notifier));
+    await tester.pumpAndSettle();
+
+    // 顶层：分组行在散文件之前。
+    final groupY = tester.getTopLeft(find.text('assets')).dy;
+    final looseY = tester.getTopLeft(find.text('loose.txt')).dy;
+    expect(groupY, lessThan(looseY));
+
+    // 组内：子文件夹在同级文件之前。
+    await tester.tap(find.text('assets'));
+    await tester.pumpAndSettle();
+    final subFolderY = tester.getTopLeft(find.text('icons')).dy;
+    final siblingFileY = tester.getTopLeft(find.text('logo.png')).dy;
+    expect(subFolderY, lessThan(siblingFileY));
+  });
 }
