@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/features/history/providers/history_export_provider.dart';
@@ -70,9 +71,10 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     final historiesNotifier = ref.read(historiesProvider.notifier);
     final exportNotifier = ref.read(historyExportProvider.notifier);
 
-    //设备/标签变化时刷新筛选数据源
+    //设备/标签/来源变化时刷新筛选数据源；新复制的来源需随 addOrUpdate 同步进筛选候选
     ref.listen(deviceProvider, (_, __) => searchNotifier.loadCondition());
     ref.listen(tagProvider, (_, __) => searchNotifier.loadCondition());
+    ref.listen(clipboardSourceProvider, (_, __) => searchNotifier.loadCondition());
 
     //搜索态展示搜索结果，否则展示实时历史流
     final list = search.searching ? search.list : realtimeList;
