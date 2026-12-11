@@ -9,6 +9,7 @@ import 'package:clipshare/shared/models/re-editor/case_insensitive_keyword_promp
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare/shared/widgets/re-editor/code_edit_view.dart';
 import 'package:clipshare/theme/re-editor/highlight_sqlite.dart';
@@ -149,8 +150,10 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
         .toList(growable: false);
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(l10n.editDb),
+      appBar: CAppBar(
+        leading: const AppBarBackButton(),
+        icon: const Icon(Icons.table_chart_outlined),
+        title: l10n.editDb,
       ),
       body: SafeArea(
         child: Padding(

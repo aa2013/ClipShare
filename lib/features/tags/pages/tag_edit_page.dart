@@ -1,6 +1,7 @@
 import 'package:clipshare/features/tags/providers/tag_edit_controller.dart';
 import 'package:clipshare/features/tags/widgets/tag_edit_form.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,8 +30,10 @@ class TagEditPage extends ConsumerWidget {
     final saving = ref.watch(tagEditControllerProvider(hisId)).value?.saving ?? false;
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(l10n.tagEditPageAppBarTitle),
+      appBar: CAppBar(
+        leading: const AppBarBackButton(),
+        icon: const Icon(Icons.sell_outlined),
+        title: l10n.tagEditPageAppBarTitle,
       ),
       body: SafeArea(
         child: Column(

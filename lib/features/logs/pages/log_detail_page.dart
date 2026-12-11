@@ -6,6 +6,7 @@ import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/features/logs/providers/log_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare/shared/widgets/re-editor/code_editor_theme.dart';
 import 'package:clipshare/shared/widgets/re-editor/large_text.dart';
@@ -44,47 +45,51 @@ class _LogDetailState extends ConsumerState<LogDetailPage> {
     final showAppBar = context.isCompactScreen;
     final fileName = file.fileName;
     final filePath = file.path;
+    final headerActions = Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        CIconButton(
+          size: .md,
+          onPressed: () {
+            setState(() {
+              _findMode = !_findMode;
+            });
+          },
+          icon: const Icon(
+            Icons.search,
+            color: Colors.blueGrey,
+          ),
+        ),
+        if (isMobile)
+          CIconButton(
+            size: .md,
+            onPressed: () {
+              Share.shareXFiles([XFile(filePath)], text: l10n.shareFile);
+            },
+            icon: const Icon(
+              Icons.share,
+              color: Colors.blueGrey,
+            ),
+          ),
+      ],
+    );
     final header = Row(
       children: [
         const Icon(Icons.text_snippet_outlined),
         const SizedBox(width: 5),
         Expanded(child: Text(fileName)),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            CIconButton(
-              size: .md,
-              onPressed: () {
-                setState(() {
-                  _findMode = !_findMode;
-                });
-              },
-              icon: const Icon(
-                Icons.search,
-                color: Colors.blueGrey,
-              ),
-            ),
-            if (isMobile)
-              CIconButton(
-                size: .md,
-                onPressed: () {
-                  Share.shareXFiles([XFile(filePath)], text: l10n.shareFile);
-                },
-                icon: const Icon(
-                  Icons.share,
-                  color: Colors.blueGrey,
-                ),
-              ),
-          ],
-        ),
+        headerActions,
       ],
     );
     final content = _buildContent(file);
     if (showAppBar) {
       return Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: header,
+        appBar: CAppBar(
+          leading: const AppBarBackButton(),
+          icon: const Icon(Icons.text_snippet_outlined),
+          title: fileName,
+          trailing: headerActions,
         ),
         body: SafeArea(child: content),
       );

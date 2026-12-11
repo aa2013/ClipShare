@@ -1,5 +1,6 @@
 import 'package:clipshare/features/history/providers/history_search_ui_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,12 +54,7 @@ class _HistorySearchBarState extends ConsumerState<HistorySearchBar> {
       child: Row(
         spacing: sp.sp2,
         children: [
-          CIconButton(
-            size: .sm,
-            tooltip: l10n.back,
-            onPressed: _close,
-            icon: const Icon(Icons.chevron_left),
-          ),
+          AppBarBackButton(onPressed: _close),
           Expanded(
             child: CInput(
               controller: _controller,

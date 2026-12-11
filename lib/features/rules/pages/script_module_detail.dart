@@ -14,6 +14,7 @@ import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -292,8 +293,10 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
     if (context.isCompactScreen) {
       return Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: Text(l10n.scriptModuleDetailPageTitle),
+        appBar: CAppBar(
+          leading: const AppBarBackButton(),
+          icon: const Icon(Icons.code),
+          title: l10n.scriptModuleDetailPageTitle,
         ),
         body: PopScope(
           canPop: !shouldSave,

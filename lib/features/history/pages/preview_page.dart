@@ -278,12 +278,9 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
         ),
       ),
     );
+    // 无顶栏：黑色内容铺满全屏，SafeArea 保持图片在状态栏下方。
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        toolbarHeight: 0,
-        backgroundColor: Colors.black,
-      ),
       body: Container(
         color: Colors.black,
         child: SafeArea(

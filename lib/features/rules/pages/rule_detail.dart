@@ -25,6 +25,7 @@ import 'package:clipshare/shared/models/rule/rule_script_content.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
@@ -893,8 +894,10 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
     if (context.isCompactScreen) {
       return Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: Text(l10n.ruleDetailPageTitle),
+        appBar: CAppBar(
+          leading: const AppBarBackButton(),
+          icon: const Icon(Icons.rule),
+          title: l10n.ruleDetailPageTitle,
         ),
         body: PopScope(
           canPop: !shouldSave,

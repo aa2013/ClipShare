@@ -1,10 +1,12 @@
 import 'package:clipshare/features/logs/widgets/log_list_view.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 日志列表页，小屏使用 AppBar，大屏嵌入卡片布局。
+/// 日志列表页，小屏使用 CAppBar，大屏嵌入卡片布局。
 class LogPage extends ConsumerWidget {
   const LogPage({super.key});
 
@@ -17,14 +19,11 @@ class LogPage extends ConsumerWidget {
     if (showAppBar) {
       return Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(l10n.logPageAppBarTitle),
-              const LogClearButton(),
-            ],
-          ),
+        appBar: CAppBar(
+          leading: const AppBarBackButton(),
+          icon: const Icon(Icons.bug_report_outlined),
+          title: l10n.logPageAppBarTitle,
+          trailing: const LogClearButton(),
         ),
         body: SafeArea(child: content),
       );

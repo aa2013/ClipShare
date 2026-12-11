@@ -4,10 +4,11 @@ import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 第三方库许可证列表页，小屏使用 AppBar，大屏嵌入卡片布局。
+/// 第三方库许可证列表页，小屏使用 CAppBar，大屏嵌入卡片布局。
 class LicensesPage extends StatelessWidget {
   const LicensesPage({super.key});
 
@@ -60,8 +61,10 @@ class LicensesPage extends StatelessWidget {
     if (showAppBar) {
       return Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: Text(l10n.about),
+        appBar: CAppBar(
+          leading: const AppBarBackButton(),
+          icon: const Icon(Icons.info_outline),
+          title: l10n.about,
         ),
         body: SafeArea(child: content),
       );
