@@ -237,6 +237,14 @@ dev_dependencies:
 
   fake_async: any
   wakelock_plus_platform_interface: any
+
+# super_native_extensions 使用 fork 分支（含 cargokit 的 Gradle 9 兼容修复）
+dependency_overrides:
+  super_native_extensions:
+    git:
+      url: https://github.com/aa2013/super_native_extensions
+      ref: super_drag_and_drop_0_9_1
+      path: super_native_extensions
 flutter_launcher_icons:
   ios: true
   android: "launcher_icon"

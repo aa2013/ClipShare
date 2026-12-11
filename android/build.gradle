@@ -1,9 +1,35 @@
+import org.gradle.api.Action
+import org.gradle.process.ExecOperations
+
 allprojects {
     // 子项目使用与 settings.gradle 中 Kotlin 插件一致的版本。
-    ext.kotlin_version = '2.2.20'
+    ext.kotlin_version = '2.4.20'
     repositories {
         google()
         mavenCentral()
+    }
+}
+
+// irondash_engine_context 等第三方构建脚本仍调用 Gradle 9 已移除的 Project.exec；
+// 通过 extra property 注入等价实现，使子项目内的 project.exec { } 继续可用。
+class ProjectExecShim {
+    final ExecOperations execOperations
+
+    @javax.inject.Inject
+    ProjectExecShim(ExecOperations execOperations) {
+        this.execOperations = execOperations
+    }
+}
+
+subprojects { project ->
+    def execShim = project.objects.newInstance(ProjectExecShim)
+    project.ext.exec = { Closure closure ->
+        execShim.execOperations.exec(new Action() {
+            @Override
+            void execute(Object spec) {
+                closure.rehydrate(spec, closure.owner, closure.thisObject).call()
+            }
+        })
     }
 }
 
@@ -19,6 +45,19 @@ subprojects {
 subprojects {
     tasks.withType(JavaCompile).configureEach {
         options.compilerArgs += ['-Xlint:-options']
+    }
+}
+
+// AGP 9 的 Java 默认兼容级别为 11，而 KGP 默认 jvmTarget 为 1.8，两者不一致会触发 JVM target 校验失败。
+// 让第三方插件的 Kotlin jvmTarget 跟随各自的 Java 编译目标，避免抬高插件原有的兼容级别。
+subprojects { project ->
+    project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach { kotlinTask ->
+        def javaTaskName = kotlinTask.name.replace('Kotlin', 'JavaWithJavac')
+        def javaTask = project.tasks.findByName(javaTaskName)
+        if (javaTask instanceof JavaCompile) {
+            def javaTarget = javaTask.targetCompatibility.toString()
+            kotlinTask.compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(javaTarget))
+        }
     }
 }
 

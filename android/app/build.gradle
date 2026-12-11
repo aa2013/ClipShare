@@ -31,7 +31,7 @@ keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 android {
     namespace "top.coclyun.clipshare"
     compileSdk flutter.compileSdkVersion
-    ndkVersion "28.0.13004108"
+    ndkVersion flutter.ndkVersion
 
     compileOptions {
         coreLibraryDesugaringEnabled true
@@ -48,10 +48,6 @@ android {
         }
     }
 
-    kotlinOptions {
-        jvmTarget = 17
-    }
-
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
     }
@@ -65,24 +61,6 @@ android {
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
-        // bundle分包时默认会增加versionCode，这里重新复写 https://github.com/flutter/flutter/issues/49544
-        project.android.applicationVariants.all { variant ->
-            variant.outputs.all { output ->
-                output.versionCodeOverride = flutterVersionCode.toInteger()
-                def versionName = variant.versionName
-                def buildType = variant.buildType.name
-                def abi = output.getFilter(com.android.build.OutputFile.ABI) // 获取架构名称
-
-                // 3. 修改 APK 文件名，保留架构名称
-                if (abi != null) {
-                    // 带架构名称的 APK（如 app_release_v1.0.0_arm64-v8a.apk）
-                    output.outputFileName = "app-${abi}-${buildType}-v${versionName}.apk"
-                } else {
-                    // 通用 APK（无架构名称）
-                    output.outputFileName = "app-${buildType}-v${versionName}.apk"
-                }
-            }
-        }
     }
     signingConfigs{
         debug{
@@ -108,6 +86,34 @@ android {
     buildFeatures {
         buildConfig true
         compose true
+    }
+}
+
+// Kotlin 编译器选项由 kotlin.compilerOptions 配置（kotlinOptions 已在 KGP 2.4 移除）。
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+// APK 输出文件名与 versionCode 由新 Variant API 配置；bundle 分包默认会递增 versionCode，这里复写回 flutterVersionCode
+// https://github.com/flutter/flutter/issues/49544
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.outputs.each { output ->
+            output.versionCode?.set(flutterVersionCode.toInteger())
+            def abiFilter = output.filters.find {
+                it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI
+            }
+            def abi = abiFilter?.identifier
+            def buildType = variant.buildType
+            // 带架构名称的 APK（如 app-arm64-v8a-release-v1.0.0.apk），无架构过滤时为通用 APK
+            if (abi != null) {
+                output.outputFileName?.set("app-${abi}-${buildType}-v${flutterVersionName}.apk")
+            } else {
+                output.outputFileName?.set("app-${buildType}-v${flutterVersionName}.apk")
+            }
+        }
     }
 }
 //https://github.com/flutter/flutter/issues/156111

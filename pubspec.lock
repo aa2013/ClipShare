@@ -1680,17 +1680,18 @@ packages:
     description:
       path: super_drag_and_drop
       ref: super_drag_and_drop_0_9_1
-      resolved-ref: "55f9d4fc23f0d5b9a0fdeacf995cef67e20b3398"
+      resolved-ref: "5aabb1bf68bd9da7cb7dc0df4eea3ed4117acf2c"
       url: "https://github.com/aa2013/super_native_extensions"
     source: git
     version: "0.9.1"
   super_native_extensions:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: super_native_extensions
-      sha256: b9611dcb68f1047d6f3ef11af25e4e68a21b1a705bbcc3eb8cb4e9f5c3148569
-      url: "https://pub.flutter-io.cn"
-    source: hosted
+      path: super_native_extensions
+      ref: super_drag_and_drop_0_9_1
+      resolved-ref: "5aabb1bf68bd9da7cb7dc0df4eea3ed4117acf2c"
+      url: "https://github.com/aa2013/super_native_extensions"
+    source: git
     version: "0.9.1"
   syncfusion_flutter_core:
     dependency: transitive
