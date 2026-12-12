@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/features/device/widgets/device_card.dart';
 import 'package:clipshare/features/device/widgets/device_connection_badge.dart';
@@ -22,12 +24,12 @@ Device _device({String type = 'Android'}) {
   );
 }
 
-Widget _wrap(Widget child) {
+Widget _wrap(Widget child, {double width = 360}) {
   return MaterialApp(
     theme: CTheme.light(material: const CMaterialConfig(useBlur: false)),
     home: Scaffold(
       body: Center(
-        child: SizedBox(width: 360, child: child),
+        child: SizedBox(width: width, child: child),
       ),
     ),
   );
@@ -120,6 +122,43 @@ void main() {
 
       expect(find.text(l10n.notCompatible), findsOneWidget);
       expect(find.byIcon(Icons.info_outline), findsOneWidget);
+    });
+
+    testWidgets('两行信息分置信息区上下两端，行距由信息区最小高度减去两行高度得到', (tester) async {
+      await tester.pumpWidget(_wrap(_card(isPaired: true, isConnected: true)));
+      final sp = tester.element(find.byType(DeviceCard)).cSpacings;
+      final iconHeight = tester.getSize(find.byType(DevicePlatformIcon)).height;
+      final cardHeight = tester.getSize(find.byType(DeviceCard)).height;
+      expect(cardHeight, max(iconHeight, deviceCardInfoMinHeight) + sp.sp3 * 2);
+
+      final name = tester.getRect(find.text('Pixel'));
+      final platform = tester.getRect(find.text('Android'));
+      final statusIcon = tester.getRect(find.byIcon(Icons.router_outlined));
+      final statusLabel = tester.getRect(find.text(l10n.directConnect));
+      expect(platform.top - name.bottom, deviceCardInfoMinHeight - name.height - platform.height);
+      expect(statusLabel.top - statusIcon.bottom, deviceCardInfoMinHeight - statusIcon.height - statusLabel.height);
+    });
+
+    testWidgets('副行换行时信息区随内容撑高且不溢出', (tester) async {
+      await tester.pumpWidget(_wrap(_card(isPaired: true, isConnected: true)));
+      final plainHeight = tester.getSize(find.byType(DeviceCard)).height;
+
+      await tester.pumpWidget(
+        _wrap(_card(isPaired: true, isConnected: false, isReconnecting: true), width: 400),
+      );
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(DeviceCard)).height, greaterThan(plainHeight));
+    });
+
+    testWidgets('与发现占位卡等高', (tester) async {
+      await tester.pumpWidget(_wrap(_card(isPaired: true, isConnected: true)));
+      final cardHeight = tester.getSize(find.byType(DeviceCard)).height;
+
+      await tester.pumpWidget(_wrap(const DeviceScanCard()));
+      expect(tester.getSize(find.byType(DeviceScanCard)).height, cardHeight);
+
+      // 卸载以停止轮播计时器。
+      await tester.pumpWidget(const SizedBox.shrink());
     });
   });
 

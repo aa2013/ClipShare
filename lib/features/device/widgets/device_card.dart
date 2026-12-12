@@ -11,6 +11,12 @@ import '../utils/device_protocol_label.dart';
 import 'device_connection_badge.dart';
 import 'device_platform_icon.dart';
 
+/// 设备卡片两行信息区（名称行 / 平台名行，协议图标 / 协议文本）的最小高度。
+///
+/// 已配对卡与发现占位卡共用，保证两卡等高；两行分置区域上下两端，
+/// 行间留白由它决定，避免内容挤成一团使卡片显得扁薄。
+const deviceCardInfoMinHeight = 36.0;
+
 /// 设备卡片：左侧平台图标、中间名称/平台名与状态、右侧协议连接信息。
 class DeviceCard extends StatelessWidget {
   /// 卡片展示的设备，发现列表与已配对列表共用。
@@ -94,12 +100,11 @@ class DeviceCard extends StatelessWidget {
     );
   }
 
-  /// 名称行 + 平台名/状态副行。
+  /// 名称行 + 平台名/状态副行；两行分置信息区上下两端。
   Widget _buildDeviceInfo(BuildContext context) {
     final colors = context.appColors;
     final offline = isPaired && !isConnected;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    return _buildSpreadColumn(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
@@ -119,7 +124,6 @@ class DeviceCard extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: context.cSpacings.sp1 / 2),
         _buildMetaRow(context),
       ],
     );
@@ -200,11 +204,10 @@ class DeviceCard extends StatelessWidget {
     );
   }
 
-  /// 右侧协议连接列：上图标、下协议文案；发现卡与已配对卡均展示。
+  /// 右侧协议连接列：上图标、下协议文案分置信息区上下两端；发现卡与已配对卡均展示。
   Widget _buildProtocolColumn(BuildContext context) {
     final colors = context.appColors;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    return _buildSpreadColumn(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Icon(
@@ -212,7 +215,6 @@ class DeviceCard extends StatelessWidget {
           color: colors.muted,
           size: 16,
         ),
-        SizedBox(height: context.cSpacings.sp1 + 2),
         Text(
           _statusLabel,
           maxLines: 1,
@@ -223,6 +225,22 @@ class DeviceCard extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  /// 设备卡片两行信息列：两行贴上下两端排布，行间留白由信息区最小高度决定。
+  Widget _buildSpreadColumn({
+    required CrossAxisAlignment crossAxisAlignment,
+    required List<Widget> children,
+  }) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: deviceCardInfoMinHeight),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: crossAxisAlignment,
+        children: children,
+      ),
     );
   }
 
