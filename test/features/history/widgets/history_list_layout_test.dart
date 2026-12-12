@@ -2,6 +2,8 @@ import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
 import 'package:clipshare/features/history/pages/history_page.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
@@ -45,6 +47,8 @@ Future<void> _pumpPage(WidgetTester tester) async {
         () => FakeHistoriesNotifier(_histories()),
       ),
       searchProvider.overrideWith(FakeSearchNotifier.new),
+      // 类别快捷区读取快捷栏配置，测试中固定默认条目避免触库。
+      quickBarConfigProvider.overrideWith((ref) async => QuickBarConfig.defaults),
     ],
   );
   addTearDown(container.dispose);

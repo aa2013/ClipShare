@@ -1,10 +1,13 @@
 import 'package:clipshare/core/services/history/missing_data_sync_progress_provider.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
 import 'package:clipshare/features/history/providers/history_search_ui_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/history/widgets/search/history_search_bar.dart';
 import 'package:clipshare/features/home/pages/home_compact_page.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/features/home/providers/navigation_provider.dart';
+import 'package:clipshare/features/home/widgets/sidebar/quick_bar_manage_dialog.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
@@ -75,6 +78,7 @@ void main() {
     return ProviderContainer(overrides: [
       searchProvider.overrideWith(FakeSearchNotifier.new),
       missingDataSyncProgressProvider.overrideWith(_FakeSyncProgress.new),
+      quickBarConfigProvider.overrideWith((ref) async => QuickBarConfig.defaults),
     ]);
   }
 
@@ -107,6 +111,7 @@ void main() {
     expect(container.read(homePageIndexProvider), 1);
     expect(find.descendant(of: bar, matching: find.text('Devices')), findsOneWidget);
     expect(find.descendant(of: bar, matching: find.byIcon(Icons.search_rounded)), findsNothing);
+    expect(find.descendant(of: bar, matching: find.byIcon(Icons.tune)), findsNothing);
     expect(find.descendant(of: bar, matching: find.byIcon(Icons.devices_rounded)), findsOneWidget);
   });
 
@@ -114,6 +119,7 @@ void main() {
     final container = ProviderContainer(overrides: [
       searchProvider.overrideWith(FakeSearchNotifier.new),
       missingDataSyncProgressProvider.overrideWith(_SyncingFakeSyncProgress.new),
+      quickBarConfigProvider.overrideWith((ref) async => QuickBarConfig.defaults),
     ]);
     addTearDown(container.dispose);
     await tester.pumpWidget(buildApp(container));
@@ -174,5 +180,35 @@ void main() {
     expect(find.byKey(HomeCompactPage.searchActiveDotKey), findsNothing);
     final field = tester.widget<EditableText>(find.byType(EditableText));
     expect(field.controller.text, 'active');
+  });
+
+  testWidgets('历史节搜索旁挂快捷栏管理入口，点击打开管理弹窗', (tester) async {
+    final container = buildContainer();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(buildApp(container));
+
+    final bar = find.byType(CAppBar);
+    final manageButton = find.descendant(
+      of: bar,
+      matching: find.byIcon(Icons.tune),
+    );
+    expect(manageButton, findsOneWidget);
+
+    // 入口与搜索按钮并排，位于搜索左侧。
+    final manageRect = tester.getRect(manageButton);
+    final searchRect = tester.getRect(
+      find.descendant(of: bar, matching: find.byIcon(Icons.search_rounded)),
+    );
+    expect(manageRect.right, lessThan(searchRect.left));
+
+    await tester.tap(manageButton);
+    await tester.pumpAndSettle();
+    expect(find.byType(QuickBarManageDialog), findsOneWidget);
+    expect(find.text(l10n.sidebarQuickAccessManage), findsOneWidget);
+
+    // 关闭弹窗，避免残留控制器影响后续用例。
+    await tester.tap(find.text(l10n.dialogCancelText));
+    await tester.pumpAndSettle();
+    expect(find.byType(QuickBarManageDialog), findsNothing);
   });
 }

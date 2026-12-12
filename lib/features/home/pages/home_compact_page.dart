@@ -1,11 +1,14 @@
 import 'dart:math';
 
 import 'package:clipshare/core/services/history/missing_data_sync_progress_provider.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
 import 'package:clipshare/features/history/providers/history_search_ui_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/history/widgets/search/history_search_bar.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/features/home/providers/navigation_provider.dart';
+import 'package:clipshare/features/home/widgets/sidebar/quick_bar_manage_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
@@ -125,7 +128,7 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
     );
   }
 
-  /// 节栏右侧操作区；仅历史节提供补数进度与搜索。
+  /// 节栏右侧操作区；仅历史节提供补数进度、快捷栏管理与搜索。
   Widget? _buildMobileBarTrailing(BuildContext context, int pageIndex) {
     if (pageIndex != historyPageIndex) {
       return null;
@@ -140,6 +143,7 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
       spacing: sp.sp2,
       children: [
         if (syncing) consumerWrapper(buildSyncingProgress),
+        _buildQuickBarManageAction(),
         _buildSearchAction(),
       ],
     );
@@ -152,6 +156,26 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
       text: Text(
         '${l10n.homeAppBarSyncingProgressText}(${progress.sumSeq}/${progress.sumTotal})',
       ),
+    );
+  }
+
+  /// 历史节快捷栏管理入口：与宽屏侧栏共用同一配置与管理弹窗。
+  Widget _buildQuickBarManageAction() {
+    return CIconButton(
+      size: .sm,
+      tooltip: l10n.sidebarQuickAccessManage,
+      onPressed: _openQuickBarManage,
+      icon: const Icon(Icons.tune),
+    );
+  }
+
+  /// 打开管理弹窗；条目确认后写库并等待配置重建，小屏类别快捷区随之刷新。
+  void _openQuickBarManage() {
+    final quickBar = ref.read(quickBarConfigProvider).value ?? QuickBarConfig.defaults;
+    showQuickBarManageDialog(
+      context,
+      items: quickBar.items,
+      onSave: (items) => saveQuickBarItems(ref, items),
     );
   }
 

@@ -4,18 +4,22 @@ import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_item_config.dart';
 import 'package:clipshare/features/history/providers/history_export_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/features/history/providers/history_search_ui_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
-import 'package:clipshare/features/history/utils/history_content_type_color.dart';
 import 'package:clipshare/features/history/widgets/filter/history_filter.dart';
 import 'package:clipshare/features/history/widgets/history_list_view.dart';
 import 'package:clipshare/features/history/widgets/history_multi_selection_controller.dart';
 import 'package:clipshare/features/history/widgets/search/history_search_view.dart';
+import 'package:clipshare/features/home/utils/quick_bar_filter.dart';
+import 'package:clipshare/features/home/utils/quick_bar_visuals.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,6 +70,8 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
   @override
   Widget build(BuildContext context) {
     final search = ref.watch(searchProvider);
+    // 小屏类别快捷区与宽屏侧栏共用同一快捷栏配置；加载中先按默认条目呈现。
+    final quickBar = ref.watch(quickBarConfigProvider).value ?? QuickBarConfig.defaults;
     final realtimeList = ref.watch(historiesProvider);
     final searchNotifier = ref.read(searchProvider.notifier);
     final historiesNotifier = ref.read(historiesProvider.notifier);
@@ -134,7 +140,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildTypeChips(context, search, searchNotifier),
+          _buildQuickChips(context, quickBar, search, searchNotifier),
           if (_selectionController.enabled)
             Padding(
               padding: EdgeInsets.symmetric(horizontal: sp.sp4),
@@ -240,30 +246,63 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     );
   }
 
-  /// 小屏类别 chip 行。
-  Widget _buildTypeChips(
+  /// 小屏类别快捷 chip 行：条目、顺序与颜色跟随快捷栏配置。
+  Widget _buildQuickChips(
     BuildContext context,
+    QuickBarConfig quickBar,
     SearchState search,
     SearchNotifier searchNotifier,
   ) {
-    const types = HistoryContentType.filterable;
+    final items = quickBar.normalizedItems();
+    final filter = search.filter;
     return CChipRow(
       items: [
-        for (final type in types)
+        for (final item in items)
           CChipRowItem(
-            key: type.value,
-            label: type.label,
-            color: historyContentTypeColor(context, type),
+            key: item.key,
+            label: quickBarItemLabel(item),
+            color: quickBarItemColor(context, item),
           ),
       ],
-      selectedKey: search.filter.type.value,
+      selectedKey: _activeQuickBarKey(items, filter),
       onChanged: (key) {
-        final type = types.firstWhere(
-          (item) => item.value == key,
-          orElse: () => .all,
-        );
-        searchNotifier.updateFilter(search.filter.copyWith(type: type));
+        final item = _quickBarItemByKey(items, key);
+        if (item == null) {
+          return;
+        }
+        final next = applyQuickBarItemFilter(filter, item);
+        // 条件未变化时不重复查询。
+        if (next.toString() == filter.toString()) {
+          return;
+        }
+        searchNotifier.updateFilter(next);
       },
     );
   }
+}
+
+/// 当前筛选命中的快捷项 key；条件来自搜索表单且无对应条目时返回空串，不高亮任何 chip。
+String _activeQuickBarKey(
+  List<QuickBarItemConfig> items,
+  SearchFilter filter,
+) {
+  for (final item in items) {
+    if (isQuickBarItemActive(item, filter)) {
+      return item.key;
+    }
+  }
+  return '';
+}
+
+/// 按快捷项 key 查找条目；未知 key 返回 null。
+QuickBarItemConfig? _quickBarItemByKey(
+  List<QuickBarItemConfig> items,
+  String key,
+) {
+  for (final item in items) {
+    if (item.key == key) {
+      return item;
+    }
+  }
+  return null;
 }

@@ -6,6 +6,8 @@ import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
+import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/pages/history_page.dart';
 import 'package:clipshare/features/history/pages/modify_content_page.dart';
@@ -117,6 +119,8 @@ Future<_PageFakes> _pumpPage(
         (ref) async => fakeLocalDeviceInfo(),
       ),
       syncPushProvider.overrideWith(() => syncPush),
+      // 类别快捷区读取快捷栏配置，测试中固定默认条目避免触库。
+      quickBarConfigProvider.overrideWith((ref) async => QuickBarConfig.defaults),
       if (db != null) appDbProvider.overrideWith((ref) async => db!),
     ],
   );
