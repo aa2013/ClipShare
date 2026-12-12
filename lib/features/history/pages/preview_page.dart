@@ -22,7 +22,6 @@ import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_image_gallery_saver/flutter_image_gallery_saver.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -90,8 +89,6 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
 
   /// 进入预览前的应用主题亮度，用于离开时恢复原系统栏样式。
   bool _wasDarkTheme = false;
-  Color? _restoreNavColor;
-  Brightness? _restoreNavIconBrightness;
 
   @override
   void initState() {
@@ -115,11 +112,8 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
     }
     _didSetDarkOverlay = true;
     _wasDarkTheme = context.isDarkMode;
-    final scheme = context.colorScheme;
-    // 离开时需要按进入前主题还原系统栏，记录与 context_extension 自动样式一致的配置
-    _restoreNavColor = _wasDarkTheme ? scheme.surfaceBright : scheme.surface;
-    _restoreNavIconBrightness = _wasDarkTheme ? Brightness.light : Brightness.dark;
-    context.setSystemUIOverlayDarkStyle();
+    // 全黑预览态下系统栏图标统一用浅色。
+    unawaited(applySystemUIOverlayStyle(Brightness.dark));
   }
 
   /// 加载全部图片历史并定位到传入记录，实现左右滑动浏览。
@@ -603,15 +597,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
     if (_didSetDarkOverlay) {
       // dispose 时已无法使用 context，按进入前记录的主题亮度还原系统栏样式
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        final base = _wasDarkTheme
-            ? SystemUiOverlayStyle.dark
-            : SystemUiOverlayStyle.light;
-        SystemChrome.setSystemUIOverlayStyle(
-          base.copyWith(
-            systemNavigationBarColor: _restoreNavColor,
-            systemNavigationBarIconBrightness: _restoreNavIconBrightness,
-          ),
-        );
+        unawaited(applySystemUIOverlayStyle(_wasDarkTheme ? Brightness.dark : Brightness.light));
       });
     }
     super.dispose();

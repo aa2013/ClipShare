@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:animated_theme_switcher/animated_theme_switcher.dart';
@@ -34,14 +35,21 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
   late final Future<ThemeMode> _initialThemeModeFuture;
   AppLifecycleListener? _lifecycleListener;
 
+  /// 是否已按启动主题应用过系统栏样式；之后由主题切换与预览页自行维护。
+  bool _initialSystemBarsApplied = false;
+
   @override
   void initState() {
     super.initState();
     // 启动主题只读取一次，避免设置页刷新 quickSettingsProvider 时重建根组件并打断主题动画。
     _initialThemeModeFuture = ref.read(appThemeProvider.future);
+    // 先进入系统栏透明沉浸，系统栏图标明暗待启动主题确定后再应用。
+    enterImmersiveSystemBars();
     // 回到前台时校验短信同步能力；放根组件可规避规则页在手机小屏下不常驻导致监听失效。
     _lifecycleListener = AppLifecycleListener(
       onResume: () {
+        // Activity 可能在后台重建并丢失系统栏沉浸设置，回到前台时重新进入。
+        enterImmersiveSystemBars();
         final appStateNotifier = ref.read(appStateProvider);
         if (appStateNotifier.initStatus == .initialized) {
           final rulesExecutor = ref.read(rulesExecutorProvider.notifier);
@@ -89,8 +97,14 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
   }) {
     // 主窗口可见性由原生窗口事件维护；隐藏或最小化时全局停掉 Ticker。
     final windowVisible = ref.watch(mainWindowVisibilityProvider);
+    final initialTheme = _resolveInitialTheme(context, initialThemeMode);
+    if (!_initialSystemBarsApplied) {
+      // 引擎创建 Activity 时会把状态栏设为半透明深色，启动后按初始主题覆盖为透明沉浸样式。
+      _initialSystemBarsApplied = true;
+      unawaited(applySystemUIOverlayStyle(initialTheme.brightness));
+    }
     return ThemeProvider(
-      initTheme: _resolveInitialTheme(context, initialThemeMode),
+      initTheme: initialTheme,
       child: MaterialApp.router(
         title: title,
         locale: uiLocale,
