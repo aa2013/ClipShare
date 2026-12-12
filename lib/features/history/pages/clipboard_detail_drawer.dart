@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:clipshare/core/constants/app_constants.dart';
-import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/database/tables/history.dart';
@@ -214,13 +213,12 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
             icon: const Icon(Icons.edit),
           ),
         // 「更多」收拢卡片右键菜单的全部动作
-        if (isMobile)
-          CIconButton(
-            key: _moreButtonKey,
-            tooltip: l10n.more,
-            onPressed: _showMoreMenu,
-            icon: const Icon(Icons.more_horiz),
-          ),
+        CIconButton(
+          key: _moreButtonKey,
+          tooltip: l10n.more,
+          onPressed: _showMoreMenu,
+          icon: const Icon(Icons.more_horiz),
+        ),
       ],
     );
   }

@@ -10,7 +10,9 @@ import 'package:clipshare/core/settings/data_cleanup/data_cleanup_config_provide
 import 'package:clipshare/core/settings/data_cleanup/data_cleanup_freq.dart';
 import 'package:clipshare/features/data_cleanup/pages/data_cleanup_page.dart';
 import 'package:clipshare/features/data_cleanup/providers/data_cleanup_page_provider.dart';
+import 'package:clipshare/features/data_cleanup/widgets/auto_clean_view.dart';
 import 'package:clipshare/features/data_cleanup/widgets/data_cleanup_device_chips.dart';
+import 'package:clipshare/features/data_cleanup/widgets/data_cleanup_filter_row.dart';
 import 'package:clipshare/features/data_cleanup/widgets/manual_clean_view.dart';
 import 'package:clipshare/features/settings/pages/settings_section_content.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_group_label.dart';
@@ -18,6 +20,7 @@ import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,6 +55,21 @@ class _DevicesNotifier extends DeviceNotifier {
       selfId: 'self',
     );
   }
+}
+
+/// 未来执行时间清单中单行时间的格式。
+final _execTimePattern = RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$');
+
+/// toast 入场动画结束时长大致所需的时长。
+const _toastShown = Duration(milliseconds: 400);
+
+/// 等待 toast 自行消失的时长，长于其 4 秒的展示时间。
+const _toastGone = Duration(seconds: 5);
+
+/// 等待 toast 入场；倒计时动画会被 pumpAndSettle 走完，须按固定时长 pump。
+Future<void> _showToast(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(_toastShown);
 }
 
 /// 生成已开启自动清理的配置。
@@ -120,6 +138,16 @@ void main() {
       container: container,
       child: MaterialApp(
         theme: CTheme.light(material: const CMaterialConfig(useBlur: false)),
+        // 与应用一致：toast 宿主叠在导航器之上。
+        builder: (context, child) => Stack(
+          children: [
+            child!,
+            Align(
+              alignment: Alignment.topCenter,
+              child: CToastHost(controller: toastController),
+            ),
+          ],
+        ),
         home: home,
       ),
     );
@@ -311,14 +339,32 @@ void main() {
       isTrue,
     );
 
-    try {
-      await tester.tap(find.widgetWithText(CButton, l10n.cleanUp).first);
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.pleaseSelectDevices), findsOneWidget);
-    } finally {
-      await dialogManager.closeAll();
-      await tester.pumpAndSettle();
-    }
+    await tester.tap(find.widgetWithText(CButton, l10n.cleanUp).first);
+    await _showToast(tester);
+    expect(find.text(l10n.pleaseSelectDevices), findsOneWidget);
+    await tester.pump(_toastGone);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('保存过滤器配置后以 toast 提示成功', (tester) async {
+    await pumpPage(tester);
+
+    final saveButton = find.widgetWithText(CButton, l10n.saveFilterConfig);
+    await tester.ensureVisible(saveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton);
+    // 配置写库是真实异步，等到 toast 入队后再推进动画。
+    await tester.runAsync(() async {
+      for (var i = 0; i < 100 && toastController.items.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
+    expect(toastController.items, isNotEmpty);
+    await _showToast(tester);
+
+    expect(find.text(l10n.saveSuccess), findsOneWidget);
+    await tester.pump(_toastGone);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('自动清理关闭时不展示计划配置，开启后展示', (tester) async {
@@ -332,6 +378,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(state().autoClean, isTrue);
     expect(find.byType(CTimePicker), findsOneWidget);
+  });
+
+  testWidgets('宽屏清理频率分段按内容宽度，不铺满取值区', (tester) async {
+    await pumpPage(
+      tester,
+      config: _autoCleanConfig(DataCleanupFreq.day, '00 03 * * *'),
+    );
+    await openCategory(tester, l10n.autoCleanConfigTitle);
+
+    final row = find.byType(DataCleanupFilterRow).first;
+    final seg = find.descendant(of: row, matching: find.byType(CSeg));
+    expect(seg, findsOneWidget);
+    // 分段按内容宽度时右边缘不会贴到取值区末尾。
+    expect(tester.getRect(seg).right, lessThan(tester.getRect(row).right));
   });
 
   testWidgets('每周回填星期并展示 chips，Cron 模式校验表达式', (tester) async {
@@ -351,6 +411,7 @@ void main() {
     await tester.tap(find.text(l10n.daily));
     await tester.pumpAndSettle();
     expect(find.byType(CChip), findsNothing);
+    expect(find.widgetWithText(CButton, l10n.upcomingExecTimes), findsNothing);
 
     await tester.tap(find.text('Cron'));
     await tester.pumpAndSettle();
@@ -362,12 +423,38 @@ void main() {
     expect(state().nextExecTime, isNull);
     expect(find.text(l10n.errorCronTips), findsOneWidget);
     expect(find.byIcon(Icons.schedule), findsNothing);
+    expect(find.widgetWithText(CButton, l10n.upcomingExecTimes), findsNothing);
 
     await tester.enterText(find.byType(CInput), '0 3 * * *');
     await tester.pump();
     expect(state().nextExecTime, isNotNull);
     expect(find.text(l10n.errorCronTips), findsNothing);
     expect(find.byIcon(Icons.schedule), findsOneWidget);
+
+    // 表达式合法时可在浮层里预览未来 5 次执行时间。
+    final upcomingButton = find.widgetWithText(CButton, l10n.upcomingExecTimes);
+    expect(upcomingButton, findsOneWidget);
+    await tester.ensureVisible(upcomingButton);
+    await tester.pumpAndSettle();
+    await tester.tap(upcomingButton);
+    await tester.pumpAndSettle();
+
+    final upcomingList = find.byKey(upcomingExecTimesListKey);
+    expect(upcomingList, findsOneWidget);
+    expect(
+      find.descendant(
+        of: upcomingList,
+        matching: find.text(l10n.upcomingExecTimesTitle),
+      ),
+      findsOneWidget,
+    );
+    final timeTexts = find.descendant(
+      of: upcomingList,
+      matching: find.byWidgetPredicate(
+        (widget) => widget is Text && _execTimePattern.hasMatch(widget.data ?? ''),
+      ),
+    );
+    expect(timeTexts, findsNWidgets(5));
   });
 
   testWidgets('时间选择器确认后更新执行时间与下次执行时间', (tester) async {

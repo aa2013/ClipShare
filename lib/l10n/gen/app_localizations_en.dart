@@ -298,6 +298,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorCronTips => 'Enter a valid Unix cron expression';
 
   @override
+  String get upcomingExecTimes => 'Next 5';
+
+  @override
+  String get upcomingExecTimesTitle => 'Next 5 run times';
+
+  @override
   String get filterTips =>
       'If a filter is left empty, all options are included.\nThe date range is not saved in filter presets.';
 
@@ -808,9 +814,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pieDataStatisticsSyncItemLabel => 'Sync';
 
   @override
-  String get statisticsPageAppBarText => 'Statistics';
-
-  @override
   String get statisticsPageFilterRangeText => 'Range';
 
   @override
@@ -1042,9 +1045,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sidebarQrConnect => 'Local IP Info';
-
-  @override
-  String get fileTransferring => 'Transferring files';
 
   @override
   String get textHistoryContentType => 'Text';
@@ -1853,12 +1853,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pleaseEnterHotKey => 'Press a hotkey';
 
   @override
-  String get fileNotFound => 'File not found';
-
-  @override
-  String get openingFile => 'Opening File';
-
-  @override
   String get syncData => 'Sync Data';
 
   @override
@@ -2332,9 +2326,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get excludePrivateFormatTips =>
       'When clipboard content contains the ExcludeClipboardContentFromMonitorProcessing marker, it will not be recorded.';
-
-  @override
-  String get moreActions => 'More Actions';
 
   @override
   String get retainDays => 'Keep Last';

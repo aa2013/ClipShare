@@ -9,6 +9,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,15 +28,17 @@ class _DeviceRecordsCleanViewState extends ConsumerState<DeviceRecordsCleanView>
   /// 未选设备时直接提示先选设备；已选时弹出 [text] 确认，确认后执行 [clean]。
   void _confirmClean(String text, void Function(BuildContext context) clean) {
     final hasDevices = ref.read(dataCleanupPageProvider).selectedDevs.isNotEmpty;
+    if (!hasDevices) {
+      toast.warn(context, l10n.pleaseSelectDevices);
+      return;
+    }
     final tips = dialogManager.tips(
       context,
-      text: hasDevices ? text : l10n.pleaseSelectDevices,
-      actions: hasDevices
-          ? DialogActions(
-              cancel: const DialogAction(),
-              confirm: DialogAction(onPressed: () => clean(context)),
-            )
-          : const DialogActions(),
+      text: text,
+      actions: DialogActions(
+        cancel: const DialogAction(),
+        confirm: DialogAction(onPressed: () => clean(context)),
+      ),
     );
     unawaited(tips);
   }

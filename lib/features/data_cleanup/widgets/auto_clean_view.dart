@@ -1,6 +1,7 @@
 import 'package:clipshare/core/settings/data_cleanup/data_cleanup_freq.dart';
 import 'package:clipshare/features/data_cleanup/enums/week_day.dart';
 import 'package:clipshare/features/data_cleanup/providers/data_cleanup_page_provider.dart';
+import 'package:clipshare/features/data_cleanup/utils/data_cleanup_schedule.dart';
 import 'package:clipshare/features/data_cleanup/widgets/data_cleanup_card.dart';
 import 'package:clipshare/features/data_cleanup/widgets/data_cleanup_filter_row.dart';
 import 'package:clipshare/features/data_cleanup/widgets/data_cleanup_hint_text.dart';
@@ -20,6 +21,12 @@ const String _cronPlaceholder = '0 3 * * 1';
 
 /// 下次执行时间的展示格式。
 const String _nextExecTimeFormat = 'yyyy-MM-dd HH:mm';
+
+/// 未来执行时间预览的条数。
+const int _upcomingExecTimesCount = 5;
+
+/// 未来执行时间清单的键，便于定位浮层中的列表。
+const Key upcomingExecTimesListKey = Key('upcomingExecTimesList');
 
 /// 自动清理：启用开关、执行计划（每天/每周/Cron）与下次执行时间预览。
 ///
@@ -96,7 +103,11 @@ class _AutoCleanViewState extends ConsumerState<AutoCleanView> {
                     label: l10n.execTime,
                     child: _buildTimePicker(state),
                   ),
-                if (nextExecTime != null) _buildNextExecTime(nextExecTime),
+                if (nextExecTime != null)
+                  _buildNextExecTime(
+                    nextExecTime,
+                    showUpcoming: frequency == .cron,
+                  ),
                 Align(
                   alignment: Alignment.centerRight,
                   child: CButton(
@@ -119,10 +130,14 @@ class _AutoCleanViewState extends ConsumerState<AutoCleanView> {
   ) {
     const freqs = [DataCleanupFreq.day, DataCleanupFreq.week, DataCleanupFreq.cron];
     final freqIndex = freqs.indexOf(frequency);
-    return CSeg.fromStrings(
-      selectedIndex: freqIndex >= 0 ? freqIndex : 0,
-      options: [l10n.daily, l10n.weekly, _cronLabel],
-      onChanged: (index) => notifier.setFrequency(freqs[index]),
+    // 维度行会给取值控件紧宽度，Align 抵掉紧约束，分段才能按内容宽度布局。
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: CSeg.fromStrings(
+        selectedIndex: freqIndex >= 0 ? freqIndex : 0,
+        options: [l10n.daily, l10n.weekly, _cronLabel],
+        onChanged: (index) => notifier.setFrequency(freqs[index]),
+      ),
     );
   }
 
@@ -176,17 +191,24 @@ class _AutoCleanViewState extends ConsumerState<AutoCleanView> {
     );
   }
 
-  /// 下次执行时间：时钟图标 + 提示 + 加粗时间。
-  Widget _buildNextExecTime(DateTime nextExecTime) {
+  /// 下次执行时间：时钟图标 + 提示 + 加粗时间；Cron 模式追加未来执行时间预览。
+  ///
+  /// 用小屏也会换行的 Wrap 摆放，避免整行溢出。
+  Widget _buildNextExecTime(
+    DateTime nextExecTime, {
+    required bool showUpcoming,
+  }) {
     final colors = context.appColors;
     final sp = context.cSpacings;
     return Padding(
       padding: EdgeInsets.only(bottom: sp.sp2),
-      child: Row(
+      child: Wrap(
+        spacing: sp.sp2,
+        runSpacing: sp.sp1,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Icon(Icons.schedule, size: sp.iconSm, color: colors.muted),
-          SizedBox(width: sp.sp1),
-          Flexible(child: DataCleanupHintText(l10n.nextExecTime)),
+          DataCleanupHintText(l10n.nextExecTime),
           Text(
             nextExecTime.format(_nextExecTimeFormat),
             style: TextStyle(
@@ -196,6 +218,57 @@ class _AutoCleanViewState extends ConsumerState<AutoCleanView> {
               color: colors.ink,
             ),
           ),
+          if (showUpcoming) _buildUpcomingExecTimesButton(),
+        ],
+      ),
+    );
+  }
+
+  /// 未来执行时间预览按钮，点击后在浮层中列出最近几次执行时间。
+  Widget _buildUpcomingExecTimesButton() {
+    return CPopover(
+      minWidth: 160,
+      maxWidth: 220,
+      maxHeight: 260,
+      triggerBuilder: (context, open, toggle) => CButton(
+        size: .sm,
+        tone: .plain,
+        leading: const Icon(Icons.remove_red_eye),
+        label: l10n.upcomingExecTimes,
+        onPressed: toggle,
+      ),
+      contentBuilder: (context, close) => _buildUpcomingExecTimes(),
+    );
+  }
+
+  /// 浮层内容：标题与未来几次执行时间。
+  Widget _buildUpcomingExecTimes() {
+    final cron = ref.read(dataCleanupPageProvider).cronInput;
+    final times = nextExecTimesOf(cron, count: _upcomingExecTimesCount);
+    final colors = context.appColors;
+    final sp = context.cSpacings;
+    return Padding(
+      key: upcomingExecTimesListKey,
+      padding: EdgeInsets.all(sp.sp2),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DataCleanupHintText(l10n.upcomingExecTimesTitle),
+          SizedBox(height: sp.sp2),
+          for (final time in times)
+            Padding(
+              padding: EdgeInsets.only(bottom: sp.sp1),
+              child: Text(
+                time.format(_nextExecTimeFormat),
+                style: TextStyle(
+                  fontSize: CTextTheme.fs100,
+                  height: CTextTheme.lhTight,
+                  fontWeight: FontWeight.w500,
+                  color: colors.ink,
+                ),
+              ),
+            ),
         ],
       ),
     );

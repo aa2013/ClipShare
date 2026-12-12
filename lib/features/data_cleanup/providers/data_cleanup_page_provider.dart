@@ -350,7 +350,7 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
   Future<void> cleanDeviceSyncRecords(BuildContext context) async {
     final devIds = state.selectedDevs.toList();
     if (devIds.isEmpty) {
-      dialogManager.tips(context, text: l10n.pleaseSelectDevices);
+      toast.warn(context, l10n.pleaseSelectDevices);
       return;
     }
     final dialog = dialogManager.loading(context);
@@ -380,7 +380,7 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
   Future<void> cleanDeviceOperationRecords(BuildContext context) async {
     final devIds = state.selectedDevs.toList();
     if (devIds.isEmpty) {
-      dialogManager.tips(context, text: l10n.pleaseSelectDevices);
+      toast.warn(context, l10n.pleaseSelectDevices);
       return;
     }
     final dialog = dialogManager.loading(context);
@@ -422,12 +422,13 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
       if (!context.mounted) {
         return;
       }
-      dialogManager.tips(context, text: l10n.saveSuccess);
+      toast.success(context, l10n.saveSuccess);
     } catch (err, stack) {
+      logger.error(tag, err, stack);
       if (!context.mounted) {
         return;
       }
-      dialogManager.tips(context, text: '${l10n.saveFailed}\n$err\n$stack');
+      toast.error(context, l10n.saveFailed);
     }
   }
 
@@ -435,12 +436,12 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
   Future<void> saveAutoCleanConfig(BuildContext context) async {
     final nextTime = state.nextExecTime;
     if (nextTime == null) {
-      await dialogManager.tips(context, text: l10n.errorCronTips);
+      toast.warn(context, l10n.errorCronTips);
       return;
     }
     final cfg = _config;
     if (cfg == null) {
-      await dialogManager.tips(context, text: l10n.pleaseSaveFilterConfig);
+      toast.warn(context, l10n.pleaseSaveFilterConfig);
       return;
     }
     final cron = _buildCron();
@@ -452,16 +453,17 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
     );
     try {
       await _saveConfig(newCfg);
-      if (!context.mounted) {
-        return;
-      }
-      await dialogManager.tips(context, text: l10n.saveSuccess);
       await _dataCleanup.configureAutoClean();
-    } catch (err, stack) {
       if (!context.mounted) {
         return;
       }
-      await dialogManager.tips(context, text: '${l10n.saveFailed}\n$err\n$stack');
+      toast.success(context, l10n.saveSuccess);
+    } catch (err, stack) {
+      logger.error(tag, err, stack);
+      if (!context.mounted) {
+        return;
+      }
+      toast.error(context, l10n.saveFailed);
     }
   }
 

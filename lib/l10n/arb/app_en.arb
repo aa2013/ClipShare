@@ -376,6 +376,14 @@
   "@errorCronTips": {
     "description": "Cron 表达式非法时的错误提示 / Error message shown when the cron expression is invalid."
   },
+  "upcomingExecTimes": "Next 5",
+  "@upcomingExecTimes": {
+    "description": "自动清理 Cron 模式下打开未来执行时间浮层的按钮文案 / Button label that opens the upcoming run times in the auto-clean cron mode."
+  },
+  "upcomingExecTimesTitle": "Next 5 run times",
+  "@upcomingExecTimesTitle": {
+    "description": "未来执行时间浮层的标题 / Title of the popover that lists the upcoming run times."
+  },
   "filterTips": "If a filter is left empty, all options are included.\nThe date range is not saved in filter presets.",
   "@filterTips": {
     "description": "数据清理筛选卡的说明弹窗，提示留空即全选，日期范围不会随配置保存 / Tip dialog on the data cleanup filter card: empty filters mean all options, dates are not saved."
@@ -1025,10 +1033,6 @@
   "@pieDataStatisticsSyncItemLabel": {
     "description": "统计页同步比例饼图中已同步记录的图例名称 / Legend label for synced records in the sync ratio pie chart on the statistics page."
   },
-  "statisticsPageAppBarText": "Statistics",
-  "@statisticsPageAppBarText": {
-    "description": "统计分析页面的标题栏文本 / App bar title of the statistics page."
-  },
   "statisticsPageFilterRangeText": "Range",
   "@statisticsPageFilterRangeText": {
     "description": "统计页统计范围筛选区的标题，也用作日期范围选择器的默认标题 / Section title for the statistics range filter, also the default title of the date range picker."
@@ -1350,10 +1354,6 @@
   "sidebarQrConnect": "Local IP Info",
   "@sidebarQrConnect": {
     "description": "首页侧边栏二维码按钮的提示，展示本机 IP 供其他设备连接 / Tooltip for the home sidebar QR button that shows local IP info for connecting."
-  },
-  "fileTransferring": "Transferring files",
-  "@fileTransferring": {
-    "description": "状态栏显示文件正在传输的状态标签 / Status bar label indicating that files are being transferred."
   },
   "textHistoryContentType": "Text",
   "@textHistoryContentType": {
@@ -2392,14 +2392,6 @@
   "@pleaseEnterHotKey": {
     "description": "快捷键编辑器的输入提示，表示需按下组合键 / Input hint in the hotkey editor asking the user to press a key combination."
   },
-  "fileNotFound": "File not found",
-  "@fileNotFound": {
-    "description": "从传输记录打开文件但文件不存在时的警告提示 / Warning toast when the file opened from transfer history no longer exists."
-  },
-  "openingFile": "Opening File",
-  "@openingFile": {
-    "description": "文件传输历史中打开文件时显示的提示 / Toast shown when opening a file from transfer history."
-  },
   "syncData": "Sync Data",
   "@syncData": {
     "description": "设备菜单中与该设备同步数据的操作标签 / Menu action label that syncs data with the device."
@@ -2997,10 +2989,6 @@
   "excludePrivateFormatTips": "When clipboard content contains the ExcludeClipboardContentFromMonitorProcessing marker, it will not be recorded.",
   "@excludePrivateFormatTips": {
     "description": "排除格式功能说明弹窗，介绍检测标记后不记录 / Explanation dialog for excluded formats, noting entries with the marker are not recorded."
-  },
-  "moreActions": "More Actions",
-  "@moreActions": {
-    "description": "历史记录卡片上更多操作菜单的提示文字 / Tooltip label for the more actions menu on history cards."
   },
   "retainDays": "Keep Last",
   "@retainDays": {

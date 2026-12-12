@@ -629,6 +629,18 @@ abstract class AppLocalizations {
   /// **'Enter a valid Unix cron expression'**
   String get errorCronTips;
 
+  /// 自动清理 Cron 模式下打开未来执行时间浮层的按钮文案 / Button label that opens the upcoming run times in the auto-clean cron mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 5'**
+  String get upcomingExecTimes;
+
+  /// 未来执行时间浮层的标题 / Title of the popover that lists the upcoming run times.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 5 run times'**
+  String get upcomingExecTimesTitle;
+
   /// 数据清理筛选卡的说明弹窗，提示留空即全选，日期范围不会随配置保存 / Tip dialog on the data cleanup filter card: empty filters mean all options, dates are not saved.
   ///
   /// In en, this message translates to:
@@ -1535,12 +1547,6 @@ abstract class AppLocalizations {
   /// **'Sync'**
   String get pieDataStatisticsSyncItemLabel;
 
-  /// 统计分析页面的标题栏文本 / App bar title of the statistics page.
-  ///
-  /// In en, this message translates to:
-  /// **'Statistics'**
-  String get statisticsPageAppBarText;
-
   /// 统计页统计范围筛选区的标题，也用作日期范围选择器的默认标题 / Section title for the statistics range filter, also the default title of the date range picker.
   ///
   /// In en, this message translates to:
@@ -1978,12 +1984,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Local IP Info'**
   String get sidebarQrConnect;
-
-  /// 状态栏显示文件正在传输的状态标签 / Status bar label indicating that files are being transferred.
-  ///
-  /// In en, this message translates to:
-  /// **'Transferring files'**
-  String get fileTransferring;
 
   /// 历史记录内容类型中的文本 / History content type label for text entries.
   ///
@@ -3460,18 +3460,6 @@ abstract class AppLocalizations {
   /// **'Press a hotkey'**
   String get pleaseEnterHotKey;
 
-  /// 从传输记录打开文件但文件不存在时的警告提示 / Warning toast when the file opened from transfer history no longer exists.
-  ///
-  /// In en, this message translates to:
-  /// **'File not found'**
-  String get fileNotFound;
-
-  /// 文件传输历史中打开文件时显示的提示 / Toast shown when opening a file from transfer history.
-  ///
-  /// In en, this message translates to:
-  /// **'Opening File'**
-  String get openingFile;
-
   /// 设备菜单中与该设备同步数据的操作标签 / Menu action label that syncs data with the device.
   ///
   /// In en, this message translates to:
@@ -4353,12 +4341,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When clipboard content contains the ExcludeClipboardContentFromMonitorProcessing marker, it will not be recorded.'**
   String get excludePrivateFormatTips;
-
-  /// 历史记录卡片上更多操作菜单的提示文字 / Tooltip label for the more actions menu on history cards.
-  ///
-  /// In en, this message translates to:
-  /// **'More Actions'**
-  String get moreActions;
 
   /// 数据清理页保留最近筛选标签与天数输入框标签 / Label for the keep-last-days filter chip and day count input on the data cleanup page.
   ///

@@ -288,6 +288,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorCronTips => '请输入正确的 UnixCron 表达式';
 
   @override
+  String get upcomingExecTimes => '未来 5 次';
+
+  @override
+  String get upcomingExecTimesTitle => '未来 5 次执行时间';
+
+  @override
   String get filterTips => '若对应过滤器不选择则表示全选\n日期范围不会作为过滤配置保存';
 
   @override
@@ -767,9 +773,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pieDataStatisticsSyncItemLabel => '同步';
 
   @override
-  String get statisticsPageAppBarText => '统计分析';
-
-  @override
   String get statisticsPageFilterRangeText => '统计范围';
 
   @override
@@ -999,9 +1002,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sidebarQrConnect => '本机IP信息';
-
-  @override
-  String get fileTransferring => '文件传输中';
 
   @override
   String get textHistoryContentType => '文本';
@@ -1775,12 +1775,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pleaseEnterHotKey => '请按下快捷键';
 
   @override
-  String get fileNotFound => '未找到文件';
-
-  @override
-  String get openingFile => '正在打开文件';
-
-  @override
   String get syncData => '同步数据';
 
   @override
@@ -2237,9 +2231,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get excludePrivateFormatTips =>
       '当检测到剪贴板内容含有 ExcludeClipboardContentFromMonitorProcessing 标记时，将不会记录该内容。';
-
-  @override
-  String get moreActions => '更多操作';
 
   @override
   String get retainDays => '保留最近';

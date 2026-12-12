@@ -28,6 +28,11 @@ DateTime? nextExecTimeOf(String cron) {
   return CronUtil.getNextTime(cron);
 }
 
+/// 计算表达式未来 [count] 次执行时间，表达式非法或永不触发时返回空列表。
+List<DateTime> nextExecTimesOf(String cron, {int count = 5}) {
+  return CronUtil.getNextTimes(cron, count: count);
+}
+
 /// 解析 [buildCronExpression] 为每天/每周生成的表达式，取回分、时与星期。
 ///
 /// 仅识别 `分 时 * * *` 与 `分 时 * * 周` 两种形状，分、时补零成两位字符串；
