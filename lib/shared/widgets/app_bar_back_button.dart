@@ -12,11 +12,13 @@ class AppBarBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 移动端使用完整箭头轮廓，尺寸与命中区域由组件平台规格提供。
+    final touch = context.cControls.touch;
     return CIconButton(
       size: .sm,
       tooltip: l10n.back,
       onPressed: onPressed ?? () => context.pop(),
-      icon: const Icon(Icons.chevron_left),
+      icon: Icon(touch ? Icons.arrow_back_rounded : Icons.chevron_left),
     );
   }
 }

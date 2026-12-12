@@ -49,7 +49,8 @@ class _HistorySearchBarState extends ConsumerState<HistorySearchBar> {
       }
     }
     return Container(
-      constraints: const BoxConstraints(minHeight: CAppBar.minHeight),
+      // 搜索行与顶栏共享平台栏高，保证首尾按钮的触控区域。
+      constraints: BoxConstraints(minHeight: CAppBar.toolbarHeight),
       padding: EdgeInsets.symmetric(horizontal: sp.sp4, vertical: sp.sp1),
       child: Row(
         spacing: sp.sp2,

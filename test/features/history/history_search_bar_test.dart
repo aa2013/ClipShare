@@ -4,6 +4,7 @@ import 'package:clipshare/features/history/widgets/search/history_search_bar.dar
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,7 +78,8 @@ void main() {
     await tester.pumpWidget(buildApp(container));
     await tester.enterText(find.byType(EditableText), 'draft');
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.chevron_left));
+    // 返回语义不依赖平台使用的箭头图标。
+    await tester.tap(find.byType(AppBarBackButton));
     await tester.pumpAndSettle();
 
     expect(container.read(historySearchUiProvider).open, isFalse);
