@@ -85,16 +85,21 @@ class DialogManager {
     bool dismissible = true,
     String? barrierLabel,
     Color? barrierColor,
+    bool routeTransition = true,
   }) {
     final dlgCtl = DialogController(context);
-    final transitionDuration = context.cMotion.overlay;
+    final transitionDuration = routeTransition
+        ? context.cMotion.overlay
+        : Duration.zero;
     final future = showGeneralDialog(
       barrierDismissible: dismissible,
       barrierLabel: dismissible ? barrierLabel ?? '' : null,
       barrierColor: _resolveBarrierColor(context, barrierColor),
       context: context,
       transitionDuration: transitionDuration,
-      transitionBuilder: _dialogTransition,
+      transitionBuilder: routeTransition
+          ? _dialogTransition
+          : (context, animation, secondaryAnimation, child) => child,
       pageBuilder: (context, animation, secondaryAnimation) => PopScope(
         canPop: dismissible,
         key: dlgCtl.key,
@@ -194,6 +199,7 @@ class DialogManager {
       // 遮罩由面板绘制并接管点击，路由遮罩保持透明；返回键交给路由页以便先播退场动画
       dismissible: false,
       barrierColor: Colors.transparent,
+      routeTransition: false,
     );
     return dialog;
   }
