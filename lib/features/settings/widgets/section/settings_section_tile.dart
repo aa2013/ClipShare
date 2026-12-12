@@ -21,7 +21,6 @@ class SettingsSectionTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final quickSettings = ref.watch(quickSettingsProvider).requireValue;
-    final theme = context.currentTheme;
     final subtitle = _sectionSubtitle(quickSettings.language);
     // 一级卡片与设置分组统一使用玻璃底色。
     return CCard(
@@ -42,10 +41,12 @@ class SettingsSectionTile extends ConsumerWidget {
                   section.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: context.appColors.ink,
+                  ),
                 ),
                 if (subtitle.isNotEmpty) ...[
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 2),
                   Text(
                     subtitle,
                     maxLines: 2,

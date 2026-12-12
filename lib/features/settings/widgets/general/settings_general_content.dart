@@ -17,6 +17,7 @@ import 'package:clipshare/features/settings/widgets/android_env/clipboard_listen
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/language_selector.dart';
+import 'package:clipshare/features/settings/widgets/section/settings_icon_tile.dart';
 import 'package:clipshare/features/settings/widgets/theme_mode_selector.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
@@ -60,6 +61,7 @@ class SettingsGeneralContent extends ConsumerWidget {
           cardList: [
             // 权限异常提示行：仅在移动端存在缺失项时出现。
             SettingCard<int>(
+              icon: const SettingsIconTile(icon: Icons.admin_panel_settings_outlined),
               title: Text(l10n.permissionSettingsGroupName),
               description: Text(_permissionSummaryText(ref)),
               value: permissionIssueCount,
@@ -68,6 +70,7 @@ class SettingsGeneralContent extends ConsumerWidget {
               onTap: () => onSectionTap(.permission),
             ),
             SettingCard<bool>(
+              icon: const SettingsIconTile(icon: Icons.bolt),
               title: Text(l10n.commonSettingsRunAtStartup),
               value: quickSettings.launchAtStartup,
               show: (_) => isDesktop,
@@ -77,6 +80,7 @@ class SettingsGeneralContent extends ConsumerWidget {
               ),
             ),
             SettingCard<bool>(
+              icon: const SettingsIconTile(icon: Icons.desktop_windows_outlined),
               title: Text(l10n.commonSettingsRunMinimize),
               value: quickSettings.startMini,
               show: (_) => isDesktop,
@@ -91,6 +95,7 @@ class SettingsGeneralContent extends ConsumerWidget {
               ),
             ),
             SettingCard<ThemeMode>(
+              icon: const SettingsIconTile(icon: Icons.dark_mode_outlined),
               title: Text(l10n.commonSettingsTheme),
               value: quickSettings.appTheme,
               action: (v) => ThemeModeSelector(
@@ -105,6 +110,7 @@ class SettingsGeneralContent extends ConsumerWidget {
               ),
             ),
             SettingCard<AppLanguage>(
+              icon: const SettingsIconTile(icon: Icons.public),
               title: Text(l10n.language),
               value: quickSettings.language,
               action: (v) => LanguageSelector(

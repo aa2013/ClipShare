@@ -21,7 +21,7 @@ class SettingsSearchResultTile extends StatelessWidget {
       tone: .glass,
       padding: CCardPadding.none,
       child: CListRow(
-        icon: SettingsSectionIcon(section: item.section, size: 32),
+        icon: SettingsSectionIcon(section: item.section),
         action: const Icon(Icons.chevron_right_rounded),
         hoverable: true,
         ripple: true,

@@ -10,6 +10,10 @@ import 'setting_entry.dart';
 class SettingCard<T> extends StatefulWidget implements SettingEntry {
   final T value;
   final Widget title;
+
+  /// 行首图标；为 null 时行内容整体左对齐。
+  final Widget? icon;
+
   final Widget? description;
   final Widget Function(T val)? action;
   final bool showValueInSub;
@@ -32,6 +36,7 @@ class SettingCard<T> extends StatefulWidget implements SettingEntry {
     super.key,
     required this.title,
     required this.value,
+    this.icon,
     this.description,
     this.action,
     this.showValueInSub = false,
@@ -113,6 +118,7 @@ class _SettingCardState<T> extends State<SettingCard<T>> with SingleTickerProvid
     _startHighlightIfNeeded(shouldHighlight, highlightedSearchId);
 
     final row = CListRow(
+      icon: widget.icon,
       padding: widget.padding,
       hoverable: widget.tappable,
       ripple: widget.tappable,
