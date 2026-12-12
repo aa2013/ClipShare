@@ -630,9 +630,11 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
               ),
             ],
           ),
+        // 页面内的勾选项按内容宽度展示，hover 不横贯整行。
         CCheckbox(
           checked: isBlacklistMode ? false : isPreventSync,
           disabled: isBlacklistMode,
+          shrinkWrap: true,
           label: l10n.syncDisabled,
           onChanged: (checked) {
             setState(() {
@@ -643,6 +645,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
         CCheckbox(
           checked: (isFinalRule || isBlacklistMode) && !isWhitelistMode,
           disabled: currentMode != .defaultMode,
+          shrinkWrap: true,
           label: l10n.ruleDetailFinalRule,
           onChanged: (checked) {
             setState(() {
