@@ -56,6 +56,9 @@ extension HistoryExt on History {
   /// 大小是否按字数统计（文本类记录按字符数，其他类型按字节大小）。
   bool get sizeByWords => isText || isRichText || isSms || isNotification;
 
+  /// 是否允许修改内容：仅文本记录可直接编辑。
+  bool get canModifyContent => isText;
+
   /// 是否存在规则提取内容。
   bool get hasExtracted => extracted.isNotNullAndEmpty;
 

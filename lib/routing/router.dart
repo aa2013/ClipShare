@@ -3,6 +3,7 @@ import 'package:clipshare/features/auth/models/authentication_route_args.dart';
 import 'package:clipshare/features/auth/pages/authentication_page.dart';
 import 'package:clipshare/features/db_editor/pages/db_editor_page.dart';
 import 'package:clipshare/features/guide/pages/user_guide_page.dart';
+import 'package:clipshare/features/history/pages/modify_content_page.dart';
 import 'package:clipshare/features/history/pages/preview_page.dart';
 import 'package:clipshare/features/home/pages/home_page.dart';
 import 'package:clipshare/features/licenses/pages/licenses_page.dart';
@@ -84,6 +85,14 @@ final appRouter = GoRouter(
       builder: (context, state) {
         final args = state.extra as TagEditRouteArgs;
         return TagEditPage(hisId: args.hisId);
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.modifyContent.path,
+      name: AppRoutes.modifyContent.name,
+      builder: (context, state) {
+        final args = state.extra as ModifyContentRouteArgs;
+        return ModifyContentPage(history: args.history);
       },
     ),
     GoRoute(

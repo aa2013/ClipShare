@@ -1,4 +1,5 @@
 
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:clipshare/l10n/l10n.dart';
@@ -166,6 +167,35 @@ class DialogManager {
     );
     dlgCtl.future = future.then((value) => dlgCtl.close());
     return dlgCtl;
+  }
+
+  /// 弹出底部面板。
+  ///
+  /// [builder] 按面板开合状态构建内容，须把 [open] 与 [onClose] 交给 [CSheet]：
+  /// 遮罩与滑入动画由面板自身绘制，遮罩点击与返回键先播完下滑退场再弹栈。
+  /// [dismissible] 为 false 时忽略遮罩点击与返回键，只能通过返回的控制器关闭。
+  DialogController sheet(
+    BuildContext context, {
+    required Widget Function(
+      BuildContext context,
+      bool open,
+      VoidCallback? onClose,
+    ) builder,
+    bool dismissible = true,
+  }) {
+    late final DialogController dialog;
+    dialog = open(
+      context,
+      _SheetRoutePage(
+        dismissible: dismissible,
+        onClose: () => dialog.close(),
+        builder: builder,
+      ),
+      // 遮罩由面板绘制并接管点击，路由遮罩保持透明；返回键交给路由页以便先播退场动画
+      dismissible: false,
+      barrierColor: Colors.transparent,
+    );
+    return dialog;
   }
 
   /// 构建提示弹窗底部按钮。
@@ -394,6 +424,65 @@ class DialogManager {
   /// 关闭当前所有存活弹窗。
   Future<void> closeAll() {
     return DialogController.closeAll();
+  }
+}
+
+/// 底部面板的路由页：遮罩点击与返回键走同一条关闭流程，先收起面板播放退场动画，
+/// 动画结束后再关闭路由。
+class _SheetRoutePage extends StatefulWidget {
+  const _SheetRoutePage({
+    required this.dismissible,
+    required this.onClose,
+    required this.builder,
+  });
+
+  final bool dismissible;
+  final VoidCallback onClose;
+  final Widget Function(
+    BuildContext context,
+    bool open,
+    VoidCallback? onClose,
+  ) builder;
+
+  @override
+  State<_SheetRoutePage> createState() => _SheetRoutePageState();
+}
+
+class _SheetRoutePageState extends State<_SheetRoutePage> {
+  var _open = true;
+
+  /// 收起面板，待退场动画播完再关闭路由；退场期间的重复请求直接忽略。
+  void _requestClose() {
+    if (!_open) {
+      return;
+    }
+    final duration = context.cMotion.overlay;
+    setState(() => _open = false);
+    unawaited(
+      Future.delayed(duration, () {
+        // 退场期间路由已被其它途径关闭时无需再关
+        if (mounted) {
+          widget.onClose();
+        }
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && widget.dismissible) {
+          _requestClose();
+        }
+      },
+      child: widget.builder(
+        context,
+        _open,
+        widget.dismissible ? _requestClose : null,
+      ),
+    );
   }
 }
 

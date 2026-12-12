@@ -1,0 +1,70 @@
+import 'package:clipshare/core/database/app_database.dart';
+import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/database/tables/operation_record.dart';
+import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
+import 'package:clipshare/core/services/device/local_device_info.dart';
+import 'package:clipshare/core/services/device/local_device_info_provider.dart';
+import 'package:clipshare/core/services/history/history_event.dart';
+import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
+import 'package:clipshare/features/history/providers/history_provider.dart';
+import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare/shared/utils/snowflake.dart';
+import 'package:drift/drift.dart' show Value;
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'history_modify_provider.g.dart';
+
+/// 历史记录内容修改服务：写库、登记并推送更新操作、通知列表刷新。
+/// 供详情抽屉与小屏修改内容页共用。
+@Riverpod(keepAlive: true)
+class HistoryModifyNotifier extends _$HistoryModifyNotifier {
+  static const tag = 'HistoryModifyNotifier';
+
+  Snowflake get _idGenerator => ref.read(idProvider);
+
+  BaseDeviceInfo get _self => ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
+
+  SyncPushNotifier get _syncPushNotifier => ref.read(syncPushProvider.notifier);
+
+  Future<AppDatabase> get _appDb => ref.read(appDbProvider.future);
+
+  @override
+  void build() {}
+
+  /// 用 [content] 覆盖记录内容，字数与更新时间随之一并刷新。
+  /// 成功返回更新后的记录，写库失败返回 null。
+  Future<History?> modifyContent(History history, String content) async {
+    final updated = history.copyWith(
+      content: content,
+      size: content.length,
+      updateTime: Value(DateTime.now().toString()),
+    );
+    try {
+      final db = await _appDb;
+      final cnt = await db.historyDao.updateHistory(updated);
+      if (cnt != 1) {
+        return null;
+      }
+      final opRecord = newOperationRecord(
+        _idGenerator,
+        _self,
+        .history,
+        .update,
+        updated.id.toString(),
+      );
+      await db.operationRecordDao.add(opRecord);
+      await _syncPushNotifier.pushRecord(opRecord);
+      final histories = ref.read(historiesProvider.notifier);
+      histories.addDelta(
+        HistoryDeltaEvent(
+          history: updated,
+          operation: .update,
+        ),
+      );
+      return updated;
+    } catch (err, stack) {
+      logger.error(tag, err, stack);
+      return null;
+    }
+  }
+}

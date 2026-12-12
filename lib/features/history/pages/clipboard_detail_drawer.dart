@@ -1,26 +1,24 @@
+import 'dart:async';
+
 import 'package:clipshare/core/constants/app_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/database/tables/history.dart';
-import 'package:clipshare/core/database/tables/operation_record.dart';
-import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
-import 'package:clipshare/core/services/device/local_device_info.dart';
-import 'package:clipshare/core/services/device/local_device_info_provider.dart';
-import 'package:clipshare/core/services/history/history_event.dart';
-import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
-import 'package:clipshare/features/history/providers/history_provider.dart';
+import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
+import 'package:clipshare/features/history/providers/history_modify_provider.dart';
 import 'package:clipshare/features/history/widgets/card/history_tag_row.dart';
 import 'package:clipshare/features/history/widgets/clipboard_source_head.dart';
+import 'package:clipshare/features/history/widgets/history_content_editor.dart';
 import 'package:clipshare/features/history/widgets/history_drawer_content.dart';
+import 'package:clipshare/features/history/widgets/history_menu.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/drawer_info_row.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -32,9 +30,17 @@ class ClipboardDetailDrawer extends ConsumerStatefulWidget {
   final History history;
   final bool modifyMode;
 
+  /// 「更多」菜单动作回调，与卡片右键菜单共用处理入口；
+  /// 返回更新后的记录时抽屉同步刷新，如置顶取反。
+  final Future<History?> Function(
+    HistoryCardMenuAction action,
+    History history,
+  ) onMenuSelected;
+
   const ClipboardDetailDrawer({
     super.key,
     required this.history,
+    required this.onMenuSelected,
     this.modifyMode = false,
   });
 
@@ -55,20 +61,13 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
   /// 否则 Content/sizeText 等仍渲染旧值。
   late History _history;
 
-  Snowflake get idGenerator => ref.read(idProvider);
-
-  BaseDeviceInfo get self => ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
-
-  SyncPushNotifier get _syncPushNotifier => ref.read(syncPushProvider.notifier);
-
-  /// 是否允许修改内容：文本与短信记录可直接编辑。
-  bool get _editable => _history.isText || _history.isSms;
+  final _moreButtonKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
     _history = widget.history;
-    _editing = widget.modifyMode && _editable;
+    _editing = widget.modifyMode && _history.canModifyContent;
     editController.text = widget.history.content;
   }
 
@@ -169,7 +168,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
     );
   }
 
-  /// 底栏：展示态为展开/收起与修改内容；编辑态为取消/保存。
+  /// 底栏：展示态为展开/收起、修改内容与「更多」；编辑态为取消/保存。
   Widget _buildFooter(
     BuildContext context,
     bool wide,
@@ -208,56 +207,33 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
           ),
         ),
         const Spacer(),
-        if (_editable)
+        if (_history.canModifyContent)
           CIconButton(
             tooltip: l10n.modifyContent,
             onPressed: _beginEdit,
             icon: const Icon(Icons.edit),
           ),
+        // 「更多」收拢卡片右键菜单的全部动作
+        if (isMobile)
+          CIconButton(
+            key: _moreButtonKey,
+            tooltip: l10n.more,
+            onPressed: _showMoreMenu,
+            icon: const Icon(Icons.more_horiz),
+          ),
       ],
     );
   }
 
-  /// 内容区：编辑态为输入框，展示态按类型渲染。
+  /// 内容区：编辑态为编辑框，展示态按类型渲染。
   Widget _buildContent(BuildContext context) {
     if (_editing) {
-      return _buildEditor(context);
+      return HistoryContentEditor(controller: editController);
     }
     return HistoryDrawerContentView(
       history: _history,
       filePathSelectable: true,
       detailMode: true,
-    );
-  }
-
-  /// 全内容编辑框，铺满内容区。
-  Widget _buildEditor(BuildContext context) {
-    final theme = context.currentTheme;
-    final colors = context.appColors;
-    final radii = context.cRadii;
-    final sp = context.cSpacings;
-    final border = OutlineInputBorder(
-      borderRadius: radii.borderMd,
-      borderSide: BorderSide.none,
-    );
-    return CTextField(
-      controller: editController,
-      textAlignVertical: TextAlignVertical.top,
-      textAlign: TextAlign.left,
-      expands: true,
-      maxLines: null,
-      style: theme.textTheme.bodyMedium?.copyWith(color: colors.ink),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: colors.panelFill,
-        border: border,
-        enabledBorder: border,
-        focusedBorder: OutlineInputBorder(
-          borderRadius: radii.borderMd,
-          borderSide: BorderSide(color: colors.brand, width: 1.5),
-        ),
-        contentPadding: EdgeInsets.all(sp.sp3),
-      ),
     );
   }
 
@@ -273,6 +249,28 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
       editController.text = _history.content;
       _editing = false;
     });
+  }
+
+  /// 「更多」菜单锚定在按钮上，与卡片右键菜单共用同一份菜单项。
+  void _showMoreMenu() {
+    showHistoryMenu(context, _moreButtonKey, _history, _onMenuSelected);
+  }
+
+  /// 「更多」菜单动作：修改内容在本抽屉内进入编辑态，删除前先收起抽屉；
+  /// 其余交给列表的菜单处理入口，返回更新后的记录时刷新抽屉快照。
+  Future<void> _onMenuSelected(HistoryCardMenuAction action) async {
+    if (action == .modify) {
+      _beginEdit();
+      return;
+    }
+    if (action == .delete) {
+      final drawer = ref.read(drawerProvider);
+      unawaited(drawer.controller.popWithAnimation());
+    }
+    final updated = await widget.onMenuSelected(action, _history);
+    if (updated != null && mounted) {
+      setState(() => _history = updated);
+    }
   }
 
   /// 保存前二次确认。
@@ -291,41 +289,19 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
 
   ///确认修改内容
   Future<void> _confirmModify() async {
-    final history = _history.copyWith(
-      content: editController.text,
-      size: editController.text.length,
-      updateTime: Value(DateTime.now().toString()),
-    );
-    final db = await ref.read(appDbProvider.future);
-    final cnt = await db.historyDao.updateHistory(history);
-    final success = cnt == 1;
-    if (success) {
-      setState(() {
-        _editing = false;
-        _history = history;
-      });
-      var opRecord = newOperationRecord(
-        idGenerator,
-        self,
-        .history,
-        .update,
-        history.id.toString(),
-      );
-      await db.operationRecordDao.add(opRecord);
-      await _syncPushNotifier.pushRecord(opRecord);
-      if (!mounted) {
-        return;
-      }
-      toast.success(context, l10n.updateSuccess);
-      final histories = ref.read(historiesProvider.notifier);
-      histories.addDelta(
-        HistoryDeltaEvent(history: history, operation: .update),
-      );
-    } else {
-      if (!mounted) {
-        return;
-      }
-      toast.error(context, l10n.updateFailed);
+    final notifier = ref.read(historyModifyProvider.notifier);
+    final updated = await notifier.modifyContent(_history, editController.text);
+    if (!mounted) {
+      return;
     }
+    if (updated == null) {
+      toast.error(context, l10n.updateFailed);
+      return;
+    }
+    setState(() {
+      _editing = false;
+      _history = updated;
+    });
+    toast.success(context, l10n.updateSuccess);
   }
 }

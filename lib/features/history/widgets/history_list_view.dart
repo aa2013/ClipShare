@@ -17,9 +17,10 @@ import 'package:clipshare/core/services/history/history_sync_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/pages/clipboard_detail_drawer.dart';
+import 'package:clipshare/features/history/pages/modify_content_page.dart';
 import 'package:clipshare/features/history/providers/history_delete_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
-import 'package:clipshare/features/history/widgets/history_drawer_content.dart';
+import 'package:clipshare/features/history/widgets/history_detail_sheet.dart';
 import 'package:clipshare/features/history/widgets/history_multi_selection_controller.dart';
 import 'package:clipshare/features/history/widgets/history_multi_selection_fab.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
@@ -98,6 +99,9 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   var _showBackToTopButton = false;
   // 防止多选删除尚未完成时被快捷键或 FAB 重复触发。
   var _isDeletingSelectedItems = false;
+
+  /// 当前打开的底部详情面板；离开面板的动作（修改内容、删除）执行前先通过它收起面板。
+  DialogController? _detailSheet;
 
   HistoryMultiSelectionController get _selectionController => widget.selectionController;
 
@@ -306,7 +310,6 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       onTap: () => onCardTap(history),
       onLongPress: () => onCardLongPress(history),
       onToggleSelected: () => onCardToggleSelected(history),
-      onMoreActionsTap: () => _showDetailBottomSheet(history),
       onMenuSelected: (action) => onCardMenuSelected(action, history),
     );
   }
@@ -329,7 +332,11 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     final drawerNotifier = ref.read(drawerProvider.notifier);
     drawerNotifier.resetWidth();
     drawer.controller.push(
-      ClipboardDetailDrawer(history: history, modifyMode: modifyMode),
+      ClipboardDetailDrawer(
+        history: history,
+        modifyMode: modifyMode,
+        onMenuSelected: onDetailMenuSelected,
+      ),
       () {
         drawerNotifier.resetWidth();
         return true;
@@ -337,26 +344,16 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     );
   }
 
-  /// 小屏以底部弹层展示剪贴板内容；临时实现，后续替换为完整详情。
+  /// 以底部面板展示历史详情；关闭请求先播下滑退场，动画结束后弹栈。
   void _showDetailBottomSheet(History history) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      clipBehavior: Clip.antiAlias,
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 300),
-              child: HistoryDrawerContentView(
-                history: history,
-                filePathSelectable: true,
-              ),
-            ),
-          ),
-        );
-      },
+    _detailSheet = dialogManager.sheet(
+      context,
+      builder: (context, open, onClose) => HistoryDetailSheet(
+        history: history,
+        open: open,
+        onClose: onClose,
+        onMenuSelected: onDetailMenuSelected,
+      ),
     );
   }
 
@@ -427,13 +424,34 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     }
   }
 
-  Future<void> onTopMenuSelected(History history) async {
+  /// 底部面板与详情抽屉「更多」菜单的处理入口：置顶把更新后的记录回传给调用方刷新
+  /// 快照；修改内容与删除会离开当前面板，先收起底部面板再执行；其余动作与右键菜单
+  /// 同入口。
+  Future<History?> onDetailMenuSelected(
+    HistoryCardMenuAction action,
+    History history,
+  ) async {
+    if (action == .top) {
+      return onTopMenuSelected(history);
+    }
+    if (action == .modify || action == .delete) {
+      unawaited(_detailSheet?.close());
+    }
+    onCardMenuSelected(action, history);
+    return null;
+  }
+
+  /// 置顶取反，成功时返回更新后的记录，失败返回 null。
+  Future<History?> onTopMenuSelected(History history) async {
     final db = await ref.read(appDbProvider.future);
     var id = history.id;
     //置顶取反
     var isTop = !history.top;
     final cnt = await db.historyDao.setTop(id, isTop);
-    if (cnt == null || cnt <= 0) return;
+    if (cnt == null || cnt <= 0) {
+      return null;
+    }
+    final updated = history.copyWith(top: isTop);
     var opRecord = newOperationRecord(
       _idGenerator,
       _self,
@@ -446,10 +464,11 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     final histories = ref.read(historiesProvider.notifier);
     histories.addDelta(
       HistoryDeltaEvent(
-        history: history.copyWith(top: isTop),
+        history: updated,
         operation: .update,
       ),
     );
+    return updated;
   }
 
   Future<void> onSegmentMenuSelected(History history) async {
@@ -495,7 +514,17 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     unawaited(showTagEdit(context, ref, history.id));
   }
 
-  void onModifyMenuSelected(History history){
+  /// 修改内容：小屏跳转独立编辑页，大屏在详情抽屉内进入编辑态。
+  void onModifyMenuSelected(History history) {
+    if (context.isCompactScreen) {
+      unawaited(
+        context.pushNamed(
+          AppRoutes.modifyContent.name,
+          extra: ModifyContentRouteArgs(history: history),
+        ),
+      );
+      return;
+    }
     _openDetailDrawer(history, modifyMode: true);
   }
 

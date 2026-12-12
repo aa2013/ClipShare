@@ -6,6 +6,7 @@ enum AppRoutes {
   imagePreview('/imagePreview', 'imagePreview'),
   segmentWords('/segmentWords', 'segmentWords'),
   tagEdit('/tagEdit', 'tagEdit'),
+  modifyContent('/modifyContent', 'modifyContent'),
   rules('/rules', 'rules'),
   ruleDetail('/ruleDetail', 'ruleDetail'),
   scriptModuleDetail('/scriptModuleDetail', 'scriptModuleDetail'),
