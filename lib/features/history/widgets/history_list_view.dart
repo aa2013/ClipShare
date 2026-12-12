@@ -94,6 +94,15 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   /// 多列布局下相邻两列卡片各让出的水平间距。
   static const _multiColumnCardGap = 2.0;
 
+  /// 文本卡片高度上限的桌面基准值，按头部紧凑操作钮尺寸计算。
+  static const _textCardBaseMaxHeight = 120.0;
+
+  /// 文本卡片高度下限。
+  static const _textCardMinHeight = 80.0;
+
+  /// 桌面紧凑规格的图标按钮盒子尺寸，用于换算触控平台的头部增量。
+  static const _compactIconButtonSize = 28.0;
+
   final scrollController = ScrollController();
   final alwaysScrollPhysics = const AlwaysScrollableScrollPhysics();
   var _showBackToTopButton = false;
@@ -257,6 +266,11 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
         final count = !compact && wantMultiColumn
             ? max(2, constraints.maxWidth ~/ maxWidth)
             : 1;
+        // 头部操作钮随平台取紧凑/触控尺寸，卡片高度上限按同一差额补偿，
+        // 使两行正文在触控尺寸下仍能完整展示。
+        final controls = context.cControls;
+        final textCardMaxHeight =
+            _textCardBaseMaxHeight + (controls.iconButtonSm - _compactIconButtonSize);
         return Listener(
           child: MasonryGridView.count(
             crossAxisCount: count,
@@ -276,9 +290,9 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
                   padding: EdgeInsets.symmetric(
                     horizontal: compact ? 0 : _multiColumnCardGap,
                   ),
-                  constraints: const BoxConstraints(
-                    maxHeight: 120,
-                    minHeight: 80,
+                  constraints: BoxConstraints(
+                    maxHeight: textCardMaxHeight,
+                    minHeight: _textCardMinHeight,
                   ),
                   child: _renderItem(index),
                 );
