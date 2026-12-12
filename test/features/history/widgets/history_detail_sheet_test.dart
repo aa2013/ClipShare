@@ -73,6 +73,12 @@ final _panel = find.descendant(
 );
 final _menu = find.byType(CContextMenuPanel);
 
+/// 正文区域的滚动视图。
+final _bodyScroll = find.descendant(
+  of: find.byType(HistoryDrawerContentView),
+  matching: find.byType(SingleChildScrollView),
+);
+
 /// 面板内的「更多」按钮。
 final _moreButton = find.byWidgetPredicate(
   (widget) => widget is CIconButton && widget.tooltip == l10n.more,
@@ -181,6 +187,15 @@ void _tapFirstCard(WidgetTester tester) {
 Future<void> _openMoreMenu(WidgetTester tester) async {
   await tester.tap(_moreButton);
   await tester.pumpAndSettle();
+}
+
+/// 正文区域当前的滚动偏移。
+double _bodyPixels(WidgetTester tester) {
+  final scrollable = find.descendant(
+    of: _bodyScroll,
+    matching: find.byType(Scrollable),
+  ).first;
+  return tester.state<ScrollableState>(scrollable).position.pixels;
 }
 
 /// 当前菜单内的菜单项文案，按展示顺序。
@@ -464,25 +479,36 @@ void main() {
       );
       // 首行始终可见
       expect(_moreButton, findsOneWidget);
+      // 面板撑到高度上限，正文铺满首行以下的区域
+      expect(
+        tester.getRect(_panel).height,
+        closeTo(_compactSize.height * CSheet.defaultMaxHeightRatio, 0.01),
+      );
     });
 
-    testWidgets('文本长度未超过阈值时仍由面板整体滚动', (tester) async {
+    testWidgets('正文超高：首行固定不动，仅正文区域滚动', (tester) async {
       setViewSize(tester, _compactSize);
       await _pumpSheet(
         tester,
-        testHistory(content: 'a' * HistoryDrawerContentView.largeTextThreshold),
+        testHistory(content: List.filled(80, 'line').join('\n')),
         actions: [],
+        tags: const {
+          1: {'work'},
+        },
       );
 
-      expect(tester.widget<CSheet>(find.byType(CSheet)).scrollable, isTrue);
-      expect(
-        tester
-            .widget<HistoryDrawerContentView>(
-              find.byType(HistoryDrawerContentView),
-            )
-            .scrollable,
-        isFalse,
-      );
+      final tagTop = tester.getRect(find.text('#work')).top;
+      final moreTop = tester.getRect(_moreButton).top;
+      final maxPanelHeight = _compactSize.height * CSheet.defaultMaxHeightRatio;
+      expect(tester.getRect(_panel).height, closeTo(maxPanelHeight, 0.01));
+
+      await tester.drag(_bodyScroll, const Offset(0, -300));
+      await tester.pumpAndSettle();
+
+      // 滚动后首行位置不变，位移只发生在正文区域
+      expect(tester.getRect(find.text('#work')).top, tagTop);
+      expect(tester.getRect(_moreButton).top, moreTop);
+      expect(_bodyPixels(tester), greaterThan(0));
     });
   });
 

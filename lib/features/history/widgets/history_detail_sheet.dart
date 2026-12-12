@@ -51,19 +51,16 @@ class _HistoryDetailSheetState extends State<HistoryDetailSheet> {
   @override
   Widget build(BuildContext context) {
     final sp = context.cSpacings;
-    final largeText = HistoryDrawerContentView.isLargeText(_history);
     final contentView = HistoryDrawerContentView(
       history: _history,
       filePathSelectable: true,
       detailMode: true,
-      scrollable: largeText,
     );
     return CSheet(
       open: widget.open,
       onClose: widget.onClose,
       maxWidth: HistoryDetailSheet._maxWidth,
-      // 大文本组件自带滚动，需要面板让出有界高度
-      scrollable: !largeText,
+      scrollable: false,
       child: Padding(
         padding: EdgeInsets.fromLTRB(sp.sp4, sp.sp2, sp.sp4, sp.sp5),
         child: Column(
@@ -72,8 +69,8 @@ class _HistoryDetailSheetState extends State<HistoryDetailSheet> {
           children: [
             _buildHead(context),
             SizedBox(height: sp.sp3),
-            // 大文本占满剩余高度自行滚动，其余内容随面板整体滚动
-            if (largeText) Expanded(child: contentView) else contentView,
+            // 正文随内容撑高，超出面板剩余高度时自行滚动，首行始终固定
+            Flexible(child: contentView),
           ],
         ),
       ),
