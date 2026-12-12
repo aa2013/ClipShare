@@ -1082,6 +1082,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get topUp => '置顶';
 
   @override
+  String get backToTop => '回到顶部';
+
+  @override
   String get cancelTopUp => '取消置顶';
 
   @override

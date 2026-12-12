@@ -29,7 +29,6 @@ import 'package:clipshare/features/tags/tag_edit_entry.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -57,7 +56,7 @@ class ClipListView extends ConsumerStatefulWidget {
   final bool imageMode;
   final EdgeInsetsGeometry? padding;
   final RefreshCallback onRefresh;
-  /// 回到顶部前重置页面分页数据。
+  /// 滚动到顶后重置页面分页数据。
   final Future<void> Function()? onBackToTop;
 
   const ClipListView({
@@ -105,7 +104,6 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
 
   final scrollController = ScrollController();
   final alwaysScrollPhysics = const AlwaysScrollableScrollPhysics();
-  var _showBackToTopButton = false;
   // 防止多选删除尚未完成时被快捷键或 FAB 重复触发。
   var _isDeletingSelectedItems = false;
 
@@ -127,7 +125,6 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   @override
   void initState() {
     super.initState();
-    scrollController.addListener(_scrollListener);
     _selectionController.addListener(_onSelectionChanged);
   }
 
@@ -146,18 +143,8 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   @override
   void dispose() {
     _selectionController.removeListener(_onSelectionChanged);
-    scrollController
-      ..removeListener(_scrollListener)
-      ..dispose();
+    scrollController.dispose();
     super.dispose();
-  }
-
-  /// 滚动超过阈值时显示回到顶部按钮。
-  void _scrollListener() {
-    final show = scrollController.offset >= 300;
-    if (show != _showBackToTopButton) {
-      setState(() => _showBackToTopButton = show);
-    }
   }
 
   @override
@@ -189,16 +176,8 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       // 小屏悬浮导航叠在内容之上，浮动按钮抬到导航上方
       bottomOffset: context.isCompactScreen ? context.compactNavContentInset : 0,
       selectMode: selectMode,
-      showBackToTopButton: _showBackToTopButton,
-      onBackToTop: () async {
-        await Future.delayed(100.ms);
-        await scrollController.animateTo(
-          0,
-          duration: 500.ms,
-          curve: Curves.easeInOut,
-        );
-        await widget.onBackToTop?.call();
-      },
+      scrollController: scrollController,
+      onBackToTop: widget.onBackToTop,
       actions: [
         HistoryMultiSelectionFabAction(
           onPressed: exitSelectionMode,

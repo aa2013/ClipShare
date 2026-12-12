@@ -1125,6 +1125,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get topUp => 'Pin to Top';
 
   @override
+  String get backToTop => 'Back to top';
+
+  @override
   String get cancelTopUp => 'Unpin from Top';
 
   @override

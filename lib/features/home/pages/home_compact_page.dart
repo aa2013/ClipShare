@@ -12,7 +12,6 @@ import 'package:clipshare/features/home/widgets/sidebar/quick_bar_manage_dialog.
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
-import 'package:clipshare/shared/widgets/base/loading_dots.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -152,10 +151,12 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
   /// 历史节补数进度：各端聚合后的序号与总数。
   Widget buildSyncingProgress(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(missingDataSyncProgressProvider);
-    return LoadingDots(
-      text: Text(
-        '${l10n.homeAppBarSyncingProgressText}(${progress.sumSeq}/${progress.sumTotal})',
-      ),
+    final total = progress.sumTotal;
+    final percent = total == 0 ? 0.0 : progress.sumSeq * 100 / total;
+    return CSyncChip(
+      done: progress.sumSeq,
+      total: total,
+      percent: percent,
     );
   }
 

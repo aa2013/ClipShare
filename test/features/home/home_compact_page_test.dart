@@ -126,7 +126,8 @@ void main() {
 
     final bar = find.byType(CAppBar);
     expect(find.descendant(of: bar, matching: find.byIcon(Icons.search_rounded)), findsOneWidget);
-    expect(find.descendant(of: bar, matching: find.text('Syncing(1/3)')), findsOneWidget);
+    expect(find.descendant(of: bar, matching: find.byType(CSyncChip)), findsOneWidget);
+    expect(find.descendant(of: bar, matching: find.text('1/3')), findsOneWidget);
     // 节名不被进度替换
     expect(find.descendant(of: bar, matching: find.text('History')), findsOneWidget);
   });

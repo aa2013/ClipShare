@@ -2141,6 +2141,12 @@ abstract class AppLocalizations {
   /// **'Pin to Top'**
   String get topUp;
 
+  /// 历史列表回到顶部按钮的提示 / Tooltip of the back-to-top button in the history list.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to top'**
+  String get backToTop;
+
   /// 历史卡片菜单中取消置顶的操作 / Action in the history card menu that unpins a pinned record.
   ///
   /// In en, this message translates to:

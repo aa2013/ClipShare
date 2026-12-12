@@ -1459,6 +1459,10 @@
   "@topUp": {
     "description": "历史卡片菜单中的置顶操作 / Action in the history card menu that pins the record to the top."
   },
+  "backToTop": "Back to top",
+  "@backToTop": {
+    "description": "历史列表回到顶部按钮的提示 / Tooltip of the back-to-top button in the history list."
+  },
   "cancelTopUp": "Unpin from Top",
   "@cancelTopUp": {
     "description": "历史卡片菜单中取消置顶的操作 / Action in the history card menu that unpins a pinned record."
