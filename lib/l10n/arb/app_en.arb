@@ -1128,14 +1128,6 @@
   "@copyPathSuccess": {
     "description": "复制文件路径成功后的提示 / Toast confirming that the file path was copied."
   },
-  "tagEditPageAppBarTitle": "Select Tag",
-  "@tagEditPageAppBarTitle": {
-    "description": "标签编辑页顶部标题，表示正在选择标签 / Title of the tag edit page where a tag is being selected."
-  },
-  "tagEditPageSearchOrCreateTag": "Search or Create Tag",
-  "@tagEditPageSearchOrCreateTag": {
-    "description": "标签编辑页搜索框的占位提示 / Hint text in the tag edit page search field."
-  },
   "tagEditPageCrateTagItem": "Create \"{tag}\" Tag",
   "@tagEditPageCrateTagItem": {
     "description": "标签搜索无结果时创建新标签的选项，{tag} 为输入的标签名 / Option creating a new tag from the keyword; {tag} is the entered name.",

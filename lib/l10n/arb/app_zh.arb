@@ -240,8 +240,6 @@
   "previewPageNoSuchFile": "图片不存在或已被删除",
   "copyPath": "复制路径",
   "copyPathSuccess": "复制路径成功",
-  "tagEditPageAppBarTitle": "选择标签",
-  "tagEditPageSearchOrCreateTag": "搜索或创建标签",
   "tagEditPageCrateTagItem": "创建 \"{tag}\" 标签",
   "updateLogPageAppBarTitle": "更新日志",
   "deleteSuccess": "删除成功",

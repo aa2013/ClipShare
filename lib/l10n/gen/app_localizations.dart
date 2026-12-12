@@ -1667,18 +1667,6 @@ abstract class AppLocalizations {
   /// **'Path copied'**
   String get copyPathSuccess;
 
-  /// 标签编辑页顶部标题，表示正在选择标签 / Title of the tag edit page where a tag is being selected.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Tag'**
-  String get tagEditPageAppBarTitle;
-
-  /// 标签编辑页搜索框的占位提示 / Hint text in the tag edit page search field.
-  ///
-  /// In en, this message translates to:
-  /// **'Search or Create Tag'**
-  String get tagEditPageSearchOrCreateTag;
-
   /// 标签搜索无结果时创建新标签的选项，{tag} 为输入的标签名 / Option creating a new tag from the keyword; {tag} is the entered name.
   ///
   /// In en, this message translates to:

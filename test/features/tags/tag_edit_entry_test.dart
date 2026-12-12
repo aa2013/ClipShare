@@ -24,8 +24,30 @@ class _FakeTagEditController extends TagEditController {
   }
 }
 
+/// 挂载带标签弹窗入口的宿主页面。
+Future<void> _pumpHost(WidgetTester tester, ProviderContainer container) async {
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: CTheme.light(material: const CMaterialConfig(useBlur: false)),
+        home: Scaffold(
+          body: Consumer(
+            builder: (context, ref, child) {
+              return TextButton(
+                onPressed: () => showTagEdit(context, ref, 1),
+                child: const Text('open'),
+              );
+            },
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 void main() {
-  testWidgets('大屏标签弹窗复用通用选择器并保留全宽创建按钮', (tester) async {
+  testWidgets('标签弹窗复用通用选择器并保留全宽创建按钮', (tester) async {
     final savedSelections = <Set<String>>[];
     final initialState = TagEditState(
       tags: [
@@ -43,24 +65,7 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: CTheme.light(material: const CMaterialConfig(useBlur: false)),
-          home: Scaffold(
-            body: Consumer(
-              builder: (context, ref, child) {
-                return TextButton(
-                  onPressed: () => showTagEdit(context, ref, 1),
-                  child: const Text('open'),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
+    await _pumpHost(tester, container);
 
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
@@ -86,6 +91,40 @@ void main() {
 
     expect(savedSelections, hasLength(1));
     expect(savedSelections.single, {'工作', '新标签'});
+    expect(find.byType(CPickerDialog), findsNothing);
+  });
+
+  testWidgets('小屏视口下标签管理同样以弹窗打开', (tester) async {
+    tester.view.physicalSize = const Size(411, 891);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final initialState = TagEditState(
+      tags: [VHistoryTagHold(1, '工作', true)],
+      selected: const {'工作'},
+      originalSelected: const {'工作'},
+    );
+    final container = ProviderContainer(
+      overrides: [
+        tagEditControllerProvider.overrideWith2(
+          (_) => _FakeTagEditController(initialState, []),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await _pumpHost(tester, container);
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CPickerDialog), findsOneWidget);
+    expect(find.text(l10n.addTag), findsOneWidget);
+    expect(find.text('#工作'), findsOneWidget);
+
+    // 用例结束前关闭弹窗，避免残留控制器影响后续用例。
+    await tester.tap(find.text(l10n.dialogCancelText));
+    await tester.pumpAndSettle();
     expect(find.byType(CPickerDialog), findsNothing);
   });
 }

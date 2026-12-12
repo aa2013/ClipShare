@@ -1,14 +1,10 @@
-import 'package:clipshare/features/tags/pages/tag_edit_page.dart';
 import 'package:clipshare/features/tags/providers/tag_edit_controller.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/routing/app_routes.dart';
-import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 选择弹窗自带遮罩与模糊，路由遮罩保持透明避免叠加变暗。
@@ -16,24 +12,10 @@ const Color _pickerBarrierColor = Colors.transparent;
 
 const String _tag = 'TagEditEntry';
 
-/// 打开标签编辑入口。
-///
-/// 小屏下跳转到独立页面；大屏下复用通用选择器弹窗。
-Future<void> showTagEdit(BuildContext context, WidgetRef ref, int hisId) async {
-  if (context.isCompactScreen) {
-    await context.pushNamed(
-      AppRoutes.tagEdit.name,
-      extra: TagEditRouteArgs(hisId: hisId),
-    );
-    return;
-  }
-  await _showTagPicker(context, ref, hisId);
-}
-
-/// 大屏标签选择弹窗：平铺多选、搜索创建，确定后按差集保存。
+/// 打开标签选择弹窗：平铺多选、搜索创建，确定后按差集保存。
 ///
 /// 弹窗打开期间保持控制器存活，使确定时使用的选中快照与展示一致。
-Future<void> _showTagPicker(BuildContext context, WidgetRef ref, int hisId) async {
+Future<void> showTagEdit(BuildContext context, WidgetRef ref, int hisId) async {
   final provider = tagEditControllerProvider(hisId);
   final subscription = ref.listenManual(provider, (prev, next) {});
   try {

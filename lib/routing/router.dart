@@ -16,7 +16,6 @@ import 'package:clipshare/features/rules/pages/script_module_detail.dart';
 import 'package:clipshare/features/segment_words/pages/segment_words_page.dart';
 import 'package:clipshare/features/settings/pages/settings_section_content.dart';
 import 'package:clipshare/features/splash/pages/splash_page.dart';
-import 'package:clipshare/features/tags/pages/tag_edit_page.dart';
 import 'package:clipshare/features/update_log/pages/update_log_page.dart';
 import 'package:clipshare/features/working_mode_selection/pages/working_mode_selection_page.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -77,14 +76,6 @@ final appRouter = GoRouter(
           child: SegmentWordsPage(text: args.text),
           transitionsBuilder: (context, animation, secondaryAnimation, child) => child,
         );
-      },
-    ),
-    GoRoute(
-      path: AppRoutes.tagEdit.path,
-      name: AppRoutes.tagEdit.name,
-      builder: (context, state) {
-        final args = state.extra as TagEditRouteArgs;
-        return TagEditPage(hisId: args.hisId);
       },
     ),
     GoRoute(
