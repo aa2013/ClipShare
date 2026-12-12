@@ -89,6 +89,10 @@ class ClipListView extends ConsumerStatefulWidget {
 
 class _ClipListViewState extends ConsumerState<ClipListView> {
   static const tag = 'ClipListView';
+
+  /// 多列布局下相邻两列卡片各让出的水平间距。
+  static const _multiColumnCardGap = 2.0;
+
   final scrollController = ScrollController();
   final alwaysScrollPhysics = const AlwaysScrollableScrollPhysics();
   var _showBackToTopButton = false;
@@ -244,13 +248,16 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
         final maxWidth = isImageMode ? 200.0 : 240.0;
         // 小屏宽度不足以容纳多列，多列会挤压卡片内容，固定单列
         final wantMultiColumn = widget.grid || isImageMode;
-        final count = !context.isCompactScreen && wantMultiColumn
+        final compact = context.isCompactScreen;
+        final sp = context.cSpacings;
+        final count = !compact && wantMultiColumn
             ? max(2, constraints.maxWidth ~/ maxWidth)
             : 1;
         return Listener(
           child: MasonryGridView.count(
             crossAxisCount: count,
-            mainAxisSpacing: 12,
+            // 小屏单列的卡片间距比多列更紧
+            mainAxisSpacing: compact ? sp.sp2 : sp.sp3,
             padding: widget.padding,
             shrinkWrap: true,
             itemCount: widget.list.length,
@@ -261,8 +268,9 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
                 return _renderItem(index);
               } else {
                 return Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 2,
+                  // 单列没有列间距，卡片直接对齐列表外边距
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 0 : _multiColumnCardGap,
                   ),
                   constraints: const BoxConstraints(
                     maxHeight: 120,

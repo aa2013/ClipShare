@@ -82,10 +82,16 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     final showLoading = search.searching && search.loading;
     // 小屏悬浮导航叠在内容之上，列表底部留出可滚到导航上方的空间
     final compact = context.isCompactScreen;
-    final listPadding = EdgeInsets.only(
-      right: 2,
-      bottom: compact ? context.compactNavContentInset : 0,
-    );
+    final sp = context.cSpacings;
+    // 小屏卡片与节栏、类别 chip 行同宽对齐，底部让出悬浮导航
+    final listPadding = compact
+        ? EdgeInsets.fromLTRB(
+            sp.sp4,
+            sp.sp2,
+            sp.sp4,
+            context.compactNavContentInset,
+          )
+        : const EdgeInsets.only(right: 2);
     final listContent = showLoading
         ? const Loading()
         : ClipListView(
@@ -129,13 +135,16 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildTypeChips(context, search, searchNotifier),
-          if (_selectionController.enabled) _buildSelectionCount(context, list.length),
+          if (_selectionController.enabled)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: sp.sp4),
+              child: _buildSelectionCount(context, list.length),
+            ),
           Expanded(child: listContent),
         ],
       );
     }
 
-    final sp = context.cSpacings;
     return Padding(
       padding: EdgeInsets.fromLTRB(sp.sp5, sp.sp4, sp.sp5, sp.sp4),
       child: Column(
