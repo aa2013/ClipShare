@@ -311,9 +311,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weekly => 'Weekly';
 
   @override
-  String get selectWeekDay => 'Select Weekday';
-
-  @override
   String get deleteItemsUnit => 'items';
 
   @override
@@ -326,6 +323,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pleaseSaveFilterConfig => 'Save a filter preset first';
 
   @override
+  String get manualClean => 'Manual cleanup';
+
+  @override
+  String get deviceRecordsClean => 'Device records';
+
+  @override
+  String get cleanUp => 'Clean up';
+
+  @override
+  String get saveTopDataDesc => 'Pinned items are excluded from this cleanup';
+
+  @override
+  String get removeLocalFilesDesc =>
+      'Delete the local files of removed images and files';
+
+  @override
+  String cleanDataBeforeDaysHint(String n) {
+    return 'Clean data older than $n days';
+  }
+
+  @override
+  String get enableAutoClean => 'Enable auto-clean';
+
+  @override
+  String get enableAutoCleanDesc =>
+      'Clean local history in batches on a schedule';
+
+  @override
+  String get weekday => 'Weekday';
+
+  @override
   String get saveFailed => 'Save failed';
 
   @override
@@ -336,9 +364,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirm => 'Confirm';
-
-  @override
-  String get toToday => 'Go to Today';
 
   @override
   String get clear => 'Clear';

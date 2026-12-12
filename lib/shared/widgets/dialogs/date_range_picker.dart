@@ -1,27 +1,22 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/date_range.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/base/dialog_actions_bar.dart';
-import 'package:clipshare/shared/widgets/layouts/dialog_frame_layout.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 非小屏日期范围弹窗宽度。
-const double _dateRangeDialogWidth = 480;
+/// 非小屏范围选择弹窗的宽度。
+const double _pickerDialogWidth = 480;
 
 /// 小屏弹窗宽度占屏幕宽度的比例，与日历组件原弹窗的窄屏形态保持一致。
 const double _compactWidthRatio = 0.9;
-
-/// 弹窗遮罩色，保留日历组件原有的默认遮罩。
-const Color _barrierColor = Colors.black54;
 
 /// 弹窗距屏幕边缘的留白。
 const EdgeInsets _compactDialogInset = EdgeInsets.all(16);
@@ -35,40 +30,11 @@ const EdgeInsets _titlePadding = EdgeInsets.fromLTRB(16, 12, 16, 0);
 /// 弹窗内容与弹窗左右边缘的留白。
 const EdgeInsets _contentPadding = EdgeInsets.symmetric(horizontal: 16);
 
-/// 日历选中值转成 [DateRange]：未完整选择两端时返回 null，供确定按钮判断可用态。
-DateRange? _toDateRange(List<DateTime?>? values) {
-  if (values == null || values.length < 2) {
-    return null;
-  }
-  final start = values[0];
-  final end = values[1];
-  if (start == null || end == null) {
-    return null;
-  }
-  return DateRange(start: start, end: end);
-}
-
 /// 按月归一，统一月份范围的比较口径。
 DateTime _normalizeMonth(DateTime date) => DateTime(date.year, date.month);
 
 /// 取一个月与另一个月的先后比较结果，避免直接比较带日期的值。
 int _compareMonth(DateTime a, DateTime b) => _normalizeMonth(a).compareTo(_normalizeMonth(b));
-
-/// 使用无按钮的日历实时回传选择，确认与关闭由弹窗外层负责。
-Widget _buildCalendar({
-  required CalendarDatePicker2WithActionButtonsConfig config,
-  required ValueNotifier<DateRange?> selected,
-}) {
-  final initial = selected.value;
-  return CalendarDatePicker2(
-    value: initial == null ? const [] : [initial.start, initial.end],
-    // 合并年月标题使用可收缩文本，避免窄屏下两个独立标题挤占翻页按钮。
-    config: config.copyWith(disableMonthPicker: config.disableMonthPicker ?? true),
-    onValueChanged: (values) {
-      selected.value = _toDateRange(values);
-    },
-  );
-}
 
 /// 标题 + 正文 + 取消/确定行的小屏卡片，沿用原弹窗的窄屏形态。
 class _CompactPickerDialog extends StatelessWidget {
@@ -93,9 +59,6 @@ class _CompactPickerDialog extends StatelessWidget {
   /// 弹窗圆角。
   final BorderRadius borderRadius;
 
-  /// 弹窗背景色；为空时取当前主题表面色。
-  final Color? backgroundColor;
-
   const _CompactPickerDialog({
     required this.content,
     required this.onCancel,
@@ -104,7 +67,6 @@ class _CompactPickerDialog extends StatelessWidget {
     required this.borderRadius,
     required this.width,
     required this.title,
-    this.backgroundColor,
   });
 
   /// 卡片高度由标题、正文与操作栏共同撑开。
@@ -115,7 +77,7 @@ class _CompactPickerDialog extends StatelessWidget {
       child: Padding(
         padding: _compactDialogInset,
         child: Material(
-          color: backgroundColor ?? theme.dialogTheme.backgroundColor ?? theme.colorScheme.surface,
+          color: theme.dialogTheme.backgroundColor ?? theme.colorScheme.surface,
           elevation: 8,
           borderRadius: borderRadius,
           clipBehavior: Clip.antiAlias,
@@ -155,102 +117,6 @@ class _CompactPickerDialog extends StatelessWidget {
       ),
     );
   }
-}
-
-/// 日期范围选择入口。
-///
-/// 由 [dialogManager] 弹出，不再使用组件库自带的 `showDialog`：非小屏使用
-/// [DialogFrameLayout] 边框布局，小屏使用紧凑弹窗，外观与项目其余弹窗一致。
-/// [config] 的日历类型应为 [CalendarDatePicker2Type.range]；[value] 传两端已选值可回填。
-///
-/// 点击确定返回 `[start, end]`，两端未选全时确定不可用；取消、关闭或点击遮罩返回 null。
-Future<List<DateTime?>?> showCalendarDatePicker2Dialog({
-  required BuildContext context,
-  required CalendarDatePicker2WithActionButtonsConfig config,
-  required Size dialogSize,
-  List<DateTime?> value = const [],
-  BorderRadius? borderRadius,
-  Color? dialogBackgroundColor,
-  Color? barrierColor,
-  bool barrierDismissible = true,
-  String? barrierLabel,
-}) {
-  final completer = Completer<List<DateTime?>?>();
-  // 通过按钮条自动关闭弹窗，取消与确定都交由 DialogController 移除路由。
-  final selected = ValueNotifier<DateRange?>(_toDateRange(value));
-  final confirmEnabled = ValueNotifier<bool>(selected.value != null);
-  selected.addListener(() {
-    confirmEnabled.value = selected.value != null;
-  });
-  final calendar = _buildCalendar(config: config, selected: selected);
-  final title = l10n.filterByDate;
-  final effectiveRadius = borderRadius ?? BorderRadius.circular(10);
-
-  /// 确定：仅在两端都已选中时回传，避免调用方按下标取值时解包失败。
-  void confirm() {
-    final range = selected.value;
-    if (range == null) {
-      return;
-    }
-    completer.complete([range.start, range.end]);
-  }
-
-  /// 取消：回传 null。
-  void cancel() {
-    completer.complete(null);
-  }
-
-  DialogController dialog;
-  if (context.isCompactScreen) {
-    final compactWidth = math.min(
-      dialogSize.width,
-      context.screenWidth * _compactWidthRatio,
-    );
-    dialog = dialogManager.open(
-      context,
-      _CompactPickerDialog(
-        title: title,
-        content: calendar,
-        width: compactWidth,
-        onCancel: cancel,
-        onConfirm: confirm,
-        confirmEnabled: confirmEnabled,
-        borderRadius: effectiveRadius,
-        backgroundColor: dialogBackgroundColor,
-      ),
-      dismissible: barrierDismissible,
-      barrierLabel: barrierLabel,
-      barrierColor: barrierColor ?? _barrierColor,
-    );
-  } else {
-    dialog = dialogManager.frame(
-      context,
-      icon: Icons.date_range_outlined,
-      title: title,
-      width: _dateRangeDialogWidth,
-      scrollable: false,
-      fitContent: true,
-      // 弹窗在按钮点击后自动关闭，关闭时机由 DialogController 控制。
-      autoDismiss: true,
-      content: calendar,
-      actions: DialogActions(
-        cancel: DialogAction(onPressed: cancel),
-        confirm: DialogAction(enabled: confirmEnabled, onPressed: confirm),
-      ),
-      dismissible: barrierDismissible,
-      barrierLabel: barrierLabel,
-      barrierColor: barrierColor ?? _barrierColor,
-    );
-  }
-  // 弹窗被外部关闭（点遮罩、按返回键、closeAll）时同样回传 null，避免调用方永久等待。
-  unawaited(dialog.future.whenComplete(() {
-    if (!completer.isCompleted) {
-      completer.complete(null);
-    }
-    selected.dispose();
-    confirmEnabled.dispose();
-  }));
-  return completer.future;
 }
 
 /// 月份范围选择器面板。
@@ -626,7 +492,7 @@ Future<List<DateTime>?> showMonthRangePicker({
       context,
       icon: Icons.date_range_outlined,
       title: effectiveTitle,
-      width: _dateRangeDialogWidth,
+      width: _pickerDialogWidth,
       scrollable: false,
       fitContent: true,
       autoDismiss: true,

@@ -65,7 +65,6 @@ final licenseInfos = <LicenseInfo>[
   const LicenseInfo(name: 'share_handler', license: 'MIT', url: 'https://pub.dev/packages/share_handler'),
   const LicenseInfo(name: 'share_plus', license: 'BSD-3-Clause', url: 'https://pub.dev/packages/share_plus'),
   const LicenseInfo(name: 'graphic', license: 'MIT', url: 'https://pub.dev/packages/graphic'),
-  const LicenseInfo(name: 'calendar_date_picker2', license: 'Apache-2.0', url: 'https://pub.dev/packages/calendar_date_picker2'),
   const LicenseInfo(name: 'month_picker_dialog', license: 'MIT', url: 'https://pub.dev/packages/month_picker_dialog'),
   const LicenseInfo(name: 'clipboard_listener', license: 'MIT', url: 'https://github.com/aa2013/ClipboardListener'),
   const LicenseInfo(name: 'animated_theme_switcher', license: 'MIT', url: 'https://pub.dev/packages/animated_theme_switcher'),

@@ -1,4 +1,3 @@
-import 'package:calendar_date_picker2/calendar_date_picker2.dart' show CalendarDatePicker2, CalendarDatePicker2Type, CalendarDatePicker2WithActionButtonsConfig;
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/widgets/base/legacy_material_host.dart';
 import 'package:clipshare/shared/widgets/dialogs/date_range_picker.dart';
@@ -27,33 +26,6 @@ Future<BuildContext> pumpHost(WidgetTester tester, Size size) async {
 void main() {
   const sizes = [Size(1000, 600), Size(390, 700), Size(600, 700)];
   for (final size in sizes) {
-    testWidgets('日期弹窗在 $size 下不溢出且实时更新选择', (tester) async {
-      final context = await pumpHost(tester, size);
-      final result = showCalendarDatePicker2Dialog(
-        context: context,
-        config: CalendarDatePicker2WithActionButtonsConfig(calendarType: CalendarDatePicker2Type.range),
-        dialogSize: const Size(325, 400),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      final calendar = find.byType(CalendarDatePicker2);
-      final first = find.descendant(of: calendar, matching: find.text('10')).first;
-      final last = find.descendant(of: calendar, matching: find.text('12')).first;
-      await tester.ensureVisible(first);
-      await tester.tap(first);
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(last);
-      await tester.tap(last);
-      await tester.pumpAndSettle();
-      expect(tester.widget<CButton>(find.widgetWithText(CButton, l10n.dialogConfirmText)).onPressed, isNotNull);
-      expect(tester.takeException(), isNull);
-      await tester.tap(find.widgetWithText(CButton, l10n.dialogCancelText));
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(CButton, l10n.dialogCancelText), findsNothing);
-      expect(await result, isNull);
-      expect(tester.takeException(), isNull);
-    });
-
     testWidgets('月份弹窗在 $size 下十二个月可见且选中背景为圆形', (tester) async {
       final context = await pumpHost(tester, size);
       final result = showMonthRangePicker(context: context);

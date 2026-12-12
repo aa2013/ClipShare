@@ -7,22 +7,12 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
-import 'package:clipshare/shared/utils/dialog.dart';
+import 'package:clipshare/shared/widgets/base/inline_choice_chips.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 内联 chip 最多展示数量，超出的候选项通过「更多」按钮进入选择弹窗。
-const int _maxInlineChips = 5;
-
-/// 选择弹窗使用透明路由遮罩：遮罩与模糊由 CPickerDialog 自身绘制，
-/// 避免路由遮罩与其叠加导致画面变暗。
-const Color _pickerBarrierColor = Colors.transparent;
-
 /// 筛选分组标题字号。
 const double _sectionLabelFontSize = 12;
-
-/// chip 行内图标边长。
-const double _chipIconSize = 16;
 
 /// 面板内的 chip 未选中底：用主题的 [AppColors.panelFill]，比 surface2 亮、比纯白柔和。
 Color _chipBackgroundOf(BuildContext context) => context.appColors.panelFill;
@@ -30,8 +20,7 @@ Color _chipBackgroundOf(BuildContext context) => context.appColors.panelFill;
 /// 历史高级筛选表单：日期 / 同步状态 / 设备 / 标签 / 来源。
 ///
 /// 受控组件：条件变化通过 [onChanged] 上报草稿，由宿主决定何时提交。
-/// 设备、标签、来源最多内联展示 [_maxInlineChips] 个 chip，其余通过弹窗选择；
-/// 打开面板与弹窗确定后都把已选中的项排在前面，直接点击 chip 不改变位置。
+/// 设备、标签、来源经 [InlineChoiceChips] 内联展示，其余候选项通过弹窗选择。
 class FilterDetail extends StatefulWidget {
   /// 当前筛选条件。
   final SearchFilter value;
@@ -62,58 +51,6 @@ class FilterDetail extends StatefulWidget {
 }
 
 class _FilterDetailState extends State<FilterDetail> {
-  /// 本次会话新建的标签（不在来源字典中）；取消/关闭面板后随组件销毁。
-  final List<String> _createdTags = [];
-
-  /// 选择弹窗确认后的内联展示顺序快照：已选项置前；
-  /// 直接点 chip 只切换选中态，不改写快照。
-  List<String>? _devOrder;
-  List<String>? _tagOrder;
-  List<String>? _appOrder;
-
-  @override
-  void initState() {
-    super.initState();
-    _devOrder = _initialOrder(_devCandidates, widget.value.devIds);
-    _tagOrder = _initialOrder(_tagCandidates, widget.value.tags);
-    _appOrder = _initialOrder(_appCandidates, widget.value.appIds);
-  }
-
-  /// 初始展示顺序：已生效的筛选条件置前，避免被截断后看不到。
-  List<String> _initialOrder(List<String> candidates, Set<String> selected) {
-    return [
-      ...candidates.where(selected.contains),
-      ...candidates.where((key) => !selected.contains(key)),
-    ];
-  }
-
-  /// 设备全集，顺序沿用外部传入顺序。
-  List<String> get _devCandidates {
-    return [for (final dev in widget.devices) dev.guid];
-  }
-
-  /// 标签全集：会话内新建的标签置前。
-  List<String> get _tagCandidates {
-    return <String>{..._createdTags, ...widget.tags}.toList();
-  }
-
-  /// 来源全集（appId）。
-  List<String> get _appCandidates {
-    return [for (final app in widget.sources) app.appId];
-  }
-
-  /// 当前同步状态：三态互斥，由筛选条件反推。
-  _SyncFilter get _syncFilter {
-    final filter = widget.value;
-    if (filter.onlySynced) {
-      return .synced;
-    }
-    if (filter.onlyNoSync) {
-      return .unsynced;
-    }
-    return .all;
-  }
-
   /// 按设备标识取展示名，未命中时返回未知。
   String _deviceName(String guid) {
     final device = _deviceByGuid(guid);
@@ -130,213 +67,60 @@ class _FilterDetailState extends State<FilterDetail> {
   }
 
   /// 设备平台图标，未知平台回退到通用设备图标。
-  IconData _deviceIcon(Device? device) {
-    if (device == null) {
-      return Icons.devices_other_outlined;
+  IconData _deviceIcon(Device device) {
+    return resolveDeviceIcon(PlatformType(device.type));
+  }
+
+  /// 按设备标识取平台图标，未收录的设备不展示图标。
+  IconData? _deviceIconOf(String guid) {
+    final device = _deviceByGuid(guid);
+    return device == null ? null : _deviceIcon(device);
+  }
+
+  /// 当前同步状态：三态互斥，由筛选条件反推。
+  _SyncFilter get _syncFilter {
+    final filter = widget.value;
+    if (filter.onlySynced) {
+      return .synced;
     }
-    return devicePlatformIconData[PlatformType(device.type)] ?? Icons.devices_other_outlined;
-  }
-
-  /// 按快照顺序重排候选：快照中已不存在的键丢弃，新增候选追加到末尾。
-  List<String> _applyOrder(List<String> candidates, List<String>? order) {
-    if (order == null) {
-      return candidates;
+    if (filter.onlyNoSync) {
+      return .unsynced;
     }
-    final existing = candidates.toSet();
-    final ordered = [
-      for (final key in order)
-        if (existing.contains(key)) key,
-    ];
-    final appended = [
-      for (final key in candidates)
-        if (!order.contains(key)) key,
-    ];
-    return [...ordered, ...appended];
-  }
-
-  /// 计算内联展示键：按快照顺序取前 [_maxInlineChips] 个。
-  List<String> _displayKeys(List<String> candidates, List<String>? order) {
-    return _applyOrder(candidates, order).take(_maxInlineChips).toList();
-  }
-
-  /// 计算弹窗确认后的展示顺序：当前已选项全部置前，未选项保持其后。
-  List<String> _orderOnCommit({
-    required List<String> candidates,
-    required List<String>? order,
-    required List<String> selectedKeys,
-  }) {
-    final ordered = _applyOrder(candidates, order);
-    final selected = selectedKeys.toSet();
-    return [
-      ...ordered.where(selected.contains),
-      ...ordered.where((key) => !selected.contains(key)),
-    ];
-  }
-
-  void _toggleDev(String guid) {
-    final devIds = Set<String>.of(widget.value.devIds);
-    if (!devIds.add(guid)) {
-      devIds.remove(guid);
-    }
-    widget.onChanged(widget.value.copyWith(devIds: devIds));
-  }
-
-  void _toggleTag(String tag) {
-    final tags = Set<String>.of(widget.value.tags);
-    if (!tags.add(tag)) {
-      tags.remove(tag);
-    }
-    widget.onChanged(widget.value.copyWith(tags: tags));
-  }
-
-  void _toggleApp(String appId) {
-    final appIds = Set<String>.of(widget.value.appIds);
-    if (!appIds.add(appId)) {
-      appIds.remove(appId);
-    }
-    widget.onChanged(widget.value.copyWith(appIds: appIds));
+    return .all;
   }
 
   /// 切换同步状态：三态互斥，选择其一即清空另一状态。
   void _setSyncFilter(_SyncFilter sync) {
-    final filter = switch (sync) {
-      .all => widget.value.copyWith(onlyNoSync: false, onlySynced: false),
-      .synced => widget.value.copyWith(onlyNoSync: false, onlySynced: true),
-      .unsynced => widget.value.copyWith(onlyNoSync: true, onlySynced: false),
+    final filter = widget.value;
+    final next = switch (sync) {
+      .all => filter.copyWith(onlyNoSync: false, onlySynced: false),
+      .synced => filter.copyWith(onlyNoSync: false, onlySynced: true),
+      .unsynced => filter.copyWith(onlyNoSync: true, onlySynced: false),
     };
-    widget.onChanged(filter);
+    widget.onChanged(next);
   }
 
-  /// 打开通用选择弹窗并等待确定结果；取消或关闭返回 null。
-  Future<List<String>?> _showPicker(
-    BuildContext context, {
-    required String title,
-    List<CPickerOption> options = const [],
-    List<CPickerGroup> groups = const [],
-    required List<String> selected,
-    bool creatable = false,
-  }) async {
-    List<String>? result;
-    late final DialogController controller;
-    controller = dialogManager.open(
-      context,
-      CPickerDialog(
-        open: true,
-        title: title,
-        options: options,
-        groups: groups,
-        selected: selected,
-        creatable: creatable,
-        searchHint: l10n.search,
-        emptyText: l10n.noMatch,
-        cancelText: l10n.dialogCancelText,
-        confirmText: l10n.confirm,
-        createLabelBuilder: (name) => l10n.createNamed(name),
-        // 仅记录结果，由 onClose 统一关闭，避免确认期间提前弹栈。
-        onCommit: (keys) {
-          result = keys;
-          return true;
-        },
-        onClose: () => controller.close(),
-      ),
-      barrierColor: _pickerBarrierColor,
-    );
-    await controller.future;
-    return result;
+  void _setDevices(Set<String> devIds) {
+    widget.onChanged(widget.value.copyWith(devIds: devIds));
   }
 
-  /// 设备选择：平铺多选，平台图标区分设备。
-  Future<void> _openDevicePicker() async {
-    final options = [
-      for (final dev in widget.devices)
-        CPickerOption(
-          key: dev.guid,
-          label: dev.displayName,
-          icon: Icon(_deviceIcon(dev)),
-        ),
-    ];
-    final result = await _showPicker(
-      context,
-      title: l10n.pickDevices,
-      options: options,
-      selected: widget.value.devIds.toList(),
-    );
-    if (result == null || !mounted) {
-      return;
-    }
-    setState(() {
-      _devOrder = _orderOnCommit(
-        candidates: _devCandidates,
-        order: _devOrder,
-        selectedKeys: result,
-      );
-    });
-    widget.onChanged(widget.value.copyWith(devIds: result.toSet()));
+  void _setTags(Set<String> tags) {
+    widget.onChanged(widget.value.copyWith(tags: tags));
   }
 
-  /// 标签选择：平铺多选，支持搜索创建；新建标签登记到会话候选集。
-  Future<void> _openTagPicker() async {
-    final options = [
-      for (final tag in _tagCandidates)
-        CPickerOption(
-          key: tag,
-          label: '#$tag',
-        ),
-    ];
-    final result = await _showPicker(
-      context,
-      title: l10n.pickTags,
-      options: options,
-      selected: widget.value.tags.toList(),
-      creatable: true,
-    );
-    if (result == null) {
-      return;
-    }
-    _registerCreatedTags(result);
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _tagOrder = _orderOnCommit(
-        candidates: _tagCandidates,
-        order: _tagOrder,
-        selectedKeys: result,
-      );
-    });
-    widget.onChanged(widget.value.copyWith(tags: result.toSet()));
+  void _setApps(Set<String> appIds) {
+    widget.onChanged(widget.value.copyWith(appIds: appIds));
   }
 
-  /// 把弹窗内新建的标签登记为会话候选，避免 chip 行看不到新建项。
-  void _registerCreatedTags(List<String> keys) {
-    final known = <String>{...widget.tags, ..._createdTags};
-    final unknown = keys.where((key) => !known.contains(key));
-    if (unknown.isEmpty) {
-      return;
-    }
-    _createdTags.insertAll(0, unknown);
-  }
-
-  /// 来源选择：按设备分组折叠展示，选中项回写 appId 集合。
-  Future<void> _openSourcePicker() async {
-    final result = await showSourcePicker(
+  /// 打开来源「更多」弹窗：按设备分组，确认后返回全部选中的 appId。
+  Future<List<String>?> _openSourcePicker(BuildContext context, Set<String> selected) {
+    return showSourcePicker(
       context,
       sources: widget.sources,
       devices: widget.devices,
-      selectedIds: widget.value.appIds,
-      deviceIconOf: (guid) => _deviceIcon(_deviceByGuid(guid)),
+      selectedIds: selected,
+      deviceIconOf: _deviceIconOf,
     );
-    if (result == null || !mounted) {
-      return;
-    }
-    setState(() {
-      _appOrder = _orderOnCommit(
-        candidates: _appCandidates,
-        order: _appOrder,
-        selectedKeys: result,
-      );
-    });
-    widget.onChanged(widget.value.copyWith(appIds: result.toSet()));
   }
 
   @override
@@ -405,138 +189,92 @@ class _FilterDetailState extends State<FilterDetail> {
   Widget _buildSyncChips() {
     final current = _syncFilter;
     final chipBackground = _chipBackgroundOf(context);
-    return _buildChipWrap([
-      CChip(
-        label: l10n.all,
-        backgroundColor: chipBackground,
-        selected: current == .all,
-        onTap: () => _setSyncFilter(.all),
-      ),
-      CChip(
-        label: l10n.synced,
-        backgroundColor: chipBackground,
-        selected: current == .synced,
-        onTap: () => _setSyncFilter(.synced),
-      ),
-      CChip(
-        label: l10n.unsynced,
-        backgroundColor: chipBackground,
-        selected: current == .unsynced,
-        onTap: () => _setSyncFilter(.unsynced),
-      ),
-    ]);
-  }
-
-  Widget _buildDeviceChips() {
-    final candidates = _devCandidates;
-    final displayKeys = _displayKeys(candidates, _devOrder);
-    final selected = widget.value.devIds;
-    final chipBackground = _chipBackgroundOf(context);
-    return _buildChipWrap([
-      for (final guid in displayKeys)
-        CChip(
-          label: _deviceName(guid),
-          leading: Icon(_deviceIcon(_deviceByGuid(guid))),
-          backgroundColor: chipBackground,
-          selected: selected.contains(guid),
-          onTap: () => _toggleDev(guid),
-        ),
-      if (candidates.length > _maxInlineChips) _buildMoreChip(onTap: _openDevicePicker),
-    ]);
-  }
-
-  Widget _buildTagChips() {
-    final candidates = _tagCandidates;
-    final displayKeys = _displayKeys(candidates, _tagOrder);
-    final selected = widget.value.tags;
-    final chipBackground = _chipBackgroundOf(context);
-    return _buildChipWrap([
-      for (final tag in displayKeys)
-        CChip(
-          label: '#$tag',
-          backgroundColor: chipBackground,
-          selected: selected.contains(tag),
-          onTap: () => _toggleTag(tag),
-        ),
-      if (candidates.length > _maxInlineChips) _buildMoreChip(onTap: _openTagPicker),
-    ]);
-  }
-
-  Widget _buildSourceChips() {
-    final candidates = _appCandidates;
-    final displayKeys = _displayKeys(candidates, _appOrder);
-    final selected = widget.value.appIds;
-    final appsByKey = {for (final app in widget.sources) app.appId: app};
-    return _buildChipWrap([
-      for (final appId in displayKeys)
-        _SourceChip(
-          app: appsByKey[appId],
-          selected: selected.contains(appId),
-          onTap: () => _toggleApp(appId),
-        ),
-      if (candidates.length > _maxInlineChips) _buildMoreChip(onTap: _openSourcePicker),
-    ]);
-  }
-
-  /// chip 行：无候选项时展示紧凑空态，避免分组只剩标题。
-  Widget _buildChipWrap(List<Widget> children) {
-    if (children.isEmpty) {
-      return CEmpty(
-        text: l10n.emptyData,
-        padding: EdgeInsets.symmetric(vertical: context.cSpacings.sp2),
-      );
-    }
     final sp = context.cSpacings;
     return Wrap(
       spacing: sp.sp1,
       runSpacing: sp.sp1,
       crossAxisAlignment: WrapCrossAlignment.center,
-      children: children,
+      children: [
+        CChip(
+          label: l10n.all,
+          backgroundColor: chipBackground,
+          selected: current == .all,
+          onTap: () => _setSyncFilter(.all),
+        ),
+        CChip(
+          label: l10n.synced,
+          backgroundColor: chipBackground,
+          selected: current == .synced,
+          onTap: () => _setSyncFilter(.synced),
+        ),
+        CChip(
+          label: l10n.unsynced,
+          backgroundColor: chipBackground,
+          selected: current == .unsynced,
+          onTap: () => _setSyncFilter(.unsynced),
+        ),
+      ],
     );
   }
 
-  /// 「更多」入口：打开弹窗选择未内联展示的候选项。
-  Widget _buildMoreChip({required VoidCallback onTap}) {
-    return CChip(
-      label: l10n.more,
-      leading: const Icon(Icons.add),
-      backgroundColor: _chipBackgroundOf(context),
-      onTap: onTap,
+  Widget _buildDeviceChips() {
+    return InlineChoiceChips(
+      options: [
+        for (final dev in widget.devices)
+          CPickerOption(
+            key: dev.guid,
+            label: _deviceName(dev.guid),
+            icon: Icon(_deviceIcon(dev)),
+          ),
+      ],
+      selected: widget.value.devIds,
+      onChanged: _setDevices,
+      pickerTitle: l10n.pickDevices,
+      chipBackground: _chipBackgroundOf(context),
+    );
+  }
+
+  Widget _buildTagChips() {
+    return InlineChoiceChips(
+      options: [
+        for (final tag in widget.tags)
+          CPickerOption(key: tag, label: '#$tag'),
+      ],
+      selected: widget.value.tags,
+      onChanged: _setTags,
+      pickerTitle: l10n.pickTags,
+      chipBackground: _chipBackgroundOf(context),
+      creatable: true,
+      createLabelBuilder: (name) => l10n.createNamed(name),
+      createdLabelBuilder: _createdTagLabel,
+    );
+  }
+
+  Widget _buildSourceChips() {
+    return InlineChoiceChips(
+      options: [
+        for (final app in widget.sources)
+          CPickerOption(
+            key: app.appId,
+            label: app.name,
+            icon: Image.memory(
+              app.iconBytes,
+              width: inlineChoiceIconSize,
+              height: inlineChoiceIconSize,
+            ),
+          ),
+      ],
+      selected: widget.value.appIds,
+      onChanged: _setApps,
+      pickerTitle: l10n.pickSource,
+      chipBackground: _chipBackgroundOf(context),
+      openPicker: _openSourcePicker,
     );
   }
 }
+
+/// 新建标签的展示文案：与其他标签 chip 一致带 # 前缀。
+String _createdTagLabel(String name) => '#$name';
 
 /// 同步状态三态。
 enum _SyncFilter { all, synced, unsynced }
-
-/// 来源 chip：应用图标 + 名称，点选切换选中状态。
-class _SourceChip extends StatelessWidget {
-  final AppInfo? app;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _SourceChip({
-    required this.app,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final app = this.app;
-    if (app == null) {
-      return const SizedBox.shrink();
-    }
-    return CChip(
-      label: app.name,
-      leading: Image.memory(
-        app.iconBytes,
-        width: _chipIconSize,
-        height: _chipIconSize,
-      ),
-      backgroundColor: _chipBackgroundOf(context),
-      selected: selected,
-      onTap: onTap,
-    );
-  }
-}

@@ -113,8 +113,6 @@ dependencies:
   share_plus: ^10.0.2
   # 图表库
   graphic: ^2.5.0
-  # 日期选择
-  calendar_date_picker2: ^1.1.6
   # 月份选择
   month_picker_dialog: ^5.1.2
   # 剪贴板监听

@@ -300,9 +300,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get weekly => '每周';
 
   @override
-  String get selectWeekDay => '选择周';
-
-  @override
   String get deleteItemsUnit => '条';
 
   @override
@@ -315,6 +312,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pleaseSaveFilterConfig => '请先保存过滤器配置';
 
   @override
+  String get manualClean => '手动清理';
+
+  @override
+  String get deviceRecordsClean => '设备记录清理';
+
+  @override
+  String get cleanUp => '清理';
+
+  @override
+  String get saveTopDataDesc => '置顶条目不参与本次清理';
+
+  @override
+  String get removeLocalFilesDesc => '删除图片/文件对应的本地文件';
+
+  @override
+  String cleanDataBeforeDaysHint(String n) {
+    return '清理 $n 天前的数据';
+  }
+
+  @override
+  String get enableAutoClean => '启用自动清理';
+
+  @override
+  String get enableAutoCleanDesc => '按计划定时批量清理本地历史';
+
+  @override
+  String get weekday => '星期';
+
+  @override
   String get saveFailed => '保存失败！';
 
   @override
@@ -325,9 +351,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get confirm => '确定';
-
-  @override
-  String get toToday => '定位到今天';
 
   @override
   String get clear => '清除';

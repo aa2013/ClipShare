@@ -392,10 +392,6 @@
   "@weekly": {
     "description": "自动清理周期选项，表示每周执行一次清理 / Auto-clean schedule option meaning the task runs once a week."
   },
-  "selectWeekDay": "Select Weekday",
-  "@selectWeekDay": {
-    "description": "自动清理选择每周执行时，挑选星期几的弹窗标题 / Dialog title for picking the weekday when auto-clean runs weekly."
-  },
   "deleteItemsUnit": "items",
   "@deleteItemsUnit": {
     "description": "删除成功提示中的数量单位，表示删除的条数 / Unit appended to the count in the delete success toast, meaning items."
@@ -412,6 +408,47 @@
   "@pleaseSaveFilterConfig": {
     "description": "数据清理应用过滤器预设前的提示，要求先保存配置 / Prompt asking to save a filter preset before applying it in data cleanup."
   },
+  "manualClean": "Manual cleanup",
+  "@manualClean": {
+    "description": "数据清理页「手动清理」分类名，指按过滤器条件清理历史 / Name of the manual cleanup category on the data cleanup page."
+  },
+  "deviceRecordsClean": "Device records",
+  "@deviceRecordsClean": {
+    "description": "数据清理页「设备记录清理」分类名 / Name of the device records category on the data cleanup page."
+  },
+  "cleanUp": "Clean up",
+  "@cleanUp": {
+    "description": "设备记录清理行右侧的清理按钮 / Button label on a device records row that starts the cleanup."
+  },
+  "saveTopDataDesc": "Pinned items are excluded from this cleanup",
+  "@saveTopDataDesc": {
+    "description": "「保留置顶数据」开关下方的说明 / Description under the switch that keeps pinned data."
+  },
+  "removeLocalFilesDesc": "Delete the local files of removed images and files",
+  "@removeLocalFilesDesc": {
+    "description": "「同时移除本地文件」开关下方的说明 / Description under the switch that also removes local files."
+  },
+  "cleanDataBeforeDaysHint": "Clean data older than {n} days",
+  "@cleanDataBeforeDaysHint": {
+    "description": "保留最近 N 天模式下的说明，{n} 为填写的天数 / Hint in keep-last-N-days mode; {n} is the entered number of days.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "enableAutoClean": "Enable auto-clean",
+  "@enableAutoClean": {
+    "description": "「启用自动清理」开关的标题 / Title of the switch that enables auto-clean."
+  },
+  "enableAutoCleanDesc": "Clean local history in batches on a schedule",
+  "@enableAutoCleanDesc": {
+    "description": "「启用自动清理」开关下方的说明 / Description under the switch that enables auto-clean."
+  },
+  "weekday": "Weekday",
+  "@weekday": {
+    "description": "自动清理按每周执行时，星期选择行的标签 / Label of the weekday row when auto-clean runs weekly."
+  },
   "saveFailed": "Save failed",
   "@saveFailed": {
     "description": "保存规则、脚本模块等配置失败时的错误提示 / Error toast shown when saving rules or script modules fails."
@@ -427,10 +464,6 @@
   "confirm": "Confirm",
   "@confirm": {
     "description": "通用对话框的确认按钮文案 / Confirm button label used in shared dialogs."
-  },
-  "toToday": "Go to Today",
-  "@toToday": {
-    "description": "日期筛选按钮的提示，未选日期时点击会把日期设为今天 / Tooltip on the date filter chip; when empty, tapping sets the date to today."
   },
   "clear": "Clear",
   "@clear": {

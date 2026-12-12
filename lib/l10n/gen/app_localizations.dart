@@ -653,12 +653,6 @@ abstract class AppLocalizations {
   /// **'Weekly'**
   String get weekly;
 
-  /// 自动清理选择每周执行时，挑选星期几的弹窗标题 / Dialog title for picking the weekday when auto-clean runs weekly.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Weekday'**
-  String get selectWeekDay;
-
   /// 删除成功提示中的数量单位，表示删除的条数 / Unit appended to the count in the delete success toast, meaning items.
   ///
   /// In en, this message translates to:
@@ -683,6 +677,60 @@ abstract class AppLocalizations {
   /// **'Save a filter preset first'**
   String get pleaseSaveFilterConfig;
 
+  /// 数据清理页「手动清理」分类名，指按过滤器条件清理历史 / Name of the manual cleanup category on the data cleanup page.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual cleanup'**
+  String get manualClean;
+
+  /// 数据清理页「设备记录清理」分类名 / Name of the device records category on the data cleanup page.
+  ///
+  /// In en, this message translates to:
+  /// **'Device records'**
+  String get deviceRecordsClean;
+
+  /// 设备记录清理行右侧的清理按钮 / Button label on a device records row that starts the cleanup.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean up'**
+  String get cleanUp;
+
+  /// 「保留置顶数据」开关下方的说明 / Description under the switch that keeps pinned data.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned items are excluded from this cleanup'**
+  String get saveTopDataDesc;
+
+  /// 「同时移除本地文件」开关下方的说明 / Description under the switch that also removes local files.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the local files of removed images and files'**
+  String get removeLocalFilesDesc;
+
+  /// 保留最近 N 天模式下的说明，{n} 为填写的天数 / Hint in keep-last-N-days mode; {n} is the entered number of days.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean data older than {n} days'**
+  String cleanDataBeforeDaysHint(String n);
+
+  /// 「启用自动清理」开关的标题 / Title of the switch that enables auto-clean.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable auto-clean'**
+  String get enableAutoClean;
+
+  /// 「启用自动清理」开关下方的说明 / Description under the switch that enables auto-clean.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean local history in batches on a schedule'**
+  String get enableAutoCleanDesc;
+
+  /// 自动清理按每周执行时，星期选择行的标签 / Label of the weekday row when auto-clean runs weekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekday'**
+  String get weekday;
+
   /// 保存规则、脚本模块等配置失败时的错误提示 / Error toast shown when saving rules or script modules fails.
   ///
   /// In en, this message translates to:
@@ -706,12 +754,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm'**
   String get confirm;
-
-  /// 日期筛选按钮的提示，未选日期时点击会把日期设为今天 / Tooltip on the date filter chip; when empty, tapping sets the date to today.
-  ///
-  /// In en, this message translates to:
-  /// **'Go to Today'**
-  String get toToday;
 
   /// 快捷键编辑弹窗底部的清除按钮及其提示，用于清空当前快捷键 / Clear button and tooltip in the hotkey editor dialog, resetting the current hotkey.
   ///

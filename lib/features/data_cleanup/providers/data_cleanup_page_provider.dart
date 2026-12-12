@@ -13,6 +13,7 @@ import 'package:clipshare/features/data_cleanup/utils/data_cleanup_schedule.dart
 import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
+import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
@@ -21,6 +22,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'data_cleanup_page_provider.g.dart';
+
+/// 数值补零成两位字符串
+String _twoDigits(int value) => value.toString().padLeft(2, '0');
 
 /// 数据清理页面状态
 class DataCleanupPageState {
@@ -103,6 +107,11 @@ class DataCleanupPageState {
     this.nextExecTime,
   });
 
+  /// “未传参”标记：让可空字段能区分“保持原值”与“显式置空”。
+  static const Object _unset = Object();
+
+  /// 复制并覆盖给定字段；[startDate]、[endDate]、[selectedWeekDay]、
+  /// [nextExecTime] 传 null 表示置空，不传表示保持原值。
   DataCleanupPageState copyWith({
     Set<String>? allTags,
     Set<Device>? allDevices,
@@ -114,15 +123,15 @@ class DataCleanupPageState {
     bool? autoClean,
     bool? saveTopData,
     bool? removeFiles,
-    String? startDate,
-    String? endDate,
+    Object? startDate = _unset,
+    Object? endDate = _unset,
     bool? useDaysFilter,
     int? saveDays,
-    WeekDay? selectedWeekDay,
+    Object? selectedWeekDay = _unset,
     String? selectedHour,
     String? selectedMinute,
     String? cronInput,
-    DateTime? nextExecTime,
+    Object? nextExecTime = _unset,
   }) {
     return DataCleanupPageState(
       allTags: allTags ?? this.allTags,
@@ -135,15 +144,15 @@ class DataCleanupPageState {
       autoClean: autoClean ?? this.autoClean,
       saveTopData: saveTopData ?? this.saveTopData,
       removeFiles: removeFiles ?? this.removeFiles,
-      startDate: startDate ?? this.startDate,
-      endDate: endDate ?? this.endDate,
+      startDate: identical(startDate, _unset) ? this.startDate : startDate as String?,
+      endDate: identical(endDate, _unset) ? this.endDate : endDate as String?,
       useDaysFilter: useDaysFilter ?? this.useDaysFilter,
       saveDays: saveDays ?? this.saveDays,
-      selectedWeekDay: selectedWeekDay ?? this.selectedWeekDay,
+      selectedWeekDay: identical(selectedWeekDay, _unset) ? this.selectedWeekDay : selectedWeekDay as WeekDay?,
       selectedHour: selectedHour ?? this.selectedHour,
       selectedMinute: selectedMinute ?? this.selectedMinute,
       cronInput: cronInput ?? this.cronInput,
-      nextExecTime: nextExecTime ?? this.nextExecTime,
+      nextExecTime: identical(nextExecTime, _unset) ? this.nextExecTime : nextExecTime as DateTime?,
     );
   }
 }
@@ -164,25 +173,40 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
       deviceProvider.select((state) => state.value?.storedList.map((dev) => dev.guid).join()),
       (_, __) => _reloadDevices(),
     );
-    // 从已保存配置恢复过滤器
-    var result = const DataCleanupPageState();
+    // 从已保存配置恢复过滤器与自动清理计划
     final cfg = _config;
-    if (cfg != null) {
-      result = result.copyWith(
-        selectedDevs: {...cfg.devIds},
-        selectedTags: {...cfg.tags},
-        selectedContentTypes: {...cfg.contentTypes},
-        removeFiles: cfg.removeFiles,
-        autoClean: cfg.autoClean,
-        frequency: cfg.autoCleanFreq,
-        cronInput: cfg.cron ?? '',
-        useDaysFilter: cfg.saveDays != null,
-        saveDays: cfg.saveDays ?? 0,
-      );
-    }
+    var result = cfg == null ? const DataCleanupPageState() : _restoreFromConfig(cfg);
     // 异步加载标签与设备列表
     unawaited(_loadData());
     return _withNextExecTime(result);
+  }
+
+  /// 以已保存配置恢复页面状态：过滤器条件、保留选项、自动清理开关与执行计划。
+  ///
+  /// 每天/每周的执行时分与星期从已存 cron 解析；表达式形状不符时沿用默认值，
+  /// cron 模式直接回填表达式。
+  DataCleanupPageState _restoreFromConfig(DataCleanupConfig cfg) {
+    var result = const DataCleanupPageState().copyWith(
+      selectedDevs: {...cfg.devIds},
+      selectedTags: {...cfg.tags},
+      selectedContentTypes: {...cfg.contentTypes},
+      saveTopData: cfg.saveTopData,
+      removeFiles: cfg.removeFiles,
+      autoClean: cfg.autoClean,
+      frequency: cfg.autoCleanFreq,
+      cronInput: cfg.cron ?? '',
+      useDaysFilter: cfg.saveDays != null,
+      saveDays: cfg.saveDays ?? 0,
+    );
+    final schedule = parseScheduleCron(cfg.cron ?? '');
+    if (schedule != null) {
+      result = result.copyWith(
+        selectedHour: schedule.hour,
+        selectedMinute: schedule.minute,
+        selectedWeekDay: schedule.weekDay,
+      );
+    }
+    return result;
   }
 
   /// 加载所有标签名与设备列表（含本机）
@@ -202,43 +226,19 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
     state = state.copyWith(allDevices: devices, selectedDevs: selectedDevs);
   }
 
-  /// 切换标签选中状态
-  void toggleTag(String tag) {
-    final tags = {...state.selectedTags};
-    if (tags.contains(tag)) {
-      tags.remove(tag);
-    } else {
-      tags.add(tag);
-    }
+  /// 设置已选标签
+  void setSelectedTags(Set<String> tags) {
     state = state.copyWith(selectedTags: tags);
   }
 
-  /// 切换设备选中状态
-  void toggleDev(String devId) {
-    final devs = {...state.selectedDevs};
-    if (devs.contains(devId)) {
-      devs.remove(devId);
-    } else {
-      devs.add(devId);
-    }
-    state = state.copyWith(selectedDevs: devs);
+  /// 设置已选设备
+  void setSelectedDevs(Set<String> devIds) {
+    state = state.copyWith(selectedDevs: devIds);
   }
 
-  /// 切换来源 App 选中状态
-  void toggleSource(String appId) {
-    final sources = {...state.selectedSources};
-    if (sources.contains(appId)) {
-      sources.remove(appId);
-    } else {
-      sources.add(appId);
-    }
-    state = state.copyWith(selectedSources: sources);
-  }
-
-  /// 追加选中的来源 App
-  void addSources(Iterable<String> appIds) {
-    final sources = {...state.selectedSources}..addAll(appIds);
-    state = state.copyWith(selectedSources: sources);
+  /// 设置已选来源 App
+  void setSelectedSources(Set<String> appIds) {
+    state = state.copyWith(selectedSources: appIds);
   }
 
   /// 切换内容类型选中状态
@@ -257,14 +257,13 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
     state = state.copyWith(useDaysFilter: value);
   }
 
-  /// 设置起始日期，null 表示清除
-  void setStartDate(String? date) {
-    state = state.copyWith(startDate: date);
-  }
-
-  /// 设置结束日期，null 表示清除
-  void setEndDate(String? date) {
-    state = state.copyWith(endDate: date);
+  /// 设置日期范围；[start]/[end] 为 null 表示清除对应端点
+  void setDateRange({DateTime? start, DateTime? end}) {
+    const format = 'yyyy-MM-dd';
+    state = state.copyWith(
+      startDate: start?.format(format),
+      endDate: end?.format(format),
+    );
   }
 
   /// 更新保留天数
@@ -297,9 +296,14 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
     state = _withNextExecTime(state.copyWith(selectedWeekDay: day));
   }
 
-  /// 设置执行时间（时分）并重算下次执行时间
-  void setTime({required String hour, required String minute}) {
-    state = _withNextExecTime(state.copyWith(selectedHour: hour, selectedMinute: minute));
+  /// 设置执行时刻（24 小时制）并重算下次执行时间
+  void setTime({required int hour, required int minute}) {
+    state = _withNextExecTime(
+      state.copyWith(
+        selectedHour: _twoDigits(hour),
+        selectedMinute: _twoDigits(minute),
+      ),
+    );
   }
 
   /// 更新 cron 表达式输入并重算下次执行时间
@@ -389,7 +393,7 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
       if (cnt == null) {
         toast.warn(context, l10n.deletionFailed);
       } else {
-        toast.success(context, '${l10n.deleteSuccess}: $cnt 条');
+        toast.success(context, '${l10n.deleteSuccess}: $cnt ${l10n.deleteItemsUnit}');
         await _histories.refresh();
       }
     } catch (err, stack) {
@@ -509,7 +513,7 @@ class DataCleanupPageNotifier extends _$DataCleanupPageNotifier {
     );
   }
 
-  /// 依据当前频率/时间/cron 输入计算下次执行时间
+  /// 依据当前频率/时间/cron 输入计算下次执行时间；表达式非法时置空
   DataCleanupPageState _withNextExecTime(DataCleanupPageState value) {
     final cron = buildCronExpression(
       frequency: value.frequency,

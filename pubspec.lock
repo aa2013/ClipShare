@@ -138,14 +138,6 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "8.12.7"
-  calendar_date_picker2:
-    dependency: "direct main"
-    description:
-      name: calendar_date_picker2
-      sha256: "7b5f20f2a02768df70b3d1fb181c217ab9f8992f39fd6c3fc2ff95b0885820a2"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "1.1.9"
   characters:
     dependency: transitive
     description:

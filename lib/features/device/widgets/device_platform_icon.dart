@@ -12,6 +12,11 @@ final Map<PlatformType, IconData> devicePlatformIconData = {
   PlatformType.ios: Icons.apple_outlined,
 };
 
+/// 设备平台图标，未知平台回退为通用设备图标。
+IconData resolveDeviceIcon(PlatformType? platform) {
+  return devicePlatformIconData[platform] ?? Icons.devices_other_outlined;
+}
+
 /// 统一的设备平台图标
 ///
 /// 已连接时图标为绿色高亮，未连接时为中性灰
@@ -45,8 +50,8 @@ class DevicePlatformIcon extends StatelessWidget {
     this.size = _defaultSize,
   });
 
-  /// 解析展示图标：优先显式图标，其次按平台匹配，最后回退到通用设备图标。
-  IconData get _resolvedIcon => iconData ?? devicePlatformIconData[platform] ?? Icons.devices_other_outlined;
+  /// 解析展示图标：优先显式图标，其次按平台匹配。
+  IconData get _resolvedIcon => iconData ?? resolveDeviceIcon(platform);
 
   @override
   Widget build(BuildContext context) {
