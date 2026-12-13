@@ -8,19 +8,27 @@ import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/chart/bar_chart_item.dart';
 import 'package:clipshare/shared/models/chart/pie_data_item.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare/shared/widgets/dialogs/date_range_picker.dart';
 import 'package:clipshare/shared/widgets/dot.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:graphic/graphic.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 const _tag = 'SettingsStatisticsPage';
+
+/// 月份选择器的月份标签，随应用语言本地化。
+List<String> _localizedMonthLabels(BuildContext context) {
+  final locale = Localizations.localeOf(context).toString();
+  return [
+    for (var month = 1; month <= 12; month++)
+      DateFormat.MMM(locale).format(DateTime(2026, month)),
+  ];
+}
 
 /// 统计页，展示历史记录的类型、标签、设备分布与同步比例。
 class SettingsStatisticsPage extends ConsumerStatefulWidget {
@@ -37,11 +45,8 @@ class SettingsStatisticsPage extends ConsumerStatefulWidget {
 
 class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage> {
 
-  /// 月份筛选与数据库聚合使用的统一格式。
-  static const _monthFormat = 'yyyy-MM';
-
-  late String _startMonth;
-  late String _endMonth;
+  late CMonthValue _startMonth;
+  late CMonthValue _endMonth;
 
   final List<BarChartItem> _historyTypeCntItems = [];
   final List<BarChartItem> _historyTagCntItems = [];
@@ -73,9 +78,8 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
   void initState() {
     super.initState();
     final now = DateTime.now();
-    final month = DateTime(now.year, now.month).format(_monthFormat);
-    _startMonth = month;
-    _endMonth = month;
+    _startMonth = CMonthValue(now.year, now.month);
+    _endMonth = _startMonth;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refreshData();
     });
@@ -127,23 +131,25 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
     }
   }
 
-  /// 选择统计的月份范围。
-  Future<void> _selectRangeMonth() async {
-    final res = await showMonthRangePicker(context: context);
-    if (res == null || !mounted) {
+  /// 应用月份范围筛选并重新拉取统计。
+  void _onMonthRangeChanged(CMonthRange range) {
+    final start = range.start;
+    final end = range.end;
+    if (start == null || end == null) {
       return;
     }
     setState(() {
-      _startMonth = res[0].format(_monthFormat);
-      _endMonth = res[1].format(_monthFormat);
+      _startMonth = start;
+      _endMonth = end;
     });
+    _refreshData();
   }
 
   /// 不同类型的历史记录数量。
   Future<List<BarChartItem>> _loadHistoryTypeCnt(AppDatabase db) async {
     final typeCntList = await db.historyDao.getHistoryTypeCnt(
-      _startMonth,
-      _endMonth,
+      _startMonth.format(),
+      _endMonth.format(),
     );
     final items = typeCntList
         .map((e) => BarChartItem(name: e.type, index: e.date, value: e.cnt))
@@ -155,8 +161,8 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
   /// 各个标签的历史记录引用数量。
   Future<List<BarChartItem>> _loadHistoryTagCnt(AppDatabase db) async {
     final res = await db.historyTagDao.getHistoryTagCnt(
-      _startMonth,
-      _endMonth,
+      _startMonth.format(),
+      _endMonth.format(),
     );
     return res
         .map((e) => BarChartItem(name: e.tagName, index: e.tagName, value: e.cnt))
@@ -169,8 +175,8 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
     LocalDeviceInfo localDevice,
   ) async {
     final res = await db.historyDao.getHistoryCntForDevice(
-      _startMonth,
-      _endMonth,
+      _startMonth.format(),
+      _endMonth.format(),
       localDevice,
     );
     final items = res
@@ -258,19 +264,15 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
             children: <Widget>[
               Text(l10n.statisticsPageFilterRangeText),
               const SizedBox(width: 10),
-              CChip(
-                onTap: _selectRangeMonth,
-                label: _startMonth,
-                leading: const Icon(Icons.date_range_outlined),
-              ),
-              Container(
-                margin: const EdgeInsets.only(right: 10, left: 10),
-                child: const Text('-'),
-              ),
-              CChip(
-                onTap: _selectRangeMonth,
-                label: _endMonth,
-                leading: const Icon(Icons.date_range_outlined),
+              CMonthRangePicker(
+                value: CMonthRange(start: _startMonth, end: _endMonth),
+                startPlaceholder: l10n.startDate,
+                endPlaceholder: l10n.endDate,
+                cancelLabel: l10n.dialogCancelText,
+                confirmLabel: l10n.dialogConfirmText,
+                clearable: false,
+                monthLabels: _localizedMonthLabels(context),
+                onChanged: _onMonthRangeChanged,
               ),
               if (_refreshing)
                 const Padding(

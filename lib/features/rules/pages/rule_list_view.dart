@@ -248,18 +248,14 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                   Text(tab.title),
                   if (tab == RulesPageTab.modules) ...[
                     const SizedBox(width: 3),
-                    CTooltip(
-                      message: l10n.tips,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          dialogManager.tips(context, text: l10n.modulesTip);
-                        },
-                        child: const Padding(
-                          padding: EdgeInsets.all(3),
-                          child: Icon(Icons.info_outline, size: 14),
-                        ),
-                      ),
+                    CIconButton(
+                      size: .sm,
+                      iconSize: 14,
+                      tooltip: l10n.tips,
+                      icon: const Icon(Icons.info_outline),
+                      onPressed: () {
+                        dialogManager.tips(context, text: l10n.modulesTip);
+                      },
                     ),
                   ],
                 ],

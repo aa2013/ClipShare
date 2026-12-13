@@ -226,15 +226,14 @@ class SettingsSecurityPage extends SettingsSectionView {
           children: [
             Text(l10n.dhKeySettingName, maxLines: 1),
             const SizedBox(width: 5),
-            GestureDetector(
-              onTap: () {
+            CIconButton(
+              size: .sm,
+              iconSize: 15,
+              color: Colors.blueGrey,
+              icon: const Icon(Icons.info_outline),
+              onPressed: () {
                 dialogManager.tips(context, text: l10n.dhKeySettingTips);
               },
-              child: const Icon(
-                Icons.info_outline,
-                color: Colors.blueGrey,
-                size: 15,
-              ),
             ),
           ],
         ),

@@ -209,24 +209,18 @@ class SettingsDiscoveryPage extends SettingsSectionView {
             const SizedBox(
               width: 5,
             ),
-            CTooltip(
-              message: l10n.discoveringSettingsHeartbeatIntervalTooltip,
-              child: GestureDetector(
-                child: const MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: Icon(
-                    Icons.info_outline,
-                    color: Colors.blueGrey,
-                    size: 15,
-                  ),
-                ),
-                onTap: () {
-                  dialogManager.tips(
-                    context,
-                    text: l10n.discoveringSettingsHeartbeatIntervalDialogContent,
-                  );
-                },
-              ),
+            CIconButton(
+              size: .sm,
+              iconSize: 15,
+              color: Colors.blueGrey,
+              tooltip: l10n.discoveringSettingsHeartbeatIntervalTooltip,
+              icon: const Icon(Icons.info_outline),
+              onPressed: () {
+                dialogManager.tips(
+                  context,
+                  text: l10n.discoveringSettingsHeartbeatIntervalDialogContent,
+                );
+              },
             ),
           ],
         ),

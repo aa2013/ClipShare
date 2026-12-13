@@ -28,7 +28,6 @@ import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/blur_background.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:desktop_drop/desktop_drop.dart';
@@ -137,7 +136,7 @@ class _HomeState extends ConsumerState<HomePage> {
               content,
               if (compose.overlayVisible)
                 Positioned.fill(
-                  child: BlurBackground(
+                  child: CGlassSurface(
                     borderRadius: BorderRadius.circular(12),
                     child: SafeArea(
                       child: SendFilesOverlay(

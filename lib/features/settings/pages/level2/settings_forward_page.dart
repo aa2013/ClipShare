@@ -218,24 +218,18 @@ class SettingsForwardPage extends SettingsSectionView {
                 maxLines: 1,
               ),
               if (forwardSettings.way != .server)
-                CTooltip(
-                  message: l10n.tips,
-                  child: GestureDetector(
-                    child: const MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: Icon(
-                        Icons.info_outline,
-                        color: Colors.blueGrey,
-                        size: 15,
-                      ),
-                    ),
-                    onTap: () {
-                      dialogManager.tips(
-                        context,
-                        text: l10n.notificationServerTips,
-                      );
-                    },
-                  ),
+                CIconButton(
+                  size: .sm,
+                  iconSize: 15,
+                  color: Colors.blueGrey,
+                  tooltip: l10n.tips,
+                  icon: const Icon(Icons.info_outline),
+                  onPressed: () {
+                    dialogManager.tips(
+                      context,
+                      text: l10n.notificationServerTips,
+                    );
+                  },
                 ),
             ],
           ),
@@ -297,21 +291,15 @@ class SettingsForwardPage extends SettingsSectionView {
               ),
               const SizedBox(width: 5),
               if (forwardSettings.way == .server)
-                CTooltip(
-                  message: l10n.forwardSettingsForwardDownloadTooltip,
-                  child: GestureDetector(
-                    child: const MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: Icon(
-                        Icons.info_outline,
-                        color: Colors.blueGrey,
-                        size: 15,
-                      ),
-                    ),
-                    onTap: () async {
-                      forwardDownloadUrl.askOpenUrl(context);
-                    },
-                  ),
+                CIconButton(
+                  size: .sm,
+                  iconSize: 15,
+                  color: Colors.blueGrey,
+                  tooltip: l10n.forwardSettingsForwardDownloadTooltip,
+                  icon: const Icon(Icons.info_outline),
+                  onPressed: () async {
+                    forwardDownloadUrl.askOpenUrl(context);
+                  },
                 ),
             ],
           ),

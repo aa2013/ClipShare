@@ -85,26 +85,20 @@ class SettingsLogPage extends SettingsSectionView {
               maxLines: 1,
             ),
             const SizedBox(width: 5),
-            CTooltip(
-              message: l10n.openFolder,
-              child: GestureDetector(
-                child: const MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: Icon(
-                    Icons.open_in_new_outlined,
-                    color: Colors.blueGrey,
-                    size: 17,
-                  ),
-                ),
-                onTap: () async {
-                  await Directory(appPaths.logsDirPath).create(recursive: true);
-                  try {
-                    await OpenFile.open(appPaths.logsDirPath);
-                  } catch (e) {
-                    logger.error(tag, e);
-                  }
-                },
-              ),
+            CIconButton(
+              size: .sm,
+              iconSize: 17,
+              color: Colors.blueGrey,
+              tooltip: l10n.openFolder,
+              icon: const Icon(Icons.open_in_new_outlined),
+              onPressed: () async {
+                await Directory(appPaths.logsDirPath).create(recursive: true);
+                try {
+                  await OpenFile.open(appPaths.logsDirPath);
+                } catch (e) {
+                  logger.error(tag, e);
+                }
+              },
             ),
           ],
         ),
@@ -140,15 +134,17 @@ class SettingsLogPage extends SettingsSectionView {
               maxLines: 1,
             ),
             const SizedBox(width: 5),
-            GestureDetector(
-              onTap: () {
-                dialogManager.tips(context, text: l10n.logSettingsAutoUploadCrashLogTips);
+            CIconButton(
+              size: .sm,
+              iconSize: 15,
+              color: Colors.blueGrey,
+              icon: const Icon(Icons.info_outline),
+              onPressed: () {
+                dialogManager.tips(
+                  context,
+                  text: l10n.logSettingsAutoUploadCrashLogTips,
+                );
               },
-              child: const Icon(
-                Icons.info_outline,
-                color: Colors.blueGrey,
-                size: 15,
-              ),
             ),
           ],
         ),

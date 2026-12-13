@@ -2,6 +2,7 @@ import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,17 +18,17 @@ class DebugPage extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            FilledButton.icon(
+            CButton(
               onPressed: () => _openFrame(
                 context,
                 footer: const Text('底部说明文字，可与按钮共存'),
                 actions: _buildActions(),
               ),
-              icon: const Icon(Icons.crop_free),
-              label: const Text('通用弹窗边框（默认尺寸 + footer/actions）'),
+              leading: const Icon(Icons.crop_free),
+              label: '通用弹窗边框（默认尺寸 + footer/actions）',
             ),
             const SizedBox(height: 12),
-            FilledButton.icon(
+            CButton(
               onPressed: () => _openFrame(
                 context,
                 width: 600,
@@ -36,20 +37,20 @@ class DebugPage extends ConsumerWidget {
                 showCloseButton: false,
                 actions: _buildActions(),
               ),
-              icon: const Icon(Icons.aspect_ratio),
-              label: const Text('自定义尺寸 / 禁止空白关闭 / 隐藏关闭按钮'),
+              leading: const Icon(Icons.aspect_ratio),
+              label: '自定义尺寸 / 禁止空白关闭 / 隐藏关闭按钮',
             ),
             const SizedBox(height: 12),
-            FilledButton.icon(
+            CButton(
               onPressed: () => _openTips(context),
-              icon: const Icon(Icons.info_outline),
-              label: const Text('最简提示弹窗（仅通用过渡层）'),
+              leading: const Icon(Icons.info_outline),
+              label: '最简提示弹窗（仅通用过渡层）',
             ),
             const SizedBox(height: 12),
-            FilledButton.icon(
+            CButton(
               onPressed: () => _clearAllDevices(ref),
-              icon: const Icon(Icons.delete_forever),
-              label: const Text('清除所有设备'),
+              leading: const Icon(Icons.delete_forever),
+              label: '清除所有设备',
             ),
 
           ],

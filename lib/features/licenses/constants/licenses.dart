@@ -15,7 +15,6 @@ class LicenseInfo {
 final licenseInfos = <LicenseInfo>[
   const LicenseInfo(name: 'super_drag_and_drop', license: 'MIT', url: 'https://pub.dev/packages/super_drag_and_drop'),
   const LicenseInfo(name: 'win32_registry', license: 'BSD-3-Clause', url: 'https://pub.dev/packages/win32_registry'),
-  const LicenseInfo(name: 'flutter_colorpicker', license: 'MIT', url: 'https://pub.dev/packages/flutter_colorpicker'),
   const LicenseInfo(name: 'simple_icons', license: 'unknown', url: 'https://pub.dev/packages/simple_icons'),
   const LicenseInfo(name: 'flutter_embed_lua', license: 'BSD-3-Clause', url: 'https://github.com/aa2013/flutter_embed_lua'),
   const LicenseInfo(name: 'flutter_expandable_fab', license: 'MIT', url: 'https://pub.dev/packages/flutter_expandable_fab'),

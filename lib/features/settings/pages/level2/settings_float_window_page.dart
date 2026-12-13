@@ -20,7 +20,6 @@ import 'package:clipshare/shared/widgets/base/dialog_footer_row.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -91,18 +90,17 @@ class SettingsFloatWindowPage extends SettingsSectionView {
               maxLines: 1,
             ),
             const SizedBox(width: 5),
-            GestureDetector(
-              onTap: () {
+            CIconButton(
+              size: .sm,
+              iconSize: 15,
+              color: Colors.blueGrey,
+              icon: const Icon(Icons.info_outline),
+              onPressed: () {
                 dialogManager.tips(
                   context,
                   text: l10n.commonSettingsShowHistoriesFloatWindowTips,
                 );
               },
-              child: const Icon(
-                Icons.info_outline,
-                color: Colors.blueGrey,
-                size: 15,
-              ),
             ),
           ],
         ),
@@ -262,15 +260,11 @@ class SettingsFloatWindowPage extends SettingsSectionView {
               maxWidth: dialogFormMaxWidth,
               maxHeight: context.screenHeight * dialogMaxHeightRatio,
               body: SingleChildScrollView(
-                child: ColorPicker(
-                  pickerColor: pickerColor,
-                  enableAlpha: true,
-                  labelTypes: const [],
-                  portraitOnly: true,
-                  hexInputBar: true,
-                  onColorChanged: (color) {
-                    // Avoid rebuilding the picker on every drag, otherwise pure
-                    // white loses its HSV hue and the hue slider appears stuck.
+                child: CColorPickerPanel(
+                  color: pickerColor,
+                  showAlpha: true,
+                  onChanged: (color) {
+                    // 拖动中不重建面板，避免纯白丢失色相导致色相条卡住。
                     pickerColor = color;
                     syncNativeColor(color);
                   },

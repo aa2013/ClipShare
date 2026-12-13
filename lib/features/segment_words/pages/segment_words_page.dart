@@ -16,7 +16,6 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/blur_background.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
@@ -317,7 +316,8 @@ class _SegmentWordsPageState extends ConsumerState<SegmentWordsPage> {
           ),
         ],
         child: SizedBox.expand(
-          child: BlurBackground(
+          child: CGlassSurface(
+            borderRadius: BorderRadius.zero,
             child: SafeArea(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,

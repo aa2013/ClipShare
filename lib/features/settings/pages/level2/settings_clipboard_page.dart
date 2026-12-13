@@ -57,26 +57,20 @@ class SettingsClipboardPage extends SettingsSectionView {
               maxLines: 1,
             ),
             if (isAndroid)
-              Container(
-                margin: const EdgeInsets.only(left: 5),
-                child: CTooltip(
-                  message: l10n.clipboardSettingsSourceRecordTitleTooltip,
-                  child: GestureDetector(
-                    child: const MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: Icon(
-                        Icons.info_outline,
-                        color: Colors.blueGrey,
-                        size: 15,
-                      ),
-                    ),
-                    onTap: () {
-                      dialogManager.tips(
-                        context,
-                        text: l10n.clipboardSettingsSourceRecordDialogContent,
-                      );
-                    },
-                  ),
+              Padding(
+                padding: const EdgeInsets.only(left: 5),
+                child: CIconButton(
+                  size: .sm,
+                  iconSize: 15,
+                  color: Colors.blueGrey,
+                  tooltip: l10n.clipboardSettingsSourceRecordTitleTooltip,
+                  icon: const Icon(Icons.info_outline),
+                  onPressed: () {
+                    dialogManager.tips(
+                      context,
+                      text: l10n.clipboardSettingsSourceRecordDialogContent,
+                    );
+                  },
                 ),
               ),
           ],
@@ -158,25 +152,21 @@ class SettingsClipboardPage extends SettingsSectionView {
               maxLines: 1,
             ),
             const SizedBox(width: 5),
-            CTooltip(
-              message: l10n.explain,
-              child: GestureDetector(
-                child: const MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: Icon(
-                    Icons.info_outline,
-                    color: Colors.blueGrey,
-                    size: 15,
+            CIconButton(
+              size: .sm,
+              iconSize: 15,
+              color: Colors.blueGrey,
+              tooltip: l10n.explain,
+              icon: const Icon(Icons.info_outline),
+              onPressed: () {
+                dialogManager.tips(
+                  context,
+                  selectable: true,
+                  text: l10n.sendBroadcastOnAddDataTips(
+                    kOnHistoryChangedBroadcastAction,
                   ),
-                ),
-                onTap: () {
-                  dialogManager.tips(
-                    context,
-                    selectable: true,
-                    text: l10n.sendBroadcastOnAddDataTips(kOnHistoryChangedBroadcastAction),
-                  );
-                },
-              ),
+                );
+              },
             ),
           ],
         ),
@@ -210,22 +200,18 @@ class SettingsClipboardPage extends SettingsSectionView {
               maxLines: 1,
             ),
             const SizedBox(width: 5),
-            GestureDetector(
-              onTap: () {
+            CIconButton(
+              size: .sm,
+              iconSize: 15,
+              color: Colors.blueGrey,
+              icon: const Icon(Icons.info_outline),
+              onPressed: () {
                 dialogManager.tips(
                   context,
                   selectable: true,
                   text: l10n.excludePrivateFormatTips,
                 );
               },
-              child: const MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: Icon(
-                  Icons.info_outline,
-                  color: Colors.blueGrey,
-                  size: 15,
-                ),
-              ),
             ),
           ],
         ),
