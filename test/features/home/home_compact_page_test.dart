@@ -1,7 +1,7 @@
 import 'package:clipshare/core/services/history/missing_data_sync_progress_provider.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
-import 'package:clipshare/features/history/providers/history_search_ui_provider.dart';
+import 'package:clipshare/features/history/pages/history_search_page.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/history/widgets/search/history_search_bar.dart';
 import 'package:clipshare/features/home/pages/home_compact_page.dart';
@@ -10,11 +10,13 @@ import 'package:clipshare/features/home/providers/navigation_provider.dart';
 import 'package:clipshare/features/home/widgets/sidebar/quick_bar_manage_dialog.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
+import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/search_notifier_fakes.dart';
@@ -60,16 +62,32 @@ void main() {
     l10n = AppLocalizationsEn();
   });
 
+  /// 首页壳与独立搜索页走同一张路由表，搜索入口经由命名路由压栈。
   Widget buildApp(ProviderContainer container) {
+    final router = GoRouter(
+      initialLocation: AppRoutes.home.path,
+      routes: [
+        GoRoute(
+          path: AppRoutes.home.path,
+          builder: (context, state) => const SizedBox(
+            width: 384,
+            height: 679,
+            child: HomeCompactPage(pages: _pages, navItems: _navItems),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.historySearch.path,
+          name: AppRoutes.historySearch.name,
+          builder: (context, state) => const HistorySearchPage(),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
     return UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(
+      child: MaterialApp.router(
         theme: CTheme.light(material: const CMaterialConfig(useBlur: false)),
-        home: const SizedBox(
-          width: 384,
-          height: 679,
-          child: HomeCompactPage(pages: _pages, navItems: _navItems),
-        ),
+        routerConfig: router,
       ),
     );
   }
@@ -132,7 +150,7 @@ void main() {
     expect(find.descendant(of: bar, matching: find.text('History')), findsOneWidget);
   });
 
-  testWidgets('搜索入口打开搜索行接管节栏，返回与切节自动收起', (tester) async {
+  testWidgets('搜索入口压入独立搜索页，返回后回到历史节', (tester) async {
     final container = ProviderContainer(overrides: [
       searchProvider.overrideWith(RecordingSearchNotifier.new),
       missingDataSyncProgressProvider.overrideWith(_FakeSyncProgress.new),
@@ -142,27 +160,18 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.search_rounded));
     await tester.pumpAndSettle();
-    expect(container.read(historySearchUiProvider).open, isTrue);
-    // 节标题与同步进度让位给搜索行
-    expect(find.byType(CAppBar), findsNothing);
+    expect(find.byType(HistorySearchPage), findsOneWidget);
     expect(find.byType(HistorySearchBar), findsOneWidget);
+    // 独立路由页整屏覆盖首页壳，搜索态不再显示悬浮底部导航。
+    expect(find.byType(CBottomNav), findsNothing);
 
     // 返回按钮的图标随平台规格变化，关闭行为保持一致。
     await tester.tap(find.byType(AppBarBackButton));
     await tester.pumpAndSettle();
-    expect(container.read(historySearchUiProvider).open, isFalse);
+    expect(find.byType(HistorySearchPage), findsNothing);
     expect(find.byType(HistorySearchBar), findsNothing);
     expect(find.byType(CAppBar), findsOneWidget);
-
-    // 重新进入后切节：搜索页随节切换收起
-    await tester.tap(find.byIcon(Icons.search_rounded));
-    await tester.pumpAndSettle();
-    expect(container.read(historySearchUiProvider).open, isTrue);
-    final nav = find.byType(CBottomNav);
-    await tester.tap(find.descendant(of: nav, matching: find.text('Devices')));
-    await tester.pumpAndSettle();
-    expect(container.read(historySearchUiProvider).open, isFalse);
-    expect(container.read(homePageIndexProvider), 1);
+    expect(find.byType(CBottomNav), findsOneWidget);
   });
 
   testWidgets('存在生效条件时搜索入口点亮圆点，进入搜索回填关键词', (tester) async {

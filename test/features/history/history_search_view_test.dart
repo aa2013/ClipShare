@@ -30,10 +30,9 @@ void main() {
     ]);
     addTearDown(container.dispose);
     container.read(searchProvider);
-    // 保活搜索页状态，避免挂载前的 open 被 autoDispose 丢弃。
+    // 保活草稿状态，避免挂载前创建后被 autoDispose 丢弃。
     final sub = container.listen(historySearchUiProvider, (_, __) {});
     addTearDown(sub.close);
-    container.read(historySearchUiProvider.notifier).open();
     return container;
   }
 

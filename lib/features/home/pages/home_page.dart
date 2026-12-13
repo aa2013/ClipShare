@@ -15,7 +15,6 @@ import 'package:clipshare/features/file_transfer/utils/pending_file_resolver.dar
 import 'package:clipshare/features/file_transfer/widgets/send_files_overlay.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_queue_dialog.dart';
 import 'package:clipshare/features/history/pages/history_page.dart';
-import 'package:clipshare/features/history/providers/history_search_ui_provider.dart';
 import 'package:clipshare/features/home/pages/home_compact_page.dart';
 import 'package:clipshare/features/home/pages/home_wide_page.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
@@ -95,9 +94,6 @@ class _HomeState extends ConsumerState<HomePage> {
     final deviceState = ref.watch(deviceProvider).value;
     final onlineDevices = deviceState?.onlineAndPairedList ?? const [];
     final isCompact = context.isCompactScreen;
-    // 小屏历史搜索页是内联子页面，系统返回优先退出它而不是离开首页。
-    final searchOpen = isCompact &&
-        ref.watch(historySearchUiProvider.select((state) => state.open));
     List<Widget> showPages;
     Widget content;
     if (isCompact) {
@@ -123,18 +119,16 @@ class _HomeState extends ConsumerState<HomePage> {
         ),
       ],
       child: PopScope(
-        canPop: !compose.overlayVisible && !searchOpen,
+        canPop: !compose.overlayVisible,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) {
             return;
           }
-          // 发送遮罩盖在最上层，优先关闭；其次退出历史搜索页。
+          // 发送遮罩盖在最上层，优先关闭。
           if (compose.overlayVisible) {
             composeNotifier.closeOverlay();
             return;
           }
-          final searchUi = ref.read(historySearchUiProvider.notifier);
-          searchUi.close();
         },
         child: DropTarget(
           onDragDone: (detail) => _handleHomeDrop(detail.files),
@@ -173,6 +167,8 @@ class _HomeState extends ConsumerState<HomePage> {
                           child: CTooltip(
                             message: l10n.sendFiles,
                             child: FloatingActionButton(
+                              // 首页壳内多处 FAB 常驻同一路由，关闭 Hero tag 避免同 tag 断言。
+                              heroTag: null,
                               onPressed: _sendPendingFiles,
                               child: Transform.rotate(
                                 angle: -45 * (pi / 180),
@@ -187,6 +183,7 @@ class _HomeState extends ConsumerState<HomePage> {
                             ? '${l10n.close}${context.isCompactScreen ? '' : '(ESC)'}'
                             : l10n.viewPendingFiles,
                         child: FloatingActionButton(
+                          heroTag: null,
                           onPressed: () {
                             if (compose.overlayVisible) {
                               composeNotifier.closeOverlay();
@@ -208,7 +205,7 @@ class _HomeState extends ConsumerState<HomePage> {
     );
   }
 
-  /// 处理页面级 Esc 快捷键：优先关闭发送遮罩，其次关闭抽屉与历史搜索页。
+  /// 处理页面级 Esc 快捷键：优先关闭发送遮罩，其次关闭抽屉。
   void handleEscapeShortcut() {
     final composeNotifier = ref.read(sendComposeProvider.notifier);
     if (ref.read(sendComposeProvider).overlayVisible) {
@@ -218,13 +215,6 @@ class _HomeState extends ConsumerState<HomePage> {
     final drawer = ref.read(drawerProvider).controller;
     if (!drawer.isEmpty) {
       drawer.popWithAnimation();
-      return;
-    }
-    // 历史搜索页：Esc 等同搜索行返回，丢弃草稿。
-    final searchUiState = ref.read(historySearchUiProvider);
-    if (searchUiState.open) {
-      final searchUi = ref.read(historySearchUiProvider.notifier);
-      searchUi.close();
       return;
     }
     //todo

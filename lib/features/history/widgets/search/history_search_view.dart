@@ -4,7 +4,6 @@ import 'package:clipshare/features/history/providers/history_search_ui_provider.
 import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/history/widgets/filter/filter_detail.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,13 +27,7 @@ class HistorySearchView extends ConsumerWidget {
     );
     final ui = ref.read(historySearchUiProvider.notifier);
     return SingleChildScrollView(
-      // 底部导航悬浮在内容之上，滚动区留出可滚到导航上方的空间。
-      padding: EdgeInsets.fromLTRB(
-        sp.sp4,
-        sp.sp2,
-        sp.sp4,
-        sp.sp4 + context.compactNavContentInset,
-      ),
+      padding: EdgeInsets.fromLTRB(sp.sp4, sp.sp2, sp.sp4, sp.sp4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

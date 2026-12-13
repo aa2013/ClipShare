@@ -5,9 +5,9 @@ import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 小屏历史搜索行：接管节栏，返回 + 搜索框 + 搜索。
+/// 小屏历史搜索页顶栏：返回 + 搜索框 + 搜索。
 ///
-/// 返回关闭搜索页并丢弃草稿；回车与搜索按钮提交关键词与筛选条件。
+/// 返回弹出搜索页并丢弃草稿；回车与搜索按钮提交关键词与筛选条件后返回列表。
 class HistorySearchBar extends ConsumerStatefulWidget {
   const HistorySearchBar({super.key});
 
@@ -80,16 +80,16 @@ class _HistorySearchBarState extends ConsumerState<HistorySearchBar> {
     );
   }
 
-  /// 返回：关闭搜索页，已生效条件保持不变。
+  /// 返回：弹出搜索页，草稿随页面销毁丢弃，已生效条件保持不变。
   void _close() {
-    final ui = ref.read(historySearchUiProvider.notifier);
-    ui.close();
+    Navigator.maybePop(context);
   }
 
-  /// 提交草稿并回到历史列表。
+  /// 提交草稿应用搜索并返回历史列表。
   void _submit() {
     final ui = ref.read(historySearchUiProvider.notifier);
     ui.submit();
+    Navigator.maybePop(context);
   }
 
   /// 关键词草稿随输入实时更新，供搜索页导出使用。

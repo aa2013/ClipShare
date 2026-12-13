@@ -20,7 +20,7 @@ void main() {
     search = RecordingSearchNotifier();
   });
 
-  /// 构建搜索行宿主；搜索页状态需在挂载前由调用方打开。
+  /// 构建搜索行宿主；草稿由搜索行挂载时按已生效条件创建。
   Widget buildApp(ProviderContainer container) {
     return UncontrolledProviderScope(
       container: container,
@@ -36,10 +36,8 @@ void main() {
       searchProvider.overrideWith(() => search),
     ]);
     addTearDown(container.dispose);
+    // 触发假 Notifier 的 build，便于用例先预置生效条件再挂载搜索行。
     container.read(searchProvider);
-    // 保活搜索页状态，避免挂载前的 open 被 autoDispose 丢弃。
-    final sub = container.listen(historySearchUiProvider, (_, __) {});
-    addTearDown(sub.close);
     return container;
   }
 
@@ -48,11 +46,9 @@ void main() {
     return tester.widget<EditableText>(find.byType(EditableText)).controller.text;
   }
 
-  testWidgets('回填生效关键词，点击搜索提交草稿并关闭', (tester) async {
+  testWidgets('回填生效关键词，点击搜索提交草稿', (tester) async {
     final container = buildContainer();
     search.seed(SearchFilter(content: 'clip', tags: {'work'}));
-    final ui = container.read(historySearchUiProvider.notifier);
-    ui.open();
 
     await tester.pumpWidget(buildApp(container));
     expect(fieldText(tester), 'clip');
@@ -66,14 +62,11 @@ void main() {
     expect(applied, isNotNull);
     expect(applied!.content, 'clip2');
     expect(applied.tags, {'work'});
-    expect(container.read(historySearchUiProvider).open, isFalse);
   });
 
-  testWidgets('返回关闭搜索页并丢弃草稿', (tester) async {
+  testWidgets('返回不提交草稿', (tester) async {
     final container = buildContainer();
     search.seed(SearchFilter(content: 'keep'));
-    final ui = container.read(historySearchUiProvider.notifier);
-    ui.open();
 
     await tester.pumpWidget(buildApp(container));
     await tester.enterText(find.byType(EditableText), 'draft');
@@ -82,7 +75,6 @@ void main() {
     await tester.tap(find.byType(AppBarBackButton));
     await tester.pumpAndSettle();
 
-    expect(container.read(historySearchUiProvider).open, isFalse);
     expect(search.applied, isNull);
     expect(container.read(searchProvider).filter.content, 'keep');
   });
@@ -90,8 +82,6 @@ void main() {
   testWidgets('重置清空输入框，清除按钮同步清空关键词草稿', (tester) async {
     final container = buildContainer();
     search.seed(SearchFilter(content: 'seed'));
-    final ui = container.read(historySearchUiProvider.notifier);
-    ui.open();
 
     await tester.pumpWidget(buildApp(container));
     expect(fieldText(tester), 'seed');
@@ -105,6 +95,7 @@ void main() {
 
     await tester.enterText(find.byType(EditableText), 'again');
     await tester.pump();
+    final ui = container.read(historySearchUiProvider.notifier);
     ui.reset();
     await tester.pump();
     expect(fieldText(tester), isEmpty);

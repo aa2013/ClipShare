@@ -1,19 +1,20 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:clipshare/core/services/history/missing_data_sync_progress_provider.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
-import 'package:clipshare/features/history/providers/history_search_ui_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
-import 'package:clipshare/features/history/widgets/search/history_search_bar.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/features/home/providers/navigation_provider.dart';
 import 'package:clipshare/features/home/widgets/sidebar/quick_bar_manage_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 小屏首页壳：顶部节栏 + 页面内容 + 悬浮底部导航。
@@ -61,15 +62,6 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
   Widget build(BuildContext context) {
     final sp = context.cSpacings;
     final pageIndex = min(ref.watch(homePageIndexProvider), widget.pages.length - 1);
-    // 离开历史节即收起搜索页，避免切节后返回历史仍停留在搜索态。
-    ref.listen(homePageIndexProvider, (_, next) {
-      if (next != historyPageIndex) {
-        final searchUi = ref.read(historySearchUiProvider.notifier);
-        searchUi.close();
-      }
-    });
-    final searchOpen = pageIndex == historyPageIndex &&
-        ref.watch(historySearchUiProvider.select((state) => state.open));
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
@@ -79,11 +71,7 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
           children: [
             Column(
               children: [
-                // 搜索态由搜索行接管整条节栏，节标题与同步进度一并让位。
-                if (searchOpen)
-                  const HistorySearchBar()
-                else
-                  _buildMobileBar(context, pageIndex),
+                _buildMobileBar(context, pageIndex),
                 Expanded(
                   child: IndexedStack(
                     index: pageIndex,
@@ -215,10 +203,9 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
     );
   }
 
-  /// 打开搜索页：草稿由状态源按当前生效条件回填。
+  /// 打开独立搜索页；草稿由搜索页进入时按当前生效条件回填。
   void _openSearch() {
-    final searchUi = ref.read(historySearchUiProvider.notifier);
-    searchUi.open();
+    unawaited(context.pushNamed(AppRoutes.historySearch.name));
   }
 
   /// 切换底部导航页序。

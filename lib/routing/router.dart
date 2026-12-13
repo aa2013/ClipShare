@@ -3,6 +3,7 @@ import 'package:clipshare/features/auth/models/authentication_route_args.dart';
 import 'package:clipshare/features/auth/pages/authentication_page.dart';
 import 'package:clipshare/features/db_editor/pages/db_editor_page.dart';
 import 'package:clipshare/features/guide/pages/user_guide_page.dart';
+import 'package:clipshare/features/history/pages/history_search_page.dart';
 import 'package:clipshare/features/history/pages/modify_content_page.dart';
 import 'package:clipshare/features/history/pages/preview_page.dart';
 import 'package:clipshare/features/home/pages/home_page.dart';
@@ -152,6 +153,11 @@ final appRouter = GoRouter(
       path: AppRoutes.dbEditor.path,
       name: AppRoutes.dbEditor.name,
       builder: (context, state) => const DbEditorPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.historySearch.path,
+      name: AppRoutes.historySearch.name,
+      builder: (context, state) => const HistorySearchPage(),
     ),
     GoRoute(
       path: AppRoutes.licenses.path,

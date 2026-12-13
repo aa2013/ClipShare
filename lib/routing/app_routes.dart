@@ -17,6 +17,7 @@ enum AppRoutes {
   logs('/logs', 'logs'),
   logDetail('/logDetail', 'logDetail'),
   dbEditor('/dbEditor', 'dbEditor'),
+  historySearch('/historySearch', 'historySearch'),
   licenses('/licenses', 'licenses'),
   updateLog('/updateLog', 'updateLog');
 

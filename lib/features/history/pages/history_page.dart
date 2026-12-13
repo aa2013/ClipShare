@@ -9,12 +9,10 @@ import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart
 import 'package:clipshare/core/settings/quick_bar/quick_bar_item_config.dart';
 import 'package:clipshare/features/history/providers/history_export_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
-import 'package:clipshare/features/history/providers/history_search_ui_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/history/widgets/filter/history_filter.dart';
 import 'package:clipshare/features/history/widgets/history_list_view.dart';
 import 'package:clipshare/features/history/widgets/history_multi_selection_controller.dart';
-import 'package:clipshare/features/history/widgets/search/history_search_view.dart';
 import 'package:clipshare/features/home/utils/quick_bar_filter.dart';
 import 'package:clipshare/features/home/utils/quick_bar_visuals.dart';
 import 'package:clipshare/l10n/l10n.dart';
@@ -130,13 +128,6 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
           );
 
     if (context.isCompactScreen) {
-      // 搜索页整面替换列表与类别快捷栏，关键词与条件由顶栏搜索行和表单共同维护。
-      final searchOpen = ref.watch(
-        historySearchUiProvider.select((state) => state.open),
-      );
-      if (searchOpen) {
-        return const HistorySearchView();
-      }
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
