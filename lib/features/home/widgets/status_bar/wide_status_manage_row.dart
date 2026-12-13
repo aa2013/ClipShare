@@ -43,28 +43,25 @@ class _WideStatusManageRowState extends State<WideStatusManageRow> {
           ),
         Padding(
           padding: EdgeInsets.only(top: sp.sp1),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              borderRadius: radii.borderSm,
-              onTap: widget.onTap,
-              hoverColor: colors.stateHover,
-              splashColor: colors.ink.withValues(alpha: 0.10),
-              onHover: (value) => setState(() => _hovered = value),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(sp.sp2, sp.sp2, sp.sp2, sp.sp1),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        widget.label ?? l10n.manageDevices,
-                        style: TextStyle(fontSize: 11, color: foreground),
-                      ),
-                    ),
-                    Icon(Icons.chevron_right, size: 14, color: foreground),
-                  ],
+          child: CRowTile(
+            radius: radii.borderSm,
+            onTap: widget.onTap,
+            hoverTint: colors.stateHover,
+            splashColor: colors.ink.withValues(alpha: 0.10),
+            onHoverChanged: (value) {
+              setState(() => _hovered = value);
+            },
+            padding: EdgeInsets.fromLTRB(sp.sp2, sp.sp2, sp.sp2, sp.sp1),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.label ?? l10n.manageDevices,
+                    style: TextStyle(fontSize: 11, color: foreground),
+                  ),
                 ),
-              ),
+                Icon(Icons.chevron_right, size: 14, color: foreground),
+              ],
             ),
           ),
         ),

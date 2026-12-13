@@ -76,24 +76,23 @@ class LogListView extends ConsumerWidget {
                     itemBuilder: (ctx, i) {
                       return Column(
                         children: [
-                          InkWell(
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      logs[i].fileName,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Text(logs[i].lengthSync().sizeStr),
-                                ],
-                              ),
-                            ),
+                          CRowTile(
+                            padding: const EdgeInsets.all(16),
+                            splashColor: context.appColors.ink.withValues(alpha: 0.12),
                             onTap: () => _openLogDetail(context, ref, logs[i]),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    logs[i].fileName,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Text(logs[i].lengthSync().sizeStr),
+                              ],
+                            ),
                           ),
                           Visibility(
                             visible: i != logs.length - 1,

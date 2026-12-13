@@ -24,13 +24,12 @@ class ScriptModuleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final duration = 200.ms;
-    return Card(
-      elevation: 0,
-      margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
-      child: InkWell(
-        mouseCursor: SystemMouseCursors.click,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: CCard(
+        padding: CCardPadding.none,
+        borderRadius: _borderRadius,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12.0),
         child: AnimatedContainer(
           duration: duration,
           decoration: BoxDecoration(
@@ -40,48 +39,46 @@ class ScriptModuleCard extends StatelessWidget {
             ),
             borderRadius: _borderRadius,
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                Icon(
-                  scriptModule.language.icon,
-                  color: Colors.blueGrey,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AnimatedDefaultTextStyle(
-                        duration: duration,
-                        style: context.defaultTextStyle.copyWith(
-                          fontSize: 17,
-                          color: isActive ? Colors.blueGrey : context.textTheme.bodyMedium!.color,
-                          fontWeight: isActive ? FontWeight.bold : null,
-                        ),
-                        child: Text(scriptModule.displayName),
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Icon(
+                scriptModule.language.icon,
+                color: Colors.blueGrey,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AnimatedDefaultTextStyle(
+                      duration: duration,
+                      style: context.defaultTextStyle.copyWith(
+                        fontSize: 17,
+                        color: isActive ? Colors.blueGrey : context.textTheme.bodyMedium!.color,
+                        fontWeight: isActive ? FontWeight.bold : null,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        scriptModule.moduleName,
-                        style: const TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                    ],
-                  ),
+                      child: Text(scriptModule.displayName),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      scriptModule.moduleName,
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ],
                 ),
-                CIconButton(
-                  size: .md,
-                  tone: .danger,
-                  tooltip: l10n.delete,
-                  onPressed: onDeleteTap,
-                  icon: const Icon(
-                    Icons.delete_outline,
-                    color: Colors.red,
-                  ),
+              ),
+              CIconButton(
+                size: .md,
+                tone: .danger,
+                tooltip: l10n.delete,
+                onPressed: onDeleteTap,
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.red,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

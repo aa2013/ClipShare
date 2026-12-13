@@ -11,14 +11,11 @@ import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/base/radio_group.dart';
-import 'package:clipshare/shared/widgets/dialogs/single_select_dialog.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
@@ -26,13 +23,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 重新验证时长可选项（分钟），0 表示切后台后立即重验
-List<RadioData<int>> get _authBackEndTimeSelections => [
-  RadioData(value: 0, label: l10n.immediately),
-  RadioData(value: 1, label: '1 ${l10n.minute}'),
-  RadioData(value: 2, label: '2 ${l10n.minute}'),
-  RadioData(value: 5, label: '5 ${l10n.minute}'),
-  RadioData(value: 10, label: '10 ${l10n.minute}'),
-  RadioData(value: 30, label: '30 ${l10n.minute}'),
+List<CPickerOption> get _authBackEndTimeSelections => [
+  CPickerOption(key: '0', label: l10n.immediately),
+  CPickerOption(key: '1', label: '1 ${l10n.minute}'),
+  CPickerOption(key: '2', label: '2 ${l10n.minute}'),
+  CPickerOption(key: '5', label: '5 ${l10n.minute}'),
+  CPickerOption(key: '10', label: '10 ${l10n.minute}'),
+  CPickerOption(key: '30', label: '30 ${l10n.minute}'),
 ];
 
 /// 打开设置应用密码页（二次输入确认），确认后以 MD5 值保存
@@ -185,21 +182,30 @@ class SettingsSecurityPage extends SettingsSectionView {
         description: Text(l10n.securitySettingsReverificationDesc),
         value: securitySettings.appRevalidateDuration,
         onTap: () {
-          DialogController? dialog;
-          dialog = SingleSelectDialog.show(
-            context: context,
-            defaultValue: securitySettings.appRevalidateDuration,
-            onSelected: (duration) {
-              Future.delayed(100.ms).then(
-                (value) async {
-                  await configDao.addOrUpdate(.appRevalidateDuration, duration.toString());
-                  final _ = await ref.refresh(securitySettingsProvider.future);
-                  await dialog!.close();
-                },
-              );
-            },
-            selections: _authBackEndTimeSelections,
-            title: l10n.securitySettingsReverificationTitle,
+          late final DialogController dialog;
+          dialog = dialogManager.open(
+            context,
+            CPickerDialog(
+              open: true,
+              title: l10n.securitySettingsReverificationTitle,
+              options: _authBackEndTimeSelections,
+              selected: [securitySettings.appRevalidateDuration.toString()],
+              multiple: false,
+              searchable: false,
+              cancelText: l10n.dialogCancelText,
+              confirmText: l10n.dialogConfirmText,
+              onCommit: (keys) async {
+                if (keys.isEmpty) {
+                  return false;
+                }
+                final duration = int.parse(keys.single);
+                await configDao.addOrUpdate(.appRevalidateDuration, duration.toString());
+                final _ = await ref.refresh(securitySettingsProvider.future);
+                return true;
+              },
+              onClose: () => dialog.close(),
+            ),
+            barrierColor: Colors.transparent,
           );
         },
         action: (v) {

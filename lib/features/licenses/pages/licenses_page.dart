@@ -26,18 +26,7 @@ class LicensesPage extends StatelessWidget {
           return CCard(
             child: SettingCard(
               title: Text(item.name),
-              description: Chip(
-                label: Text(
-                  item.license,
-                  style: const TextStyle(fontSize: 12),
-                ),
-                visualDensity: const VisualDensity(
-                  horizontal: VisualDensity.minimumDensity,
-                  vertical: VisualDensity.minimumDensity,
-                ),
-                side: BorderSide.none,
-                padding: const EdgeInsets.all(0),
-              ),
+              description: CChip(label: item.license),
               value: item.url,
               action: (url) {
                 return CIconButton(

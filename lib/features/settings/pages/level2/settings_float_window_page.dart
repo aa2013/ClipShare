@@ -109,25 +109,22 @@ class SettingsFloatWindowPage extends SettingsSectionView {
         description: Row(
           children: [
             Expanded(
-              child: SizedBox(
-                height: 30,
-                child: Slider(
-                  min: 5,
-                  max: 50,
-                  divisions: 26,
-                  padding: EdgeInsets.zero,
-                  value: floatWindowSettings.historyFloatHandleWidth.toDouble(),
-                  label: l10n.commonSettingsHistoriesFloatWindowHandleWidthValue(floatWindowSettings.historyFloatHandleWidth.toString()),
-                  onChanged: floatWindowSettings.showHistoryFloat
-                      ? (value) async {
-                          await HapticFeedback.mediumImpact();
-                          final width = value.round();
-                          await androidChannel.setHistoryFloatHandleWidth(width);
-                          await configDao.addOrUpdate(.historyFloatHandleWidth, width.toString());
-                          final _ = await ref.refresh(floatWindowSettingsProvider.future);
-                        }
-                      : null,
-                ),
+              child: CSlider(
+                min: 5,
+                max: 50,
+                step: 1,
+                value: floatWindowSettings.historyFloatHandleWidth.toDouble(),
+                showStartTick: false,
+                showEndTick: false,
+                onChanged: floatWindowSettings.showHistoryFloat
+                    ? (value) async {
+                        await HapticFeedback.mediumImpact();
+                        final width = value.round();
+                        await androidChannel.setHistoryFloatHandleWidth(width);
+                        await configDao.addOrUpdate(.historyFloatHandleWidth, width.toString());
+                        final _ = await ref.refresh(floatWindowSettingsProvider.future);
+                      }
+                    : null,
               ),
             ),
             SizedBox(

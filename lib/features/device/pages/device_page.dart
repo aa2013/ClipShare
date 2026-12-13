@@ -617,13 +617,18 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
   }
 
   /// 小屏底部弹窗：展示设备信息与重命名、连接切换、取消配对、同步操作。
-  Future<void> _showBottomDetailSheet(Device device, bool isConnected) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      clipBehavior: Clip.antiAlias,
-      builder: (sheetContext) {
-        return SafeArea(
+  void _showBottomDetailSheet(Device device, bool isConnected) {
+    dialogManager.sheet(
+      context,
+      builder: (sheetContext, open, onClose) {
+        void close() {
+          onClose?.call();
+        }
+
+        return CSheet(
+          open: open,
+          onClose: onClose,
+          scrollable: false,
           child: SizedBox(
             height: 200,
             child: Padding(
@@ -658,7 +663,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                           icon: Icons.edit_note_rounded,
                           label: l10n.rename,
                           onTap: () {
-                            Navigator.pop(sheetContext);
+                            close();
                             _showRenameDialog(context, device);
                           },
                         ),
@@ -670,11 +675,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                           onTap: () async {
                             await _toggleDeviceConnection(
                               device,
-                              onCompleted: () {
-                                if (sheetContext.mounted) {
-                                  Navigator.pop(sheetContext);
-                                }
-                              },
+                              onCompleted: close,
                             );
                           },
                         ),
@@ -686,11 +687,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                           onTap: () async {
                             await _unpairDevice(
                               device,
-                              onCompleted: () {
-                                if (sheetContext.mounted) {
-                                  Navigator.pop(sheetContext);
-                                }
-                              },
+                              onCompleted: close,
                             );
                           },
                         ),
@@ -702,9 +699,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
                             label: l10n.syncData,
                             onTap: () {
                               _syncDevice(device);
-                              if (sheetContext.mounted) {
-                                Navigator.pop(sheetContext);
-                              }
+                              close();
                             },
                           ),
                         ),

@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:clipshare/core/constants/network_constants.dart' as net;
-import 'package:clipshare/core/extensions/multi_select_dialog_extension.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
@@ -12,12 +11,10 @@ import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/network_util.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:clipshare/shared/widgets/dialogs/multi_select_dialog.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -399,27 +396,36 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                 );
                 return;
               }
-              final selections = interfaces.map((itf) {
-                var showTextList = [itf.name];
-                var ipList = itf.addresses.where((address) => address.type == InternetAddressType.IPv4).map((address) => address.address);
-                showTextList.addAll(ipList);
-                return CheckboxData(value: itf.name, text: showTextList.join('\n'));
+              final options = interfaces.map((itf) {
+                final ipList = itf.addresses
+                    .where((address) => address.type == InternetAddressType.IPv4)
+                    .map((address) => address.address)
+                    .toList();
+                return CPickerOption(
+                  key: itf.name,
+                  label: itf.name,
+                  sub: ipList.isEmpty ? null : ipList.join(', '),
+                );
               }).toList();
-              DialogController? dialog;
-              dialog = showMultiSelectDialog(
-                context: context,
-                dismissable: true,
-                onSelected: (List<String> values) async {
-                  await Future.delayed(100.ms);
-                  await configDao.addOrUpdate(.noDiscoveryIfs, values.join(','));
-                  final _ = await ref.refresh(discoverySettingsProvider.future);
-                  await dialog!.close();
-                },
-                defaultValues: discoverySettings.noDiscoveryIfs,
-                minSelectedCnt: 0,
-                selections: selections,
-                textStyle: const TextStyle(fontSize: 13),
-                title: l10n.noDiscoveryIfsSettingTitle,
+              late final DialogController dialog;
+              dialog = dialogManager.open(
+                context,
+                CPickerDialog(
+                  open: true,
+                  title: l10n.noDiscoveryIfsSettingTitle,
+                  options: options,
+                  selected: discoverySettings.noDiscoveryIfs,
+                  searchable: false,
+                  cancelText: l10n.dialogCancelText,
+                  confirmText: l10n.dialogConfirmText,
+                  onCommit: (keys) async {
+                    await configDao.addOrUpdate(.noDiscoveryIfs, keys.join(','));
+                    final _ = await ref.refresh(discoverySettingsProvider.future);
+                    return true;
+                  },
+                  onClose: () => dialog.close(),
+                ),
+                barrierColor: Colors.transparent,
               );
             },
           );

@@ -28,27 +28,22 @@ class TransferRowContainer extends StatelessWidget {
       horizontal: tinted ? sp.sp3 : 0,
       vertical: sp.sp2,
     );
-    if (!tinted && onTap == null) {
-      return Padding(padding: padding, child: child);
+    final row = CRowTile(
+      radius: radii.borderMd,
+      onTap: onTap,
+      splashColor: colors.ink.withValues(alpha: 0.12),
+      padding: padding,
+      child: child,
+    );
+    if (!tinted) {
+      return row;
     }
-    return Material(
-      type: MaterialType.transparency,
-      child: Ink(
-        decoration: tinted
-            ? BoxDecoration(
-                color: colors.ink.withValues(alpha: 0.05),
-                borderRadius: radii.borderMd,
-              )
-            : null,
-        child: InkWell(
-          borderRadius: radii.borderMd,
-          splashColor: colors.ink.withValues(alpha: 0.12),
-          highlightColor: Colors.transparent,
-          hoverColor: Colors.transparent,
-          onTap: onTap,
-          child: Padding(padding: padding, child: child),
-        ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.ink.withValues(alpha: 0.05),
+        borderRadius: radii.borderMd,
       ),
+      child: row,
     );
   }
 }

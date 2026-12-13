@@ -55,113 +55,108 @@ class RuleCard extends StatelessWidget {
         tooltip = l10n.triggerOnSms;
         break;
     }
-    return SizedBox(
-      child: Card(
-        elevation: 0,
-        margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
-        child: InkWell(
-          mouseCursor: SystemMouseCursors.click,
-          onTap: onTap,
-          onLongPress: onLongPress,
-          borderRadius: _borderRadius,
-          child: AnimatedContainer(
-            duration: duration,
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: isActive ? Colors.blueGrey : Colors.transparent,
-                width: 2,
-              ),
-              borderRadius: _borderRadius,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: CCard(
+        padding: CCardPadding.none,
+        borderRadius: _borderRadius,
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: AnimatedContainer(
+          duration: duration,
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: isActive ? Colors.blueGrey : Colors.transparent,
+              width: 2,
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
+            borderRadius: _borderRadius,
+          ),
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      Visibility(
-                        visible: selectMode,
-                        child: CCheckbox(
-                          checked: selected,
-                          onChanged: (v) => onSelectedChanged?.call(v),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            CTooltip(
-                              message: tooltip,
-                              child: Icon(
-                                icon,
-                                size: 14,
-                                color: Colors.blueGrey,
-                              ),
-                            ),
-                            const SizedBox(width: 2),
-                            AnimatedDefaultTextStyle(
-                              duration: duration,
-                              style: context.defaultTextStyle.copyWith(
-                                color: isActive ? Colors.blueGrey : context.textTheme.bodyMedium!.color,
-                                fontWeight: isActive ? FontWeight.bold : null,
-                              ),
-                              child: Text(rule.name),
-                            )
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Wrap(
-                          children: [
-                            for (var appId in rule.sources)
-                              Container(
-                                margin: const EdgeInsets.only(right: 2, bottom: 2),
-                                child: AppIcon(
-                                  appId: appId,
-                                  iconSize: appIconSize,
-                                ),
-                              ),
-                            if (rule.sources.isEmpty)
-                              Text(
-                                l10n.all,
-                                style: const TextStyle(color: Colors.blueGrey, fontWeight: FontWeight.bold),
-                              ),
-                          ],
-                        ),
-                      ],
+                  Visibility(
+                    visible: selectMode,
+                    child: CCheckbox(
+                      checked: selected,
+                      onChanged: (v) => onSelectedChanged?.call(v),
                     ),
-                  ),
-                  Row(
-                    children: [
-                      CSwitch(
-                        value: rule.enabled,
-                        onChanged: selectMode ? null : onEnabledChanged,
-                      ),
-                      if (orderedIndex != null)
-                        ReorderableDragStartListener(
-                          index: orderedIndex!,
-                          child: Visibility(
-                            visible: selectMode,
-                            replacement: CIconButton(
-                              size: .sm,
-                              tooltip: showDragTooltip
-                                  ? (disabledDrag ? l10n.ruleCardDragDisabledTooltip : l10n.ruleCardDragTooltip)
-                                  : null,
-                              mouseCursor: disabledDrag ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
-                              onPressed: disabledDrag ? null : () {},
-                              icon: const Icon(Icons.drag_indicator),
-                            ),
-                            child: const SizedBox.shrink(),
-                          ),
-                        ),
-                    ],
                   ),
                 ],
               ),
-            ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        CTooltip(
+                          message: tooltip,
+                          child: Icon(
+                            icon,
+                            size: 14,
+                            color: Colors.blueGrey,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        AnimatedDefaultTextStyle(
+                          duration: duration,
+                          style: context.defaultTextStyle.copyWith(
+                            color: isActive ? Colors.blueGrey : context.textTheme.bodyMedium!.color,
+                            fontWeight: isActive ? FontWeight.bold : null,
+                          ),
+                          child: Text(rule.name),
+                        )
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Wrap(
+                      children: [
+                        for (var appId in rule.sources)
+                          Container(
+                            margin: const EdgeInsets.only(right: 2, bottom: 2),
+                            child: AppIcon(
+                              appId: appId,
+                              iconSize: appIconSize,
+                            ),
+                          ),
+                        if (rule.sources.isEmpty)
+                          Text(
+                            l10n.all,
+                            style: const TextStyle(color: Colors.blueGrey, fontWeight: FontWeight.bold),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Row(
+                children: [
+                  CSwitch(
+                    value: rule.enabled,
+                    onChanged: selectMode ? null : onEnabledChanged,
+                  ),
+                  if (orderedIndex != null)
+                    ReorderableDragStartListener(
+                      index: orderedIndex!,
+                      child: Visibility(
+                        visible: selectMode,
+                        replacement: CIconButton(
+                          size: .sm,
+                          tooltip: showDragTooltip
+                              ? (disabledDrag ? l10n.ruleCardDragDisabledTooltip : l10n.ruleCardDragTooltip)
+                              : null,
+                          mouseCursor: disabledDrag ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
+                          onPressed: disabledDrag ? null : () {},
+                          icon: const Icon(Icons.drag_indicator),
+                        ),
+                        child: const SizedBox.shrink(),
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
