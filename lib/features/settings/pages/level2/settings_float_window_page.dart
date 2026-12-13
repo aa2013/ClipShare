@@ -106,35 +106,9 @@ class SettingsFloatWindowPage extends SettingsSectionView {
             ),
           ],
         ),
-        description: Row(
-          children: [
-            Expanded(
-              child: CSlider(
-                min: 5,
-                max: 50,
-                step: 1,
-                value: floatWindowSettings.historyFloatHandleWidth.toDouble(),
-                showStartTick: false,
-                showEndTick: false,
-                onChanged: floatWindowSettings.showHistoryFloat
-                    ? (value) async {
-                        await HapticFeedback.mediumImpact();
-                        final width = value.round();
-                        await androidChannel.setHistoryFloatHandleWidth(width);
-                        await configDao.addOrUpdate(.historyFloatHandleWidth, width.toString());
-                        final _ = await ref.refresh(floatWindowSettingsProvider.future);
-                      }
-                    : null,
-              ),
-            ),
-            SizedBox(
-              width: 24,
-              child: Text(
-                floatWindowSettings.historyFloatHandleWidth.toString(),
-                textAlign: TextAlign.right,
-              ),
-            ),
-          ],
+        description: _HistoryFloatHandleWidthRow(
+          width: floatWindowSettings.historyFloatHandleWidth,
+          enabled: floatWindowSettings.showHistoryFloat,
         ),
         value: floatWindowSettings.showHistoryFloat,
         action: (v) => CSwitch(
@@ -341,6 +315,89 @@ class SettingsFloatWindowPage extends SettingsSectionView {
       ),
     );
     dialogController.future.whenComplete(applyFinalColor);
+  }
+}
+
+/// 历史悬浮窗把手宽度滑杆行。
+///
+/// 拖动期间只更新本地预览值，松手后才下发原生、写入配置并等待 provider 重建。
+class _HistoryFloatHandleWidthRow extends ConsumerStatefulWidget {
+  const _HistoryFloatHandleWidthRow({
+    required this.width,
+    required this.enabled,
+  });
+
+  /// 已持久化的把手宽度。
+  final int width;
+
+  /// 悬浮窗关闭时滑杆不可用。
+  final bool enabled;
+
+  @override
+  ConsumerState<_HistoryFloatHandleWidthRow> createState() => _HistoryFloatHandleWidthRowState();
+}
+
+class _HistoryFloatHandleWidthRowState extends ConsumerState<_HistoryFloatHandleWidthRow> {
+  /// 交互中的本地预览宽度，保证圆点、气泡与右侧数值跟手。
+  late double _previewWidth = widget.width.toDouble();
+
+  /// 交互标记：为 true 时不用 provider 回流的值覆盖本地预览。
+  bool _interacting = false;
+
+  @override
+  void didUpdateWidget(covariant _HistoryFloatHandleWidthRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_interacting && oldWidget.width != widget.width) {
+      _previewWidth = widget.width.toDouble();
+    }
+  }
+
+  /// 松手提交：震动、下发原生与写库各一次，并等待配置 provider 重建完成。
+  Future<void> _commit(double value) async {
+    _interacting = false;
+    final width = value.round();
+    final androidChannel = ref.read(androidChannelProvider.notifier);
+    final configDao = ref.configDao;
+    await HapticFeedback.mediumImpact();
+    await androidChannel.setHistoryFloatHandleWidth(width);
+    await configDao.addOrUpdate(.historyFloatHandleWidth, width.toString());
+    if (!mounted) {
+      return;
+    }
+    final _ = await ref.refresh(floatWindowSettingsProvider.future);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.enabled;
+    return Row(
+      children: [
+        Expanded(
+          child: CSlider(
+            min: 5,
+            max: 50,
+            step: 1,
+            value: _previewWidth,
+            showStartTick: false,
+            showEndTick: false,
+            onChanged: enabled
+                ? (value) {
+                    _interacting = true;
+                    setState(() => _previewWidth = value);
+                  }
+                : null,
+            onChangeEnd: enabled ? _commit : null,
+          ),
+        ),
+        SizedBox(
+          width: 24,
+          child: Text(
+            _previewWidth.round().toString(),
+            textAlign: TextAlign.right,
+          ),
+        ),
+      ],
+    );
   }
 }
 
