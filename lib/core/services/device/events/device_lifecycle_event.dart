@@ -1,6 +1,6 @@
 ﻿import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 
 /// 设备生命周期事件基类
 sealed class DeviceLifecycleEvent {

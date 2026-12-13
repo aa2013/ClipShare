@@ -1,4 +1,4 @@
-import 'package:clipshare/shared/models/module.dart';
+import 'package:clipshare/shared/models/history/module.dart';
 
 class SyncEventUnregisterException {
   final Module module;

@@ -11,20 +11,21 @@ import 'package:clipshare/features/home/widgets/sidebar/quick_bar_manage_dialog.
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/routing/app_routes.dart';
-import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/models/history/search_filter.dart';
 import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart' show WindowId;
 
 import '../../helpers/search_notifier_fakes.dart';
 
 /// 固定生效关键词的搜索态，用于验证入口圆点与关键词回填。
 class _ActiveFakeSearchNotifier extends SearchNotifier {
   @override
-  SearchState build() => SearchState(filter: SearchFilter(content: 'active'));
+  SearchState build(WindowId? windowId) => SearchState(filter: SearchFilter(content: 'active'));
 }
 
 /// 固定补数进度：跳过消息同步与设备生命周期事件订阅。
@@ -94,7 +95,7 @@ void main() {
 
   ProviderContainer buildContainer() {
     return ProviderContainer(overrides: [
-      searchProvider.overrideWith(FakeSearchNotifier.new),
+      searchProvider(null).overrideWith(FakeSearchNotifier.new),
       missingDataSyncProgressProvider.overrideWith(_FakeSyncProgress.new),
       quickBarConfigProvider.overrideWith((ref) async => QuickBarConfig.defaults),
     ]);
@@ -135,7 +136,7 @@ void main() {
 
   testWidgets('历史节挂搜索入口，补数进行中在节栏展示聚合进度', (tester) async {
     final container = ProviderContainer(overrides: [
-      searchProvider.overrideWith(FakeSearchNotifier.new),
+      searchProvider(null).overrideWith(FakeSearchNotifier.new),
       missingDataSyncProgressProvider.overrideWith(_SyncingFakeSyncProgress.new),
       quickBarConfigProvider.overrideWith((ref) async => QuickBarConfig.defaults),
     ]);
@@ -152,7 +153,7 @@ void main() {
 
   testWidgets('搜索入口压入独立搜索页，返回后回到历史节', (tester) async {
     final container = ProviderContainer(overrides: [
-      searchProvider.overrideWith(RecordingSearchNotifier.new),
+      searchProvider(null).overrideWith(RecordingSearchNotifier.new),
       missingDataSyncProgressProvider.overrideWith(_FakeSyncProgress.new),
     ]);
     addTearDown(container.dispose);
@@ -176,7 +177,7 @@ void main() {
 
   testWidgets('存在生效条件时搜索入口点亮圆点，进入搜索回填关键词', (tester) async {
     final container = ProviderContainer(overrides: [
-      searchProvider.overrideWith(_ActiveFakeSearchNotifier.new),
+      searchProvider(null).overrideWith(_ActiveFakeSearchNotifier.new),
       missingDataSyncProgressProvider.overrideWith(_FakeSyncProgress.new),
     ]);
     addTearDown(container.dispose);

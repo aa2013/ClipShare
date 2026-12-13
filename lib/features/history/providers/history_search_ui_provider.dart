@@ -1,5 +1,6 @@
 import 'package:clipshare/features/history/providers/search_provider.dart';
-import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/models/history/search_filter.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart' show WindowId;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'history_search_ui_provider.g.dart';
@@ -23,15 +24,16 @@ class HistorySearchUiState {
 
 /// 小屏历史搜索页状态源：顶栏搜索行与筛选表单共享同一份草稿。
 ///
-/// 仅由搜索页使用，页面退出后随 autoDispose 一起销毁。
+/// 仅由搜索页使用，页面退出后随 autoDispose 一起销毁；按原生窗口区分，
+/// 与 [searchProvider] 使用同一个窗口 id。
 @riverpod
 class HistorySearchUi extends _$HistorySearchUi {
-  SearchNotifier get _search => ref.read(searchProvider.notifier);
+  SearchNotifier get _search => ref.read(searchProvider(windowId).notifier);
 
-  SearchState get _searchState => ref.read(searchProvider);
+  SearchState get _searchState => ref.read(searchProvider(windowId));
 
   @override
-  HistorySearchUiState build() {
+  HistorySearchUiState build(WindowId? windowId) {
     final applied = _searchState.filter;
     return HistorySearchUiState(
       filter: applied.copyWith(content: ''),

@@ -1,18 +1,46 @@
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/platform/desktop/multi_window/multi_window_args_provider.dart';
-import 'package:clipshare/core/platform/desktop/multi_window/multi_window_config_provider.dart';
+import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
+import 'package:clipshare/core/platform/desktop/window/popup_window/popup_windows_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/window_control_provider.dart';
+import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/features/debug/widgets/debug_screen_toggle_button.dart';
+import 'package:clipshare/shared/enums/popup_window/popup_kind.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/widgets/layouts/platform_title_button.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart' show WindowId;
+import 'package:nativeapi_flutter/windowing.dart';
+
+class AppTitle extends StatelessWidget {
+  final String title;
+
+  const AppTitle({
+    super.key,
+    required this.title,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const SizedBox(width: 5),
+        logoImg,
+        const SizedBox(width: 5),
+        Text(
+          title,
+          style: const TextStyle(fontSize: 12),
+        ),
+      ],
+    );
+  }
+}
 
 class AppTitleBarLayout extends ConsumerWidget {
-  final List<Widget> title;
+  final Widget title;
   final Widget child;
   static const double windowsTitleBarHeight = 35;
   static const double defaultTitleBarHeight = 25;
@@ -25,11 +53,19 @@ class AppTitleBarLayout extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final windowControl = ref.watch(windowControlProvider);
-    final windowControlNotifier = ref.read(windowControlProvider.notifier);
-    // 主窗口参数为空；debug 大小屏切换按钮只在主窗口提供，避免改动子窗口尺寸。
-    final isMainWindow = ref.watch(multiWindowArgsProvider) == null;
-    final titleLayout = Row(children: title);
+    // 弹窗内容位于 fw.Window 之下，可据此识别当前窗口；主窗口没有 WindowScope。
+    final windowController = context.popupWindowController;
+    final mainWindow = ref.watch(mainWindowProvider);
+    final window = windowController == null ? mainWindow : nativeWindowOf(windowController);
+    final windowId = windowController == null ? null : window?.id;
+    final windowControl = ref.watch(windowControlProvider(windowId));
+    final windowControlNotifier = ref.read(windowControlProvider(windowId).notifier);
+    // 历史弹窗开启失焦自动关闭时，标题栏提供 pin 以临时保持弹窗。
+    final popupKind = _popupKindOf(ref, windowId);
+    final autoClosePopupOnBlur = ref.watch(preferenceSettingsProvider).value?.autoClosePopupOnBlur ?? false;
+    final showHistoryPopupPin = popupKind == .history && autoClosePopupOnBlur;
+    // debug 大小屏切换按钮只在主窗口提供，避免改动弹窗尺寸。
+    final isMainWindow = windowController == null;
     Widget body;
     if ((context.isLandscape || !context.isCompactScreen) && isMobile) {
       body = Scaffold(
@@ -41,9 +77,8 @@ class AppTitleBarLayout extends ConsumerWidget {
     }
     return Column(
       children: [
-        Visibility(
-          visible: isDesktop && !isMacOS,
-          child: SizedBox(
+        if (isDesktop)
+          SizedBox(
             height: AppTitleBarLayout.windowsTitleBarHeight,
             child: Material(
               type: MaterialType.transparency,
@@ -53,16 +88,19 @@ class AppTitleBarLayout extends ConsumerWidget {
                     child: GestureDetector(
                       behavior: HitTestBehavior.translucent,
                       onPanStart: (details) {
-                        windowManager.startDragging();
+                        window?.startDragging();
                       },
                       onDoubleTap: () {
+                        if (!windowControl.maximizable) {
+                          return;
+                        }
                         if (windowControl.maxWindow) {
                           windowControlNotifier.unMaximize();
                         } else {
                           windowControlNotifier.maximize();
                         }
                       },
-                      child: titleLayout,
+                      child: title,
                     ),
                   ),
                   Visibility(
@@ -90,34 +128,30 @@ class AppTitleBarLayout extends ConsumerWidget {
                             child: const SizedBox(width: 5),
                           ),
                         Visibility(
-                          visible: windowControl.maximizable || windowControl.minimizable,
+                          visible: windowControl.maximizable,
                           child: PlatformTitleButton(
-                            onTap: windowControl.maximizable
-                                ? () {
-                                    if (windowControl.maxWindow) {
-                                      windowControlNotifier.unMaximize();
-                                    } else {
-                                      windowControlNotifier.maximize();
-                                    }
-                                  }
-                                : null,
-                            icon: windowControl.maxWindow && windowControl.maximizable
-                                ? MdiIcons.cardMultipleOutline
-                                : Icons.check_box_outline_blank,
-                            iconColor: windowControl.maximizable ? null : Colors.grey,
+                            onTap: () {
+                              if (windowControl.maxWindow) {
+                                windowControlNotifier.unMaximize();
+                              } else {
+                                windowControlNotifier.maximize();
+                              }
+                            },
+                            icon: windowControl.maxWindow ? MdiIcons.cardMultipleOutline : Icons.check_box_outline_blank,
                             size: isWindows ? AppTitleBarLayout.windowsTitleBarHeight : 25,
                           ),
                         ),
                         //最大化与右边的间隔
                         if (isLinux)
                           Visibility(
-                            visible: windowControl.maximizable || windowControl.minimizable,
+                            visible: windowControl.maximizable,
                             child: const SizedBox(width: 5),
                           ),
                       ],
                     ),
                   ),
-                  _buildPinWidget(ref, windowControl.historyPopupPinned, windowControlNotifier),
+                  if (showHistoryPopupPin)
+                    _buildPinWidget(windowControl.historyPopupPinned, windowControlNotifier),
                   Visibility(
                     visible: windowControl.closeable,
                     child: PlatformTitleButton(
@@ -133,27 +167,16 @@ class AppTitleBarLayout extends ConsumerWidget {
               ),
             ),
           ),
-        ),
         Expanded(child: body),
       ],
     );
   }
 
-  /// 历史子弹窗在开启失焦关闭时显示固定按钮。
+  /// 历史弹窗的固定按钮：固定后失焦不自动关闭。
   Widget _buildPinWidget(
-    WidgetRef ref,
     bool historyPopupPinned,
     WindowControlNotifier windowControlNotifier,
   ) {
-    final multiWindowArgs = ref.watch(multiWindowArgsProvider);
-    final multiWindowConfig = ref.watch(multiWindowConfigProvider);
-    final isHistoryWindow = multiWindowArgs?.tag == .history;
-    final showHistoryPopupPin = multiWindowConfig.enabled
-        && isHistoryWindow
-        && multiWindowConfig.autoClosePopupOnBlur;
-    if (!showHistoryPopupPin) {
-      return const SizedBox.shrink();
-    }
     return PlatformTitleButton(
       onTap: () {
         windowControlNotifier.setHistoryPopupPinned(!historyPopupPinned);
@@ -163,4 +186,18 @@ class AppTitleBarLayout extends ConsumerWidget {
       size: isWindows ? windowsTitleBarHeight : defaultTitleBarHeight,
     );
   }
+}
+
+/// 按原生窗口 id 查找弹窗类型；主窗口或槽位尚未建立时返回 null。
+PopupKind? _popupKindOf(WidgetRef ref, WindowId? windowId) {
+  if (windowId == null) {
+    return null;
+  }
+  final slots = ref.watch(popupWindowsProvider);
+  for (final entry in slots.entries) {
+    if (entry.value.window?.id == windowId) {
+      return entry.key;
+    }
+  }
+  return null;
 }

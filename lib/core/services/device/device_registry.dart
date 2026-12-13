@@ -1,6 +1,6 @@
 
 import 'package:clipshare/shared/enums/transport_protocol.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 
 import 'local_device_info.dart';
 

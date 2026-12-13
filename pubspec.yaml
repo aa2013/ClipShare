@@ -19,8 +19,8 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.5.5+32
 
 environment:
-  # At least Flutter 3.32.1
-  sdk: '>=3.10.0 <4.0.0'
+  # At least Flutter 3.50.3
+  sdk: '>=3.14.0 <4.0.0'
 
 dependencies:
   flutter:
@@ -35,14 +35,6 @@ dependencies:
   drift_flutter: ^0.3.1
   # 仅用于定位旧 sqflite 默认数据库目录，数据库读写由 Drift 承接。
   sqflite: ^2.4.2
-  # 托盘插件 linux上需要安裝：sudo apt-get install libayatana-appindicator3-dev
-  tray_manager:
-    git:
-      url: https://github.com/aa2013/tray_manager
-      ref: custom-id
-      path: packages/tray_manager
-  # 窗体管理
-  window_manager: ^0.5.0
   # 开机启动
   launch_at_startup: ^0.5.1
   # 加密
@@ -65,10 +57,6 @@ dependencies:
   flutter_linkify: ^6.0.0
   # 打开链接
   url_launcher: ^6.2.5
-  # 多窗口
-  desktop_multi_window: ^0.2.1
-  # Desktop click-outside watcher
-  desktop_click_outside: ^0.0.1
   # 解析 windows 快捷方式实际地址
   resolve_windows_shortcut: ^2.0.0
   # 快捷键
@@ -78,8 +66,6 @@ dependencies:
   # Windows 原生 API（弹窗 WS_EX_NOACTIVATE）
   win32: ^5.15.0
   ffi: ^2.2.0
-  # 允许 Flutter 桌面应用检索关于屏幕大小，显示，光标位置等信息。
-  screen_retriever: ^0.2.0
   # 提供一种平台无关的方式以一致的方式访问设备的文件位置系统
   path_provider: ^2.1.2
   # 平台无关的路径拼接与归一化
@@ -206,8 +192,6 @@ dependencies:
       url: https://github.com/aa2013/super_native_extensions
       ref: super_drag_and_drop_0_9_1
       path: super_drag_and_drop
-  # 文件拖拽
-  desktop_drop: ^0.5.0
   synchronized: ^3.4.0+1
   collection: ^1.19.1
   intl: ^0.20.3
@@ -216,7 +200,9 @@ dependencies:
   cupertino_ui: ^1.1.8
   clipshare_ui:
     path: ../clipshare_ui
-
+  nativeapi_flutter: ^0.6.3
+  # nativeapi 裸绑定，其 Image 被 nativeapi_flutter 隐藏，托盘图标需要直接使用
+  nativeapi: ^0.6.3
   # 剪贴板原生数据（图片等）读取
   super_clipboard: ^0.9.1
   # Android 本地认证结果码
@@ -227,6 +213,7 @@ dependencies:
   uni_platform: ^0.1.3
   # 压缩包读写（备份恢复）
   archive: ^3.6.1
+  
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -242,12 +229,14 @@ dev_dependencies:
   wakelock_plus_platform_interface: ^1.6.0
 
 # super_native_extensions 使用 fork 分支（含 cargokit 的 Gradle 9 兼容修复）
+
 dependency_overrides:
   super_native_extensions:
     git:
       url: https://github.com/aa2013/super_native_extensions
       ref: super_drag_and_drop_0_9_1
       path: super_native_extensions
+      
 flutter_launcher_icons:
   ios: true
   android: "launcher_icon"

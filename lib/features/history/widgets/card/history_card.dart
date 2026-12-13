@@ -52,24 +52,14 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
   static const selectedBackgroundAlpha = 0.55;
 
   var slided = false;
-  late final DoubleTapWrapper leftTapWrapper;
+  late DoubleTapWrapper leftTapWrapper;
   late final DoubleTapWrapper rightTapWrapper;
   late final slidController = SlidableController(this);
   var showOriginData = false;
 
   @override
   void initState() {
-    leftTapWrapper = DoubleTapWrapper(
-      doubleTapInterval: 200.ms,
-      onTap: (details) {
-        if (slided) {
-          slidController.close();
-          return;
-        }
-        widget.onTap?.call();
-      },
-      onDoubleTap: isDesktop ? null : (details) => widget.onDoubleTap?.call(),
-    );
+    leftTapWrapper = _createLeftTapWrapper();
     rightTapWrapper = DoubleTapWrapper(
       doubleTapInterval: 200.ms,
       onTap: (details) {
@@ -83,6 +73,33 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
       slided = slidController.animation.value != 0;
     });
     super.initState();
+  }
+
+  /// 左键点击包装器：仅在提供双击回调时启用双击识别，
+  /// 避免没有双击语义的列表把单击延迟一个双击间隔。
+  DoubleTapWrapper _createLeftTapWrapper() {
+    return DoubleTapWrapper(
+      doubleTapInterval: 200.ms,
+      onTap: (details) {
+        if (slided) {
+          slidController.close();
+          return;
+        }
+        widget.onTap?.call();
+      },
+      onDoubleTap: widget.onDoubleTap == null
+          ? null
+          : (details) => widget.onDoubleTap?.call(),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant HistoryCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 双击回调出现或消失时重建包装器，切换单击是否需要等待双击判定。
+    if ((oldWidget.onDoubleTap == null) != (widget.onDoubleTap == null)) {
+      leftTapWrapper = _createLeftTapWrapper();
+    }
   }
 
   @override
@@ -220,7 +237,7 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
     CContextMenuPanel.show(
       context,
       globalPosition: position,
-      entries: buildHistoryMenuEntries(widget.history, widget.onMenuSelected),
+      entries: buildHistoryMenuEntries(context, widget.history, widget.onMenuSelected),
     );
   }
 }

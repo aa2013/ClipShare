@@ -60,7 +60,7 @@ Future<void> _pumpPage(
       historiesProvider.overrideWith(
         () => FakeHistoriesNotifier(items),
       ),
-      searchProvider.overrideWith(FakeSearchNotifier.new),
+      searchProvider(null).overrideWith(FakeSearchNotifier.new),
       // 类别快捷区读取快捷栏配置，测试中固定默认条目避免触库。
       quickBarConfigProvider.overrideWith(
         (ref) async => quickBar ?? QuickBarConfig.defaults,

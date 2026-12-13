@@ -6,7 +6,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
-import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/models/history/search_filter.dart';
 import 'package:clipshare/shared/widgets/base/inline_choice_chips.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';

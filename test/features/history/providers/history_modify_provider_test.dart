@@ -6,8 +6,8 @@ import 'package:clipshare/features/history/providers/history_modify_provider.dar
 import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
+import 'package:clipshare/shared/models/history/module.dart';
+import 'package:clipshare/shared/models/history/op_method.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

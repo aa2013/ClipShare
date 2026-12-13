@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1582,6 +1583,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sendFiles => '发送文件';
+
+  @override
+  String get sendTo => '发送到';
+
+  @override
+  String sendPendingCount(String count) {
+    return '待发送文件（$count）';
+  }
+
+  @override
+  String get joinSendQueue => '加入发送队列';
+
+  @override
+  String get chooseFromLocal => '从本地选择';
+
+  @override
+  String get dropToSend => '松开发送到设备';
+
+  @override
+  String get dropMultipleHint => '可一次拖入多个文件';
 
   @override
   String get unWriteablePathTips => '选择的位置无法写入，请重新选择';

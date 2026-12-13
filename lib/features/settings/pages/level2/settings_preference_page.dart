@@ -2,6 +2,7 @@ import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
+import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
@@ -13,7 +14,7 @@ import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/src/core.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart';
 
 class SettingsPreferencePage extends SettingsSectionView {
   const SettingsPreferencePage({
@@ -68,7 +69,8 @@ class SettingsPreferencePage extends SettingsSectionView {
           onChanged: (checked) async {
             await HapticFeedback.mediumImpact();
             await configDao.addOrUpdate(.rememberWindowSize, checked.toString());
-            final size = await windowManager.getSize();
+            final window = ref.read(mainWindowProvider);
+            final size = window?.size.toSize() ?? defaultWindowSize;
             await configDao.addOrUpdate(.windowSize, size.str);
             final _ = await ref.refresh(preferenceSettingsProvider.future);
             //todo linux是否有效？

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:clipshare/core/constants/app_constants.dart';
@@ -12,18 +11,20 @@ import 'package:clipshare/core/settings/material/material_effects_settings.dart'
 import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
 import 'package:clipshare/features/app_update/widgets/app_update_listener.dart';
+import 'package:clipshare/features/popup_window/widgets/app_windows_host.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/routing/router.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare/shared/widgets/base/app_scroll_behavior.dart';
 import 'package:clipshare/shared/widgets/base/app_theme_switcher.dart';
 import 'package:clipshare/shared/widgets/base/app_ticker_gate.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'app_title_layout.dart';
+import 'app_window_frame.dart';
 import 'theme/app/app_theme.dart';
 import 'theme/app/material_effects_scope.dart';
 
@@ -124,40 +125,27 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
         themeMode: initialThemeMode,
         theme: lightThemeData,
         darkTheme: darkThemeData,
-        scrollBehavior: _ScrollBehavior(),
+        scrollBehavior: const AppScrollBehavior(),
         builder: (BuildContext context, Widget? child) {
-          // 窗口隐藏/最小化时统一关闭 Ticker，停掉全应用无限动画与依赖 TickerMode 的计时器。
-          return AppTickerGate(
-            windowVisible: windowVisible,
+          return ToastScope(
+            controller: toastController,
             child: AppThemeSwitcher(
               child: AppMaterialEffectsScope(
                 settings: materialEffects,
                 child: RepaintBoundary(
                   child: CMeshBackground(
-                    child: AppTitleBarLayout(
-                      title: [
-                        const SizedBox(width: 5),
-                        logoImg,
-                        const SizedBox(width: 5),
-                        Text(
-                          title,
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      ],
-                      child: AppUpdateListener(
-                        child: Stack(
-                          children: [
-                            child ?? const SizedBox.shrink(),
-                            // 大屏顶部、小屏底部，随窗口尺寸切换。
-                            SafeArea(
-                              child: CToastHost(
-                                controller: toastController,
-                                alignment: context.isCompactScreen
-                                    ? Alignment.bottomCenter
-                                    : Alignment.topCenter,
-                              ),
-                            ),
-                          ],
+                    // 主窗口隐藏/最小化时只关闭主窗口内容的 Ticker。
+                    // TickerMode 的继承不受 LookupBoundary 隔离，包在外层会穿过
+                    // AppWindowsHost 的视图槽关掉弹窗窗口的动画。
+                    child: AppWindowsHost(
+                      child: AppTickerGate(
+                        windowVisible: windowVisible,
+                        child: AppWindowFrame(
+                          title: title,
+                          toastController: toastController,
+                          child: AppUpdateListener(
+                            child: child ?? const SizedBox.shrink(),
+                          ),
                         ),
                       ),
                     ),
@@ -194,15 +182,4 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
         ? darkThemeData
         : lightThemeData;
   }
-}
-
-//解决 Windows 端 SingleChildScrollView 无法水平滚动的问题
-//https://stackoverflow.com/questions/72528980/horizontal-singlechildscrollview-not-working-inside-a-column-on-windows
-class _ScrollBehavior extends MaterialScrollBehavior {
-  // Override behavior methods like buildOverscrollIndicator and buildScrollbar
-  @override
-  Set<PointerDeviceKind> get dragDevices => {
-    ...super.dragDevices,
-    PointerDeviceKind.mouse,
-  };
 }

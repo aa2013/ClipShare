@@ -10,7 +10,7 @@ import 'package:clipshare/core/services/history/sync_auto_copy_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
-import 'package:clipshare/shared/models/op_method.dart';
+import 'package:clipshare/shared/models/history/op_method.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

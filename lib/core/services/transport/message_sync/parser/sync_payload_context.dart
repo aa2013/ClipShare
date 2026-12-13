@@ -1,6 +1,6 @@
 ﻿import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/shared/enums/sync_source.dart';
-import 'package:clipshare/shared/models/op_method.dart';
+import 'package:clipshare/shared/models/history/op_method.dart';
 
 import '../message_sync_event.dart';
 

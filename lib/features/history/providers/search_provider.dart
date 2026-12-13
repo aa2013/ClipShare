@@ -8,7 +8,8 @@ import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
-import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/models/history/search_filter.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart' show WindowId;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:synchronized/synchronized.dart';
 
@@ -80,6 +81,9 @@ class SearchState {
 }
 
 /// 历史搜索状态源：页面负责把它接入受控过滤器组件与列表。
+///
+/// 按原生窗口区分状态：[windowId] 为空表示主窗口，其余为弹窗窗口；
+/// 弹窗与主窗口共享同一个 ProviderScope，不隔离会在窗口间串搜索条件与结果。
 @Riverpod(keepAlive: true)
 class SearchNotifier extends _$SearchNotifier {
 
@@ -97,7 +101,7 @@ class SearchNotifier extends _$SearchNotifier {
   final _lock = Lock();
 
   @override
-  SearchState build() {
+  SearchState build(WindowId? windowId) {
     ref.onDispose(() {
       _contentDebounce?.cancel();
       _refreshDebounce?.cancel();

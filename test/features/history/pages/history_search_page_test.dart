@@ -6,7 +6,7 @@ import 'package:clipshare/features/history/widgets/search/history_search_bar.dar
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/routing/app_routes.dart';
-import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/models/history/search_filter.dart';
 import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,11 +52,11 @@ void main() {
     );
     addTearDown(router.dispose);
     final container = ProviderContainer(overrides: [
-      searchProvider.overrideWith(() => search),
+      searchProvider(null).overrideWith(() => search),
     ]);
     addTearDown(container.dispose);
     // 触发假 Notifier 的 build，再预置生效条件。
-    container.read(searchProvider);
+    container.read(searchProvider(null));
     if (seed != null) {
       search.seed(seed);
     }
@@ -84,7 +84,7 @@ void main() {
     expect(find.byType(HistorySearchBar), findsOneWidget);
     final field = tester.widget<EditableText>(find.byType(EditableText));
     expect(field.controller.text, 'clip');
-    expect(container.read(searchProvider).filter.content, 'clip');
+    expect(container.read(searchProvider(null)).filter.content, 'clip');
   });
 
   testWidgets('提交关键词后应用条件并返回列表', (tester) async {
@@ -102,7 +102,7 @@ void main() {
     expect(find.text(_listMarker), findsOneWidget);
     expect(search.applied, isNotNull);
     expect(search.applied!.content, 'clip2');
-    expect(container.read(searchProvider).filter.content, 'clip2');
+    expect(container.read(searchProvider(null)).filter.content, 'clip2');
   });
 
   testWidgets('返回弹出搜索页并丢弃草稿', (tester) async {
@@ -119,6 +119,6 @@ void main() {
     expect(_page, findsNothing);
     expect(find.text(_listMarker), findsOneWidget);
     expect(search.applied, isNull);
-    expect(container.read(searchProvider).filter.content, 'keep');
+    expect(container.read(searchProvider(null)).filter.content, 'keep');
   });
 }

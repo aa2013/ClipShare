@@ -5,8 +5,8 @@ import 'package:clipshare/core/runtime/app_update/utils/app_update_installer.dar
 import 'package:clipshare/features/app_update/utils/app_update_dialog.dart';
 import 'package:clipshare/features/app_update/widgets/app_update_dialog.dart';
 import 'package:clipshare/features/app_update/widgets/app_update_installer_selector.dart';
-import 'package:clipshare/shared/models/update_log.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/update_log.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/foundation.dart';

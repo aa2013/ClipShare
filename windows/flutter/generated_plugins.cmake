@@ -5,19 +5,13 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   clipshare_clipboard_listener
   connectivity_plus
-  desktop_click_outside
-  desktop_drop
-  desktop_multi_window
   hotkey_manager_windows
   irondash_engine_context
   local_auth_windows
-  screen_retriever_windows
   smart_auth
   super_native_extensions
-  tray_manager
   url_launcher_windows
   share_plus
-  window_manager
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

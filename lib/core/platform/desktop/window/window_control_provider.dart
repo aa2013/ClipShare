@@ -1,20 +1,52 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
+import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
+import 'package:clipshare/core/platform/desktop/window/popup_window/popup_windows_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/window_control_clicked_listener.dart';
 import 'package:clipshare/core/platform/desktop/window/window_control_state.dart';
+import 'package:clipshare/core/platform/desktop/window/window_provider.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:window_manager/window_manager.dart';
 
 part 'window_control_provider.g.dart';
 
 /// 桌面端窗体控制（最大化/最小化/关闭等）运行时能力。
+///
+/// 按原生窗口区分状态：[windowId] 为空表示主窗口，其余为弹窗窗口。
 @Riverpod(keepAlive: true)
 class WindowControlNotifier extends _$WindowControlNotifier {
   static const _tag = 'WindowControlNotifier';
   final List<WindowControlClickedListener> _listeners = [];
 
+  WindowId? _windowId;
+
+  WindowNotifier get _windowService => ref.read(windowProvider.notifier);
+
+  PopupWindows get _popupWindows => ref.read(popupWindowsProvider.notifier);
+
+  Window? get _window {
+    final windowId = _windowId;
+    if (windowId == null) {
+      return ref.read(mainWindowProvider);
+    }
+    return WindowManager.instance.get(windowId);
+  }
+
   @override
-  WindowControlState build() => const WindowControlState();
+  WindowControlState build(WindowId? windowId) {
+    _windowId = windowId;
+    final window = _window;
+    if (!isDesktop || window == null) {
+      return const WindowControlState();
+    }
+    return WindowControlState(
+      maxWindow: window.isMaximized,
+      closeable: window.isClosable,
+      minimizable: window.isMinimizable,
+      maximizable: window.isMaximizable,
+      resizable: window.isResizable,
+    );
+  }
 
   /// 注册窗体控制按钮点击监听
   void addListener(WindowControlClickedListener listener) {
@@ -29,112 +61,139 @@ class WindowControlNotifier extends _$WindowControlNotifier {
     _listeners.remove(listener);
   }
 
-  /// 从系统同步当前窗体尺寸与按钮可用性。
-  Future<void> syncWindowState() async {
-    if (!isDesktop) {
-      return;
-    }
-    final maximized = await windowManager.isMaximized();
-    final closeable = await windowManager.isClosable();
-    final minimizable = await windowManager.isMinimizable();
-    final maximizable = await windowManager.isMaximizable();
-    final resizable = await windowManager.isResizable();
-    state = state.copyWith(
-      maxWindow: maximized,
-      closeable: closeable,
-      minimizable: minimizable,
-      maximizable: maximizable,
-      resizable: resizable,
-    );
-  }
-
   /// 设置是否允许最小化。
-  Future<void> setMinimizable(bool minimizable) async {
+  void setMinimizable(bool minimizable) {
     if (!isDesktop) {
       return;
     }
-    await windowManager.setMinimizable(minimizable);
+    final window = _window;
+    if (window == null) {
+      return;
+    }
+    window.isMinimizable = minimizable;
     state = state.copyWith(minimizable: minimizable);
   }
 
   /// 设置是否允许最大化。
-  Future<void> setMaximizable(bool maximizable) async {
+  void setMaximizable(bool maximizable) {
     if (!isDesktop) {
       return;
     }
-    await windowManager.setMaximizable(maximizable);
+    final window = _window;
+    if (window == null) {
+      return;
+    }
+    window.isMaximizable = maximizable;
     state = state.copyWith(maximizable: maximizable);
   }
 
   /// 设置是否允许关闭。
-  Future<void> setCloseable(bool closeable) async {
+  void setCloseable(bool closeable) {
     if (!isDesktop) {
       return;
     }
-    await windowManager.setClosable(closeable);
+    final window = _window;
+    if (window == null) {
+      return;
+    }
+    window.isClosable = closeable;
     state = state.copyWith(closeable: closeable);
   }
 
   /// 设置是否允许调整窗体大小。
-  Future<void> setResizable(bool resizable) async {
+  void setResizable(bool resizable) {
     if (!isDesktop) {
       return;
     }
-    await windowManager.setResizable(resizable);
+    final window = _window;
+    if (window == null) {
+      return;
+    }
+    window.isResizable = resizable;
     state = state.copyWith(resizable: resizable);
   }
 
   /// 最大化窗口并通知监听者。
-  Future<void> maximize() async {
+  void maximize() {
     if (!isDesktop) {
       return;
     }
-    await windowManager.maximize();
+    final window = _window;
+    if (window == null) {
+      return;
+    }
+    window.maximize();
     state = state.copyWith(maxWindow: true);
     _notifyListeners((listener) => listener.onMaximizeBtnClicked());
   }
 
   /// 最小化窗口并通知监听者。
-  Future<void> minimize() async {
+  void minimize() {
     if (!isDesktop) {
       return;
     }
-    await windowManager.minimize();
+    final window = _window;
+    if (window == null) {
+      return;
+    }
+    window.minimize();
+    final windowId = _windowId;
+    if (windowId != null) {
+      // 弹窗是无任务栏工具窗口，最小化后只能由槽位切换恢复。
+      _popupWindows.markMinimizedByWindowId(windowId);
+    }
     state = state.copyWith(maxWindow: false);
     _notifyListeners((listener) => listener.onMinimizeBtnClicked());
   }
 
   /// 还原最大化窗口并通知监听者。
-  Future<void> unMaximize() async {
+  void unMaximize() {
     if (!isDesktop) {
       return;
     }
-    await windowManager.unmaximize();
+    final window = _window;
+    if (window == null) {
+      return;
+    }
+    window.unmaximize();
     state = state.copyWith(maxWindow: false);
     _notifyListeners((listener) => listener.onUnMaximizeBtnClicked());
   }
 
   /// 关闭或隐藏窗口并通知监听者。
   ///
-  /// [isHide] 为 true 时隐藏窗口，否则真正关闭。
-  Future<void> close([bool isHide = false]) async {
+  /// [isHide] 为 true 时隐藏窗口：主窗口隐藏到托盘，弹窗隐藏槽位。
+  void close([bool isHide = false]) {
     if (!isDesktop) {
       return;
     }
+    final window = _window;
+    if (window == null) {
+      return;
+    }
     if (isHide) {
-      await windowManager.hide();
+      final windowId = _windowId;
+      if (windowId == null) {
+        _windowService.hideApp();
+      } else {
+        _popupWindows.hideByWindowId(windowId);
+      }
     } else {
-      await windowManager.close();
+      window.close();
     }
     _notifyListeners((listener) => listener.onCloseBtnClicked(isHide));
   }
 
   /// 设置窗口是否置顶，并同步 [WindowControlState.alwaysOnTop]。
-  Future<void> setAlwaysOnTop(bool top) async {
+  void setAlwaysOnTop(bool top) {
     if (!isDesktop) {
       return;
     }
-    await windowManager.setAlwaysOnTop(top);
+    final window = _window;
+    if (window == null) {
+      return;
+    }
+    window.isAlwaysOnTop = top;
     state = state.copyWith(alwaysOnTop: top);
   }
 

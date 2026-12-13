@@ -1,6 +1,4 @@
 import 'package:clipshare/features/device/widgets/device_platform_icon.dart';
-import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -56,7 +54,7 @@ class WideStatusDeviceRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  _protocolLabel(device.protocol),
+                  device.protocol.label,
                   style: TextStyle(
                     fontSize: 11,
                     height: 1.2,
@@ -70,14 +68,4 @@ class WideStatusDeviceRow extends StatelessWidget {
       ),
     );
   }
-}
-
-/// 传输协议在清单行中的展示文案。
-String _protocolLabel(TransportProtocol protocol) {
-  return switch (protocol) {
-    .direct => l10n.directConnect,
-    .server => l10n.deviceProtocolRelay,
-    .webdav => l10n.deviceProtocolWebdav,
-    .s3 => l10n.deviceProtocolS3,
-  };
 }

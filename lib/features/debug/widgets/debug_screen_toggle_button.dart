@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
+import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
 import 'package:clipshare/core/runtime/app_state/app_state.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
@@ -12,7 +13,7 @@ import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart';
 
 /// 小屏预览窗口尺寸，与原型移动端壳一致。
 const _compactWindowSize = Size(384, 679);
@@ -39,6 +40,8 @@ class _DebugScreenToggleButtonState
 
   /// 启动还原只触发一次。
   bool _restoreTriggered = false;
+
+  Window? get _window => ref.read(mainWindowProvider);
 
   @override
   void initState() {
@@ -89,48 +92,56 @@ class _DebugScreenToggleButtonState
     if (context.isCompactScreen) {
       return;
     }
-    await _unmaximizeIfNeeded();
-    await _applyCompact();
+    _unmaximizeIfNeeded();
+    _applyCompact();
   }
 
   /// 按当前宽度在移动端尺寸与大屏尺寸之间切换，并记录切换结果。
   Future<void> _toggle() async {
     final compact = context.isCompactScreen;
-    await _unmaximizeIfNeeded();
+    _unmaximizeIfNeeded();
     if (compact) {
-      await _restoreWide();
+      _restoreWide();
       await _rememberCompactMode(false);
       return;
     }
-    await _applyCompact();
+    _applyCompact();
     await _rememberCompactMode(true);
   }
 
   /// 最大化状态下先还原窗口，否则无法按目标尺寸调整。
-  Future<void> _unmaximizeIfNeeded() async {
-    final maximized = await windowManager.isMaximized();
-    if (!maximized) {
+  void _unmaximizeIfNeeded() {
+    final window = _window;
+    if (window == null || !window.isMaximized) {
       return;
     }
-    await windowManager.unmaximize();
+    window.unmaximize();
   }
 
   /// 记录当前宽屏矩形后缩到移动端尺寸。
-  Future<void> _applyCompact() async {
-    _wideBounds = await windowManager.getBounds();
-    await windowManager.setSize(_compactWindowSize);
-    await windowManager.center();
+  void _applyCompact() {
+    final window = _window;
+    if (window == null) {
+      return;
+    }
+    _wideBounds = window.bounds.toRect();
+    window.setSize(_compactWindowSize.toNative(), false);
+    window.center();
   }
 
   /// 切回大屏：优先还原切换前的位置与尺寸，没有记录时回落到默认窗口大小。
-  Future<void> _restoreWide() async {
-    final bounds = _wideBounds;
-    if (bounds != null) {
-      await windowManager.setBounds(bounds);
+  void _restoreWide() {
+    final window = _window;
+    if (window == null) {
       return;
     }
-    await windowManager.setSize(defaultWindowSize);
-    await windowManager.center();
+    final bounds = _wideBounds;
+    if (bounds != null) {
+      window.bounds = bounds.toNative();
+      return;
+    }
+    window.setSize(defaultWindowSize.toNative(), false);
+    window.center();
   }
 
   /// 记录大小屏切换状态，供下次 debug 启动还原。

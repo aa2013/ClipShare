@@ -1,5 +1,11 @@
+// ignore_for_file: implementation_imports, invalid_use_of_internal_member
+
 import 'package:clipshare/shared/constants/ui_constants.dart';
+import 'package:flutter/src/foundation/_features.dart' show isWindowingEnabled;
+import 'package:flutter/src/widgets/_window.dart' as fw;
 import 'package:material_ui/material_ui.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart' show WindowId;
+import 'package:nativeapi_flutter/windowing.dart';
 
 extension ContextExtension on BuildContext {
   /// 当前 MediaQuery 数据。
@@ -43,4 +49,29 @@ extension ContextExtension on BuildContext {
 
   ///当前主题默认文本样式
   TextStyle get defaultTextStyle => DefaultTextStyle.of(this).style;
+
+  /// 当前上下文所属弹窗窗口的原生控制器；主窗口由原生入口创建没有 `WindowScope`，返回 null。
+  ///
+  /// 未开启 windowing（如 widget 测试、未启用该特性的平台）时 `WindowScope` 查询会直接抛错，
+  /// 先按没有弹窗窗口处理。
+  fw.BaseWindowController? get popupWindowController {
+    if (!isWindowingEnabled) {
+      return null;
+    }
+    return fw.WindowScope.maybeOf(this);
+  }
+
+  /// 当前上下文所属弹窗窗口的 id；主窗口返回 null。
+  ///
+  /// 弹窗与主窗口共享同一个 ProviderScope，按该 id 区分 family provider 才能让各窗口的页面状态互不串扰。
+  WindowId? get popupWindowId {
+    final controller = popupWindowController;
+    if (controller == null) {
+      return null;
+    }
+    return nativeWindowOf(controller)?.id;
+  }
+
+  ///判定是否是主窗口
+  bool get isMainWindow => popupWindowController == null;
 }

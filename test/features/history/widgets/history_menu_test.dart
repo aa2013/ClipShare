@@ -5,8 +5,26 @@ import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/history_notifier_fakes.dart';
+
+/// 取一个主窗口语义的 BuildContext；测试未启用 windowing，isMainWindow 为 true。
+Future<BuildContext> _mainWindowContext(WidgetTester tester) async {
+  late BuildContext context;
+  await tester.pumpWidget(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: Builder(
+        builder: (ctx) {
+          context = ctx;
+          return const SizedBox.shrink();
+        },
+      ),
+    ),
+  );
+  return context;
+}
 
 void main() {
   final l10nEn = AppLocalizationsEn();
@@ -25,9 +43,10 @@ void main() {
   });
 
   group('菜单项', () {
-    test('文本记录：点击回传对应动作，顺序与卡片右键菜单一致', () {
+    testWidgets('文本记录：点击回传对应动作，顺序与卡片右键菜单一致', (tester) async {
+      final context = await _mainWindowContext(tester);
       final actions = <HistoryCardMenuAction>[];
-      final entries = buildHistoryMenuEntries(testHistory(), actions.add);
+      final entries = buildHistoryMenuEntries(context, testHistory(), actions.add);
       for (final entry in entries) {
         entry.onTap!();
       }
@@ -53,30 +72,34 @@ void main() {
       ]);
     });
 
-    test('置顶记录：置顶项文案为取消置顶', () {
-      final entries = buildHistoryMenuEntries(testHistory(top: true), (_) {});
+    testWidgets('置顶记录：置顶项文案为取消置顶', (tester) async {
+      final context = await _mainWindowContext(tester);
+      final entries = buildHistoryMenuEntries(context, testHistory(top: true), (_) {});
 
       expect(entries.first.label, l10nEn.cancelTopUp);
     });
 
-    test('未同步记录：同步项文案为同步记录', () {
-      final entries = buildHistoryMenuEntries(testHistory(sync: false), (_) {});
+    testWidgets('未同步记录：同步项文案为同步记录', (tester) async {
+      final context = await _mainWindowContext(tester);
+      final entries = buildHistoryMenuEntries(context, testHistory(sync: false), (_) {});
       final labels = entries.map((entry) => entry.label);
 
       expect(labels, contains(l10nEn.syncRecord));
       expect(labels, isNot(contains(l10nEn.resyncRecord)));
     });
 
-    test('短信记录：不出分词与修改内容', () {
-      final entries = buildHistoryMenuEntries(testHistory(type: .sms), (_) {});
+    testWidgets('短信记录：不出分词与修改内容', (tester) async {
+      final context = await _mainWindowContext(tester);
+      final entries = buildHistoryMenuEntries(context, testHistory(type: .sms), (_) {});
       final labels = entries.map((entry) => entry.label);
 
       expect(labels, isNot(contains(l10nEn.segmentWords)));
       expect(labels, isNot(contains(l10nEn.modifyContent)));
     });
 
-    test('图片记录：出打开文件与所在文件夹，不出分词与修改内容', () {
-      final entries = buildHistoryMenuEntries(testHistory(type: .image), (_) {});
+    testWidgets('图片记录：出打开文件与所在文件夹，不出分词与修改内容', (tester) async {
+      final context = await _mainWindowContext(tester);
+      final entries = buildHistoryMenuEntries(context, testHistory(type: .image), (_) {});
       final labels = entries.map((entry) => entry.label);
 
       expect(labels, contains(l10nEn.openFile));
@@ -85,8 +108,10 @@ void main() {
       expect(labels, isNot(contains(l10nEn.modifyContent)));
     });
 
-    test('文件记录：出打开文件与所在文件夹，不出同步记录与修改内容', () {
+    testWidgets('文件记录：出打开文件与所在文件夹，不出同步记录与修改内容', (tester) async {
+      final context = await _mainWindowContext(tester);
       final entries = buildHistoryMenuEntries(
+        context,
         testHistory(type: .file, content: r'C:\tmp\a.txt'),
         (_) {},
       );
@@ -99,8 +124,9 @@ void main() {
       expect(labels, isNot(contains(l10nEn.modifyContent)));
     });
 
-    test('仅删除项为危险项', () {
-      final entries = buildHistoryMenuEntries(testHistory(), (_) {});
+    testWidgets('仅删除项为危险项', (tester) async {
+      final context = await _mainWindowContext(tester);
+      final entries = buildHistoryMenuEntries(context, testHistory(), (_) {});
       final dangerEntries = entries.where((entry) => entry.danger);
 
       expect(dangerEntries.map((entry) => entry.label), [l10nEn.delete]);

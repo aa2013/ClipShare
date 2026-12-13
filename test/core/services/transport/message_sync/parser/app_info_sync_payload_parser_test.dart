@@ -5,7 +5,7 @@ import 'package:clipshare/core/services/transport/message_sync/parser/app_info_s
 import 'package:clipshare/core/services/transport/message_sync/parser/sync_payload_context.dart';
 import 'package:clipshare/shared/enums/sync_source.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
-import 'package:clipshare/shared/models/op_method.dart';
+import 'package:clipshare/shared/models/history/op_method.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _sender = BaseDeviceInfo(

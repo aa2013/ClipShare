@@ -8,6 +8,7 @@ import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart' show WindowId;
 
 /// 操作行图标边长。
 const double _actionIconSize = 16;
@@ -16,16 +17,19 @@ const double _actionIconSize = 16;
 ///
 /// 关键词由顶栏搜索行维护，这里只编辑五维条件；两者在提交时一并生效。
 class HistorySearchView extends ConsumerWidget {
-  const HistorySearchView({super.key});
+  /// 所属窗口的原生窗口 id；null 表示主窗口。
+  final WindowId? windowId;
+
+  const HistorySearchView({super.key, this.windowId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sp = context.cSpacings;
-    final search = ref.watch(searchProvider);
+    final search = ref.watch(searchProvider(windowId));
     final draft = ref.watch(
-      historySearchUiProvider.select((state) => state.filter),
+      historySearchUiProvider(windowId).select((state) => state.filter),
     );
-    final ui = ref.read(historySearchUiProvider.notifier);
+    final ui = ref.read(historySearchUiProvider(windowId).notifier);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(sp.sp4, sp.sp2, sp.sp4, sp.sp4),
       child: Column(
@@ -47,7 +51,7 @@ class HistorySearchView extends ConsumerWidget {
 
   /// 操作行：重置在左、导出在右。
   Widget _buildActions(BuildContext context, WidgetRef ref) {
-    final ui = ref.read(historySearchUiProvider.notifier);
+    final ui = ref.read(historySearchUiProvider(windowId).notifier);
     return Row(
       children: [
         CButton(
@@ -70,7 +74,7 @@ class HistorySearchView extends ConsumerWidget {
 
   /// 导出当前草稿匹配的历史：条件取表单草稿，关键词取搜索行草稿。
   void _export(BuildContext context, WidgetRef ref) {
-    final ui = ref.read(historySearchUiProvider);
+    final ui = ref.read(historySearchUiProvider(windowId));
     final filter = ui.filter.copyWith(content: ui.keyword);
     final exportNotifier = ref.read(historyExportProvider.notifier);
     exportNotifier.export(context, (lastId) {

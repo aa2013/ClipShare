@@ -9,7 +9,7 @@ import 'package:clipshare/shared/exceptions/device_connect_exception.dart';
 import 'package:clipshare/shared/exceptions/socket_handshake_exception.dart';
 import 'package:clipshare/shared/exceptions/unpaired_device_rejected_exception.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/parallerl_task.dart';

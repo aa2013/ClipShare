@@ -335,7 +335,7 @@ nativeapi 0.6.2 的 `Clipboard` 已支持桌面剪贴板变更监听、RTF / 自
 3. 删除 `lib/core/platform/channels/multi_window/` 的 IPC 层（channel provider、method_call、dispatch、method/tag/config 枚举、args model、config provider/state），改为直接调用共享 Provider。
 4. 恢复 `hot_key_provider.dart` 中被注释的子窗口逻辑：历史弹窗、文件发送弹窗、点击外部关闭、弹窗定位、失焦自动隐藏、置顶状态。
 5. 用每个窗口的 `nativeWindow` 做置顶、显示/隐藏、位置/尺寸、焦点；不要用 legacy `windowManager.getCurrent()`。
-6. 重新验证 `desktop_drop`、`super_drag_and_drop`、`desktop_click_outside`、`clipboard` 在多 view 下的行为。
+6. 重新验证 `desktop_drop`、`super_drag_and_drop`、`clipboard` 在多 view 下的行为。
 7. 多显示器：用 `Display.workArea` / `Display.scaleFactor` / `getCursorPosition()`，不要再用全局 DPR。
 
 ### 5.7 风险

@@ -1,5 +1,5 @@
 import 'package:clipshare/core/runtime/app_update/enums/app_update_check_status.dart';
-import 'package:clipshare/shared/models/update_log.dart';
+import 'package:clipshare/shared/models/app/update_log.dart';
 
 /// 一次检查的结果快照，失败保留原始异常与堆栈。
 class AppUpdateCheckResult {

@@ -9,12 +9,15 @@ import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/core/database/tables/operation_record.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/core/extensions/history_data_extension.dart';
+import 'package:clipshare/core/extensions/paste_window_result_extension.dart';
+import 'package:clipshare/core/platform/desktop/window/popup_window/popup_windows_provider.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/history/history_sync_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
+import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/pages/clipboard_detail_drawer.dart';
 import 'package:clipshare/features/history/pages/modify_content_page.dart';
@@ -75,6 +78,9 @@ class ClipListView extends ConsumerStatefulWidget {
     this.grid = false,
     this.padding,
     this.refreshEdgeOffset = 0,
+    this.controller,
+    this.fabBottomOffset,
+    this.itemSpacing,
   });
 
   /// 多选状态由页面持有，页面工具栏与列表共用。
@@ -82,6 +88,15 @@ class ClipListView extends ConsumerStatefulWidget {
 
   /// 文本列表是否使用多列布局。
   final bool grid;
+
+  /// 外部持有的滚动控制器；弹窗页面据此在隐藏时复位滚动位置。
+  final ScrollController? controller;
+
+  /// 多选 FAB 的底部抬升距离；为空时按小屏底部导航高度抬升。
+  final double? fabBottomOffset;
+
+  /// 相邻卡片的垂直间距；为空时小屏取 sp2、其余取 sp3。
+  final double? itemSpacing;
 
   final Future<void> Function() onLoadMoreData;
 
@@ -107,7 +122,18 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   /// 桌面紧凑规格的图标按钮盒子尺寸，用于换算触控平台的头部增量。
   static const _compactIconButtonSize = 28.0;
 
-  final scrollController = ScrollController();
+  /// 未传入外部控制器时自建的滚动控制器，仅由本组件负责释放。
+  ScrollController? _ownedScrollController;
+
+  /// 复制并粘贴到上一个窗口的防重入标记；粘贴期间忽略重复触发。
+  var _isPasting = false;
+
+  /// 剪贴板写入后等待目标窗口可接收粘贴的间隔。
+  static const _copyPasteDelay = Duration(milliseconds: 300);
+
+  ScrollController get _scrollController =>
+      widget.controller ?? _ownedScrollController!;
+
   final alwaysScrollPhysics = const AlwaysScrollableScrollPhysics();
   // 防止多选删除尚未完成时被快捷键或 FAB 重复触发。
   var _isDeletingSelectedItems = false;
@@ -131,6 +157,9 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   void initState() {
     super.initState();
     _selectionController.addListener(_onSelectionChanged);
+    if (widget.controller == null) {
+      _ownedScrollController = ScrollController();
+    }
   }
 
   void _onSelectionChanged() {
@@ -143,17 +172,29 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   void didUpdateWidget(covariant ClipListView oldWidget) {
     super.didUpdateWidget(oldWidget);
     _selectionController.removeMissingItems(widget.list);
+    if (oldWidget.controller != widget.controller) {
+      // 外部控制器切换时只释放自建实例，外部控制器由调用方管理。
+      if (widget.controller == null) {
+        _ownedScrollController ??= ScrollController();
+      } else {
+        _ownedScrollController?.dispose();
+        _ownedScrollController = null;
+      }
+    }
   }
 
   @override
   void dispose() {
     _selectionController.removeListener(_onSelectionChanged);
-    scrollController.dispose();
+    _ownedScrollController?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    // 弹窗内单击/双击是否触发粘贴跟随偏好；主窗口不读取也不改变点击语义。
+    final preferenceSettings = ref.watch(preferenceSettingsProvider).value;
+    final clickToPaste = preferenceSettings?.clickToPaste ?? false;
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: CustomKeyboardListener(
@@ -167,7 +208,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
             onTrigger: showSelectedDeleteDialog,
           ),
         ],
-        child: _buildBody(),
+        child: _buildBody(clickToPaste),
       ),
       floatingActionButtonLocation: ExpandableFab.location,
       floatingActionButton: _buildFloatingActionButton(),
@@ -178,10 +219,12 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   Widget _buildFloatingActionButton() {
     return HistoryMultiSelectionFab(
       distance: 145,
-      // 小屏悬浮导航叠在内容之上，浮动按钮抬到导航上方
-      bottomOffset: context.isCompactScreen ? context.compactNavContentInset : 0,
+      // 小屏悬浮导航叠在内容之上，浮动按钮抬到导航上方；
+      // 弹窗等没有底部导航的宿主可通过 [ClipListView.fabBottomOffset] 覆盖。
+      bottomOffset: widget.fabBottomOffset ??
+          (context.isCompactScreen ? context.compactNavContentInset : 0),
       selectMode: selectMode,
-      scrollController: scrollController,
+      scrollController: _scrollController,
       onBackToTop: widget.onBackToTop,
       actions: [
         HistoryMultiSelectionFabAction(
@@ -210,7 +253,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(bool clickToPaste) {
     Widget list;
     if (widget.list.isEmpty) {
       list = Stack(
@@ -220,7 +263,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
         ],
       );
     } else {
-      list = _buildList();
+      list = _buildList(clickToPaste);
     }
 
     return PopScope(
@@ -239,7 +282,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     );
   }
 
-  Widget _buildList() {
+  Widget _buildList(bool clickToPaste) {
     return LayoutBuilder(
       builder: (ctx, constraints) {
         final isImageMode = widget.imageMode;
@@ -259,16 +302,16 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
         return Listener(
           child: MasonryGridView.count(
             crossAxisCount: count,
-            // 小屏单列的卡片间距比多列更紧
-            mainAxisSpacing: compact ? sp.sp2 : sp.sp3,
+            // 小屏单列的卡片间距比多列更紧；弹窗等宿主可显式覆盖
+            mainAxisSpacing: widget.itemSpacing ?? (compact ? sp.sp2 : sp.sp3),
             padding: widget.padding,
             shrinkWrap: true,
             itemCount: widget.list.length,
-            controller: scrollController,
+            controller: _scrollController,
             physics: alwaysScrollPhysics,
             itemBuilder: (context, index) {
               if (isImageMode) {
-                return _renderItem(index);
+                return _renderItem(index, clickToPaste);
               } else {
                 return Container(
                   // 单列没有列间距，卡片直接对齐列表外边距
@@ -279,15 +322,15 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
                     maxHeight: textCardMaxHeight,
                     minHeight: _textCardMinHeight,
                   ),
-                  child: _renderItem(index),
+                  child: _renderItem(index, clickToPaste),
                 );
               }
             },
           ),
           onPointerSignal: (e) {
             if (e is PointerScrollEvent) {
-              final pos = scrollController.position.pixels;
-              final maxExtent = scrollController.position.maxScrollExtent;
+              final pos = _scrollController.position.pixels;
+              final maxExtent = _scrollController.position.maxScrollExtent;
               if (pos == maxExtent) {
                 logger.debug(tag, 'Try loading more data at the bottom');
                 unawaited(widget.onLoadMoreData());
@@ -299,14 +342,19 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     );
   }
 
-  Widget _renderItem(int i) {
+  Widget _renderItem(int i, bool clickToPaste) {
     final history = widget.list[i];
+    // 弹窗内不打开详情；未开启单击粘贴时由双击触发粘贴，
+    // 开启后单击即粘贴，不再挂双击以免单击被判定延迟。
+    final popup = !context.isMainWindow;
+    final enableDoubleTap = popup && !clickToPaste && !selectMode;
     return HistoryCard(
       key: ValueKey(history.id),
       history: history,
       selected: _selectionController.contains(history),
       selectMode: selectMode,
       onTap: () => onCardTap(history),
+      onDoubleTap: enableDoubleTap ? () => unawaited(_copyAndPaste(history)) : null,
       onLongPress: () => onCardLongPress(history),
       onToggleSelected: () => onCardToggleSelected(history),
       onMenuSelected: (action) => onCardMenuSelected(action, history),
@@ -318,10 +366,60 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       toggleSelect(history);
       return;
     }
+    // 弹窗是快速取用入口：不打开详情，按偏好决定单击是否直接粘贴。
+    if (!context.isMainWindow) {
+      final preferenceSettings = ref.read(preferenceSettingsProvider).value;
+      final clickToPaste = preferenceSettings?.clickToPaste ?? false;
+      if (clickToPaste) {
+        unawaited(_copyAndPaste(history));
+      }
+      return;
+    }
     if (!context.isCompactScreen) {
       _openDetailDrawer(history);
     } else {
       _showDetailBottomSheet(history);
+    }
+  }
+
+  /// 复制并粘贴到上一个窗口。
+  ///
+  /// 文件记录直接打开，不注入粘贴；文本与图片先写剪贴板再发送粘贴快捷键。
+  /// 粘贴成功后按偏好隐藏弹窗，失败时提示具体原因。
+  Future<void> _copyAndPaste(History history) async {
+    if (_isPasting) {
+      return;
+    }
+    if (history.isFile) {
+      unawaited(OpenFile.open(File(history.content).normalizePath));
+      return;
+    }
+    if (!history.canCopy) {
+      return;
+    }
+    final windowId = context.popupWindowId;
+    _isPasting = true;
+    try {
+      await history.copyContent();
+      // 等待剪贴板写入完成后再注入粘贴，避免目标窗口读到旧内容。
+      await Future.delayed(_copyPasteDelay);
+      if (!mounted) {
+        return;
+      }
+      final result = await clipboardManager.pasteToPreviousWindow();
+      if (!mounted) {
+        return;
+      }
+      if (result != PasteResult.success) {
+        toast.warn(context, result.label);
+        return;
+      }
+      if (windowId != null) {
+        final popupWindows = ref.read(popupWindowsProvider.notifier);
+        popupWindows.hideIfAutoClose(windowId);
+      }
+    } finally {
+      _isPasting = false;
     }
   }
 

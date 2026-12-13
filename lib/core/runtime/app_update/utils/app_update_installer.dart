@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
-import 'package:clipshare/shared/models/update_log.dart';
+import 'package:clipshare/shared/models/app/update_log.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:flutter/foundation.dart';
 import 'package:open_file_plus/open_file_plus.dart';

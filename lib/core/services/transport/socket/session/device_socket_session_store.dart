@@ -1,6 +1,6 @@
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/transport/client/socket/secure_socket_client.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 
 /// 当前在线设备的 Socket 会话，封装业务层需要读取的 ready 后状态。
 class DeviceSocketSession {

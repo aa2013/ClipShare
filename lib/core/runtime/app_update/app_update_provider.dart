@@ -17,7 +17,7 @@ import 'package:clipshare/l10n/app_language.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/shared/exceptions/fetch_update_logs_exception.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
-import 'package:clipshare/shared/models/update_log.dart';
+import 'package:clipshare/shared/models/app/update_log.dart';
 import 'package:http/http.dart' as http;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

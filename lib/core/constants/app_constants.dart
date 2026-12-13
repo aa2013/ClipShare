@@ -1,10 +1,7 @@
 import 'package:clipshare/shared/constants/assets.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:material_ui/material_ui.dart';
-
-//标记是否是多窗口
-late final bool isMultiWindow;
 
 //app名称
 const String appName = 'ClipShare';
@@ -57,7 +54,9 @@ const channelClip = '$appPkg/clip';
 const channelAndroid = '$appPkg/android';
 const androidReadFileEventChannel = '$appPkg/read_file';
 
-const showHistoryRightWidth = 840.0;
+const mainWindowMinimumWidth = 840.0;
+const defaultPopupWindowSize = Size(370, 630);
+
 final logoImg = Image.asset(
   logoPngPath,
   width: 20,

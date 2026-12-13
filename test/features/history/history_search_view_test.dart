@@ -4,16 +4,17 @@ import 'package:clipshare/features/history/widgets/search/history_search_view.da
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
-import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/models/history/search_filter.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart' show WindowId;
 
 /// 带标签候选项与内容类型的固定搜索态，供搜索页筛选表单渲染。
 class _TaggedSearchNotifier extends SearchNotifier {
   @override
-  SearchState build() => SearchState(
+  SearchState build(WindowId? windowId) => SearchState(
     filter: SearchFilter(type: .image),
     tags: const ['work'],
   );
@@ -26,12 +27,12 @@ void main() {
 
   ProviderContainer buildContainer() {
     final container = ProviderContainer(overrides: [
-      searchProvider.overrideWith(_TaggedSearchNotifier.new),
+      searchProvider(null).overrideWith(_TaggedSearchNotifier.new),
     ]);
     addTearDown(container.dispose);
-    container.read(searchProvider);
+    container.read(searchProvider(null));
     // 保活草稿状态，避免挂载前创建后被 autoDispose 丢弃。
-    final sub = container.listen(historySearchUiProvider, (_, __) {});
+    final sub = container.listen(historySearchUiProvider(null), (_, __) {});
     addTearDown(sub.close);
     return container;
   }
@@ -76,17 +77,17 @@ void main() {
 
     await tester.tap(find.text('#work'));
     await tester.pump();
-    final afterToggle = container.read(historySearchUiProvider);
+    final afterToggle = container.read(historySearchUiProvider(null));
     expect(afterToggle.filter.tags, {'work'});
     expect(afterToggle.keyword, isEmpty);
     // 未提交不改变已生效条件。
-    expect(container.read(searchProvider).filter.tags, isEmpty);
+    expect(container.read(searchProvider(null)).filter.tags, isEmpty);
 
     await tester.tap(find.text(l10n.reset));
     await tester.pump();
-    final afterReset = container.read(historySearchUiProvider);
+    final afterReset = container.read(historySearchUiProvider(null));
     expect(afterReset.filter.tags, isEmpty);
     expect(afterReset.filter.type, HistoryContentType.image);
-    expect(container.read(searchProvider).filter.type, HistoryContentType.image);
+    expect(container.read(searchProvider(null)).filter.type, HistoryContentType.image);
   });
 }

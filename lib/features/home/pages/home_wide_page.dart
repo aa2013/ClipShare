@@ -17,7 +17,8 @@ import 'package:clipshare/features/home/widgets/status_bar/wide_status_bar_host.
 import 'package:clipshare/features/settings/pages/settings_tablet.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/assets.dart';
-import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare/shared/models/history/search_filter.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/base/multi_drawer.dart';
@@ -176,7 +177,8 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
 
   Widget _buildQuickBar(BuildContext context, bool collapsed) {
     final sp = context.cSpacings;
-    final filter = ref.watch(searchProvider.select((state) => state.filter));
+    final windowId = context.popupWindowId;
+    final filter = ref.watch(searchProvider(windowId).select((state) => state.filter));
     final quickBar = ref.watch(quickBarConfigProvider).value ?? QuickBarConfig.defaults;
     final items = quickBar.normalizedItems();
     final onHistoryPage = index == historyPageIndex;
@@ -315,12 +317,13 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
   void _selectQuickItem(QuickBarItemConfig item) {
     final pageIndexNotifier = ref.read(homePageIndexProvider.notifier);
     pageIndexNotifier.set(historyPageIndex);
-    final filter = ref.read(searchProvider).filter;
+    final windowId = context.popupWindowId;
+    final filter = ref.read(searchProvider(windowId)).filter;
     final next = applyQuickBarItemFilter(filter, item);
     if (next.toString() == filter.toString()) {
       return;
     }
-    final searchNotifier = ref.read(searchProvider.notifier);
+    final searchNotifier = ref.read(searchProvider(windowId).notifier);
     searchNotifier.updateFilter(next);
   }
 

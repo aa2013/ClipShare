@@ -170,7 +170,8 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
 
   /// 历史节搜索入口：存在关键词或详细条件时在右上角点亮品牌色圆点。
   Widget _buildSearchAction() {
-    final filter = ref.watch(searchProvider).filter;
+    final windowId = context.popupWindowId;
+    final filter = ref.watch(searchProvider(windowId)).filter;
     final searchActive = filter.content.isNotEmpty || filter.hasDetailCondition;
     final button = CIconButton(
       size: .sm,

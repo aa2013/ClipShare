@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:clipshare/core/services/device/local_device_info.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
+import 'package:clipshare/shared/models/history/module.dart';
+import 'package:clipshare/shared/models/history/op_method.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 
 import '../app_database.dart';

@@ -3,7 +3,7 @@ import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/history/widgets/search/history_search_bar.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
-import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/models/history/search_filter.dart';
 import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,11 +33,11 @@ void main() {
 
   ProviderContainer buildContainer() {
     final container = ProviderContainer(overrides: [
-      searchProvider.overrideWith(() => search),
+      searchProvider(null).overrideWith(() => search),
     ]);
     addTearDown(container.dispose);
     // 触发假 Notifier 的 build，便于用例先预置生效条件再挂载搜索行。
-    container.read(searchProvider);
+    container.read(searchProvider(null));
     return container;
   }
 
@@ -76,7 +76,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(search.applied, isNull);
-    expect(container.read(searchProvider).filter.content, 'keep');
+    expect(container.read(searchProvider(null)).filter.content, 'keep');
   });
 
   testWidgets('重置清空输入框，清除按钮同步清空关键词草稿', (tester) async {
@@ -88,17 +88,17 @@ void main() {
 
     await tester.enterText(find.byType(EditableText), 'abc');
     await tester.pump();
-    expect(container.read(historySearchUiProvider).keyword, 'abc');
+    expect(container.read(historySearchUiProvider(null)).keyword, 'abc');
     await tester.tap(find.byIcon(Icons.close));
     await tester.pump();
-    expect(container.read(historySearchUiProvider).keyword, isEmpty);
+    expect(container.read(historySearchUiProvider(null)).keyword, isEmpty);
 
     await tester.enterText(find.byType(EditableText), 'again');
     await tester.pump();
-    final ui = container.read(historySearchUiProvider.notifier);
+    final ui = container.read(historySearchUiProvider(null).notifier);
     ui.reset();
     await tester.pump();
     expect(fieldText(tester), isEmpty);
-    expect(container.read(historySearchUiProvider).keyword, isEmpty);
+    expect(container.read(historySearchUiProvider(null)).keyword, isEmpty);
   });
 }

@@ -8,11 +8,6 @@
 #endif
 
 #include "flutter/generated_plugin_registrant.h"
-#include "desktop_multi_window/desktop_multi_window_plugin.h"
-#include "window_manager/window_manager_plugin.h"
-#include "desktop_drop/desktop_drop_plugin.h"
-#include "irondash_engine_context/irondash_engine_context_plugin.h"
-#include "super_native_extensions/super_native_extensions_plugin.h"
 
 const char* PID_FILE_NAME = "clipshare.pid";
 struct _MyApplication {
@@ -99,19 +94,6 @@ gchar* get_pid_file_path() {
     return g_build_filename("/tmp", PID_FILE_NAME, nullptr);
 }
 
-
-static void init_desktop_multi_window_plugin_window_created(FlPluginRegistry* registry) {
-    // 多窗口引擎不会自动复用主窗口插件注册表，需要把子窗口依赖的原生插件补注册。
-    g_autoptr(FlPluginRegistrar) window_manager_registrar = fl_plugin_registry_get_registrar_for_plugin(registry, "WindowManagerPlugin");
-    window_manager_plugin_register_with_registrar(window_manager_registrar);
-    g_autoptr(FlPluginRegistrar) desktop_drop_registrar = fl_plugin_registry_get_registrar_for_plugin(registry, "DesktopDropPlugin");
-    desktop_drop_plugin_register_with_registrar(desktop_drop_registrar);
-    g_autoptr(FlPluginRegistrar) irondash_engine_context_registrar = fl_plugin_registry_get_registrar_for_plugin(registry, "IrondashEngineContextPlugin");
-    irondash_engine_context_plugin_register_with_registrar(irondash_engine_context_registrar);
-    g_autoptr(FlPluginRegistrar) super_native_extensions_registrar = fl_plugin_registry_get_registrar_for_plugin(registry, "SuperNativeExtensionsPlugin");
-    super_native_extensions_plugin_register_with_registrar(super_native_extensions_registrar);
-}
-
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
@@ -154,7 +136,6 @@ static void my_application_activate(GApplication* application) {
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
-  desktop_multi_window_plugin_set_window_created_callback(init_desktop_multi_window_plugin_window_created);
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 

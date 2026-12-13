@@ -14,7 +14,7 @@ import 'package:clipshare/core/settings/app_update/app_update_settings.dart';
 import 'package:clipshare/core/settings/app_update/app_update_settings_provider.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:fake_async/fake_async.dart';

@@ -50,10 +50,10 @@ import 'package:clipshare/shared/exceptions/different_storage_client_type_except
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/extensions/time_extension.dart';
-import 'package:clipshare/shared/models/module.dart';
+import 'package:clipshare/shared/models/history/module.dart';
 import 'package:clipshare/shared/models/storage/s3_config.dart';
 import 'package:clipshare/shared/models/storage/web_dav_config.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare/shared/models/websocket/ws_msg_data.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:clipshare/shared/utils/dialog.dart';

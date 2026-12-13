@@ -1,7 +1,7 @@
 import 'package:clipshare/features/history/providers/history_search_ui_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
-import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/models/history/search_filter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,22 +14,22 @@ void main() {
   setUp(() {
     search = RecordingSearchNotifier();
     container = ProviderContainer(overrides: [
-      searchProvider.overrideWith(() => search),
+      searchProvider(null).overrideWith(() => search),
     ]);
     addTearDown(container.dispose);
     // 触发假 Notifier 的 build。
-    container.read(searchProvider);
+    container.read(searchProvider(null));
   });
 
   /// 按当前生效条件创建草稿并保活，返回草稿状态源。
   HistorySearchUi createDraft() {
-    final sub = container.listen(historySearchUiProvider, (_, __) {});
+    final sub = container.listen(historySearchUiProvider(null), (_, __) {});
     addTearDown(sub.close);
-    return container.read(historySearchUiProvider.notifier);
+    return container.read(historySearchUiProvider(null).notifier);
   }
 
   /// 当前草稿。
-  HistorySearchUiState ui() => container.read(historySearchUiProvider);
+  HistorySearchUiState ui() => container.read(historySearchUiProvider(null));
 
   test('创建草稿时把生效条件回填为草稿', () {
     search.seed(

@@ -3,8 +3,8 @@ import 'dart:typed_data';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/shared/enums/sync_source.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
+import 'package:clipshare/shared/models/history/module.dart';
+import 'package:clipshare/shared/models/history/op_method.dart';
 
 /// 数据同步事件。
 sealed class MessageSyncEvent {

@@ -1,4 +1,5 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
+import 'package:clipshare/core/platform/desktop/window/window_provider.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/startup/app_startup_provider.dart';
@@ -11,7 +12,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:window_manager/window_manager.dart';
 
 class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
@@ -98,7 +98,9 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   /// 启动失败时保留当前错误展示，便于桌面端直接复制异常详情排查问题。
   Widget _buildErrorWidget(dynamic err, dynamic stack) {
     if (isDesktop) {
-      windowManager.show();
+      // 启动失败可能发生在窗口显示之前，先把主窗口拉起来，错误才可见。
+      final windowService = ref.read(windowProvider.notifier);
+      windowService.showApp();
     }
     return Padding(
       padding: const EdgeInsets.all(10),

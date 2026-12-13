@@ -1,7 +1,7 @@
 import 'package:clipshare/core/settings/quick_bar/quick_bar_item_config.dart';
 import 'package:clipshare/features/home/utils/quick_bar_filter.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
-import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/models/history/search_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

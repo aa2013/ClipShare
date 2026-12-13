@@ -2,16 +2,14 @@ import 'package:clipshare/core/services/transport/file/enums/file_transfer_direc
 import 'package:clipshare/core/services/transport/file/file_transfer_provider.dart';
 import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
 import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
-import 'package:clipshare/features/file_transfer/utils/pending_file_resolver.dart';
+import 'package:clipshare/features/file_transfer/utils/pending_file_picker.dart';
 import 'package:clipshare/features/file_transfer/utils/transfer_task_display.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_group_tile.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_task_card.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -175,10 +173,8 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> {
 
   /// 选择文件加入待发列表并打开遮罩
   Future<void> _pickFiles() async {
-    final picked = await FileUtil.pickFiles();
-    final items = picked.where((f) => f.path != null).map((f) => DropItemFile(f.path!)).toList();
-    final result = await resolvePendingFiles(items);
-    if (!mounted) {
+    final result = await pickPendingFilesFromSystem();
+    if (!mounted || result == null) {
       return;
     }
     if (result.failedCount > 0) {

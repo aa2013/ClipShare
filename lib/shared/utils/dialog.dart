@@ -13,6 +13,7 @@ import 'package:clipshare/shared/widgets/loading/downloading_dialog.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart' show WindowId;
 import 'package:synchronized/synchronized.dart';
 
 import 'crypto.dart';
@@ -431,6 +432,21 @@ class DialogManager {
   Future<void> closeAll() {
     return DialogController.closeAll();
   }
+
+  /// 关闭指定窗口的全部弹窗；[animated] 为 false 时直接摘除路由、不播退场动画。
+  ///
+  /// 按 [DialogController.windowId] 过滤，不会误关其它窗口的弹窗。
+  Future<void> closeAllInWindow(
+    WindowId? windowId, {
+    bool animated = true,
+  }) async {
+    final dialogs = DialogController._dialogKeyMap.values
+        .where((dialog) => dialog.windowId == windowId)
+        .toList(growable: false);
+    for (final dialog in dialogs) {
+      await dialog._close(null, animated: animated);
+    }
+  }
 }
 
 /// 底部面板的路由页：遮罩点击与返回键走同一条关闭流程，先收起面板播放退场动画，
@@ -496,6 +512,9 @@ class DialogController {
   static int _lastDialogId = 0;
   final int id = _lastDialogId++;
   final BuildContext context;
+
+  /// 弹窗所属窗口 id；主窗口为 null。用于按窗口批量关闭弹窗。
+  final WindowId? windowId;
   late final Future future;
   final GlobalKey key = GlobalKey();
   static const tag = 'DialogController';
@@ -505,16 +524,20 @@ class DialogController {
 
   bool get closed => !_dialogKeyMap.containsKey(id);
 
-  DialogController(this.context) {
+  DialogController(this.context) : windowId = context.popupWindowId {
     _dialogKeyMap[id] = this;
   }
 
   /// 关闭本弹窗。
   ///
-  /// 栈顶弹窗走 pop（保留退场动画并回传 [value]）；被上层遮挡的中间弹窗
+  /// 栈顶弹窗默认走 pop（保留退场动画并回传 [value]）；被上层遮挡的中间弹窗
   /// Navigator 不允许 pop，只能 removeRoute 直接摘除（无退场动画）。
+  /// [animated] 为 false 时栈顶弹窗同样直接摘除，不播退场动画。
   /// 调用本身幂等：已被关闭或正在关闭时直接返回 true。
-  Future<bool> close([dynamic value]) async {
+  Future<bool> close([dynamic value]) => _close(value, animated: true);
+
+  /// 关闭本弹窗且不播退场动画；供窗口隐藏等不产生帧的场景复用。
+  Future<bool> _close(dynamic value, {required bool animated}) async {
     if (_dialogKeyMap.remove(id) == null) {
       return true;
     }
@@ -529,7 +552,7 @@ class DialogController {
         logger.debug(tag, 'dialog.key.currentContext is null or unmounted');
         return false;
       }
-      return _removeRoute(dialogContext, value);
+      return _removeRoute(dialogContext, value, animated: animated);
     } catch (err, stack) {
       // 关闭失败时恢复注册，允许后续重试。
       _dialogKeyMap[id] = this;
@@ -539,13 +562,17 @@ class DialogController {
   }
 
   /// 真正执行弹窗 route 的移除，须在 widget 挂载后（同步调用）进行。
-  bool _removeRoute(BuildContext dialogContext, dynamic value) {
+  bool _removeRoute(
+    BuildContext dialogContext,
+    dynamic value, {
+    required bool animated,
+  }) {
     final route = ModalRoute.of(dialogContext);
     if (route == null) {
       return false;
     }
     final navigator = Navigator.of(dialogContext);
-    if (route.isCurrent) {
+    if (animated && route.isCurrent) {
       navigator.pop(value);
     } else {
       navigator.removeRoute(route);
