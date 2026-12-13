@@ -66,26 +66,23 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
+          child: CustomScrollView(
+            slivers: [
+              //搜索框作为滚动内容首项，与设置页一同滚动
+              SliverPadding(
                 padding: padding,
-                child: SettingsSearchField(controller: _searchController),
-              ),
-              Expanded(
-                child: CustomScrollView(
-                  slivers: [
-                    if (!searching)
-                      SliverPadding(
-                        padding: padding,
-                        sliver: SliverToBoxAdapter(
-                          child: SettingsGeneralContent(onSectionTap: widget.onSectionTap),
-                        ),
-                      ),
-                    if (searching) buildSearchingResults(searching) else buildSections(),
-                  ],
+                sliver: SliverToBoxAdapter(
+                  child: SettingsSearchField(controller: _searchController),
                 ),
               ),
+              if (!searching)
+                SliverPadding(
+                  padding: padding,
+                  sliver: SliverToBoxAdapter(
+                    child: SettingsGeneralContent(onSectionTap: widget.onSectionTap),
+                  ),
+                ),
+              if (searching) buildSearchingResults(searching) else buildSections(),
             ],
           ),
         ),
