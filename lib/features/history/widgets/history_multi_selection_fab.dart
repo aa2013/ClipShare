@@ -73,6 +73,8 @@ class HistoryMultiSelectionFab extends StatelessWidget {
           openButtonBuilder: _withTooltip(
             RotateFloatingActionButtonBuilder(
               fabSize: fabSize,
+              // 同路由内 FAB 共存，关闭 Hero tag 避免默认 tag 冲突。
+              heroTag: null,
               child: const Icon(Icons.menu),
             ),
             l10n.multiSelect,
@@ -80,6 +82,7 @@ class HistoryMultiSelectionFab extends StatelessWidget {
           closeButtonBuilder: _withTooltip(
             DefaultFloatingActionButtonBuilder(
               fabSize: fabSize,
+              heroTag: null,
               child: const Icon(Icons.close),
             ),
             l10n.close,
@@ -125,6 +128,7 @@ class HistoryMultiSelectionFab extends StatelessWidget {
         duration: context.cMotion.micro,
         curve: context.cMotion.ease,
         child: FloatingActionButton(
+          heroTag: null,
           onPressed: action.onPressed,
           child: action.child,
         ),

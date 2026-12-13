@@ -89,6 +89,8 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> {
                   child: CTooltip(
                     message: l10n.clearFailedTransfers,
                     child: FloatingActionButton(
+                      // 首页壳内多处 FAB 常驻同一路由，关闭 Hero tag 避免同 tag 断言。
+                      heroTag: null,
                       onPressed: () => board.clearFailed(direction),
                       child: const Icon(Icons.clear_all_outlined),
                     ),
@@ -99,6 +101,7 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> {
                 child: CTooltip(
                   message: l10n.addFilesFromSystem,
                   child: FloatingActionButton(
+                    heroTag: null,
                     onPressed: _pickFiles,
                     child: const Icon(Icons.add),
                   ),

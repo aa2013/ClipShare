@@ -101,6 +101,8 @@ class _BackTopButtonState extends State<BackTopButton> {
   Widget build(BuildContext context) {
     final motion = context.cMotion;
     Widget button = FloatingActionButton(
+      // 多处列表的 FAB 常驻同一路由，关闭 Hero tag 避免默认 tag 冲突。
+      heroTag: null,
       onPressed: _backToTop,
       child: const Icon(Icons.arrow_upward),
     );

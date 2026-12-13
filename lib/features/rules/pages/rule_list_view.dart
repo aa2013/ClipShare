@@ -441,6 +441,8 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
             overlayStyle: const ExpandableFabOverlayStyle(blur: 8),
             openButtonBuilder: RotateFloatingActionButtonBuilder(
               fabSize: fabSize,
+              // 首页壳内多处 FAB 共存，关闭 Hero tag 避免默认 tag 冲突。
+              heroTag: null,
               child: CTooltip(
                 message: l10n.moreFilter,
                 child: const Icon(Icons.menu),
@@ -448,6 +450,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
             ),
             closeButtonBuilder: DefaultFloatingActionButtonBuilder(
               fabSize: fabSize,
+              heroTag: null,
               child: CTooltip(
                 message: l10n.close,
                 child: const Icon(Icons.close),

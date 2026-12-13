@@ -46,4 +46,42 @@ void main() {
     // 回到顶部后按钮随滚动位置隐藏
     expect(opacity().opacity, 0);
   });
+
+  testWidgets('同路由多个按钮并存时压栈不触发 Hero tag 冲突', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              // 模拟首页壳内多个页面的回到顶部按钮常驻同一路由。
+              BackTopButton(controller: controller),
+              BackTopButton(controller: controller),
+              Builder(
+                builder: (context) => TextButton(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (context) => const Scaffold(
+                          body: Text('next-page'),
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('push'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('push'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('next-page'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
