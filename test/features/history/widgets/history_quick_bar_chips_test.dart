@@ -40,7 +40,7 @@ Future<RecordingSearchNotifier> _pumpPage(WidgetTester tester) async {
       tagProvider.overrideWith(FakeTagNotifier.new),
       clipboardSourceProvider.overrideWith(FakeClipboardSourceNotifier.new),
       historiesProvider.overrideWith(() => FakeHistoriesNotifier(const [])),
-      searchProvider.overrideWith(RecordingSearchNotifier.new),
+      searchProvider(null).overrideWith(RecordingSearchNotifier.new),
       quickBarConfigProvider.overrideWith((ref) async => _customConfig),
     ],
   );
@@ -58,7 +58,7 @@ Future<RecordingSearchNotifier> _pumpPage(WidgetTester tester) async {
     ),
   );
   await tester.pump();
-  return container.read(searchProvider.notifier) as RecordingSearchNotifier;
+  return container.read(searchProvider(null).notifier) as RecordingSearchNotifier;
 }
 
 void main() {

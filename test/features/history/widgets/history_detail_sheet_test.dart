@@ -120,7 +120,7 @@ Future<_PageFakes> _pumpPage(
       tagProvider.overrideWith(FakeTagNotifier.new),
       clipboardSourceProvider.overrideWith(FakeClipboardSourceNotifier.new),
       historiesProvider.overrideWith(() => histories),
-      searchProvider.overrideWith(FakeSearchNotifier.new),
+      searchProvider(null).overrideWith(FakeSearchNotifier.new),
       localDeviceInfoProvider.overrideWith(
         (ref) async => fakeLocalDeviceInfo(),
       ),

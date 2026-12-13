@@ -1,5 +1,3 @@
-// ignore_for_file: implementation_imports, invalid_use_of_internal_member
-
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
@@ -8,7 +6,6 @@ import 'package:clipshare/features/debug/widgets/debug_screen_toggle_button.dart
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/widgets/layouts/platform_title_button.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/src/widgets/_window.dart' as fw;
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,7 +50,7 @@ class AppTitleBarLayout extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // 弹窗内容位于 fw.Window 之下，可据此识别当前窗口；主窗口没有 WindowScope。
-    final windowController = fw.WindowScope.maybeOf(context);
+    final windowController = context.popupWindowController;
     final mainWindow = ref.watch(mainWindowProvider);
     final window = windowController == null ? mainWindow : nativeWindowOf(windowController);
     final windowId = windowController == null ? null : window?.id;

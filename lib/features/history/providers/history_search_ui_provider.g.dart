@@ -10,32 +10,42 @@ part of 'history_search_ui_provider.dart';
 // ignore_for_file: type=lint, type=warning
 /// 小屏历史搜索页状态源：顶栏搜索行与筛选表单共享同一份草稿。
 ///
-/// 仅由搜索页使用，页面退出后随 autoDispose 一起销毁。
+/// 仅由搜索页使用，页面退出后随 autoDispose 一起销毁；按原生窗口区分，
+/// 与 [searchProvider] 使用同一个窗口 id。
 
 @ProviderFor(HistorySearchUi)
-final historySearchUiProvider = HistorySearchUiProvider._();
+final historySearchUiProvider = HistorySearchUiFamily._();
 
 /// 小屏历史搜索页状态源：顶栏搜索行与筛选表单共享同一份草稿。
 ///
-/// 仅由搜索页使用，页面退出后随 autoDispose 一起销毁。
+/// 仅由搜索页使用，页面退出后随 autoDispose 一起销毁；按原生窗口区分，
+/// 与 [searchProvider] 使用同一个窗口 id。
 final class HistorySearchUiProvider
     extends $NotifierProvider<HistorySearchUi, HistorySearchUiState> {
   /// 小屏历史搜索页状态源：顶栏搜索行与筛选表单共享同一份草稿。
   ///
-  /// 仅由搜索页使用，页面退出后随 autoDispose 一起销毁。
-  HistorySearchUiProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'historySearchUiProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
+  /// 仅由搜索页使用，页面退出后随 autoDispose 一起销毁；按原生窗口区分，
+  /// 与 [searchProvider] 使用同一个窗口 id。
+  HistorySearchUiProvider._({
+    required HistorySearchUiFamily super.from,
+    required WindowId? super.argument,
+  }) : super(
+         retry: null,
+         name: r'historySearchUiProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$historySearchUiHash();
+
+  @override
+  String toString() {
+    return r'historySearchUiProvider'
+        ''
+        '($argument)';
+  }
 
   @$internal
   @override
@@ -48,16 +58,65 @@ final class HistorySearchUiProvider
       providerOverride: $SyncValueProvider<HistorySearchUiState>(value),
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HistorySearchUiProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
 }
 
-String _$historySearchUiHash() => r'2cf45b584ebecfc2ced04472cccfc9b7c0ebb3db';
+String _$historySearchUiHash() => r'6ece877a006f7df1724b248ebeef31c710d7022f';
 
 /// 小屏历史搜索页状态源：顶栏搜索行与筛选表单共享同一份草稿。
 ///
-/// 仅由搜索页使用，页面退出后随 autoDispose 一起销毁。
+/// 仅由搜索页使用，页面退出后随 autoDispose 一起销毁；按原生窗口区分，
+/// 与 [searchProvider] 使用同一个窗口 id。
+
+final class HistorySearchUiFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          HistorySearchUi,
+          HistorySearchUiState,
+          HistorySearchUiState,
+          HistorySearchUiState,
+          WindowId?
+        > {
+  HistorySearchUiFamily._()
+    : super(
+        retry: null,
+        name: r'historySearchUiProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// 小屏历史搜索页状态源：顶栏搜索行与筛选表单共享同一份草稿。
+  ///
+  /// 仅由搜索页使用，页面退出后随 autoDispose 一起销毁；按原生窗口区分，
+  /// 与 [searchProvider] 使用同一个窗口 id。
+
+  HistorySearchUiProvider call(WindowId? windowId) =>
+      HistorySearchUiProvider._(argument: windowId, from: this);
+
+  @override
+  String toString() => r'historySearchUiProvider';
+}
+
+/// 小屏历史搜索页状态源：顶栏搜索行与筛选表单共享同一份草稿。
+///
+/// 仅由搜索页使用，页面退出后随 autoDispose 一起销毁；按原生窗口区分，
+/// 与 [searchProvider] 使用同一个窗口 id。
 
 abstract class _$HistorySearchUi extends $Notifier<HistorySearchUiState> {
-  HistorySearchUiState build();
+  late final _$args = ref.$arg as WindowId?;
+  WindowId? get windowId => _$args;
+
+  HistorySearchUiState build(WindowId? windowId);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
@@ -70,6 +129,6 @@ abstract class _$HistorySearchUi extends $Notifier<HistorySearchUiState> {
               Object?,
               Object?
             >;
-    return element.handleCreate(ref, build);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

@@ -1,5 +1,6 @@
 import 'package:clipshare/features/history/widgets/search/history_search_bar.dart';
 import 'package:clipshare/features/history/widgets/search/history_search_view.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 小屏历史搜索页（独立路由）：搜索行 + 五维条件表单。
@@ -11,13 +12,15 @@ class HistorySearchPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    // 搜索状态按所在窗口隔离，搜索行与条件表单共用同一窗口 id。
+    final windowId = context.popupWindowId;
+    return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [
-            HistorySearchBar(),
-            Expanded(child: HistorySearchView()),
+            HistorySearchBar(windowId: windowId),
+            Expanded(child: HistorySearchView(windowId: windowId)),
           ],
         ),
       ),

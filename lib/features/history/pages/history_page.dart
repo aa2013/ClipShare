@@ -76,11 +76,13 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final search = ref.watch(searchProvider);
+    // 弹窗与主窗口共享 ProviderScope，搜索状态按所在窗口隔离。
+    final windowId = context.popupWindowId;
+    final search = ref.watch(searchProvider(windowId));
     // 小屏类别快捷区与宽屏侧栏共用同一快捷栏配置；加载中先按默认条目呈现。
     final quickBar = ref.watch(quickBarConfigProvider).value ?? QuickBarConfig.defaults;
     final realtimeList = ref.watch(historiesProvider);
-    final searchNotifier = ref.read(searchProvider.notifier);
+    final searchNotifier = ref.read(searchProvider(windowId).notifier);
     final historiesNotifier = ref.read(historiesProvider.notifier);
     final exportNotifier = ref.read(historyExportProvider.notifier);
 
@@ -180,12 +182,13 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
   /// 按当前筛选条件导出。
   void _exportAll() {
     final exportNotifier = ref.read(historyExportProvider.notifier);
+    final windowId = context.popupWindowId;
     unawaited(
       exportNotifier.export(
         context,
         (lastId) {
           return ref.historyDao.getHistoriesPageByFilter(
-            ref.read(searchProvider).filter,
+            ref.read(searchProvider(windowId)).filter,
             true,
             lastId,
           );

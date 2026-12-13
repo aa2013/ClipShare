@@ -4,12 +4,16 @@ import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart' show WindowId;
 
 /// 小屏历史搜索页顶栏：返回 + 搜索框 + 搜索。
 ///
 /// 返回弹出搜索页并丢弃草稿；回车与搜索按钮提交关键词与筛选条件后返回列表。
 class HistorySearchBar extends ConsumerStatefulWidget {
-  const HistorySearchBar({super.key});
+  /// 所属窗口的原生窗口 id；null 表示主窗口。
+  final WindowId? windowId;
+
+  const HistorySearchBar({super.key, this.windowId});
 
   @override
   ConsumerState<HistorySearchBar> createState() => _HistorySearchBarState();
@@ -25,7 +29,7 @@ class _HistorySearchBarState extends ConsumerState<HistorySearchBar> {
   @override
   void initState() {
     super.initState();
-    final draft = ref.read(historySearchUiProvider);
+    final draft = ref.read(historySearchUiProvider(widget.windowId));
     _syncedKeyword = draft.keyword;
     _controller = TextEditingController(text: draft.keyword);
   }
@@ -40,7 +44,7 @@ class _HistorySearchBarState extends ConsumerState<HistorySearchBar> {
   Widget build(BuildContext context) {
     final sp = context.cSpacings;
     final keyword = ref.watch(
-      historySearchUiProvider.select((state) => state.keyword),
+      historySearchUiProvider(widget.windowId).select((state) => state.keyword),
     );
     if (keyword != _syncedKeyword) {
       _syncedKeyword = keyword;
@@ -87,14 +91,14 @@ class _HistorySearchBarState extends ConsumerState<HistorySearchBar> {
 
   /// 提交草稿应用搜索并返回历史列表。
   void _submit() {
-    final ui = ref.read(historySearchUiProvider.notifier);
+    final ui = ref.read(historySearchUiProvider(widget.windowId).notifier);
     ui.submit();
     Navigator.maybePop(context);
   }
 
   /// 关键词草稿随输入实时更新，供搜索页导出使用。
   void _onChanged(String value) {
-    final ui = ref.read(historySearchUiProvider.notifier);
+    final ui = ref.read(historySearchUiProvider(widget.windowId).notifier);
     ui.setKeyword(value);
   }
 }
