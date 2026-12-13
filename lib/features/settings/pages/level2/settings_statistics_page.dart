@@ -21,6 +21,9 @@ import 'package:material_ui/material_ui.dart';
 
 const _tag = 'SettingsStatisticsPage';
 
+/// 柱状图鼠标悬浮的横向命中半径（画布像素），略大于默认柱宽的一半。
+const _barHoverTestRadius = 10.0;
+
 /// 月份选择器的月份标签，随应用语言本地化。
 List<String> _localizedMonthLabels(BuildContext context) {
   final locale = Localizations.localeOf(context).toString();
@@ -29,6 +32,9 @@ List<String> _localizedMonthLabels(BuildContext context) {
       DateFormat.MMM(locale).format(DateTime(2026, month)),
   ];
 }
+
+/// 统计图里内容类型原始值到当前语言展示文案的转换。
+String _contentTypeLabel(String name) => HistoryContentType.parse(name).label;
 
 /// 统计页，展示历史记录的类型、标签、设备分布与同步比例。
 class SettingsStatisticsPage extends ConsumerStatefulWidget {
@@ -246,10 +252,9 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
     if (context.isCompactScreen) {
       return content;
     }
-    return Card(
-      color: context.scaffoldBackgroundColor,
-      elevation: 0,
-      margin: const EdgeInsets.all(8),
+    // 宽屏嵌入设置弹窗时不铺页面底色，仅保留外边距，与其它设置分区一致透出面板。
+    return Padding(
+      padding: const EdgeInsets.all(8),
       child: content,
     );
   }
@@ -305,6 +310,7 @@ class _SettingsStatisticsPageState extends ConsumerState<SettingsStatisticsPage>
                                     _BarChart(
                                       data: _historyTypeCntItems,
                                       title: l10n.statisticsPageHistoryTypeCntTitle,
+                                      nameLabel: _contentTypeLabel,
                                     ),
                                   if (_syncRatePieItems.isNotEmpty)
                                     _PieChart(
@@ -413,9 +419,13 @@ class _BarChart extends StatelessWidget {
   final List<BarChartItem> data;
   final String title;
 
+  /// 数据名称到展示文案的转换；为空时直接展示原始名称。
+  final String Function(String name)? nameLabel;
+
   const _BarChart({
     required this.data,
     required this.title,
+    this.nameLabel,
   });
 
   @override
@@ -427,6 +437,16 @@ class _BarChart extends StatelessWidget {
       }
       indexNames.add(item.name);
     }
+    final nameLabel = this.nameLabel;
+    final displayNames = indexNames
+        .map((name) => nameLabel?.call(name) ?? name)
+        .toList();
+    final colors = context.appColors;
+    final tooltipTextStyle = TextStyle(
+      fontFamily: context.textTheme.bodySmall?.fontFamily,
+      fontSize: CTextTheme.fs100,
+      color: colors.ink,
+    );
     return Container(
       margin: const EdgeInsets.only(top: 10),
       child: Column(
@@ -434,7 +454,7 @@ class _BarChart extends StatelessWidget {
           Container(
             margin: const EdgeInsets.only(bottom: 5),
             child: _Indicators(
-              names: indexNames,
+              names: displayNames,
               title: title,
             ),
           ),
@@ -480,17 +500,19 @@ class _BarChart extends StatelessWidget {
                   on: {
                     GestureType.hover,
                   },
+                  // 鼠标移出图表时清除选中，提示与准星随之隐藏。
+                  clear: {
+                    GestureType.mouseExit,
+                  },
+                  // 只按横向判断命中：graphic 的悬浮距离是到柱段顶端点的距离，
+                  // 不限维度时在柱体中部悬停也会被判为很远，无法命中。
+                  nearest: false,
+                  dim: Dim.x,
+                  testRadius: _barHoverTestRadius,
                   devices: {
                     PointerDeviceKind.mouse,
                   },
                   variable: 'index',
-                ),
-                'groupMouse': PointSelection(
-                  on: {
-                    GestureType.hover,
-                  },
-                  variable: 'index',
-                  devices: {PointerDeviceKind.mouse},
                 ),
                 'tooltipTouch': PointSelection(
                   on: {
@@ -503,15 +525,6 @@ class _BarChart extends StatelessWidget {
                   },
                   variable: 'index',
                 ),
-                'groupTouch': PointSelection(
-                  on: {
-                    GestureType.scaleUpdate,
-                    GestureType.tapDown,
-                    GestureType.longPressMoveUpdate,
-                  },
-                  variable: 'index',
-                  devices: {PointerDeviceKind.touch},
-                ),
               },
               tooltip: TooltipGuide(
                 selections: {'tooltipTouch', 'tooltipMouse'},
@@ -523,6 +536,9 @@ class _BarChart extends StatelessWidget {
                     'value',
                     anchor,
                     selected,
+                    nameLabel: nameLabel,
+                    backgroundColor: colors.surface,
+                    textStyle: tooltipTextStyle,
                   );
                 },
               ),
@@ -608,17 +624,21 @@ class _PieChart extends StatelessWidget {
 }
 
 /// 柱状图悬浮提示渲染，列出当前分组内的名称与数值。
+///
+/// [nameLabel] 用于把数据名称转成展示文案，未提供时直接展示原始名称；
+/// 提示框由图表画布直接绘制，无法继承主题，背景与文字样式需由调用方传入。
 List<MarkElement> _simpleTooltip(
   String? titleKey,
   String labelKey,
   String valueKey,
   Offset anchor,
-  Map<int, Tuple> selectedTuples,
-) {
+  Map<int, Tuple> selectedTuples, {
+  String Function(String name)? nameLabel,
+  required Color backgroundColor,
+  required TextStyle textStyle,
+}) {
   final elements = <MarkElement>[];
-  const textStyle = TextStyle(fontSize: 12, color: Colors.black);
   const elevation = 4.0;
-  const backgroundColor = Colors.white;
   final selectedTupleList = selectedTuples.values;
   double maxWidth = 0.0;
   double maxHeight = 0.0;
@@ -645,7 +665,8 @@ List<MarkElement> _simpleTooltip(
         ),
       );
     }
-    final dynamic label = data[labelKey];
+    final dynamic rawLabel = data[labelKey];
+    final dynamic label = nameLabel?.call(rawLabel.toString()) ?? rawLabel;
     final dynamic value = data[valueKey];
     const radius = 5.0;
     temp.add(
