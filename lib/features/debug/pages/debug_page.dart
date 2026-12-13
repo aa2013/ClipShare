@@ -1,5 +1,8 @@
+import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
+import 'package:clipshare/core/platform/desktop/window/popup_window/popup_windows_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
+import 'package:clipshare/shared/enums/popup_window/popup_kind.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -7,11 +10,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 调试页：仅 debug 构建可见，用于手动验证各类组件与弹窗。
-class DebugPage extends ConsumerWidget {
+class DebugPage extends ConsumerStatefulWidget {
   const DebugPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DebugPage> createState() => _DebugPageState();
+}
+
+class _DebugPageState extends ConsumerState<DebugPage> {
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Center(
@@ -48,15 +56,28 @@ class DebugPage extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             CButton(
-              onPressed: () => _clearAllDevices(ref),
+              onPressed: _clearAllDevices,
               leading: const Icon(Icons.delete_forever),
               label: '清除所有设备',
             ),
 
+            if (isDesktop) const SizedBox(height: 12),
+            if (isDesktop)
+              CButton(
+                onPressed: _toggleHistoryWindow,
+                leading: const Icon(Icons.history),
+                label: '打开历史记录窗口',
+              ),
           ],
         ),
       ),
     );
+  }
+
+  /// 切换历史记录多窗口的显示/隐藏。
+  void _toggleHistoryWindow() {
+    final popupWindows = ref.read(popupWindowsProvider.notifier);
+    popupWindows.toggle(.history);
   }
 
   /// 弹出最简提示弹窗：正文与底部按钮均为空，只保留通用弹窗过渡与提示面板。
@@ -66,7 +87,7 @@ class DebugPage extends ConsumerWidget {
 
   /// 直接执行 SQL 删除设备表全部数据，前提是本地 DB 已打开。
   /// 仅用于开发阶段快速调整数据，不走配对/清理业务逻辑。
-  Future<void> _clearAllDevices(WidgetRef ref) async {
+  Future<void> _clearAllDevices() async {
     await ref.deviceDao.removeAll();
     // 直接删表绕过了 DeviceNotifier 的内存态，重建 provider 重新从表加载。
     ref.invalidate(deviceProvider);

@@ -19,7 +19,7 @@ final windowProvider = WindowNotifierProvider._();
 ///
 /// 负责接管系统关闭行为、显示主窗口以及安全退出应用。
 final class WindowNotifierProvider
-    extends $AsyncNotifierProvider<WindowNotifier, void> {
+    extends $NotifierProvider<WindowNotifier, void> {
   /// 主窗口生命周期服务。
   ///
   /// 负责接管系统关闭行为、显示主窗口以及安全退出应用。
@@ -40,25 +40,33 @@ final class WindowNotifierProvider
   @$internal
   @override
   WindowNotifier create() => WindowNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
 }
 
-String _$windowNotifierHash() => r'35996556f6c305ccb891f1591621021eb10ee39d';
+String _$windowNotifierHash() => r'db3081d7a3997f892954c3b581bf7a84a6faba4a';
 
 /// 主窗口生命周期服务。
 ///
 /// 负责接管系统关闭行为、显示主窗口以及安全退出应用。
 
-abstract class _$WindowNotifier extends $AsyncNotifier<void> {
-  FutureOr<void> build();
+abstract class _$WindowNotifier extends $Notifier<void> {
+  void build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<void>, void>;
+    final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<void>, void>,
-              AsyncValue<void>,
+              AnyNotifier<void, void>,
+              void,
               Object?,
               Object?
             >;

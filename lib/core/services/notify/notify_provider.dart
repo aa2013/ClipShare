@@ -5,6 +5,7 @@ import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
+import 'package:clipshare/core/platform/desktop/window/window_provider.dart';
 import 'package:clipshare/core/services/notify/notification_payload.dart';
 import 'package:clipshare/core/services/permission/permission_helper.dart';
 import 'package:clipshare/l10n/l10n.dart';
@@ -15,7 +16,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:window_manager/window_manager.dart';
 
 part 'notify_provider.g.dart';
 
@@ -31,6 +31,8 @@ class NotifyNotifier extends _$NotifyNotifier {
   final Map<int, NotificationPayload> _payloadById = {};
   static const _windowsFlutterAssetsDir = 'flutter_assets';
   static const _windowsFlutterDataDir = 'data';
+
+  WindowNotifier get _windowService => ref.read(windowProvider.notifier);
 
   @override
   Future<void> build() async {
@@ -94,7 +96,7 @@ class NotifyNotifier extends _$NotifyNotifier {
     }
     // 只有桌面端才需要拉起主窗口；移动端点击通知默认由系统带回前台。
     if (isDesktop) {
-      await windowManager.show();
+      _windowService.showApp();
     }
   }
 

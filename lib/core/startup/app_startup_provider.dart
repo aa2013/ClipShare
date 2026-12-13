@@ -9,7 +9,7 @@ import 'package:clipshare/core/platform/channels/android/android_channel_provide
 import 'package:clipshare/core/platform/channels/clip/clip_channel_provider.dart';
 import 'package:clipshare/core/platform/desktop/hotkey/hot_key_provider.dart';
 import 'package:clipshare/core/platform/desktop/tray/tray_provider.dart';
-import 'package:clipshare/core/platform/desktop/window/window_control_provider.dart';
+import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/window_provider.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/runtime/network/network_change_coordinator_provider.dart';
@@ -60,10 +60,11 @@ import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
 import 'package:clipshare/core/settings/security/security_settings_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
+import 'package:clipshare/shared/utils/log.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:window_manager/window_manager.dart';
 
 part 'app_startup_provider.g.dart';
 
@@ -153,7 +154,7 @@ Future<void> appStartup(Ref ref) async {
 
   if (isDesktop) {
     // 窗口服务管理，需先于托盘初始化
-    await ref.read(windowProvider.future);
+    ref.read(windowProvider);
     // 热键服务，注册热键需先于托盘
     await ref.read(hotKeyProvider.future);
     // 托盘服务
@@ -168,28 +169,31 @@ Future<void> appStartup(Ref ref) async {
   appStateNotifier.updateInitStatus(.initialized);
 }
 
+/// 按偏好初始化主窗口尺寸与标题栏样式，并在非最小化启动时显示窗口。
 Future<void> _initWindowsManager(Ref ref) async {
   if (!isDesktop) {
     return;
   }
-  var preferenceSettings = await ref.read(preferenceSettingsProvider.future);
-  final windowOptions = WindowOptions(
-    size: preferenceSettings.windowSize,
-    minimumSize: kReleaseMode ? const Size(showHistoryRightWidth * 1.0, 200) : null,
-    center: true,
-    skipTaskbar: false,
-    titleBarStyle: TitleBarStyle.hidden,
-  );
+  final window = ref.read(mainWindowProvider);
+  if (window == null) {
+    logger.warn('appStartup', 'main window handle not found, skip window init');
+    return;
+  }
+  final preferenceSettings = await ref.read(preferenceSettingsProvider.future);
+  // 偏好中的 windowSize 是窗口外框尺寸。
+  window.setSize(preferenceSettings.windowSize.toNative(), false);
+  window.center();
+  if (kReleaseMode) {
+    window.minimumSize = const Size(mainWindowMinimumWidth * 1.0, 200).toNative();
+  }
+  // 主窗口自绘标题栏，隐藏系统标题栏但保留缩放边框与阴影。
+  window.titleBarStyle = TitleBarStyle.hidden;
   final startMini = await ref.read(startMiniProvider.future);
-  final windowControl = ref.read(windowControlProvider.notifier);
-  await windowControl.syncWindowState();
-  return windowManager.waitUntilReadyToShow(windowOptions, () async {
-    if (!startMini) {
-      //非最小化启动
-      await windowManager.show();
-      await windowManager.focus();
-    }
-  });
+  if (startMini) {
+    return;
+  }
+  final windowService = ref.read(windowProvider.notifier);
+  windowService.showApp();
 }
 
 void _initChannels(Ref ref) {

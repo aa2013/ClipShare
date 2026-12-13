@@ -1,15 +1,16 @@
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/database/tables/device.dart';
+import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
 import 'package:clipshare/features/history/widgets/filter/filter_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:window_manager/window_manager.dart';
 
 /// 历史页工具栏：搜索、更多筛选、导出、布局切换与多选。
-class HistoryFilter extends StatefulWidget {
+class HistoryFilter extends ConsumerStatefulWidget {
   final SearchFilter value;
   final List<Device> devices;
   final List<String> tags;
@@ -38,10 +39,10 @@ class HistoryFilter extends StatefulWidget {
   });
 
   @override
-  State<HistoryFilter> createState() => _HistoryFilterState();
+  ConsumerState<HistoryFilter> createState() => _HistoryFilterState();
 }
 
-class _HistoryFilterState extends State<HistoryFilter> {
+class _HistoryFilterState extends ConsumerState<HistoryFilter> {
   late final TextEditingController _textController;
 
   @override
@@ -97,6 +98,12 @@ class _HistoryFilterState extends State<HistoryFilter> {
     widget.onChanged(widget.value.copyWith(content: ''));
   }
 
+  /// 点击搜索框时确保主窗口获得焦点。
+  void _focusMainWindow() {
+    final window = ref.read(mainWindowProvider);
+    window?.focus();
+  }
+
   @override
   Widget build(BuildContext context) {
     final sp = context.cSpacings;
@@ -137,7 +144,7 @@ class _HistoryFilterState extends State<HistoryFilter> {
       clearable: true,
       clearTooltip: l10n.clear,
       onClear: _clearSearch,
-      onTap: () => windowManager.focus(),
+      onTap: _focusMainWindow,
       onChanged: (text) => widget.onChanged(widget.value.copyWith(content: text)),
       onSubmitted: (text) {
         widget.onChanged(widget.value.copyWith(content: text));

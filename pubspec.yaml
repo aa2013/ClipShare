@@ -41,8 +41,6 @@ dependencies:
       url: https://github.com/aa2013/tray_manager
       ref: custom-id
       path: packages/tray_manager
-  # 窗体管理
-  window_manager: ^0.5.0
   # 开机启动
   launch_at_startup: ^0.5.1
   # 加密
@@ -76,8 +74,6 @@ dependencies:
   # Windows 原生 API（弹窗 WS_EX_NOACTIVATE）
   win32: ^5.15.0
   ffi: ^2.2.0
-  # 允许 Flutter 桌面应用检索关于屏幕大小，显示，光标位置等信息。
-  screen_retriever: ^0.2.0
   # 提供一种平台无关的方式以一致的方式访问设备的文件位置系统
   path_provider: ^2.1.2
   # 平台无关的路径拼接与归一化

@@ -5,6 +5,7 @@ import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/platform/desktop/hotkey/windows_win_v_takeover.dart';
 import 'package:clipshare/core/platform/desktop/tray/tray_provider.dart';
+import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
 import 'package:clipshare/core/services/notify/notify_provider.dart';
 import 'package:clipshare/core/settings/hotkey/hotkey_settings.dart';
 import 'package:clipshare/core/settings/hotkey/hotkey_settings_provider.dart';
@@ -14,8 +15,8 @@ import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/hotkey_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:window_manager/window_manager.dart';
 
 part 'hot_key_provider.g.dart';
 
@@ -36,6 +37,8 @@ class HotKeyNotifier extends _$HotKeyNotifier {
   TrayNotifier get _tray => ref.read(trayProvider.notifier);
 
   NotifyNotifier get _notify => ref.read(notifyProvider.notifier);
+
+  Window? get _mainWindow => ref.read(mainWindowProvider);
 
   /// 完成平台初始化后返回注册表，确保 .future 不会被中途发布的状态提前完成。
   @override
@@ -306,10 +309,11 @@ class HotKeyNotifier extends _$HotKeyNotifier {
       key,
       keyDownHandler: (hotKey) async {
         logger.debug(tag, 'ShowMainWindow HotKey Down');
-        unawaited(_tray.showWindow());
+        _tray.showWindow();
         //临时让其置顶显示然后再恢复，否则可能被其他应用盖住
-        await windowManager.setAlwaysOnTop(true);
-        await windowManager.setAlwaysOnTop(false);
+        final window = _mainWindow;
+        window?.isAlwaysOnTop = true;
+        window?.isAlwaysOnTop = false;
       },
     );
     if (ref.mounted) {

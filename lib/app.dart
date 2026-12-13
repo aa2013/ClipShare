@@ -12,6 +12,7 @@ import 'package:clipshare/core/settings/material/material_effects_settings.dart'
 import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
 import 'package:clipshare/features/app_update/widgets/app_update_listener.dart';
+import 'package:clipshare/features/popup_window/widgets/app_windows_host.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/routing/router.dart';
@@ -134,30 +135,24 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
                 settings: materialEffects,
                 child: RepaintBoundary(
                   child: CMeshBackground(
-                    child: AppTitleBarLayout(
-                      title: [
-                        const SizedBox(width: 5),
-                        logoImg,
-                        const SizedBox(width: 5),
-                        Text(
-                          title,
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      ],
-                      child: AppUpdateListener(
-                        child: Stack(
-                          children: [
-                            child ?? const SizedBox.shrink(),
-                            // 大屏顶部、小屏底部，随窗口尺寸切换。
-                            SafeArea(
-                              child: CToastHost(
-                                controller: toastController,
-                                alignment: context.isCompactScreen
-                                    ? Alignment.bottomCenter
-                                    : Alignment.topCenter,
+                    child: AppWindowsHost(
+                      child: AppTitleBarLayout(
+                        title: AppTitle(title: title),
+                        child: AppUpdateListener(
+                          child: Stack(
+                            children: [
+                              child ?? const SizedBox.shrink(),
+                              // 大屏顶部、小屏底部，随窗口尺寸切换。
+                              SafeArea(
+                                child: CToastHost(
+                                  controller: toastController,
+                                  alignment: context.isCompactScreen
+                                      ? .bottomCenter
+                                      : .topCenter,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

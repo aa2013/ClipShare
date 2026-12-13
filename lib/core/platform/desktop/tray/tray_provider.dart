@@ -268,8 +268,8 @@ class TrayNotifier extends _$TrayNotifier with TrayListener {
   }
 
   /// 显示主窗口并聚焦。
-  Future<void> showWindow() async {
-    await _windowService.showApp();
+  void showWindow() async {
+    _windowService.showApp();
   }
 
   /// 退出应用。
@@ -282,7 +282,7 @@ class TrayNotifier extends _$TrayNotifier with TrayListener {
     //记录是否双击，如果点击了一次，设置trayClick为true，再次点击时验证
     if (_trayClick) {
       _trayClick = false;
-      unawaited(showWindow());
+      showWindow();
       return;
     }
     _trayClick = true;
