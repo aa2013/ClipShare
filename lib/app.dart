@@ -190,8 +190,7 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
     if (mode == ThemeMode.light) {
       return lightThemeData;
     }
-    final platformBrightness = context.platformBrightness;
-    return platformBrightness == Brightness.dark
+    return context.isPlatformDarkMode
         ? darkThemeData
         : lightThemeData;
   }

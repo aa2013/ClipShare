@@ -291,7 +291,7 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
   @override
   Widget build(BuildContext context) {
     final sp = context.cSpacings;
-    final viewInsets = MediaQuery.viewInsetsOf(context);
+    final viewInsets = context.media.viewInsets;
     final errorTexts = _errorTexts;
     // 键盘弹出后剩余高度不足以放下整块面板时，正文收缩滚动，避免纵向溢出。
     final maxHeight = (context.screenHeight - viewInsets.bottom - sp.sp4 * 2).clamp(0.0, double.infinity);
