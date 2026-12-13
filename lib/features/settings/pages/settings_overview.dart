@@ -2,7 +2,7 @@ import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/utils/android_environment_resume_refresh.dart';
 import 'package:clipshare/features/settings/utils/settings_search_items.dart';
 import 'package:clipshare/features/settings/widgets/general/settings_general_content.dart';
-import 'package:clipshare/features/settings/widgets/search/settings_empty_search_tile.dart';
+import 'package:clipshare/features/settings/widgets/search/settings_search_empty.dart';
 import 'package:clipshare/features/settings/widgets/search/settings_search_field.dart';
 import 'package:clipshare/features/settings/widgets/search/settings_search_result_tile.dart';
 import 'package:clipshare/features/settings/widgets/section/settings_section_tile.dart';
@@ -126,7 +126,7 @@ class _SettingsOverviewPageState extends ConsumerState<SettingsOverviewPage>
           },
         ),
         child: const SliverToBoxAdapter(
-          child: SettingsEmptySearchTile(),
+          child: SettingsSearchEmpty(),
         ),
       ),
     );
