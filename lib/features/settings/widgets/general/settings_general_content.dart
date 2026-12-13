@@ -8,6 +8,7 @@ import 'package:clipshare/core/services/clipboard/clipboard_service_provider.dar
 import 'package:clipshare/core/services/permission/permission_info_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
+import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
@@ -21,6 +22,7 @@ import 'package:clipshare/features/settings/widgets/section/settings_icon_tile.d
 import 'package:clipshare/features/settings/widgets/theme_mode_selector.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
+import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
@@ -49,6 +51,7 @@ class SettingsGeneralContent extends ConsumerWidget {
     final sp = context.cSpacings;
     final permissionIssueCount = _permissionIssueCount(ref);
     final quickSettings = ref.watch(quickSettingsProvider).requireValue;
+    final materialEffects = ref.watch(materialEffectsSettingsProvider).requireValue;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -107,6 +110,24 @@ class SettingsGeneralContent extends ConsumerWidget {
                   }
                   await _setTheme(context, ref, mode);
                 },
+              ),
+            ),
+            SettingCard<bool>(
+              icon: const SettingsIconTile(icon: Icons.gradient),
+              title: Text(l10n.commonSettingsGradientEffect),
+              value: materialEffects.useGradient,
+              action: (v) => CSwitch(
+                value: v,
+                onChanged: (checked) => _setMaterialEffect(ref, .useGradientEffect, checked),
+              ),
+            ),
+            SettingCard<bool>(
+              icon: const SettingsIconTile(icon: Icons.blur_on),
+              title: Text(l10n.commonSettingsGlassEffect),
+              value: materialEffects.useBlur,
+              action: (v) => CSwitch(
+                value: v,
+                onChanged: (checked) => _setMaterialEffect(ref, .useBlurEffect, checked),
               ),
             ),
             SettingCard<AppLanguage>(
@@ -225,6 +246,15 @@ class SettingsGeneralContent extends ConsumerWidget {
     //   settingsController.envStatusBgColor.value = settingsController.warningBgColor;
     // }
     final _ = await ref.refresh(appThemeProvider.future);
+  }
+
+  /// 持久化全局材质效果开关；返回是否写入成功，供 CSwitch 展示失败回退。
+  Future<bool> _setMaterialEffect(WidgetRef ref, ConfigKey key, bool value) async {
+    final configDao = ref.configDao;
+    final saved = await configDao.addOrUpdate(key, value.toString());
+    // 等待配置重建完成，保证根主题拿到的开关状态已更新。
+    final _ = await ref.refresh(materialEffectsSettingsProvider.future);
+    return saved;
   }
 
   /// 切换开机启动并回读实际生效状态；返回是否与目标一致，供 CSwitch 展示加载与失败回退。

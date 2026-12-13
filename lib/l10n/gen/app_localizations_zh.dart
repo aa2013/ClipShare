@@ -473,6 +473,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonSettingsTheme => '主题';
 
   @override
+  String get commonSettingsGradientEffect => '渐变效果';
+
+  @override
+  String get commonSettingsGlassEffect => '毛玻璃效果';
+
+  @override
   String get language => '语言';
 
   @override

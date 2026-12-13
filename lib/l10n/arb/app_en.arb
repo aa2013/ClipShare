@@ -623,6 +623,14 @@
   "@commonSettingsTheme": {
     "description": "通用设置中主题选项的标题 / Title of the theme option in general settings."
   },
+  "commonSettingsGradientEffect": "Gradient Effects",
+  "@commonSettingsGradientEffect": {
+    "description": "通用设置中渐变效果开关的标题 / Title of the gradient-effects switch in general settings."
+  },
+  "commonSettingsGlassEffect": "Frosted Glass Effects",
+  "@commonSettingsGlassEffect": {
+    "description": "通用设置中毛玻璃效果开关的标题 / Title of the frosted-glass-effects switch in general settings."
+  },
   "language": "Language",
   "@language": {
     "description": "通用设置中语言选项的标题 / Title of the language option in general settings."

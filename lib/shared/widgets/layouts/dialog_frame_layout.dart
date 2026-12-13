@@ -94,6 +94,7 @@ class DialogFrameLayout extends StatelessWidget {
     final colors = context.appColors;
     final radii = context.cRadii;
     final shadows = context.cShadows;
+    final material = context.cMaterial;
     final size = context.media.size;
     final resolvedWidth = (width ?? size.width * _defaultWidthRatio).clamp(_minWidth, _maxWidth).toDouble();
     final resolvedHeight = (height ?? size.height * _defaultHeightRatio).clamp(_minHeight, _maxHeight).toDouble();
@@ -114,7 +115,9 @@ class DialogFrameLayout extends StatelessWidget {
           color: backgroundColor,
           gradient: useCustomColor
               ? null
-              : colors.resolveDialogGradient(),
+              : colors.resolveDialogGradient(
+                  useGradient: material.resolveGradient(null),
+                ),
           boxShadow: shadows.overlay,
           clipBehavior: Clip.antiAlias,
           child: Material(

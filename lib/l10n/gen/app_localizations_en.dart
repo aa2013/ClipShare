@@ -490,6 +490,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSettingsTheme => 'Theme';
 
   @override
+  String get commonSettingsGradientEffect => 'Gradient Effects';
+
+  @override
+  String get commonSettingsGlassEffect => 'Frosted Glass Effects';
+
+  @override
   String get language => 'Language';
 
   @override

@@ -977,6 +977,18 @@ abstract class AppLocalizations {
   /// **'Theme'**
   String get commonSettingsTheme;
 
+  /// 通用设置中渐变效果开关的标题 / Title of the gradient-effects switch in general settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradient Effects'**
+  String get commonSettingsGradientEffect;
+
+  /// 通用设置中毛玻璃效果开关的标题 / Title of the frosted-glass-effects switch in general settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Frosted Glass Effects'**
+  String get commonSettingsGlassEffect;
+
   /// 通用设置中语言选项的标题 / Title of the language option in general settings.
   ///
   /// In en, this message translates to:

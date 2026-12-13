@@ -8,6 +8,8 @@ import 'package:clipshare/core/platform/channels/android/android_channel_provide
 import 'package:clipshare/core/platform/desktop/window/main_window_visibility_provider.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
+import 'package:clipshare/core/settings/material/material_effects_settings.dart';
+import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
 import 'package:clipshare/features/app_update/widgets/app_update_listener.dart';
 import 'package:clipshare/l10n/l10n.dart';
@@ -23,6 +25,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_title_layout.dart';
 import 'theme/app/app_theme.dart';
+import 'theme/app/material_effects_scope.dart';
 
 class ClipShareApp extends ConsumerStatefulWidget {
   const ClipShareApp({super.key});
@@ -70,6 +73,11 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
     final uiLocale = ref.watch(uiLocaleProvider);
     // 触发翻译对象写入全局 l10n，供非 context 的调用点使用。
     ref.watch(appLocalizationsProvider);
+    // 材质效果在首帧前必须就绪，避免先按默认全开渲染后再闪变。
+    final materialEffects = ref.watch(materialEffectsSettingsProvider).value;
+    if (materialEffects == null) {
+      return const SizedBox.shrink();
+    }
     const title = appName;
     return FutureBuilder<ThemeMode>(
       future: _initialThemeModeFuture,
@@ -83,6 +91,7 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
           uiLocale: uiLocale,
           title: title,
           initialThemeMode: initialThemeMode,
+          materialEffects: materialEffects,
         );
       },
     );
@@ -94,6 +103,7 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
     required Locale uiLocale,
     required String title,
     required ThemeMode initialThemeMode,
+    required MaterialEffectsSettings materialEffects,
   }) {
     // 主窗口可见性由原生窗口事件维护；隐藏或最小化时全局停掉 Ticker。
     final windowVisible = ref.watch(mainWindowVisibilityProvider);
@@ -120,32 +130,35 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
           return AppTickerGate(
             windowVisible: windowVisible,
             child: AppThemeSwitcher(
-              child: RepaintBoundary(
-                child: CMeshBackground(
-                  child: AppTitleBarLayout(
-                    title: [
-                      const SizedBox(width: 5),
-                      logoImg,
-                      const SizedBox(width: 5),
-                      Text(
-                        title,
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ],
-                    child: AppUpdateListener(
-                      child: Stack(
-                        children: [
-                          child ?? const SizedBox.shrink(),
-                          // 大屏顶部、小屏底部，随窗口尺寸切换。
-                          SafeArea(
-                            child: CToastHost(
-                              controller: toastController,
-                              alignment: context.isCompactScreen
-                                  ? Alignment.bottomCenter
-                                  : Alignment.topCenter,
+              child: AppMaterialEffectsScope(
+                settings: materialEffects,
+                child: RepaintBoundary(
+                  child: CMeshBackground(
+                    child: AppTitleBarLayout(
+                      title: [
+                        const SizedBox(width: 5),
+                        logoImg,
+                        const SizedBox(width: 5),
+                        Text(
+                          title,
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ],
+                      child: AppUpdateListener(
+                        child: Stack(
+                          children: [
+                            child ?? const SizedBox.shrink(),
+                            // 大屏顶部、小屏底部，随窗口尺寸切换。
+                            SafeArea(
+                              child: CToastHost(
+                                controller: toastController,
+                                alignment: context.isCompactScreen
+                                    ? Alignment.bottomCenter
+                                    : Alignment.topCenter,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

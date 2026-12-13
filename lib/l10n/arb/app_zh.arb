@@ -109,6 +109,8 @@
   "preferenceSettingsWindowSizeRecordValue": "记录值",
   "preferenceSettingsWindowSizeDefaultValue": "默认值",
   "commonSettingsTheme": "主题",
+  "commonSettingsGradientEffect": "渐变效果",
+  "commonSettingsGlassEffect": "毛玻璃效果",
   "language": "语言",
   "selectLanguage": "选择语言",
   "themeAuto": "跟随系统",

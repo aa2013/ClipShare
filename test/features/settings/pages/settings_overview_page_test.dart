@@ -6,6 +6,8 @@ import 'package:clipshare/core/services/rules/models/rule_state.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
+import 'package:clipshare/core/settings/material/material_effects_settings.dart';
+import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings.dart';
@@ -56,6 +58,7 @@ void main() {
         clipboardSettingsProvider.overrideWith((ref) => const ClipboardSettings()),
         notificationSettingsProvider.overrideWith((ref) => const NotificationSettings()),
         syncSettingsProvider.overrideWith((ref) => const SyncSettings()),
+        materialEffectsSettingsProvider.overrideWith((ref) => const MaterialEffectsSettings()),
       ],
       child: MaterialApp(
         home: MediaQuery(

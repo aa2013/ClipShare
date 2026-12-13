@@ -54,6 +54,7 @@ import 'package:clipshare/core/settings/float/float_window_settings_provider.dar
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/core/settings/hotkey/hotkey_settings_provider.dart';
 import 'package:clipshare/core/settings/log/log_settings_provider.dart';
+import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
@@ -89,6 +90,7 @@ Future<void> appStartup(Ref ref) async {
     deviceSettingsProvider.future,
     localDeviceInfoProvider.future,
     quickSettingsProvider.future,
+    materialEffectsSettingsProvider.future,
     preferenceSettingsProvider.future,
     dataCleanupConfigProvider.future,
     syncSettingsProvider.future,
