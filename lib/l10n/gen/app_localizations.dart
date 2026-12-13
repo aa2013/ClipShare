@@ -560,14 +560,20 @@ abstract class AppLocalizations {
   /// 数据清理页保存当前过滤器配置的按钮 / Button that saves the current filter preset on the data cleanup page.
   ///
   /// In en, this message translates to:
-  /// **'Save Filter Preset'**
+  /// **'Save settings'**
   String get saveFilterConfig;
 
   /// 数据清理页保存自动清理配置的按钮 / Button that saves the auto-clean settings on the data cleanup page.
   ///
   /// In en, this message translates to:
-  /// **'Save Auto-clean Settings'**
+  /// **'Save settings'**
   String get saveAutoCleanConfig;
+
+  /// 数据清理页手动清理卡片的开始清理按钮 / Action button on the manual cleanup card that starts cleaning with the current filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Start cleanup'**
+  String get startClean;
 
   /// 过滤器未查询到数据时的提示 / Message shown when the current filter matches no data.
   ///

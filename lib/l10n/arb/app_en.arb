@@ -323,13 +323,17 @@
   "@removeLocalFiles": {
     "description": "数据清理过滤器中同时移除本地文件开关的标签 / Label of the remove-local-files switch in the data cleanup filter."
   },
-  "saveFilterConfig": "Save Filter Preset",
+  "saveFilterConfig": "Save settings",
   "@saveFilterConfig": {
     "description": "数据清理页保存当前过滤器配置的按钮 / Button that saves the current filter preset on the data cleanup page."
   },
-  "saveAutoCleanConfig": "Save Auto-clean Settings",
+  "saveAutoCleanConfig": "Save settings",
   "@saveAutoCleanConfig": {
     "description": "数据清理页保存自动清理配置的按钮 / Button that saves the auto-clean settings on the data cleanup page."
+  },
+  "startClean": "Start cleanup",
+  "@startClean": {
+    "description": "数据清理页手动清理卡片的开始清理按钮 / Action button on the manual cleanup card that starts cleaning with the current filter."
   },
   "noDataFromFilter": "No data matched the filter",
   "@noDataFromFilter": {

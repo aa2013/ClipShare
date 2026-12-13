@@ -250,10 +250,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get removeLocalFiles => '同时移除本地文件';
 
   @override
-  String get saveFilterConfig => '保存过滤器配置';
+  String get saveFilterConfig => '保存配置';
 
   @override
-  String get saveAutoCleanConfig => '保存自动清理配置';
+  String get saveAutoCleanConfig => '保存配置';
+
+  @override
+  String get startClean => '开始清理';
 
   @override
   String get noDataFromFilter => '过滤器未查询到数据';

@@ -258,10 +258,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeLocalFiles => 'Remove local files';
 
   @override
-  String get saveFilterConfig => 'Save Filter Preset';
+  String get saveFilterConfig => 'Save settings';
 
   @override
-  String get saveAutoCleanConfig => 'Save Auto-clean Settings';
+  String get saveAutoCleanConfig => 'Save settings';
+
+  @override
+  String get startClean => 'Start cleanup';
 
   @override
   String get noDataFromFilter => 'No data matched the filter';

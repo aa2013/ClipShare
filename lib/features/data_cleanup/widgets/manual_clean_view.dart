@@ -319,21 +319,23 @@ class _ManualCleanViewState extends ConsumerState<ManualCleanView> {
     );
   }
 
-  /// 卡底动作行：保存过滤条件居左、数据清理居右；宽度不足时换行，不溢出。
+  /// 卡底动作行：保存配置与开始清理依次靠右；宽度不足时换行，不溢出。
   Widget _buildActions(DataCleanupPageNotifier notifier) {
     final sp = context.cSpacings;
     return Wrap(
-      alignment: WrapAlignment.spaceBetween,
+      alignment: WrapAlignment.end,
       spacing: sp.sp2,
       runSpacing: sp.sp1,
       children: [
         CButton(
+          leading: const Icon(Icons.save_outlined),
           label: l10n.saveFilterConfig,
           tone: .plain,
           onPressed: () => notifier.saveFilterConfig(context),
         ),
         CButton(
-          label: l10n.dataCleanup,
+          leading: const Icon(Icons.cleaning_services_outlined),
+          label: l10n.startClean,
           tone: .danger,
           onPressed: _confirmAndClean,
         ),

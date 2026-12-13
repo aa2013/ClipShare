@@ -367,6 +367,25 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('手动清理动作按钮带图标并靠右排列', (tester) async {
+    await pumpPage(tester);
+
+    final saveButton = find.widgetWithText(CButton, l10n.saveFilterConfig);
+    final cleanButton = find.widgetWithText(CButton, l10n.startClean);
+    final actions = find.ancestor(of: saveButton, matching: find.byType(Wrap));
+    expect(actions, findsOneWidget);
+    await tester.ensureVisible(actions);
+    await tester.pumpAndSettle();
+
+    expect(cleanButton, findsOneWidget);
+    expect(find.descendant(of: saveButton, matching: find.byType(Icon)), findsOneWidget);
+    expect(find.descendant(of: cleanButton, matching: find.byType(Icon)), findsOneWidget);
+    // 靠右排列：首个按钮不再贴住动作行左缘，末个按钮贴住右缘。
+    final actionsRect = tester.getRect(actions);
+    expect(tester.getRect(saveButton).left, greaterThan(actionsRect.left));
+    expect(tester.getRect(cleanButton).right, moreOrLessEquals(actionsRect.right));
+  });
+
   testWidgets('自动清理关闭时不展示计划配置，开启后展示', (tester) async {
     await pumpPage(tester);
     await openCategory(tester, l10n.autoCleanConfigTitle);
@@ -378,6 +397,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(state().autoClean, isTrue);
     expect(find.byType(CTimePicker), findsOneWidget);
+    final saveButton = find.widgetWithText(CButton, l10n.saveAutoCleanConfig);
+    expect(find.descendant(of: saveButton, matching: find.byType(Icon)), findsOneWidget);
   });
 
   testWidgets('宽屏清理频率分段按内容宽度，不铺满取值区', (tester) async {

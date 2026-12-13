@@ -111,6 +111,7 @@ class _AutoCleanViewState extends ConsumerState<AutoCleanView> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: CButton(
+                    leading: const Icon(Icons.save_outlined),
                     label: l10n.saveAutoCleanConfig,
                     onPressed: () => notifier.saveAutoCleanConfig(context),
                   ),
