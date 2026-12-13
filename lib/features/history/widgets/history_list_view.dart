@@ -55,6 +55,10 @@ class ClipListView extends ConsumerStatefulWidget {
   final List<History> list;
   final bool imageMode;
   final EdgeInsetsGeometry? padding;
+
+  /// 下拉刷新指示器距列表视口顶部的偏移，供顶部被固定浮层占用时避开浮层。
+  final double refreshEdgeOffset;
+
   final RefreshCallback onRefresh;
   /// 滚动到顶后重置页面分页数据。
   final Future<void> Function()? onBackToTop;
@@ -70,6 +74,7 @@ class ClipListView extends ConsumerStatefulWidget {
     this.imageMode = false,
     this.grid = false,
     this.padding,
+    this.refreshEdgeOffset = 0,
   });
 
   /// 多选状态由页面持有，页面工具栏与列表共用。
@@ -227,6 +232,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       },
       child: RefreshIndicator(
         onRefresh: widget.onRefresh,
+        edgeOffset: widget.refreshEdgeOffset,
         // 列表卡片背后只有 mesh 背景，允许采样预模糊背景；弹层不在该子树内，仍走实时模糊。
         child: CGlassMeshBackdrop(child: list),
       ),
