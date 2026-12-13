@@ -1,5 +1,3 @@
-import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/runtime/app_state/app_state.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/permission/permission_info.dart';
@@ -8,20 +6,16 @@ import 'package:clipshare/core/services/rules/models/rule_state.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
-import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings.dart';
 import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
-import 'package:clipshare/features/settings/widgets/general/settings_general_content.dart';
+import 'package:clipshare/features/settings/widgets/general/general_setting_entries.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
-import 'package:clipshare/shared/enums/config_key.dart';
-import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,15 +39,14 @@ class _RulesNotifier extends RulesExecutorNotifier {
 }
 
 void main() {
-  late AppDatabase database;
-  late ProviderContainer container;
-
-  setUp(() async {
+  setUp(() {
     l10n = AppLocalizationsEn();
-    database = AppDatabase(NativeDatabase.memory());
-    container = ProviderContainer(
+  });
+
+  /// 在真实 BuildContext 下收集通用页可搜索项。
+  Widget buildProbe(List<String> titles) {
+    return ProviderScope(
       overrides: [
-        appDbProvider.overrideWith((ref) async => database),
         appLocalizationsProvider.overrideWithValue(AppLocalizationsEn()),
         appStateProvider.overrideWith(_AppStateNotifier.new),
         permissionInfoProvider.overrideWith(_PermissionNotifier.new),
@@ -63,69 +56,24 @@ void main() {
         notificationSettingsProvider.overrideWith((ref) => const NotificationSettings()),
         syncSettingsProvider.overrideWith((ref) => const SyncSettings()),
       ],
-    );
-    await container.read(appDbProvider.future);
-  });
-
-  tearDown(() async {
-    container.dispose();
-    await database.close();
-  });
-
-  /// 读取指定设置行右侧的开关。
-  CSwitch switchByTitle(WidgetTester tester, String title) {
-    final row = find.ancestor(
-      of: find.text(title),
-      matching: find.byType(CListRow),
-    );
-    return tester.widget<CSwitch>(
-      find.descendant(of: row, matching: find.byType(CSwitch)),
-    );
-  }
-
-  testWidgets('渐变与毛玻璃开关默认开启，切换后写库并刷新配置', (tester) async {
-    await tester.runAsync(
-      () => container.read(materialEffectsSettingsProvider.future),
-    );
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: SettingsGeneralContent(onSectionTap: (_) {}),
-            ),
-          ),
+      child: MaterialApp(
+        home: Consumer(
+          builder: (context, ref, _) {
+            final items = buildGeneralSettingSearchItems(context, ref);
+            titles.addAll(items.map((item) => item.title));
+            return const SizedBox.shrink();
+          },
         ),
       ),
     );
-    await tester.pump();
+  }
 
-    expect(switchByTitle(tester, 'Gradient Effects').value, isTrue);
-    expect(switchByTitle(tester, 'Frosted Glass Effects').value, isTrue);
+  testWidgets('通用快捷设置补齐搜索索引', (tester) async {
+    final titles = <String>[];
+    await tester.pumpWidget(buildProbe(titles));
 
-    final gradientRow = find.ancestor(
-      of: find.text('Gradient Effects'),
-      matching: find.byType(CListRow),
-    );
-    await tester.tap(
-      find.descendant(of: gradientRow, matching: find.byType(CSwitch)),
-    );
-    await tester.pump();
-    // 提交链含数据库写入与配置刷新，需要真实异步推进。
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump();
-
-    final saved = await tester.runAsync(
-      () => database.configDao.getConfigByKey(
-        ConfigKey.useGradientEffect,
-        true,
-      ),
-    );
-    expect(saved, isFalse);
-    expect(switchByTitle(tester, 'Gradient Effects').value, isFalse);
-    expect(switchByTitle(tester, 'Frosted Glass Effects').value, isTrue);
+    expect(titles, containsAll(['Run at Startup', 'Start Minimized', 'Language']));
+    // 权限正常时概览不显示权限提示行，也不应出现在搜索结果里。
+    expect(titles, isNot(contains('Permissions')));
   });
 }

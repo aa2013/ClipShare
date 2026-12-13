@@ -479,6 +479,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonSettingsGlassEffect => '毛玻璃效果';
 
   @override
+  String get appearance => '外观';
+
+  @override
   String get language => '语言';
 
   @override
@@ -2997,6 +3000,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSectionPreferenceSubtitle => '界面与交互';
 
   @override
+  String get settingsSectionAppearanceSubtitle => '主题与视觉效果';
+
+  @override
   String get settingsSectionNotificationSubtitle => '通知提醒';
 
   @override
@@ -3045,6 +3051,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String settingsOverviewPermissionIssueCount(String count) {
     return '$count 项待处理';
   }
+
+  @override
+  String get settingsOverviewForwardClosed => '未启用';
 
   @override
   String get storageWsVersionIncompatibleTitle => '通知服务版本不兼容';

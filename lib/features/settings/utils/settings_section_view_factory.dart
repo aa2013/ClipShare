@@ -1,5 +1,6 @@
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_about_page.dart';
+import 'package:clipshare/features/settings/pages/level2/settings_appearance_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_backup_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_clipboard_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_data_cleanup_page.dart';
@@ -24,6 +25,8 @@ SettingsSectionView? buildSettingsSectionView(
   switch (section) {
     case .preference:
       return SettingsPreferencePage(embedded: embedded);
+    case .appearance:
+      return SettingsAppearancePage(embedded: embedded);
     case .notification:
       return SettingsNotificationPage(embedded: embedded);
     case .clipboard:

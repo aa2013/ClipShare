@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 enum SettingsSection {
   general(icon: Icons.space_dashboard_outlined),
   language(icon: Icons.language_rounded),
+  // 外观分区承载主题与视觉效果，排在偏好之前。
+  appearance(icon: Icons.palette_outlined),
   preference(icon: Icons.tune),
   notification(icon: Icons.notifications_active_outlined),
   clipboard(icon: Icons.content_paste_search_rounded),
@@ -40,6 +42,7 @@ enum SettingsSection {
     .general => l10n.settingsSectionGeneral,
     .language => l10n.language,
     .preference => l10n.preference,
+    .appearance => l10n.appearance,
     .notification => l10n.notification,
     .clipboard => l10n.clipboardSettingsGroupName,
     .permission => l10n.permissionSettingsGroupName,
@@ -62,6 +65,7 @@ enum SettingsSection {
     .general => '',
     .language => l10n.settingsSectionLanguageSubtitle,
     .preference => l10n.settingsSectionPreferenceSubtitle,
+    .appearance => l10n.settingsSectionAppearanceSubtitle,
     .notification => l10n.settingsSectionNotificationSubtitle,
     .clipboard => l10n.settingsSectionClipboardSubtitle,
     .permission => l10n.settingsSectionPermissionSubtitle,
@@ -126,6 +130,10 @@ bool isSettingsSectionListVisible(SettingsSection section, bool isSmallScreen) {
   }
   if (section == .language || section == .permission) {
     return false;
+  }
+  // 小屏把中转提升为概览顶部状态入口，列表不再重复展示；宽屏仍保留独立导航项。
+  if (section == .forward) {
+    return !isSmallScreen;
   }
   return isSettingsSectionAvailable(section, isSmallScreen);
 }

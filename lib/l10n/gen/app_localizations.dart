@@ -971,23 +971,29 @@ abstract class AppLocalizations {
   /// **'Default Value'**
   String get preferenceSettingsWindowSizeDefaultValue;
 
-  /// 通用设置中主题选项的标题 / Title of the theme option in general settings.
+  /// 外观设置中主题选项的标题 / Title of the theme option in appearance settings.
   ///
   /// In en, this message translates to:
   /// **'Theme'**
   String get commonSettingsTheme;
 
-  /// 通用设置中渐变效果开关的标题 / Title of the gradient-effects switch in general settings.
+  /// 外观设置中渐变效果开关的标题 / Title of the gradient-effects switch in appearance settings.
   ///
   /// In en, this message translates to:
   /// **'Gradient Effects'**
   String get commonSettingsGradientEffect;
 
-  /// 通用设置中毛玻璃效果开关的标题 / Title of the frosted-glass-effects switch in general settings.
+  /// 外观设置中毛玻璃效果开关的标题 / Title of the frosted-glass-effects switch in appearance settings.
   ///
   /// In en, this message translates to:
   /// **'Frosted Glass Effects'**
   String get commonSettingsGlassEffect;
+
+  /// 设置页分区列表中外观分区的标题，包含主题与视觉效果 / Title of the appearance section in the settings section list, covering the theme and visual effects.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
 
   /// 通用设置中语言选项的标题 / Title of the language option in general settings.
   ///
@@ -5852,6 +5858,12 @@ abstract class AppLocalizations {
   /// **'UI & interaction'**
   String get settingsSectionPreferenceSubtitle;
 
+  /// 设置页外观分组的副标题说明，涵盖主题与渐变、毛玻璃效果 / Subtitle under the appearance settings section, covering the theme and gradient or frosted-glass effects.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme & visual effects'**
+  String get settingsSectionAppearanceSubtitle;
+
   /// 设置页通知提醒分组的副标题说明 / Subtitle under the alerts and reminders settings section.
   ///
   /// In en, this message translates to:
@@ -5947,6 +5959,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} pending'**
   String settingsOverviewPermissionIssueCount(String count);
+
+  /// 设置概览中转入口的状态文案，表示中转未启用 / Status text of the promoted forward entry in the settings overview when forwarding is disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsOverviewForwardClosed;
 
   /// 通知服务版本过低时的提示标题，同时用于弹窗与系统通知 / Title of the prompt shown when the notification service version is too low, used for both dialog and system notification.
   ///

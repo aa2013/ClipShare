@@ -496,6 +496,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSettingsGlassEffect => 'Frosted Glass Effects';
 
   @override
+  String get appearance => 'Appearance';
+
+  @override
   String get language => 'Language';
 
   @override
@@ -3118,6 +3121,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionPreferenceSubtitle => 'UI & interaction';
 
   @override
+  String get settingsSectionAppearanceSubtitle => 'Theme & visual effects';
+
+  @override
   String get settingsSectionNotificationSubtitle => 'Alerts & reminders';
 
   @override
@@ -3167,6 +3173,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsOverviewPermissionIssueCount(String count) {
     return '$count pending';
   }
+
+  @override
+  String get settingsOverviewForwardClosed => 'Off';
 
   @override
   String get storageWsVersionIncompatibleTitle => 'Incompatible version';

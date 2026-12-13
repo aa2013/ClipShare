@@ -30,8 +30,17 @@ void main() {
     expect(forwardIndex, discoveryIndex + 1);
   });
 
-  test('中转在小屏分区列表同样可见，语言与权限仍由通用区承载', () {
-    expect(isSettingsSectionListVisible(SettingsSection.forward, true), isTrue);
+  test('外观作为独立导航项排在偏好之前', () {
+    final sections = buildSettingsNavSections();
+    final preferenceIndex = sections.indexOf(SettingsSection.preference);
+    final appearanceIndex = sections.indexOf(SettingsSection.appearance);
+    expect(preferenceIndex, isNonNegative);
+    expect(appearanceIndex, preferenceIndex - 1);
+  });
+
+  test('中转在小屏提升为概览入口并从分区列表隐藏，宽屏导航保留', () {
+    expect(isSettingsSectionListVisible(SettingsSection.forward, true), isFalse);
+    expect(isSettingsSectionListVisible(SettingsSection.forward, false), isTrue);
     expect(isSettingsSectionListVisible(SettingsSection.language, true), isFalse);
     expect(isSettingsSectionListVisible(SettingsSection.permission, true), isFalse);
   });

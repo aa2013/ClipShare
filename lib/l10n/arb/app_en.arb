@@ -621,15 +621,19 @@
   },
   "commonSettingsTheme": "Theme",
   "@commonSettingsTheme": {
-    "description": "通用设置中主题选项的标题 / Title of the theme option in general settings."
+    "description": "外观设置中主题选项的标题 / Title of the theme option in appearance settings."
   },
   "commonSettingsGradientEffect": "Gradient Effects",
   "@commonSettingsGradientEffect": {
-    "description": "通用设置中渐变效果开关的标题 / Title of the gradient-effects switch in general settings."
+    "description": "外观设置中渐变效果开关的标题 / Title of the gradient-effects switch in appearance settings."
   },
   "commonSettingsGlassEffect": "Frosted Glass Effects",
   "@commonSettingsGlassEffect": {
-    "description": "通用设置中毛玻璃效果开关的标题 / Title of the frosted-glass-effects switch in general settings."
+    "description": "外观设置中毛玻璃效果开关的标题 / Title of the frosted-glass-effects switch in appearance settings."
+  },
+  "appearance": "Appearance",
+  "@appearance": {
+    "description": "设置页分区列表中外观分区的标题，包含主题与视觉效果 / Title of the appearance section in the settings section list, covering the theme and visual effects."
   },
   "language": "Language",
   "@language": {
@@ -4010,6 +4014,10 @@
   "@settingsSectionPreferenceSubtitle": {
     "description": "设置页「界面与交互」分组的副标题说明 / Subtitle under the UI and interaction settings section."
   },
+  "settingsSectionAppearanceSubtitle": "Theme & visual effects",
+  "@settingsSectionAppearanceSubtitle": {
+    "description": "设置页外观分组的副标题说明，涵盖主题与渐变、毛玻璃效果 / Subtitle under the appearance settings section, covering the theme and gradient or frosted-glass effects."
+  },
   "settingsSectionNotificationSubtitle": "Alerts & reminders",
   "@settingsSectionNotificationSubtitle": {
     "description": "设置页通知提醒分组的副标题说明 / Subtitle under the alerts and reminders settings section."
@@ -4078,6 +4086,10 @@
         "type": "String"
       }
     }
+  },
+  "settingsOverviewForwardClosed": "Off",
+  "@settingsOverviewForwardClosed": {
+    "description": "设置概览中转入口的状态文案，表示中转未启用 / Status text of the promoted forward entry in the settings overview when forwarding is disabled."
   },
   "storageWsVersionIncompatibleTitle": "Incompatible version",
   "@storageWsVersionIncompatibleTitle": {
