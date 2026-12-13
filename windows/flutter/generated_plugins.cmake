@@ -7,7 +7,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
   desktop_click_outside
   desktop_drop
-  desktop_multi_window
   hotkey_manager_windows
   irondash_engine_context
   local_auth_windows

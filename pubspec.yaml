@@ -65,8 +65,6 @@ dependencies:
   flutter_linkify: ^6.0.0
   # 打开链接
   url_launcher: ^6.2.5
-  # 多窗口
-  desktop_multi_window: ^0.2.1
   # Desktop click-outside watcher
   desktop_click_outside: ^0.0.1
   # 解析 windows 快捷方式实际地址
@@ -216,7 +214,7 @@ dependencies:
   cupertino_ui: ^1.1.8
   clipshare_ui:
     path: ../clipshare_ui
-
+  nativeapi_flutter: ^0.6.3
   # 剪贴板原生数据（图片等）读取
   super_clipboard: ^0.9.1
   # Android 本地认证结果码

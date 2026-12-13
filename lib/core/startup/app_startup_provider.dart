@@ -7,7 +7,6 @@ import 'package:clipshare/core/platform/android/android_external_file_receive_pr
 import 'package:clipshare/core/platform/android/screenshot_detect_provider.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/platform/channels/clip/clip_channel_provider.dart';
-import 'package:clipshare/core/platform/channels/multi_window/multi_window_channel_provider.dart';
 import 'package:clipshare/core/platform/desktop/hotkey/hot_key_provider.dart';
 import 'package:clipshare/core/platform/desktop/tray/tray_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/window_control_provider.dart';
@@ -197,9 +196,6 @@ void _initChannels(Ref ref) {
   ref.read(clipChannelProvider);
   if (isAndroid) {
     ref.read(androidChannelProvider);
-  }
-  if (isDesktop) {
-    ref.read(multiWindowChannelProvider);
   }
 }
 

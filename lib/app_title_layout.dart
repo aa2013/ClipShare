@@ -1,6 +1,4 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/platform/desktop/multi_window/multi_window_args_provider.dart';
-import 'package:clipshare/core/platform/desktop/multi_window/multi_window_config_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/window_control_provider.dart';
 import 'package:clipshare/features/debug/widgets/debug_screen_toggle_button.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
@@ -28,7 +26,8 @@ class AppTitleBarLayout extends ConsumerWidget {
     final windowControl = ref.watch(windowControlProvider);
     final windowControlNotifier = ref.read(windowControlProvider.notifier);
     // 主窗口参数为空；debug 大小屏切换按钮只在主窗口提供，避免改动子窗口尺寸。
-    final isMainWindow = ref.watch(multiWindowArgsProvider) == null;
+    //todo 主窗口标记，临时写死
+    final isMainWindow = true;
     final titleLayout = Row(children: title);
     Widget body;
     if ((context.isLandscape || !context.isCompactScreen) && isMobile) {
@@ -145,12 +144,13 @@ class AppTitleBarLayout extends ConsumerWidget {
     bool historyPopupPinned,
     WindowControlNotifier windowControlNotifier,
   ) {
-    final multiWindowArgs = ref.watch(multiWindowArgsProvider);
-    final multiWindowConfig = ref.watch(multiWindowConfigProvider);
-    final isHistoryWindow = multiWindowArgs?.tag == .history;
-    final showHistoryPopupPin = multiWindowConfig.enabled
+    //todo 临时写死，等待多窗口接入
+    final isHistoryWindow = false;
+    final autoClosePopupOnBlur = false;
+    final enabled = false;
+    final showHistoryPopupPin = enabled
         && isHistoryWindow
-        && multiWindowConfig.autoClosePopupOnBlur;
+        && autoClosePopupOnBlur;
     if (!showHistoryPopupPin) {
       return const SizedBox.shrink();
     }
