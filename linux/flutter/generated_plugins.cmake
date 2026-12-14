@@ -4,7 +4,6 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   clipshare_clipboard_listener
-  desktop_click_outside
   desktop_drop
   hotkey_manager_linux
   irondash_engine_context

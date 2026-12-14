@@ -289,14 +289,6 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "0.7.14"
-  desktop_click_outside:
-    dependency: "direct main"
-    description:
-      name: desktop_click_outside
-      sha256: "4bcb5bc28d911c04fd535c3de4e160f1cab923b4f0b8652436a940ab2ef9feef"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "0.0.1"
   desktop_drop:
     dependency: "direct main"
     description:

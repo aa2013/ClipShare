@@ -8,7 +8,6 @@
 
 #include <clipshare_clipboard_listener/clipshare_clipboard_listener_plugin_c_api.h>
 #include <connectivity_plus/connectivity_plus_windows_plugin.h>
-#include <desktop_click_outside/desktop_click_outside_plugin_c_api.h>
 #include <desktop_drop/desktop_drop_plugin.h>
 #include <hotkey_manager_windows/hotkey_manager_windows_plugin_c_api.h>
 #include <irondash_engine_context/irondash_engine_context_plugin_c_api.h>
@@ -24,8 +23,6 @@ void RegisterPlugins(flutter::PluginRegistry* registry) {
       registry->GetRegistrarForPlugin("ClipshareClipboardListenerPluginCApi"));
   ConnectivityPlusWindowsPluginRegisterWithRegistrar(
       registry->GetRegistrarForPlugin("ConnectivityPlusWindowsPlugin"));
-  DesktopClickOutsidePluginCApiRegisterWithRegistrar(
-      registry->GetRegistrarForPlugin("DesktopClickOutsidePluginCApi"));
   DesktopDropPluginRegisterWithRegistrar(
       registry->GetRegistrarForPlugin("DesktopDropPlugin"));
   HotkeyManagerWindowsPluginCApiRegisterWithRegistrar(

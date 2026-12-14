@@ -63,8 +63,6 @@ dependencies:
   flutter_linkify: ^6.0.0
   # 打开链接
   url_launcher: ^6.2.5
-  # Desktop click-outside watcher
-  desktop_click_outside: ^0.0.1
   # 解析 windows 快捷方式实际地址
   resolve_windows_shortcut: ^2.0.0
   # 快捷键
