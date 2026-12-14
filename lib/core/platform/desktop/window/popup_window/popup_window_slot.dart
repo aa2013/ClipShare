@@ -26,6 +26,12 @@ class PopupWindowSlot {
   /// 原生窗口句柄；平台未提供句柄时隐藏/显示退化为无操作。
   final Window? window;
 
+  /// 原生窗口事件监听 id；null 表示未注册或已移除。
+  ListenerId? listenerId;
+
   /// 弹窗当前是否可见。
   bool visible = true;
+
+  /// 最近一次显示时间；用于抑制显示瞬间的意外失焦，避免窗口闪一下就消失。
+  DateTime? shownAt;
 }

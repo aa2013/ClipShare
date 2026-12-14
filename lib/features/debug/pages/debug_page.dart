@@ -2,7 +2,6 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/desktop/window/popup_window/popup_windows_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
-import 'package:clipshare/shared/enums/popup_window/popup_kind.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -74,10 +73,10 @@ class _DebugPageState extends ConsumerState<DebugPage> {
     );
   }
 
-  /// 切换历史记录多窗口的显示/隐藏。
-  void _toggleHistoryWindow() {
+  /// 切换历史记录多窗口的显示/隐藏
+  Future<void> _toggleHistoryWindow() async {
     final popupWindows = ref.read(popupWindowsProvider.notifier);
-    popupWindows.toggle(.history);
+    await popupWindows.toggle(.history);
   }
 
   /// 弹出最简提示弹窗：正文与底部按钮均为空，只保留通用弹窗过渡与提示面板。
@@ -85,7 +84,7 @@ class _DebugPageState extends ConsumerState<DebugPage> {
     await dialogManager.tips(context, text: '最简提示弹窗');
   }
 
-  /// 直接执行 SQL 删除设备表全部数据，前提是本地 DB 已打开。
+  /// 直接执行 SQL 删除设备表全部数据
   /// 仅用于开发阶段快速调整数据，不走配对/清理业务逻辑。
   Future<void> _clearAllDevices() async {
     await ref.deviceDao.removeAll();

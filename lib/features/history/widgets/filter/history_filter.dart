@@ -1,16 +1,18 @@
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/database/tables/device.dart';
-import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
 import 'package:clipshare/features/history/widgets/filter/filter_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 历史页工具栏：搜索、更多筛选、导出、布局切换与多选。
-class HistoryFilter extends ConsumerStatefulWidget {
+///
+/// [compact] 用于弹窗等窄窗口：图标钮取紧凑尺寸；
+/// 导出、布局切换与多选可分别通过 [showExport]、[showLayoutToggle]、
+/// [showSelection] 控制是否展示。
+class HistoryFilter extends StatefulWidget {
   final SearchFilter value;
   final List<Device> devices;
   final List<String> tags;
@@ -21,7 +23,19 @@ class HistoryFilter extends ConsumerStatefulWidget {
   final bool selectionEnabled;
   final VoidCallback onToggleSelection;
   final bool grid;
-  final VoidCallback onToggleLayout;
+  final VoidCallback? onToggleLayout;
+
+  /// 是否使用紧凑图标尺寸。
+  final bool compact;
+
+  /// 是否展示导出按钮；[onExport] 为空时同样不展示。
+  final bool showExport;
+
+  /// 是否展示列布局切换按钮；[onToggleLayout] 为空时同样不展示。
+  final bool showLayoutToggle;
+
+  /// 是否展示多选按钮。
+  final bool showSelection;
 
   const HistoryFilter({
     super.key,
@@ -33,17 +47,24 @@ class HistoryFilter extends ConsumerStatefulWidget {
     required this.onSearch,
     required this.selectionEnabled,
     required this.onToggleSelection,
-    required this.grid,
-    required this.onToggleLayout,
     this.onExport,
+    this.grid = false,
+    this.onToggleLayout,
+    this.compact = false,
+    this.showExport = true,
+    this.showLayoutToggle = true,
+    this.showSelection = true,
   });
 
   @override
-  ConsumerState<HistoryFilter> createState() => _HistoryFilterState();
+  State<HistoryFilter> createState() => _HistoryFilterState();
 }
 
-class _HistoryFilterState extends ConsumerState<HistoryFilter> {
+class _HistoryFilterState extends State<HistoryFilter> {
   late final TextEditingController _textController;
+
+  /// 工具栏图标钮尺寸：窄窗口用紧凑档，避免挤压搜索框。
+  CIconButtonSize get _iconSize => widget.compact ? .sm : .md;
 
   @override
   void initState() {
@@ -98,12 +119,6 @@ class _HistoryFilterState extends ConsumerState<HistoryFilter> {
     widget.onChanged(widget.value.copyWith(content: ''));
   }
 
-  /// 点击搜索框时确保主窗口获得焦点。
-  void _focusMainWindow() {
-    final window = ref.read(mainWindowProvider);
-    window?.focus();
-  }
-
   @override
   Widget build(BuildContext context) {
     final sp = context.cSpacings;
@@ -112,26 +127,28 @@ class _HistoryFilterState extends ConsumerState<HistoryFilter> {
       children: [
         Expanded(child: _buildSearch(context)),
         _buildFilterButton(context),
-        if (widget.onExport != null)
+        if (widget.showExport && widget.onExport != null)
           CIconButton(
-            size: .md,
+            size: _iconSize,
             icon: const Icon(MdiIcons.trayArrowUp),
             tooltip: l10n.export2Excel,
             onPressed: widget.onExport,
           ),
-        CIconButton(
-          size: .md,
-          icon: Icon(widget.grid ? Icons.filter_list : Icons.grid_view),
-          tooltip: widget.grid ? l10n.historySwitchToList : l10n.historySwitchToGrid,
-          onPressed: widget.onToggleLayout,
-        ),
-        CIconButton(
-          size: .md,
-          icon: const Icon(Icons.checklist),
-          tooltip: l10n.multiSelect,
-          selected: widget.selectionEnabled,
-          onPressed: widget.onToggleSelection,
-        ),
+        if (widget.showLayoutToggle && widget.onToggleLayout != null)
+          CIconButton(
+            size: _iconSize,
+            icon: Icon(widget.grid ? Icons.filter_list : Icons.grid_view),
+            tooltip: widget.grid ? l10n.historySwitchToList : l10n.historySwitchToGrid,
+            onPressed: widget.onToggleLayout,
+          ),
+        if (widget.showSelection)
+          CIconButton(
+            size: _iconSize,
+            icon: const Icon(Icons.checklist),
+            tooltip: l10n.multiSelect,
+            selected: widget.selectionEnabled,
+            onPressed: widget.onToggleSelection,
+          ),
       ],
     );
   }
@@ -144,7 +161,6 @@ class _HistoryFilterState extends ConsumerState<HistoryFilter> {
       clearable: true,
       clearTooltip: l10n.clear,
       onClear: _clearSearch,
-      onTap: _focusMainWindow,
       onChanged: (text) => widget.onChanged(widget.value.copyWith(content: text)),
       onSubmitted: (text) {
         widget.onChanged(widget.value.copyWith(content: text));
@@ -159,7 +175,7 @@ class _HistoryFilterState extends ConsumerState<HistoryFilter> {
       clipBehavior: Clip.none,
       children: [
         CIconButton(
-          size: .md,
+          size: _iconSize,
           icon: const Icon(Icons.filter_alt_outlined),
           tooltip: l10n.moreFilter,
           onPressed: () => _openFilterDetail(context),

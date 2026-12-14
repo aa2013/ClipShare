@@ -187,4 +187,52 @@ void main() {
       expect(menu, findsNothing);
     });
   });
+
+  group('HistoryCard 双击', () {
+    setUp(() {
+      l10n = AppLocalizationsEn();
+    });
+
+    testWidgets('提供双击回调时桌面端双击触发回调且不触发单击', (tester) async {
+      var taps = 0;
+      var doubleTaps = 0;
+      await _pump(
+        tester,
+        HistoryCard(
+          history: _history(),
+          onTap: () => taps++,
+          onDoubleTap: () => doubleTaps++,
+          onMenuSelected: (_) {},
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // 两次点击落在 200ms 双击判定间隔内。
+      await tester.tap(find.byType(HistoryCard));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byType(HistoryCard));
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(doubleTaps, 1);
+      expect(taps, 0);
+    });
+
+    testWidgets('未提供双击回调时单击立即触发', (tester) async {
+      var taps = 0;
+      await _pump(
+        tester,
+        HistoryCard(
+          history: _history(),
+          onTap: () => taps++,
+          onMenuSelected: (_) {},
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(HistoryCard));
+      await tester.pump();
+
+      expect(taps, 1);
+    });
+  });
 }

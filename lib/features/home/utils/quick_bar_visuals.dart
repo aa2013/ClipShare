@@ -27,6 +27,21 @@ Color quickBarItemDefaultColor(
   return context.appColors.info;
 }
 
+/// 快捷 chip 行条目：文案与色点颜色跟随快捷项配置。
+List<CChipRowItem> quickBarChipItems(
+  BuildContext context,
+  List<QuickBarItemConfig> items,
+) {
+  return [
+    for (final item in items)
+      CChipRowItem(
+        key: item.key,
+        label: quickBarItemLabel(item),
+        color: quickBarItemColor(context, item),
+      ),
+  ];
+}
+
 /// 条目最终色块颜色：自定义色 > 预置色档 > 默认色。
 Color quickBarItemColor(BuildContext context, QuickBarItemConfig item) {
   final colorArgb = item.colorArgb;

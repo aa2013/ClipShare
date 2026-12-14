@@ -1,12 +1,13 @@
 import 'dart:async';
 
+import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
-import 'package:clipshare/core/settings/quick_bar/quick_bar_item_config.dart';
+import 'package:clipshare/features/history/pages/history_window.dart';
 import 'package:clipshare/features/history/providers/history_export_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
@@ -17,7 +18,6 @@ import 'package:clipshare/features/home/utils/quick_bar_filter.dart';
 import 'package:clipshare/features/home/utils/quick_bar_visuals.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:clipshare/shared/models/search_filter.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +41,9 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
   static const _quickBarChipVerticalPadding = 6.0;
 
   final _selectionController = HistoryMultiSelectionController();
+
+  /// 列表滚动控制器；弹窗隐藏时由 HistoryWindow 复位到顶部。
+  final _scrollController = ScrollController();
   var _grid = true;
 
   @override
@@ -59,6 +62,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
   void dispose() {
     _selectionController.removeListener(_onSelectionChanged);
     _selectionController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -79,12 +83,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     // 弹窗与主窗口共享 ProviderScope，搜索状态按所在窗口隔离。
     final windowId = context.popupWindowId;
     final search = ref.watch(searchProvider(windowId));
-    // 小屏类别快捷区与宽屏侧栏共用同一快捷栏配置；加载中先按默认条目呈现。
-    final quickBar = ref.watch(quickBarConfigProvider).value ?? QuickBarConfig.defaults;
-    final realtimeList = ref.watch(historiesProvider);
     final searchNotifier = ref.read(searchProvider(windowId).notifier);
-    final historiesNotifier = ref.read(historiesProvider.notifier);
-    final exportNotifier = ref.read(historyExportProvider.notifier);
 
     //设备/标签/来源变化时刷新筛选数据源；新复制的来源需随 addOrUpdate 同步进筛选候选
     ref.listen(deviceProvider, (_, __) => searchNotifier.loadCondition());
@@ -92,79 +91,58 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     ref.listen(clipboardSourceProvider, (_, __) => searchNotifier.loadCondition());
 
     //搜索态展示搜索结果，否则展示实时历史流
+    final realtimeList = ref.watch(historiesProvider);
     final list = search.searching ? search.list : realtimeList;
-    //用户主动查询期间用加载动画占位，避免列表闪烁
-    final showLoading = search.searching && search.loading;
     // 小屏悬浮导航叠在内容之上，列表底部留出可滚到导航上方的空间
     final compact = context.isCompactScreen;
-    final sp = context.cSpacings;
-    final selectionEnabled = _selectionController.enabled;
-    // 小屏快捷浮层叠在列表上方，列表顶部预留同等高度，滚动时卡片从浮层下方穿过
-    final quickBarReservedTop = compact
-        ? _quickBarReservedTop(context, selecting: selectionEnabled)
-        : 0.0;
-    // 小屏卡片与浮层左右同宽，底部让出悬浮导航
-    final listPadding = compact
-        ? EdgeInsets.fromLTRB(
-            sp.sp4,
-            quickBarReservedTop,
-            sp.sp4,
-            context.compactNavContentInset,
-          )
-        : const EdgeInsets.only(right: 2);
-    final listContent = showLoading
-        ? const Loading()
-        : ClipListView(
-            list: list,
-            selectionController: _selectionController,
-            grid: _grid,
-            padding: listPadding,
-            refreshEdgeOffset: quickBarReservedTop,
-            onExport: (loadDataFunc) => exportNotifier.export(context, loadDataFunc),
-            onLoadMoreData: () async {
-              if (search.searching) {
-                await searchNotifier.loadMore();
-              } else {
-                await historiesNotifier.loadMore();
-              }
-            },
-            onRefresh: () async {
-              if (search.searching) {
-                await searchNotifier.refresh();
-              } else {
-                await historiesNotifier.refresh();
-              }
-            },
-            onBackToTop: () async {
-              if (search.searching) {
-                await searchNotifier.trimToFirstPage();
-              } else {
-                await historiesNotifier.trimToFirstPage();
-              }
-            },
-          );
+    final listView = _buildList(context, search, list);
 
-    if (compact) {
-      // 浮层与列表形成栈布局：浮层固定在页顶，列表内容从浮层下方滚动穿过。
-      return Stack(
-        children: [
-          Positioned.fill(child: listContent),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            child: _buildQuickBarOverlay(
-              context,
-              quickBar,
-              search,
-              searchNotifier,
-              list.length,
-            ),
-          ),
-        ],
+    if (!context.isMainWindow) {
+      return HistoryWindow(
+        listView: listView,
+        selectionController: _selectionController,
+        scrollController: _scrollController,
       );
     }
 
+    if (compact) {
+      return _buildCompactList(search, listView, list.length);
+    }
+
+    return _buildWideList(context, search, listView, list.length);
+  }
+
+  ///构建小屏历史页面
+  Widget _buildCompactList(SearchState search, Widget listView, int length) {
+    final windowId = context.popupWindowId;
+    // 浮层与列表形成栈布局：浮层固定在页顶，列表内容从浮层下方滚动穿过。
+    final searchNotifier = ref.read(searchProvider(windowId).notifier);
+    // 小屏类别快捷区与宽屏侧栏共用同一快捷栏配置；加载中先按默认条目呈现。
+    final quickBar = ref.watch(quickBarConfigProvider).value ?? QuickBarConfig.defaults;
+    return Stack(
+      children: [
+        Positioned.fill(child: listView),
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          child: _buildQuickBarOverlay(
+            context,
+            quickBar,
+            search,
+            searchNotifier,
+            length,
+          ),
+        ),
+      ],
+    );
+  }
+
+  ///构建大屏历史页面
+  Widget _buildWideList(BuildContext context, SearchState search, Widget listView, int length) {
+    final sp = context.cSpacings;
+    final windowId = context.popupWindowId;
+    final searchNotifier = ref.read(searchProvider(windowId).notifier);
     return Padding(
       padding: EdgeInsets.fromLTRB(sp.sp5, sp.sp4, sp.sp5, sp.sp4),
       child: Column(
@@ -172,10 +150,79 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildHeader(context, search, searchNotifier),
-          if (_selectionController.enabled) _buildSelectionCount(context, list.length),
-          Expanded(child: listContent),
+          if (_selectionController.enabled) _buildSelectionCount(context, length),
+          Expanded(child: listView),
         ],
       ),
+    );
+  }
+
+  Widget _buildList(BuildContext context, SearchState search, List<History> list) {
+    final popup = !context.isMainWindow;
+    final compact = context.isCompactScreen;
+    final sp = context.cSpacings;
+    final selectionEnabled = _selectionController.enabled;
+    // 小屏快捷浮层叠在列表上方，列表顶部预留同等高度，滚动时卡片从浮层下方穿过；
+    // 弹窗没有浮层，不预留该高度。
+    final quickBarReservedTop = compact && !popup
+        ? _quickBarReservedTop(context, selecting: selectionEnabled)
+        : 0.0;
+    // 小屏卡片与浮层左右同宽，底部让出悬浮导航；弹窗没有底部导航与浮层，
+    // 工具行和快捷栏已在列表外占据空间，按普通页边距留白。
+    EdgeInsets padding;
+    if (popup) {
+      padding = EdgeInsets.fromLTRB(sp.sp4, sp.sp2, sp.sp4, sp.sp6);
+    } else if (compact) {
+      padding = EdgeInsets.fromLTRB(
+        sp.sp4,
+        quickBarReservedTop,
+        sp.sp4,
+        context.compactNavContentInset,
+      );
+    } else {
+      padding = const EdgeInsets.only(right: 2);
+    }
+    //用户主动查询期间用加载动画占位，避免列表闪烁
+    final loading = search.searching && search.loading;
+    if (loading) {
+      return const Loading();
+    }
+    final windowId = context.popupWindowId;
+    final historiesNotifier = ref.read(historiesProvider.notifier);
+    final exportNotifier = ref.read(historyExportProvider.notifier);
+    final searchNotifier = ref.read(searchProvider(windowId).notifier);
+    return ClipListView(
+      list: list,
+      selectionController: _selectionController,
+      grid: _grid,
+      controller: _scrollController,
+      padding: padding,
+      refreshEdgeOffset: quickBarReservedTop,
+      // 弹窗没有底部导航，FAB 不再上抬；卡片间距按原型取 sp3。
+      fabBottomOffset: popup ? 0 : null,
+      itemSpacing: popup ? sp.sp3 : null,
+      onExport: (loadDataFunc) => exportNotifier.export(context, loadDataFunc),
+      onLoadMoreData: () async {
+        if (search.searching) {
+          await searchNotifier.loadMore();
+        } else {
+          await historiesNotifier.loadMore();
+        }
+      },
+      onRefresh: () async {
+        if (search.searching) {
+          await searchNotifier.refresh();
+        } else {
+          await historiesNotifier.refresh();
+        }
+      },
+      onBackToTop: () async {
+        if (search.searching) {
+          await searchNotifier.trimToFirstPage();
+        } else {
+          await historiesNotifier.trimToFirstPage();
+        }
+      },
     );
   }
 
@@ -345,17 +392,10 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       chipBorderRadius: radii.borderFull,
       // 渐隐与外侧留白同宽，静止时首尾 chip 不被淡化。
       fadeExtent: sp.sp1,
-      items: [
-        for (final item in items)
-          CChipRowItem(
-            key: item.key,
-            label: quickBarItemLabel(item),
-            color: quickBarItemColor(context, item),
-          ),
-      ],
-      selectedKey: _activeQuickBarKey(items, filter),
+      items: quickBarChipItems(context, items),
+      selectedKey: activeQuickBarKey(items, filter),
       onChanged: (key) {
-        final item = _quickBarItemByKey(items, key);
+        final item = quickBarItemByKey(items, key);
         if (item == null) {
           return;
         }
@@ -368,30 +408,4 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       },
     );
   }
-}
-
-/// 当前筛选命中的快捷项 key；条件来自搜索表单且无对应条目时返回空串，不高亮任何 chip。
-String _activeQuickBarKey(
-  List<QuickBarItemConfig> items,
-  SearchFilter filter,
-) {
-  for (final item in items) {
-    if (isQuickBarItemActive(item, filter)) {
-      return item.key;
-    }
-  }
-  return '';
-}
-
-/// 按快捷项 key 查找条目；未知 key 返回 null。
-QuickBarItemConfig? _quickBarItemByKey(
-  List<QuickBarItemConfig> items,
-  String key,
-) {
-  for (final item in items) {
-    if (item.key == key) {
-      return item;
-    }
-  }
-  return null;
 }

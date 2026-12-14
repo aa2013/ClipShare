@@ -1,11 +1,18 @@
 // ignore_for_file: implementation_imports, invalid_use_of_internal_member
 
+import 'dart:async';
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:clipshare/core/constants/app_constants.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/desktop/window/popup_window/popup_window_slot.dart';
-import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/core/platform/desktop/window/window_control_provider.dart';
+import 'package:clipshare/core/settings/preference/preference_settings.dart';
+import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
+import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/enums/popup_window/popup_kind.dart';
+import 'package:clipshare/shared/extensions/size_extension.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/src/widgets/_window.dart' as fw;
 import 'package:nativeapi_flutter/nativeapi_flutter.dart';
@@ -20,8 +27,23 @@ part 'popup_windows_provider.g.dart';
 /// 点击原生关闭按钮同样收敛为隐藏，只有应用退出才销毁窗口。
 @Riverpod(keepAlive: true)
 class PopupWindows extends _$PopupWindows {
+  /// 显示后抑制意外失焦的时长，避免窗口刚显示就被兜底关闭。
+  static const _blurSuppressDuration = Duration(milliseconds: 500);
+
   /// 槽位表同时是状态的来源；[state] 只负责通知宿主重建。
   final Map<PopupKind, PopupWindowSlot> _slots = {};
+
+  PreferenceSettings? get _preference => ref.read(preferenceSettingsProvider).value;
+
+  /// 指定窗口的窗体控制能力。
+  WindowControlNotifier _windowControlOf(WindowId windowId) {
+    return ref.read(windowControlProvider(windowId).notifier);
+  }
+
+  /// 指定窗口是否被标题栏 pin 固定。
+  bool _pinnedOf(WindowId windowId) {
+    return ref.read(windowControlProvider(windowId)).historyPopupPinned;
+  }
 
   @override
   Map<PopupKind, PopupWindowSlot> build() {
@@ -29,18 +51,30 @@ class PopupWindows extends _$PopupWindows {
     return const {};
   }
 
-  /// 切换弹窗显示：未创建则创建，已显示则隐藏，已隐藏则显示并置前。
-  void toggle(PopupKind kind) {
+  /// 热键驱动的弹窗切换：按偏好决定关闭、重定位或显示，并恢复记忆的位置/尺寸。
+  Future<void> toggle(PopupKind kind) async {
+    final preference = await ref.read(preferenceSettingsProvider.future);
     final slot = _slots[kind];
-    if (slot == null) {
-      _create(kind);
+    if (slot != null && slot.visible) {
+      // 偏好为使用相同快捷键关闭
+      if (preference.closeOnSameHotKey) {
+        _hide(slot);
+        return;
+      }
+      // 偏好为不关闭：不隐藏弹窗，直接重新定位到光标处并置前，
+      // 避免隐藏 active 弹窗触发前台窗口变化造成闪烁。
+      _applyPosition(slot, preference);
+      slot.window?.focus();
       return;
     }
-    if (slot.visible) {
-      _hide(slot);
-    } else {
-      _show(slot);
+    if (slot == null) {
+      // 首次创建时按偏好恢复记忆的尺寸
+      final rememberedSize = preference.rememberPopupWindowSize ? preference.historyWindowSize : null;
+      _create(kind, restoredSize: rememberedSize);
     }
+    final current = _slots[kind]!;
+    _applyPosition(current, preference);
+    _show(current);
   }
 
   /// 销毁全部弹窗；仅应用退出时调用。
@@ -52,6 +86,7 @@ class PopupWindows extends _$PopupWindows {
     _slots.clear();
     state = const {};
     for (final slot in slots) {
+      _removeWindowListener(slot);
       if (!slot.controller.isDestroyed) {
         slot.controller.destroy();
       }
@@ -59,19 +94,21 @@ class PopupWindows extends _$PopupWindows {
   }
 
   /// 创建弹窗并挂载视图，首帧渲染后由引擎自动显示。
-  void _create(PopupKind kind) {
+  /// [restoredSize] 为记忆的弹窗尺寸，未记忆时使用默认尺寸。
+  void _create(PopupKind kind, {Size? restoredSize}) {
     // 窗口创建会同步驱动新 view 的首帧，只能在调度器空闲时调用；
     // 帧内调用（build / 帧回调）会让调度器重入并触发框架断言。
     assert(SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle);
     final controller = fw.WindowController(
-      size: _sizeOf(kind),
+      size: restoredSize ?? _sizeOf(kind),
       title: kind.title,
       delegate: _PopupWindowDelegate(() => _handleCloseRequested(kind)),
     );
     final window = controller.nativeWindow;
     // 弹窗自绘标题栏，隐藏原生标题栏并保留缩放边框与阴影。
     window?.titleBarStyle = TitleBarStyle.hidden;
-    // 浮层只需要最小化与关闭，不提供最大化。
+    // 浮层只需要关闭，不提供最小化与最大化。
+    window?.isMinimizable = false;
     window?.isMaximizable = false;
     // 弹窗压在主窗口之上，且不占任务栏与 Alt+Tab 位置。
     window?.isAlwaysOnTop = true;
@@ -82,22 +119,66 @@ class PopupWindows extends _$PopupWindows {
       controller: controller,
       window: window,
     );
+    _watchWindowEvents(kind);
     _publish();
   }
 
-  /// 隐藏弹窗并停掉其动画；窗口与页面状态保留。
+  /// 隐藏弹窗并停掉其动画；窗口与页面状态保留，按偏好记忆位置。
   void _hide(PopupWindowSlot slot) {
     slot.visible = false;
     slot.window?.hide();
+    unawaited(_savePosition(slot));
     _publish();
   }
 
   /// 显示并置前弹窗。
   void _show(PopupWindowSlot slot) {
     slot.visible = true;
+    slot.shownAt = DateTime.now();
+    // 每次重开都回到未固定状态，失焦关闭重新生效。
+    final windowId = slot.window?.id;
+    if (windowId != null) {
+      final windowControl = _windowControlOf(windowId);
+      windowControl.setHistoryPopupPinned(false);
+    }
     slot.window?.show();
     slot.window?.focus();
     _publish();
+  }
+
+  /// 按偏好隐藏指定弹窗：开启失焦自动关闭且未固定时才隐藏。
+  ///
+  /// 供失焦事件与弹窗内粘贴成功后复用。
+  void hideIfAutoClose(WindowId windowId) {
+    for (final slot in _slots.values) {
+      if (slot.window?.id == windowId) {
+        _hideIfAutoClose(slot);
+        return;
+      }
+    }
+  }
+
+  /// 隐藏弹窗但保留槽位与页面状态。
+  void _hideIfAutoClose(PopupWindowSlot slot) {
+    if (!slot.visible) {
+      return;
+    }
+    if (_preference?.autoClosePopupOnBlur != true) {
+      return;
+    }
+    if (_isPinned(slot)) {
+      return;
+    }
+    _hide(slot);
+  }
+
+  /// 弹窗是否被标题栏 pin 固定；窗口句柄缺失时按未固定处理。
+  bool _isPinned(PopupWindowSlot slot) {
+    final windowId = slot.window?.id;
+    if (windowId == null) {
+      return false;
+    }
+    return _pinnedOf(windowId);
   }
 
   /// 按原生窗口 id 隐藏弹窗；供弹窗标题栏的关闭按钮复用。
@@ -141,6 +222,131 @@ class PopupWindows extends _$PopupWindows {
     _hide(slot);
   }
 
+  /// 计算并应用弹窗显示位置。
+  void _applyPosition(PopupWindowSlot slot, PreferenceSettings preference) {
+    final window = slot.window;
+    if (window == null) {
+      return;
+    }
+    final size = window.size.toSize();
+    window.position = _computePosition(size, preference).toNative();
+  }
+
+  /// 计算弹窗显示位置：记忆位置优先，否则跟随光标并优先弹在光标上方。
+  Offset _computePosition(Size size, PreferenceSettings preference) {
+    final cursor = DisplayManager.instance.getCursorPosition().toOffset();
+    // 弹窗与光标/输入框的垂直间隔：弹上方贴紧光标上方，弹下方贴紧光标下方
+    const gapAbove = 15.0;
+    const gapBelow = 15.0;
+    final workArea = _workAreaOf(cursor);
+    // 取不到显示器信息时跳过屏幕收缩，直接按光标位置计算
+    if (workArea == null) {
+      return Offset(cursor.dx, cursor.dy - size.height - gapAbove);
+    }
+    // 弹窗可能比工作区宽/高，此时贴左/上边
+    final maxX = max(workArea.left, workArea.right - size.width);
+    final maxY = max(workArea.top, workArea.bottom - size.height);
+    final posCfg = preference.historyDialogPosition;
+    // 记忆位置：用户手动调整过的位置原样使用，仅收缩回屏幕内
+    if (preference.recordHistoryDialogPosition && posCfg != null) {
+      return Offset(
+        min(maxX, max(workArea.left, posCfg.dx)),
+        min(maxY, max(workArea.top, posCfg.dy)),
+      );
+    }
+    // 跟随光标：优先弹在光标/输入框上方（避免遮挡输入框与光标），
+    // 上方空间不足（弹窗较高时普通输入框位置也放不下）才弹到下方
+    final x = min(maxX, max(workArea.left, cursor.dx));
+    final aboveY = cursor.dy - size.height - gapAbove;
+    final y = aboveY >= workArea.top
+        ? aboveY
+        : min(maxY, max(workArea.top, cursor.dy + gapBelow));
+    return Offset(x, y);
+  }
+
+  /// 光标所在显示器的工作区；找不到包含光标的显示器时回退主显示器。
+  Rect? _workAreaOf(Offset cursor) {
+    final displays = DisplayManager.instance.getAll();
+    for (final display in displays) {
+      final bounds = Rect.fromLTWH(
+        display.position.x,
+        display.position.y,
+        display.size.width,
+        display.size.height,
+      );
+      if (bounds.contains(cursor)) {
+        return display.workArea.toRect();
+      }
+    }
+    return DisplayManager.instance.getPrimary()?.workArea.toRect();
+  }
+
+  /// 隐藏弹窗时按偏好记忆位置并刷新偏好缓存。
+  Future<void> _savePosition(PopupWindowSlot slot) async {
+    if (_preference?.recordHistoryDialogPosition != true) {
+      return;
+    }
+    final window = slot.window;
+    if (window == null) {
+      return;
+    }
+    final pos = window.position;
+    await ref.configDao.addOrUpdate(.historyDialogPosition, '${pos.x}x${pos.y}');
+    final _ = await ref.refresh(preferenceSettingsProvider.future);
+  }
+
+  /// 监听弹窗原生窗口事件：尺寸记忆与失焦自动关闭。
+  void _watchWindowEvents(PopupKind kind) {
+    final window = _slots[kind]?.window;
+    if (window == null) {
+      return;
+    }
+    final listenerId = window.addListener((event) {
+      switch (event) {
+        case WindowResizedEvent():
+          unawaited(_saveSize(kind, event.newSize.toSize()));
+        case WindowBlurredEvent():
+          _handleBlurred(kind);
+        default:
+      }
+    });
+    _slots[kind]?.listenerId = listenerId;
+  }
+
+  /// 失焦兜底：显示后的短暂失焦与 pin 固定的弹窗不关闭。
+  void _handleBlurred(PopupKind kind) {
+    final slot = _slots[kind];
+    if (slot == null || !slot.visible) {
+      return;
+    }
+    final shownAt = slot.shownAt;
+    if (shownAt != null && DateTime.now().difference(shownAt) < _blurSuppressDuration) {
+      return;
+    }
+    _hideIfAutoClose(slot);
+  }
+
+  /// 按偏好保存弹窗尺寸并刷新偏好缓存。
+  Future<void> _saveSize(PopupKind kind, Size size) async {
+    if (_preference?.rememberPopupWindowSize != true) {
+      return;
+    }
+    final key = switch (kind) {
+      PopupKind.history => ConfigKey.historyWindowSize,
+    };
+    await ref.configDao.addOrUpdate(key, size.str);
+    final _ = await ref.refresh(preferenceSettingsProvider.future);
+  }
+
+  /// 摘除弹窗的原生事件监听。
+  void _removeWindowListener(PopupWindowSlot slot) {
+    final listenerId = slot.listenerId;
+    slot.listenerId = null;
+    if (listenerId != null) {
+      slot.window?.removeListener(listenerId);
+    }
+  }
+
   /// 发布槽位快照，触发宿主重建。
   void _publish() {
     state = Map.unmodifiable(_slots);
@@ -149,6 +355,7 @@ class PopupWindows extends _$PopupWindows {
   /// 宿主销毁时释放原生窗口。
   void _disposeWindows() {
     for (final slot in _slots.values) {
+      _removeWindowListener(slot);
       if (!slot.controller.isDestroyed) {
         slot.controller.destroy();
       }

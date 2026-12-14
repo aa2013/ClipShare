@@ -81,6 +81,22 @@ void main() {
       await closeRemaining(tester);
     });
 
+    testWidgets('closeAllInWindow(animated: false) 无退场动画地移除本窗口弹窗', (tester) async {
+      final state = await pumpHost(tester);
+      final dialogs = await openThreeTips(tester, state.context);
+      expect(dialogs.whereType<DialogController>(), hasLength(3));
+
+      await dialogManager.closeAllInWindow(null, animated: false);
+      // 无退场动画：一次 pump 后弹窗即消失。
+      await tester.pump();
+
+      expect(find.text('AAA'), findsNothing);
+      expect(find.text('BBB'), findsNothing);
+      expect(find.text('CCC'), findsNothing);
+
+      await closeRemaining(tester);
+    });
+
     testWidgets('重复关闭已关闭弹窗是幂等的', (tester) async {
       final state = await pumpHost(tester);
       final dialogs = await openThreeTips(tester, state.context);
