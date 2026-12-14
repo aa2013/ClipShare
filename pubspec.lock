@@ -289,14 +289,6 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "0.7.14"
-  desktop_drop:
-    dependency: "direct main"
-    description:
-      name: desktop_drop
-      sha256: "03abf1c0443afdd1d65cf8fa589a2f01c67a11da56bbb06f6ea1de79d5628e94"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "0.5.0"
   device_info_plus:
     dependency: "direct main"
     description:
@@ -954,14 +946,6 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "1.13.0"
-  menu_base:
-    dependency: transitive
-    description:
-      name: menu_base
-      sha256: "820368014a171bd1241030278e6c2617354f492f5c703d7b7d4570a6b8b84405"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "0.1.1"
   meta:
     dependency: transitive
     description:
@@ -1020,7 +1004,7 @@ packages:
     source: hosted
     version: "0.19.6"
   nativeapi:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: nativeapi
       sha256: "0b27c3f31b3e41ba4e2d5484df5e7c5fc53f5e4836698d2643a3e41edd851b04"
@@ -1470,14 +1454,6 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "2.0.1"
-  shortid:
-    dependency: transitive
-    description:
-      name: shortid
-      sha256: d0b40e3dbb50497dad107e19c54ca7de0d1a274eb9b4404991e443dadb9ebedb
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "0.1.2"
   simple_icons:
     dependency: "direct main"
     description:
@@ -1718,15 +1694,6 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "0.10.1"
-  tray_manager:
-    dependency: "direct main"
-    description:
-      path: "packages/tray_manager"
-      ref: custom-id
-      resolved-ref: "0363d9bf2313fdbfc4f7d1538436389f3553babe"
-      url: "https://github.com/aa2013/tray_manager"
-    source: git
-    version: "0.5.2"
   typed_data:
     dependency: transitive
     description:

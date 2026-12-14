@@ -34,7 +34,6 @@ final licenseInfos = <LicenseInfo>[
   const LicenseInfo(name: 'get', license: 'MIT', url: 'https://pub.dev/packages/get'),
   const LicenseInfo(name: 'floor', license: 'Apache-2.0', url: 'https://pub.dev/packages/floor'),
   const LicenseInfo(name: 'sqflite', license: 'BSD-2-Clause', url: 'https://pub.dev/packages/sqflite'),
-  const LicenseInfo(name: 'tray_manager', license: 'MIT', url: 'https://pub.dev/packages/tray_manager'),
   const LicenseInfo(name: 'nativeapi', license: 'MIT', url: 'https://github.com/libnativeapi/nativeapi'),
   const LicenseInfo(name: 'launch_at_startup', license: 'MIT', url: 'https://pub.dev/packages/launch_at_startup'),
   const LicenseInfo(name: 'cupertino_icons', license: 'MIT', url: 'https://pub.dev/packages/cupertino_icons'),

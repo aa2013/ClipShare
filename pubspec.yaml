@@ -35,12 +35,6 @@ dependencies:
   drift_flutter: ^0.3.1
   # 仅用于定位旧 sqflite 默认数据库目录，数据库读写由 Drift 承接。
   sqflite: ^2.4.2
-  # 托盘插件 linux上需要安裝：sudo apt-get install libayatana-appindicator3-dev
-  tray_manager:
-    git:
-      url: https://github.com/aa2013/tray_manager
-      ref: custom-id
-      path: packages/tray_manager
   # 开机启动
   launch_at_startup: ^0.5.1
   # 加密
@@ -207,6 +201,8 @@ dependencies:
   clipshare_ui:
     path: ../clipshare_ui
   nativeapi_flutter: ^0.6.3
+  # nativeapi 裸绑定，其 Image 被 nativeapi_flutter 隐藏，托盘图标需要直接使用
+  nativeapi: ^0.6.3
   # 剪贴板原生数据（图片等）读取
   super_clipboard: ^0.9.1
   # Android 本地认证结果码

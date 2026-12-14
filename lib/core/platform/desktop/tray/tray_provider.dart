@@ -15,37 +15,52 @@ import 'package:clipshare/shared/extensions/keyboard_key_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/hotkey_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:nativeapi/nativeapi.dart' as native;
+import 'package:nativeapi_flutter/nativeapi_flutter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:tray_manager/tray_manager.dart';
 
 part 'tray_provider.g.dart';
 
+/// 托盘闪烁空白帧使用的 1×1 透明 PNG
+const _transparentTrayIconBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNgYGBgAAAABQABeqhXUAAAAABJRU5ErkJggg==';
+
 /// 桌面端系统托盘服务。
 @Riverpod(keepAlive: true)
-class TrayNotifier extends _$TrayNotifier with TrayListener {
+class TrayNotifier extends _$TrayNotifier {
   static const tag = 'TrayNotifier';
 
-  /// 托盘菜单项 key：显示主窗口
-  static const menuKeyShowWindow = 'show_window';
-
-  /// 托盘菜单项 key：退出应用
-  static const menuKeyExitApp = 'exit_app';
-
-  HotkeySettings get _hotKeySettings => ref.read(hotkeySettingsProvider).requireValue;
+  HotkeySettings get _hotKeySettings =>
+      ref
+          .read(hotkeySettingsProvider)
+          .requireValue;
 
   WindowNotifier get _windowService => ref.read(windowProvider.notifier);
 
-  DeviceState get _deviceState => ref.read(deviceProvider).requireValue;
+  DeviceState get _deviceState =>
+      ref
+          .read(deviceProvider)
+          .requireValue;
 
   DeviceNotifier get _deviceNotifier => ref.read(deviceProvider.notifier);
 
   HotKeyNotifier get _hotKeyService => ref.read(hotKeyProvider.notifier);
 
   bool _initialized = false;
-  bool _trayClick = false;
   bool _flashing = false;
   Timer? _tooltipTimer;
   StreamSubscription<DeviceLifecycleEvent>? _deviceLifecycleSubscription;
+
+  TrayIcon? _trayIcon;
+  ListenerId? _trayIconListenerId;
+  Menu? _trayMenu;
+  MenuItem? _showWindowItem;
+  MenuItem? _exitAppItem;
+  ListenerId? _showWindowItemListenerId;
+  ListenerId? _exitAppItemListenerId;
+
+  native.Image? _normalIcon;
+  native.Image? _warningIcon;
+  native.Image? _blankIcon;
 
   String get _warningIconPath {
     if (isWindows) {
@@ -70,7 +85,7 @@ class TrayNotifier extends _$TrayNotifier with TrayListener {
     await _init();
     ref.listen(
       hotkeySettingsProvider,
-      (previous, next) {
+          (previous, next) {
         if (next.isLoading || next.hasError) {
           return;
         }
@@ -80,22 +95,97 @@ class TrayNotifier extends _$TrayNotifier with TrayListener {
     ref.listen(uiLocaleProvider, (previous, next) => updateTrayMenus(false));
   }
 
-  /// 初始化托盘
+  /// 初始化托盘图标、设备生命周期监听与菜单
   Future<void> _init() async {
     if (_initialized) {
       return;
     }
-    await setToolTip(appName);
-    await _resetIcon();
-    await updateTrayMenus();
+    _initTrayIcon();
     _deviceLifecycleSubscription = _deviceNotifier.lifecycleEvents.listen(_watchDevAlive);
-    trayManager.addListener(this);
+    await updateTrayMenus();
     _initialized = true;
+  }
+
+  /// 创建托盘图标并加载全部图标资源；创建失败时仅记录日志，热键注册不受影响
+  void _initTrayIcon() {
+    TrayIcon? trayIcon;
+    if (isLinux) {
+      trayIcon = TrayIcon.createWithIdentifier(appName);
+    } else {
+      trayIcon = TrayIcon.create();
+    }
+    if (trayIcon == null) {
+      logger.error(tag, 'create tray icon failed');
+      return;
+    }
+    _trayIcon = trayIcon;
+    _normalIcon = _loadTrayIcon(_normalIconPath);
+    _warningIcon = _loadTrayIcon(_warningIconPath);
+    _blankIcon = native.Image.fromBase64(_transparentTrayIconBase64);
+    if (_blankIcon == null) {
+      logger.error(tag, 'decode blank tray icon failed');
+    }
+    _initTrayMenu();
+    trayIcon.setContextMenuTrigger(isLinux ? .clicked : .rightClicked);
+    _resetIcon();
+    _trayIconListenerId = trayIcon.addListener(_onTrayIconEvent);
+    // Windows 上托盘图标创建后默认隐藏，必须显式显示
+    trayIcon.setVisible(true);
+  }
+
+  /// 从 Flutter 资源加载托盘图标，失败时记录日志
+  native.Image? _loadTrayIcon(String assetPath) {
+    final icon = ImageAsset.fromAsset(assetPath);
+    if (icon == null) {
+      logger.error(tag, 'load tray icon failed: $assetPath');
+    }
+    return icon;
+  }
+
+  /// 创建固定结构的右键菜单；菜单只创建一次，后续仅更新文案
+  void _initTrayMenu() {
+    final menu = Menu.create();
+    final showWindowItem = MenuItem.createWithLabelAndType('', .normal);
+    final exitAppItem = MenuItem.createWithLabelAndType('', .normal);
+    if (menu == null || showWindowItem == null || exitAppItem == null) {
+      menu?.dispose();
+      showWindowItem?.dispose();
+      exitAppItem?.dispose();
+      logger.error(tag, 'create tray menu failed');
+      return;
+    }
+    _showWindowItemListenerId = showWindowItem.addListener(_onShowWindowItemClick);
+    _exitAppItemListenerId = exitAppItem.addListener(_onExitAppItemClick);
+    menu.addItem(showWindowItem);
+    menu.addSeparator();
+    menu.addItem(exitAppItem);
+    _trayMenu = menu;
+    _showWindowItem = showWindowItem;
+    _exitAppItem = exitAppItem;
+  }
+
+  void _onShowWindowItemClick(MenuEvent event) {
+    if (event is MenuItemClickedEvent) {
+      showWindow();
+    }
+  }
+
+  void _onExitAppItemClick(MenuEvent event) {
+    if (event is MenuItemClickedEvent) {
+      unawaited(exitApp());
+    }
+  }
+
+  /// 双击托盘图标显示主窗口；Linux 的单击已被托盘宿主菜单占用，保持仅菜单行为
+  void _onTrayIconEvent(TrayIconEvent event) {
+    if (event is TrayIconDoubleClickedEvent && !isLinux) {
+      showWindow();
+    }
   }
 
   void _watchDevAlive(DeviceLifecycleEvent event) {
     _tooltipTimer?.cancel();
-    _tooltipTimer = Timer(1.s, (){
+    _tooltipTimer = Timer(1.s, () {
       // 闪烁期间图标由 flashTray 接管，避免此处更新把闪烁图标覆盖
       if (_flashing) {
         return;
@@ -104,34 +194,72 @@ class TrayNotifier extends _$TrayNotifier with TrayListener {
     });
   }
 
-
-  Future<void> _resetIcon() async {
-    String iconPath = _warningIconPath;
+  /// 按在线配对设备数量刷新托盘图标与 tooltip
+  void _resetIcon() {
+    var icon = _warningIcon;
     try {
       final onlineList = _deviceState.onlineAndPairedList;
       if (onlineList.isNotEmpty) {
-        iconPath = _normalIconPath;
+        icon = _normalIcon;
       }
     } catch (_) {
       //ignored
     }
-    await trayManager.setIcon(id: isLinux ? appName : null, iconPath);
-    await setToolTip(appName);
+    _trayIcon?.icon = icon;
+    _updateToolTip(appName);
   }
 
-  /// 释放托盘监听
+  /// 释放托盘监听与原生资源
   void _dispose() {
-    trayManager.removeListener(this);
+    _tooltipTimer?.cancel();
     _deviceLifecycleSubscription?.cancel();
+
+    final trayIcon = _trayIcon;
+    final trayIconListenerId = _trayIconListenerId;
+    if (trayIcon != null && trayIconListenerId != null) {
+      trayIcon.removeListener(trayIconListenerId);
+    }
+    final showWindowItem = _showWindowItem;
+    final showWindowItemListenerId = _showWindowItemListenerId;
+    if (showWindowItem != null && showWindowItemListenerId != null) {
+      showWindowItem.removeListener(showWindowItemListenerId);
+    }
+    final exitAppItem = _exitAppItem;
+    final exitAppItemListenerId = _exitAppItemListenerId;
+    if (exitAppItem != null && exitAppItemListenerId != null) {
+      exitAppItem.removeListener(exitAppItemListenerId);
+    }
+
+    trayIcon?.dispose();
+    _trayMenu?.dispose();
+    _showWindowItem?.dispose();
+    _exitAppItem?.dispose();
+    _normalIcon?.dispose();
+    _warningIcon?.dispose();
+    _blankIcon?.dispose();
+    _trayIcon = null;
+    _trayIconListenerId = null;
+    _trayMenu = null;
+    _showWindowItem = null;
+    _exitAppItem = null;
+    _showWindowItemListenerId = null;
+    _exitAppItemListenerId = null;
+    _normalIcon = null;
+    _warningIcon = null;
+    _blankIcon = null;
   }
 
   /// 设置托盘 tooltip。
-  Future<void> setToolTip(String toolTip) async {
-    // Linux 无 tooltip 能力，改为 setTitle 展示应用名。
+  /// Linux 无 tooltip 能力，改为 setTitle 展示应用名。
+  void _updateToolTip(String toolTip) {
+    final trayIcon = _trayIcon;
+    if (trayIcon == null) {
+      return;
+    }
     if (!isLinux) {
-      await trayManager.setToolTip(toolTip);
+      trayIcon.setTooltip(toolTip);
     } else {
-      await trayManager.setTitle(appName);
+      trayIcon.setTitle(appName);
     }
   }
 
@@ -140,20 +268,11 @@ class TrayNotifier extends _$TrayNotifier with TrayListener {
   Future<void> updateTrayMenus([bool registerKey = true]) async {
     final showHotKeys = _hotKeySettings.showMainWindows;
     final exitHotKeys = _hotKeySettings.exitAppHotKeys;
-    var showWindowLabel = _menuLabel(l10n.showMainWindow, _hotKeyDesc(showHotKeys));
-    var exitAppLabel = _menuLabel(l10n.exitApp, _hotKeyDesc(exitHotKeys));
-    List<MenuItem> items = [
-      MenuItem(
-        key: menuKeyShowWindow,
-        label: showWindowLabel,
-      ),
-      MenuItem.separator(),
-      MenuItem(
-        key: menuKeyExitApp,
-        label: exitAppLabel,
-      ),
-    ];
-    await trayManager.setContextMenu(Menu(items: items));
+    final showWindowLabel = _menuLabel(l10n.showMainWindow, _hotKeyDesc(showHotKeys));
+    final exitAppLabel = _menuLabel(l10n.exitApp, _hotKeyDesc(exitHotKeys));
+    _showWindowItem?.label = showWindowLabel;
+    _exitAppItem?.label = exitAppLabel;
+    _applyTrayMenu();
     if (registerKey) {
       try {
         if (showHotKeys.isNotEmpty) {
@@ -170,6 +289,15 @@ class TrayNotifier extends _$TrayNotifier with TrayListener {
         logger.error(tag, err, stack);
       }
     }
+  }
+
+  /// 重新挂载菜单；Linux 托盘宿主依赖该调用收到 LayoutUpdated 才会刷新菜单
+  void _applyTrayMenu() {
+    final menu = _trayMenu;
+    if (menu == null) {
+      return;
+    }
+    _trayIcon?.setContextMenu(menu);
   }
 
   /// 热键码串转换为展示文本，转换失败时返回空串。
@@ -190,24 +318,13 @@ class TrayNotifier extends _$TrayNotifier with TrayListener {
   }
 
   /// 以正常态图标闪烁托盘，用于提示设备连接成功等事件。
-  Future<void> flashTrayNormal([String? toolTip]) async {
-    await flashTray(
-      _normalIconPath,
-      toolTip: toolTip,
-    );
-  }
+  Future<void> flashTrayNormal([String? toolTip]) => flashTray(_normalIcon, toolTip: toolTip);
 
   /// 以警告态图标闪烁托盘，用于提示连接断开等异常事件。
-  Future<void> flashTrayWarning([String? toolTip]) async {
-    await flashTray(
-      _warningIconPath,
-      toolTip: toolTip,
-    );
-  }
+  Future<void> flashTrayWarning([String? toolTip]) => flashTray(_warningIcon, toolTip: toolTip);
 
-  /// 图标闪烁核心流程；结束后必须恢复原图标，避免停留在清空状态。
-  Future<void> flashTray(
-    String iconAssetPath, {
+  /// 图标闪烁核心流程；结束后必须恢复原图标，避免停留在空白状态。
+  Future<void> flashTray(native.Image? icon, {
     Duration? totalDuration,
     Duration? intervalDuration,
     String? toolTip,
@@ -223,31 +340,31 @@ class TrayNotifier extends _$TrayNotifier with TrayListener {
       final endTime = DateTime.now().add(totalDuration);
       DateTime now;
       if (toolTip != null) {
-        await _updateDevAliveTooltip(toolTip);
+        _updateDevAliveTooltip(toolTip);
       }
       do {
-        await trayManager.setIcon('');
+        _trayIcon?.icon = _blankIcon;
         await Future.delayed(intervalDuration);
 
-        await trayManager.setIcon(iconAssetPath);
+        _trayIcon?.icon = icon;
         await Future.delayed(intervalDuration);
 
         now = DateTime.now();
       } while (now.isBefore(endTime));
     } finally {
-      // 无论闪烁是否异常中断，都必须恢复托盘图标，否则 setIcon("") 会
-      // 把图标清空并停留在消失状态（任务栏找不到图标）。
+      // 无论闪烁是否异常中断，都必须恢复托盘图标，否则会停留在空白状态（任务栏找不到图标）。
       _flashing = false;
-      await trayManager.setIcon('');
+      _trayIcon?.icon = _blankIcon;
       await Future.delayed(intervalDuration);
-      await _resetIcon();
-      await _updateDevAliveTooltip(appName);
+      _resetIcon();
+      _updateDevAliveTooltip(appName);
     }
   }
 
-  Future<void> _updateDevAliveTooltip(String firstContent) async {
+  /// 更新 tooltip 并同步图标状态为在线/警告
+  void _updateDevAliveTooltip(String firstContent) {
     final onlineList = _deviceState.onlineList;
-    final pairedDevIds = _deviceState.pairedList.map((device)=>device.guid).toSet();
+    final pairedDevIds = _deviceState.pairedList.map((device) => device.guid).toSet();
     var pairedCnt = 0;
     var unpairedCnt = 0;
     for (var device in onlineList) {
@@ -257,14 +374,10 @@ class TrayNotifier extends _$TrayNotifier with TrayListener {
         unpairedCnt++;
       }
     }
-    await setToolTip(
+    _updateToolTip(
       l10n.trayDevAliveTooltip(firstContent, pairedCnt.toString(), unpairedCnt.toString()),
     );
-    if (pairedCnt <= 0) {
-      await trayManager.setIcon(_warningIconPath);
-    } else {
-      await trayManager.setIcon(_normalIconPath);
-    }
+    _trayIcon?.icon = pairedCnt <= 0 ? _warningIcon : _normalIcon;
   }
 
   /// 显示主窗口并聚焦。
@@ -275,41 +388,5 @@ class TrayNotifier extends _$TrayNotifier with TrayListener {
   /// 退出应用。
   Future<void> exitApp() async {
     await _windowService.exitApp();
-  }
-
-  @override
-  void onTrayIconMouseDown() {
-    //记录是否双击，如果点击了一次，设置trayClick为true，再次点击时验证
-    if (_trayClick) {
-      _trayClick = false;
-      showWindow();
-      return;
-    }
-    _trayClick = true;
-    // 创建一个延迟0.2秒执行一次的定时器重置点击为false
-    Timer(const Duration(milliseconds: 200), () {
-      _trayClick = false;
-    });
-  }
-
-  @override
-  void onTrayMenuItemClick(MenuItem menuItem) {
-    switch (menuItem.key) {
-      case menuKeyShowWindow:
-        showWindow();
-        break;
-      case menuKeyExitApp:
-        exitApp();
-        break;
-    }
-  }
-
-  @override
-  Future<void> onTrayIconRightMouseDown() async {
-    if (isLinux) {
-      await updateTrayMenus(false);
-      return;
-    }
-    await trayManager.popUpContextMenu();
   }
 }
