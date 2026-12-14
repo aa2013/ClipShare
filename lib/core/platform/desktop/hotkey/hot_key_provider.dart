@@ -79,7 +79,7 @@ class HotKeyNotifier extends _$HotKeyNotifier {
     );
   }
 
-  /// 同步文件热键
+  /// 文件发送弹窗热键
   Future<void> registerFileSync(HotKey key) async {
     await unRegister(.fileSender);
     await _registerFileSync(key);
@@ -93,104 +93,8 @@ class HotKeyNotifier extends _$HotKeyNotifier {
     await hotKeyManager.register(
       key,
       keyDownHandler: (hotKey) async {
-        //todo 多窗口功能迁移完成后恢复以下按键处理逻辑，恢复时需要：
-        // 1) MultiWindowChannelNotifier 暴露 onlineDevicesWindow 窗口引用
-        // 2) 补充内部 getter：_multiWindowChannel、_preferenceSettings、_localDeviceInfo
-        // 3) DesktopMultiWindowArgs.init 按当前签名补传必填 locale 参数
-        // 4) 补充依赖 import：dart:math、dart:io、dart:ui、screen_retriever、desktop_multi_window、
-        //    MultiWindowTag/DesktopMultiWindowArgs、clipboard_manager（getSelectedFiles）、appThemeProvider
-        // final multiWindowService = _multiWindowChannel;
-        // final preferenceSettings = _preferenceSettings;
-        // ///快捷键事件
-        // final res = await clipboardManager.getSelectedFiles();
-        // final files = res.list;
-        // List<String> filePaths = List.empty(growable: true);
-        // for (var filePath in files) {
-        //   FileSystemEntityType type = await FileSystemEntity.type(filePath);
-        //   switch (type) {
-        //     case FileSystemEntityType.file:
-        //       filePaths.add(filePath);
-        //       break;
-        //     default:
-        //   }
-        // }
-        // var ids = List.empty();
-        // try {
-        //   ids = await DesktopMultiWindow.getAllSubWindowIds();
-        // } catch (e) {
-        //   ids = List.empty();
-        // }
-        // final windowId = multiWindowService.onlineDevicesWindow?.windowId;
-        // final isHide = multiWindowService.isHideWindow(windowId);
-        // //只允许弹窗一次
-        // if (ids.contains(windowId) && !isHide) {
-        //   // 同 history：主窗口 isolate 调 closeWindow 会隐藏主窗口，改用 hideChildWindow
-        //   await multiWindowService.hideChildWindow(windowId!, MultiWindowTag.devices).catchError((err) {
-        //     logger.warn(tag, "hideChildWindow failed: $err");
-        //   });
-        //   //偏好为使用相同快捷键关闭，直接结束
-        //   if (preferenceSettings.closeOnSameHotKey) {
-        //     return;
-        //   }
-        // }
-        // var radio = windowManager.getDevicePixelRatio();
-        // var offset = await screenRetriever.getCursorScreenPoint();
-        // //多显示器不知道怎么判断鼠标在哪个显示器中，所以默认主显示器。
-        // //混合 DPI 限制同 history 分支（getCursorScreenPoint 除的是 Flutter view 的 DPR）。
-        // //screenRetriever 的鼠标坐标/屏幕尺寸均为逻辑像素，位置计算用逻辑像素
-        // //（与 history 同款修复：原乘 devicePixelRatio 会把尺寸放大，首次创建位置偏左上）
-        // //visibleSize 为可空（部分驱动/场景取不到），取不到时回退 size
-        // final display = await screenRetriever.getPrimaryDisplay();
-        // Size screenSize = display.visibleSize ?? display.size;
-        // var [width, height] = [355.0, 630.0];
-        // if (preferenceSettings.rememberPopupWindowSize && preferenceSettings.fileSenderWindowSize != null) {
-        //   final size = preferenceSettings.fileSenderWindowSize!;
-        //   width = size.width;
-        //   height = size.height;
-        // }
-        // final maxX = max(screenSize.width - width, 0.0);
-        // final maxY = max(screenSize.height - height, 0.0);
-        // //限制在屏幕范围内
-        // final [x, y] = [min(maxX, offset.dx), min(maxY, offset.dy)];
-        // Map<String, dynamic> args = {
-        //   "files": filePaths,
-        // };
-        // if (multiWindowService.onlineDevicesWindow != null) {
-        //   try {
-        //     await multiWindowService.showWindowFromHide(
-        //       multiWindowService.onlineDevicesWindow!.windowId,
-        //       position: [x, y],
-        //       args: args,
-        //       tag: MultiWindowTag.devices,
-        //     );
-        //   } catch (e) {
-        //     // IPC 失败说明子窗口可能已不可用，重置引用以便下次重新创建窗口
-        //     // （否则陈旧引用会卡死该分支，文件弹窗此后打不开）。
-        //     logger.warn(tag, "showWindowFromHide failed, will recreate: $e");
-        //     multiWindowService.onlineDevicesWindow = null;
-        //   }
-        //   if (multiWindowService.onlineDevicesWindow != null) {
-        //     return;
-        //   }
-        // }
-        // //createWindow里面的参数必须传
-        // final title = l10n.syncFile;
-        // final window = await DesktopMultiWindow.createWindow(
-        //   DesktopMultiWindowArgs.init(
-        //     title: title,
-        //     tag: MultiWindowTag.devices,
-        //     themeMode: await ref.read(appThemeProvider.future),
-        //     autoClosePopupOnBlur: _preferenceSettings.autoClosePopupOnBlur,
-        //     selfDeviceGuid: _localDeviceInfo.guid,
-        //     otherArgs: args,
-        //   ).toString(),
-        // );
-        // multiWindowService.onlineDevicesWindow = window;
-        // //setFrame 走 MoveWindow（物理像素，不乘 DPR），位置与尺寸须乘 radio 转物理
-        // window
-        //   ..setFrame(Offset(x * radio, y * radio) & Size(width * radio, height * radio))
-        //   ..setTitle(title)
-        //   ..show();
+        // 发送弹窗切换：与历史弹窗一致，按偏好关闭、重定位或恢复记忆的位置/尺寸
+        await _popupWindows.toggle(PopupKind.send);
       },
     );
   }

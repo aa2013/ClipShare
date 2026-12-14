@@ -69,7 +69,7 @@ class PopupWindows extends _$PopupWindows {
     }
     if (slot == null) {
       // 首次创建时按偏好恢复记忆的尺寸
-      final rememberedSize = preference.rememberPopupWindowSize ? preference.historyWindowSize : null;
+      final rememberedSize = preference.rememberPopupWindowSize ? _rememberedSizeOf(kind, preference) : null;
       _create(kind, restoredSize: rememberedSize);
     }
     final current = _slots[kind]!;
@@ -127,7 +127,7 @@ class PopupWindows extends _$PopupWindows {
   void _hide(PopupWindowSlot slot) {
     slot.visible = false;
     slot.window?.hide();
-    unawaited(_savePosition(slot));
+    unawaited(_saveHistoryPosition(slot));
     _publish();
   }
 
@@ -229,11 +229,11 @@ class PopupWindows extends _$PopupWindows {
       return;
     }
     final size = window.size.toSize();
-    window.position = _computePosition(size, preference).toNative();
+    window.position = _computePosition(size, preference, slot.kind).toNative();
   }
 
-  /// 计算弹窗显示位置：记忆位置优先，否则跟随光标并优先弹在光标上方。
-  Offset _computePosition(Size size, PreferenceSettings preference) {
+  /// 计算弹窗显示位置：历史弹窗可记忆位置优先，其余弹窗跟随光标并优先弹在光标上方。
+  Offset _computePosition(Size size, PreferenceSettings preference, PopupKind kind) {
     final cursor = DisplayManager.instance.getCursorPosition().toOffset();
     // 弹窗与光标/输入框的垂直间隔：弹上方贴紧光标上方，弹下方贴紧光标下方
     const gapAbove = 15.0;
@@ -247,8 +247,10 @@ class PopupWindows extends _$PopupWindows {
     final maxX = max(workArea.left, workArea.right - size.width);
     final maxY = max(workArea.top, workArea.bottom - size.height);
     final posCfg = preference.historyDialogPosition;
-    // 记忆位置：用户手动调整过的位置原样使用，仅收缩回屏幕内
-    if (preference.recordHistoryDialogPosition && posCfg != null) {
+    // 记忆位置：历史弹窗用户手动调整过的位置原样使用，仅收缩回屏幕内；
+    // 位置配置项为历史弹窗专用，其他弹窗不读取，避免共用历史窗位置。
+    final useRememberedPosition = kind == .history && preference.recordHistoryDialogPosition && posCfg != null;
+    if (useRememberedPosition) {
       return Offset(
         min(maxX, max(workArea.left, posCfg.dx)),
         min(maxY, max(workArea.top, posCfg.dy)),
@@ -281,9 +283,9 @@ class PopupWindows extends _$PopupWindows {
     return DisplayManager.instance.getPrimary()?.workArea.toRect();
   }
 
-  /// 隐藏弹窗时按偏好记忆位置并刷新偏好缓存。
-  Future<void> _savePosition(PopupWindowSlot slot) async {
-    if (_preference?.recordHistoryDialogPosition != true) {
+  /// 隐藏弹窗时按偏好记忆位置并刷新偏好缓存；仅历史弹窗有位置记忆。
+  Future<void> _saveHistoryPosition(PopupWindowSlot slot) async {
+    if (slot.kind != .history || _preference?.recordHistoryDialogPosition != true) {
       return;
     }
     final window = slot.window;
@@ -332,7 +334,8 @@ class PopupWindows extends _$PopupWindows {
       return;
     }
     final key = switch (kind) {
-      PopupKind.history => ConfigKey.historyWindowSize,
+      .history => ConfigKey.historyWindowSize,
+      .send => ConfigKey.fileSenderWindowSize,
     };
     await ref.configDao.addOrUpdate(key, size.str);
     final _ = await ref.refresh(preferenceSettingsProvider.future);
@@ -367,6 +370,15 @@ class PopupWindows extends _$PopupWindows {
   Size _sizeOf(PopupKind kind) {
     return switch (kind) {
       .history => defaultPopupWindowSize,
+      .send => defaultPopupWindowSize,
+    };
+  }
+
+  /// 各弹窗记忆的尺寸配置。
+  Size? _rememberedSizeOf(PopupKind kind, PreferenceSettings preference) {
+    return switch (kind) {
+      .history => preference.historyWindowSize,
+      .send => preference.fileSenderWindowSize,
     };
   }
 }

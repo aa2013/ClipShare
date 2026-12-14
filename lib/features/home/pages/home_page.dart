@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
-import 'package:clipshare/core/services/device/local_device_info.dart';
-import 'package:clipshare/core/services/transport/file/file_transfer_provider.dart';
 import 'package:clipshare/core/services/transport/socket/discovery/discovery_provider.dart';
 import 'package:clipshare/core/services/transport/storage/storage_provider.dart';
 import 'package:clipshare/features/auth/providers/app_lock_provider.dart';
@@ -11,6 +10,7 @@ import 'package:clipshare/features/debug/pages/debug_page.dart';
 import 'package:clipshare/features/device/pages/device_page.dart';
 import 'package:clipshare/features/file_transfer/pages/file_transfer_page.dart';
 import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
+import 'package:clipshare/features/file_transfer/utils/pending_file_picker.dart';
 import 'package:clipshare/features/file_transfer/utils/pending_file_resolver.dart';
 import 'package:clipshare/features/file_transfer/widgets/send_files_overlay.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_queue_dialog.dart';
@@ -26,14 +26,14 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
+import 'package:clipshare/shared/widgets/drop_veil.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -50,6 +50,9 @@ class _HomeState extends ConsumerState<HomePage> {
   static const wideFloatButtonBottom = 30.0;
 
   late final List<Widget> pages;
+
+  /// 是否有文件正悬停在窗口上，决定拖入提示层。
+  var _dragActive = false;
 
   @override
   void initState() {
@@ -110,6 +113,77 @@ class _HomeState extends ConsumerState<HomePage> {
     final floatButtonBottom = isCompact
         ? context.compactNavContentInset
         : wideFloatButtonBottom;
+    // 整窗拖入面：桌面主窗口按窗口注册原生拖放目标；其他平台不提供拖入。
+    final mainWindow = ref.watch(mainWindowProvider);
+    final dropArea = Stack(
+      children: [
+        content,
+        if (compose.overlayVisible)
+          Positioned.fill(
+            child: CGlassSurface(
+              borderRadius: BorderRadius.circular(12),
+              child: SafeArea(
+                child: SendFilesOverlay(
+                  devices: onlineDevices,
+                  selectedDevIds: compose.selectedDevIds,
+                  onToggleDevice: (dev) => composeNotifier.toggleDevice(dev.guid),
+                  files: compose.files,
+                  onRemoveFile: (file) => composeNotifier.removeFile(file),
+                  onAddFiles: _pickFilesForCompose,
+                  onClearAll: () => composeNotifier.clearFiles(),
+                ),
+              ),
+            ),
+          ),
+        Visibility(
+          // 宽屏仅遮罩打开时展示关闭钮；小屏额外承接「查看待发文件」入口。
+          visible: compose.overlayVisible || (isCompact && compose.files.isNotEmpty),
+          child: Positioned(
+            right: 30,
+            bottom: floatButtonBottom,
+            child: Row(
+              children: [
+                Visibility(
+                  visible: compose.overlayVisible && compose.files.isNotEmpty,
+                  child: Container(
+                    margin: const EdgeInsets.only(right: 10),
+                    child: CTooltip(
+                      message: l10n.sendFiles,
+                      child: FloatingActionButton(
+                        // 首页壳内多处 FAB 常驻同一路由，关闭 Hero tag 避免同 tag 断言。
+                        heroTag: null,
+                        onPressed: _sendPendingFiles,
+                        child: Transform.rotate(
+                          angle: -45 * (pi / 180),
+                          child: const Icon(Icons.send),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                CTooltip(
+                  message: compose.overlayVisible
+                      ? '${l10n.close}${context.isCompactScreen ? '' : '(ESC)'}'
+                      : l10n.viewPendingFiles,
+                  child: FloatingActionButton(
+                    heroTag: null,
+                    onPressed: () {
+                      if (compose.overlayVisible) {
+                        composeNotifier.closeOverlay();
+                      } else {
+                        composeNotifier.openOverlay();
+                      }
+                    },
+                    child: Icon(compose.overlayVisible ? Icons.close : Icons.file_open_rounded),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_dragActive) const Positioned.fill(child: DropVeil()),
+      ],
+    );
     return CustomKeyboardListener(
       shortcuts: [
         KeyboardShortcut(
@@ -129,77 +203,15 @@ class _HomeState extends ConsumerState<HomePage> {
             return;
           }
         },
-        child: DropTarget(
-          onDragDone: (detail) => _handleHomeDrop(detail.files),
-          child: Stack(
-            children: [
-              content,
-              if (compose.overlayVisible)
-                Positioned.fill(
-                  child: CGlassSurface(
-                    borderRadius: BorderRadius.circular(12),
-                    child: SafeArea(
-                      child: SendFilesOverlay(
-                        devices: onlineDevices,
-                        selectedDevIds: compose.selectedDevIds,
-                        onToggleDevice: (dev) => composeNotifier.toggleDevice(dev.guid),
-                        files: compose.files,
-                        onRemoveFile: (file) => composeNotifier.removeFile(file),
-                        onAddFiles: _pickFilesForCompose,
-                        onClearAll: () => composeNotifier.clearFiles(),
-                      ),
-                    ),
-                  ),
-                ),
-              Visibility(
-                // 宽屏仅遮罩打开时展示关闭钮；小屏额外承接「查看待发文件」入口。
-                visible: compose.overlayVisible || (isCompact && compose.files.isNotEmpty),
-                child: Positioned(
-                  right: 30,
-                  bottom: floatButtonBottom,
-                  child: Row(
-                    children: [
-                      Visibility(
-                        visible: compose.overlayVisible && compose.files.isNotEmpty,
-                        child: Container(
-                          margin: const EdgeInsets.only(right: 10),
-                          child: CTooltip(
-                            message: l10n.sendFiles,
-                            child: FloatingActionButton(
-                              // 首页壳内多处 FAB 常驻同一路由，关闭 Hero tag 避免同 tag 断言。
-                              heroTag: null,
-                              onPressed: _sendPendingFiles,
-                              child: Transform.rotate(
-                                angle: -45 * (pi / 180),
-                                child: const Icon(Icons.send),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      CTooltip(
-                        message: compose.overlayVisible
-                            ? '${l10n.close}${context.isCompactScreen ? '' : '(ESC)'}'
-                            : l10n.viewPendingFiles,
-                        child: FloatingActionButton(
-                          heroTag: null,
-                          onPressed: () {
-                            if (compose.overlayVisible) {
-                              composeNotifier.closeOverlay();
-                            } else {
-                              composeNotifier.openOverlay();
-                            }
-                          },
-                          child: Icon(compose.overlayVisible ? Icons.close : Icons.file_open_rounded),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+        child: mainWindow == null
+            ? dropArea
+            : DropRegion(
+                window: mainWindow,
+                onDragEntered: (_) => _setDragActive(true),
+                onDragExited: () => _setDragActive(false),
+                onDropped: (details) => _handleHomeDrop(details.filePaths),
+                child: dropArea,
               ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -223,14 +235,23 @@ class _HomeState extends ConsumerState<HomePage> {
     // }
   }
 
-  /// 整窗拖入：解析文件入待发列表并打开遮罩；小屏同时切到传输页承载待发入口。
-  Future<void> _handleHomeDrop(List<DropItem> items) async {
-    final result = await resolvePendingFiles(items);
-    if (!mounted) {
+  /// 切换拖入提示层；状态未变化时不重建。
+  void _setDragActive(bool active) {
+    if (_dragActive == active) {
       return;
     }
-    if (result.failedCount > 0) {
-      toast.warn(context, l10n.failedToLoad);
+    setState(() => _dragActive = active);
+  }
+
+  /// 整窗拖入：解析文件入待发列表并打开遮罩；小屏同时切到传输页承载待发入口。
+  Future<void> _handleHomeDrop(List<String> filePaths) async {
+    _setDragActive(false);
+    if (filePaths.isEmpty) {
+      return;
+    }
+    final result = await resolvePendingFilesFromPaths(filePaths);
+    if (!mounted) {
+      return;
     }
     if (result.files.isEmpty) {
       return;
@@ -246,10 +267,8 @@ class _HomeState extends ConsumerState<HomePage> {
 
   /// 遮罩内添加文件：解析后入待发列表
   Future<void> _pickFilesForCompose() async {
-    final picked = await FileUtil.pickFiles();
-    final items = picked.where((f) => f.path != null).map((f) => DropItemFile(f.path!)).toList();
-    final result = await resolvePendingFiles(items);
-    if (!mounted) {
+    final result = await pickPendingFilesFromSystem();
+    if (!mounted || result == null) {
       return;
     }
     if (result.failedCount > 0) {
@@ -263,29 +282,24 @@ class _HomeState extends ConsumerState<HomePage> {
   /// 小屏落到传输页查看队列，宽屏直接打开传输队列弹窗。
   Future<void> _sendPendingFiles() async {
     final composeState = ref.read(sendComposeProvider);
-    final pendingFiles = composeState.files;
-    if (pendingFiles.isEmpty) {
+    if (composeState.files.isEmpty) {
       return;
     }
     if (composeState.selectedDevIds.isEmpty) {
       await dialogManager.tips(context, text: l10n.pleaseSelectDevices);
       return;
     }
-    final deviceState = ref.read(deviceProvider).requireValue;
-    final devices = deviceState.onlineAndPairedList
-        .where((dev) => composeState.selectedDevIds.contains(dev.guid))
-        .map(BaseDeviceInfo.fromDevice)
-        .toList();
-    final expandedFiles = await expandPendingFiles(pendingFiles);
-    final board = ref.read(fileTransferProvider.notifier);
-    for (final dev in devices) {
-      await board.sendFiles(dev, expandedFiles);
-    }
+    final compose = ref.read(sendComposeProvider.notifier);
+    final sent = await compose.submit();
     if (!mounted) {
       return;
     }
+    // 选中设备全部离线或设备表未就绪时没有入队，保持原来的设备提示。
+    if (!sent) {
+      await dialogManager.tips(context, text: l10n.pleaseSelectDevices);
+      return;
+    }
     toast.success(context, l10n.startSendFileToast);
-    final compose = ref.read(sendComposeProvider.notifier);
     compose.clearFiles();
     compose.clearDevices();
     compose.closeOverlay();

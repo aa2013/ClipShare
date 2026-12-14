@@ -1,4 +1,8 @@
+import 'package:clipshare/core/services/device/device_provider.dart';
+import 'package:clipshare/core/services/device/local_device_info.dart';
+import 'package:clipshare/core/services/transport/file/file_transfer_provider.dart';
 import 'package:clipshare/core/services/transport/file/models/pending_transfer_file.dart';
+import 'package:clipshare/features/file_transfer/utils/pending_file_resolver.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'send_compose_provider.g.dart';
@@ -31,6 +35,12 @@ class SendComposeState {
 
 @Riverpod(keepAlive: true)
 class SendComposeNotifier extends _$SendComposeNotifier {
+  /// 传输任务看板
+  FileTransferNotifier get _board => ref.read(fileTransferProvider.notifier);
+
+  /// 设备状态；设备表未加载完成时为 null
+  DeviceState? get _deviceState => ref.read(deviceProvider).value;
+
   @override
   SendComposeState build() {
     return const SendComposeState();
@@ -93,5 +103,50 @@ class SendComposeNotifier extends _$SendComposeNotifier {
   /// 清空选中设备
   void clearDevices() {
     state = state.copyWith(selectedDevIds: {});
+  }
+
+  /// 以给定设备集合整体替换选中态，供设备选择弹窗确认时回写。
+  void setSelectedDevices(Iterable<String> devIds) {
+    state = state.copyWith(selectedDevIds: devIds.toSet());
+  }
+
+  /// 弹窗打开时的默认选中：默认不选，仅唯一在线设备时自动选中它。
+  /// 设备表尚未加载时保持现状，避免在设备可读前清掉用户已有的选中。
+  void resetToDefaultSelection() {
+    final deviceState = _deviceState;
+    if (deviceState == null) {
+      return;
+    }
+    final devices = deviceState.onlineAndPairedList;
+    final selectedDevIds = devices.length == 1 ? {devices.first.guid} : <String>{};
+    state = state.copyWith(selectedDevIds: selectedDevIds);
+  }
+
+  /// 把当前待发文件发送到选中设备，文件夹条目先展开为文件明细；
+  /// 返回是否至少向一台设备入队。清空待发/选中状态由调用方按场景决定。
+  Future<bool> submit() async {
+    final files = state.files;
+    final selectedDevIds = state.selectedDevIds;
+    if (files.isEmpty || selectedDevIds.isEmpty) {
+      return false;
+    }
+    final deviceState = _deviceState;
+    if (deviceState == null) {
+      return false;
+    }
+    // 只发送到仍在线且已配对的选中设备，离线设备静默跳过。
+    final devices = deviceState.onlineAndPairedList
+        .where((dev) => selectedDevIds.contains(dev.guid))
+        .map(BaseDeviceInfo.fromDevice)
+        .toList();
+    if (devices.isEmpty) {
+      return false;
+    }
+    final expandedFiles = await expandPendingFiles(files);
+    final board = _board;
+    for (final device in devices) {
+      await board.sendFiles(device, expandedFiles);
+    }
+    return true;
   }
 }

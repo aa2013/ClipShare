@@ -5,11 +5,10 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/platform/android/events/external_files_event.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
-import 'package:clipshare/shared/models/drop/my_drop_item.dart';
+import 'package:clipshare/shared/models/drop/external_file_entry.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
-import 'package:desktop_drop/desktop_drop.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:share_handler/share_handler.dart';
 import 'package:uri_file_reader/uri_file_reader.dart';
@@ -51,8 +50,7 @@ class AndroidExternalFileReceiveNotifier extends _$AndroidExternalFileReceiveNot
     if (attachments != null) {
       final files = attachments
           .where((attachment) => attachment != null)
-          .map((attachment) => attachment!.path)
-          .map((path) => DropItemFile(path))
+          .map((attachment) => ExternalFileEntry(path: attachment!.path))
           .toList(growable: false);
       _emit(files);
       return;
@@ -82,11 +80,18 @@ class AndroidExternalFileReceiveNotifier extends _$AndroidExternalFileReceiveNot
     final fileName = fileInfo.fileName;
     final size = fileInfo.size;
     logger.info(tag, 'ShareMedia fileName $fileName, size $size');
-    _emit([DropItemFileUri(uri, fileName, size)]);
+    _emit([
+      ExternalFileEntry(
+        path: uri,
+        isUri: true,
+        fileName: fileName,
+        size: size,
+      ),
+    ]);
   }
 
-  /// 统一处理直接可落地为本地路径的外部文件集合，空集合直接忽略
-  void _emit(List<DropItem> files) {
+  /// 统一派发外部文件集合，空集合直接忽略
+  void _emit(List<ExternalFileEntry> files) {
     logger.debug(tag, files);
     if (files.isEmpty) {
       return;

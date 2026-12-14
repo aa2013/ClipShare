@@ -3,6 +3,7 @@
 import 'package:clipshare/app_title_layout.dart';
 import 'package:clipshare/core/platform/desktop/window/popup_window/popup_window_slot.dart';
 import 'package:clipshare/core/platform/desktop/window/popup_window/popup_windows_provider.dart';
+import 'package:clipshare/features/file_transfer/pages/send_window.dart';
 import 'package:clipshare/features/history/pages/history_page.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/popup_window/popup_kind.dart';
@@ -62,6 +63,7 @@ class AppWindowsHost extends ConsumerWidget {
   Widget _buildContent(PopupKind kind) {
     return switch (kind) {
       .history => const HistoryPage(),
+      .send => const SendWindow(),
     };
   }
 }

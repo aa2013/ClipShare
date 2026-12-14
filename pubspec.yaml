@@ -198,8 +198,6 @@ dependencies:
       url: https://github.com/aa2013/super_native_extensions
       ref: super_drag_and_drop_0_9_1
       path: super_drag_and_drop
-  # 文件拖拽
-  desktop_drop: ^0.5.0
   synchronized: ^3.4.0+1
   collection: ^1.19.1
   intl: ^0.20.3

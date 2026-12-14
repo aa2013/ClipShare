@@ -75,7 +75,6 @@ final licenseInfos = <LicenseInfo>[
   const LicenseInfo(name: 'qr_code_scanner_plus', license: 'BSD-2-Clause', url: 'https://pub.dev/packages/qr_code_scanner_plus'),
   const LicenseInfo(name: 'flutter_screenshot_detect', license: 'MIT', url: 'https://pub.dev/packages/flutter_screenshot_detect'),
   const LicenseInfo(name: 'easy_cron', license: 'MIT', url: 'https://pub.dev/packages/easy_cron'),
-  const LicenseInfo(name: 'desktop_drop', license: 'Apache-2.0', url: 'https://pub.dev/packages/desktop_drop'),
   const LicenseInfo(name: 'sqlite3_flutter_libs', license: 'MIT', url: 'https://pub.dev/packages/sqlite3_flutter_libs'),
   const LicenseInfo(name: 'syncfusion_flutter_xlsio', license: 'unknown', url: 'https://pub.dev/packages/syncfusion_flutter_xlsio'),
 ]..sort((a, b) => a.name.compareTo(b.name));

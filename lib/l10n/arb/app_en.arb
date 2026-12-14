@@ -2131,6 +2131,35 @@
   "@sendFiles": {
     "description": "发送待发送文件的操作标签，出现在首页发送按钮与传输弹层 / Action label for sending pending files, on the home send button and transfers popover."
   },
+  "sendTo": "Send to",
+  "@sendTo": {
+    "description": "发送文件窗口中接收设备选择区的区头 / Section header for choosing recipient devices in the send window."
+  },
+  "sendPendingCount": "Pending files ({count})",
+  "@sendPendingCount": {
+    "description": "发送文件窗口中待发送文件区的区头，{count} 为文件数 / Section header of the pending file area in the send window; {count} is the number of files.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "joinSendQueue": "Add to Send Queue",
+  "@joinSendQueue": {
+    "description": "发送文件窗口中把待发文件加入发送队列的主操作按钮 / Primary action button in the send window that queues the pending files."
+  },
+  "chooseFromLocal": "Choose from device",
+  "@chooseFromLocal": {
+    "description": "发送文件窗口中打开系统文件选择器的按钮 / Button in the send window that opens the system file picker."
+  },
+  "dropToSend": "Drop to send",
+  "@dropToSend": {
+    "description": "发送文件窗口中拖入文件时提示层的标题 / Title of the overlay shown while files are dragged over the send window."
+  },
+  "dropMultipleHint": "Multiple files at once",
+  "@dropMultipleHint": {
+    "description": "发送文件窗口拖入提示层的副标题 / Subtitle of the overlay shown while files are dragged over the send window."
+  },
   "unWriteablePathTips": "The selected location is not writable. Choose another one.",
   "@unWriteablePathTips": {
     "description": "备份或同步设置中所选目录不可写时的提示弹窗 / Dialog tip shown when the directory chosen in backup or sync settings is not writable."

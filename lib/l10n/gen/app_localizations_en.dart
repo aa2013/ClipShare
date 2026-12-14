@@ -1650,6 +1650,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendFiles => 'Send Files';
 
   @override
+  String get sendTo => 'Send to';
+
+  @override
+  String sendPendingCount(String count) {
+    return 'Pending files ($count)';
+  }
+
+  @override
+  String get joinSendQueue => 'Add to Send Queue';
+
+  @override
+  String get chooseFromLocal => 'Choose from device';
+
+  @override
+  String get dropToSend => 'Drop to send';
+
+  @override
+  String get dropMultipleHint => 'Multiple files at once';
+
+  @override
   String get unWriteablePathTips =>
       'The selected location is not writable. Choose another one.';
 

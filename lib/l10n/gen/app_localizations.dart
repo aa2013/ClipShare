@@ -3106,6 +3106,42 @@ abstract class AppLocalizations {
   /// **'Send Files'**
   String get sendFiles;
 
+  /// 发送文件窗口中接收设备选择区的区头 / Section header for choosing recipient devices in the send window.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to'**
+  String get sendTo;
+
+  /// 发送文件窗口中待发送文件区的区头，{count} 为文件数 / Section header of the pending file area in the send window; {count} is the number of files.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending files ({count})'**
+  String sendPendingCount(String count);
+
+  /// 发送文件窗口中把待发文件加入发送队列的主操作按钮 / Primary action button in the send window that queues the pending files.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Send Queue'**
+  String get joinSendQueue;
+
+  /// 发送文件窗口中打开系统文件选择器的按钮 / Button in the send window that opens the system file picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from device'**
+  String get chooseFromLocal;
+
+  /// 发送文件窗口中拖入文件时提示层的标题 / Title of the overlay shown while files are dragged over the send window.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to send'**
+  String get dropToSend;
+
+  /// 发送文件窗口拖入提示层的副标题 / Subtitle of the overlay shown while files are dragged over the send window.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple files at once'**
+  String get dropMultipleHint;
+
   /// 备份或同步设置中所选目录不可写时的提示弹窗 / Dialog tip shown when the directory chosen in backup or sync settings is not writable.
   ///
   /// In en, this message translates to:

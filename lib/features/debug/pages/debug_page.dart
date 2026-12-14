@@ -67,6 +67,13 @@ class _DebugPageState extends ConsumerState<DebugPage> {
                 leading: const Icon(Icons.history),
                 label: '打开历史记录窗口',
               ),
+            if (isDesktop) const SizedBox(height: 12),
+            if (isDesktop)
+              CButton(
+                onPressed: _toggleSendWindow,
+                leading: const Icon(Icons.send),
+                label: '打开发送文件窗口',
+              ),
           ],
         ),
       ),
@@ -77,6 +84,12 @@ class _DebugPageState extends ConsumerState<DebugPage> {
   Future<void> _toggleHistoryWindow() async {
     final popupWindows = ref.read(popupWindowsProvider.notifier);
     await popupWindows.toggle(.history);
+  }
+
+  /// 切换文件发送多窗口的显示/隐藏
+  Future<void> _toggleSendWindow() async {
+    final popupWindows = ref.read(popupWindowsProvider.notifier);
+    await popupWindows.toggle(.send);
   }
 
   /// 弹出最简提示弹窗：正文与底部按钮均为空，只保留通用弹窗过渡与提示面板。
