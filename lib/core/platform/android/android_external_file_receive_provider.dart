@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/platform/android/events/external_files_event.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/drop/external_file_entry.dart';
+import 'package:clipshare/shared/models/drop/external_files_event.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
@@ -96,6 +96,6 @@ class AndroidExternalFileReceiveNotifier extends _$AndroidExternalFileReceiveNot
     if (files.isEmpty) {
       return;
     }
-    _events.add(ExternalFilesEvent(files));
+    _events.add(ExternalFilesEvent(files, source: .androidSystem));
   }
 }

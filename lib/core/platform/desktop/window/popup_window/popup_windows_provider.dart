@@ -52,20 +52,21 @@ class PopupWindows extends _$PopupWindows {
   }
 
   /// 热键驱动的弹窗切换：按偏好决定关闭、重定位或显示，并恢复记忆的位置/尺寸。
-  Future<void> toggle(PopupKind kind) async {
+  /// 返回切换后的可见状态：显示/保持显示为 true，执行隐藏为 false。
+  Future<bool> toggle(PopupKind kind) async {
     final preference = await ref.read(preferenceSettingsProvider.future);
     final slot = _slots[kind];
     if (slot != null && slot.visible) {
       // 偏好为使用相同快捷键关闭
       if (preference.closeOnSameHotKey) {
         _hide(slot);
-        return;
+        return false;
       }
       // 偏好为不关闭：不隐藏弹窗，直接重新定位到光标处并置前，
       // 避免隐藏 active 弹窗触发前台窗口变化造成闪烁。
       _applyPosition(slot, preference);
       slot.window?.focus();
-      return;
+      return true;
     }
     if (slot == null) {
       // 首次创建时按偏好恢复记忆的尺寸
@@ -75,6 +76,7 @@ class PopupWindows extends _$PopupWindows {
     final current = _slots[kind]!;
     _applyPosition(current, preference);
     _show(current);
+    return true;
   }
 
   /// 销毁全部弹窗；仅应用退出时调用。

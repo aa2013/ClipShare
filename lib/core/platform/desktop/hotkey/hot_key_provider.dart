@@ -4,6 +4,7 @@ import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/platform/desktop/hotkey/windows_win_v_takeover.dart';
+import 'package:clipshare/core/platform/desktop/selection/desktop_selected_files_provider.dart';
 import 'package:clipshare/core/platform/desktop/tray/tray_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/popup_window/popup_windows_provider.dart';
@@ -43,6 +44,8 @@ class HotKeyNotifier extends _$HotKeyNotifier {
   Window? get _mainWindow => ref.read(mainWindowProvider);
 
   PopupWindows get _popupWindows => ref.read(popupWindowsProvider.notifier);
+
+  DesktopSelectedFilesNotifier get _desktopSelectedFiles => ref.read(desktopSelectedFilesProvider.notifier);
 
   /// 完成平台初始化后返回注册表，确保 .future 不会被中途发布的状态提前完成。
   @override
@@ -93,8 +96,13 @@ class HotKeyNotifier extends _$HotKeyNotifier {
     await hotKeyManager.register(
       key,
       keyDownHandler: (hotKey) async {
-        // 发送弹窗切换：与历史弹窗一致，按偏好关闭、重定位或恢复记忆的位置/尺寸
-        await _popupWindows.toggle(PopupKind.send);
+        // 选区必须在弹窗置前前读取：Windows 原生按前台窗口匹配资源管理器
+        final entries = await _desktopSelectedFiles.readSelectedEntries();
+        // 发送弹窗切换
+        final shown = await _popupWindows.toggle(.send);
+        if (shown) {
+          _desktopSelectedFiles.emitSelectedEntries(entries);
+        }
       },
     );
   }

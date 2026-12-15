@@ -166,6 +166,23 @@ void main() {
     expect(find.text(l10n.dragFileToSend), findsOneWidget);
   });
 
+  testWidgets('待发文件标题末端提供一键清空按钮，清空后回到空态', (tester) async {
+    final container = await _container(devices: [_device('a', 'Laptop')]);
+    container.read(sendComposeProvider.notifier).addFiles([
+      _pendingFile('report.txt'),
+      _pendingFile('photo.jpg'),
+    ]);
+    await tester.pumpWidget(_wrap(container));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.sendPendingCount('2')), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.clear_all_outlined));
+    await tester.pumpAndSettle();
+    expect(container.read(sendComposeProvider).files, isEmpty);
+    expect(find.text(l10n.sendPendingCount('0')), findsOneWidget);
+    expect(find.text(l10n.dragFileToSend), findsOneWidget);
+  });
+
   testWidgets('提交后文件入队并清空清单，提示成功', (tester) async {
     final transfer = _FakeFileTransferNotifier();
     final container = await _container(

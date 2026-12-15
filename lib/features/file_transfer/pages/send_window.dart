@@ -14,6 +14,7 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
+import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/widgets/drop_veil.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,6 +57,8 @@ class SendWindow extends ConsumerStatefulWidget {
 }
 
 class _SendWindowState extends ConsumerState<SendWindow> {
+  static const tag = 'SendWindow';
+
   /// 窗口内反馈用 toast；弹窗不在主窗口的 toast 宿主内，需自备宿主。
   final _toastController = CToastController();
 
@@ -94,6 +97,7 @@ class _SendWindowState extends ConsumerState<SendWindow> {
     final colors = context.appColors;
     final sp = context.cSpacings;
     final compose = ref.watch(sendComposeProvider);
+    final composeNotifier = ref.read(sendComposeProvider.notifier);
     final devices = ref.watch(deviceProvider).value?.onlineAndPairedList ?? const <Device>[];
     // 窗口隐藏后再显示时重新应用默认选中，隐藏期间的选中不延续到下一次打开。
     ref.listen(
@@ -134,9 +138,21 @@ class _SendWindowState extends ConsumerState<SendWindow> {
                 ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(sp.sp4, sp.sp3, sp.sp4, sp.sp1),
-                  child: _buildSectionHead(
-                    context,
-                    l10n.sendPendingCount('${compose.files.length}'),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _buildSectionHead(
+                          context,
+                          l10n.sendPendingCount('${compose.files.length}'),
+                        ),
+                      ),
+                      CIconButton(
+                        size: .sm,
+                        tooltip: l10n.clearPendingFiles,
+                        onPressed: () => composeNotifier.clearFiles(),
+                        icon: const Icon(Icons.clear_all_outlined),
+                      ),
+                    ],
                   ),
                 ),
                 Expanded(
@@ -490,7 +506,19 @@ class _SendWindowState extends ConsumerState<SendWindow> {
     final windowId = context.popupWindowId;
     setState(() => _submitting = true);
     final composeNotifier = ref.read(sendComposeProvider.notifier);
-    final sent = await composeNotifier.submit();
+    bool sent;
+    try {
+      sent = await composeNotifier.submit();
+    } catch (err, stack) {
+      // 目录无权限或文件已删除时展开/提交可能抛异常，记录日志并恢复按钮可用
+      logger.error(tag, err, stack);
+      if (!mounted) {
+        return;
+      }
+      setState(() => _submitting = false);
+      _showToast(l10n.failed, CToastType.err);
+      return;
+    }
     if (!mounted) {
       return;
     }

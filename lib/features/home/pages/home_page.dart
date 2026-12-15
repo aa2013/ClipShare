@@ -26,6 +26,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
+import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare/shared/widgets/drop_veil.dart';
@@ -43,6 +44,8 @@ class HomePage extends ConsumerStatefulWidget {
 }
 
 class _HomeState extends ConsumerState<HomePage> {
+  static const tag = 'HomePage';
+
   static const rulesPageKey = Key('rules-page');
   static const notShowCompactPageKeys = [rulesPageKey];
 
@@ -290,7 +293,18 @@ class _HomeState extends ConsumerState<HomePage> {
       return;
     }
     final compose = ref.read(sendComposeProvider.notifier);
-    final sent = await compose.submit();
+    bool sent;
+    try {
+      sent = await compose.submit();
+    } catch (err, stack) {
+      // 目录无权限或文件已删除时展开/提交可能抛异常，记录日志并提示失败
+      logger.error(tag, err, stack);
+      if (!mounted) {
+        return;
+      }
+      toast.error(context, l10n.failed);
+      return;
+    }
     if (!mounted) {
       return;
     }
