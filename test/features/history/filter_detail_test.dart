@@ -2,7 +2,7 @@ import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/features/history/widgets/filter/filter_detail.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/models/history/search_filter.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/gestures.dart'
     show PointerDeviceKind;

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:clipshare/shared/extensions/time_extension.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 
 ///应用更新日志
 class UpdateLog {

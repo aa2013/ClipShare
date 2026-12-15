@@ -1,6 +1,6 @@
 import 'package:clipshare/shared/enums/rule/rule_script_language.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
+import 'package:clipshare/shared/models/history/module.dart';
+import 'package:clipshare/shared/models/history/op_method.dart';
 import 'package:drift/drift.dart';
 
 /// 数据库物理结构版本

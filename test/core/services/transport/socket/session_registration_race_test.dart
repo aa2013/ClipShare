@@ -16,7 +16,7 @@ import 'package:clipshare/core/services/transport/socket/session/device_socket_s
 import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

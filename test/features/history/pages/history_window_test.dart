@@ -12,7 +12,7 @@ import 'package:clipshare/features/history/widgets/history_multi_selection_contr
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
-import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/models/history/search_filter.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

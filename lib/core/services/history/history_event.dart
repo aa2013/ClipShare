@@ -1,5 +1,5 @@
 import 'package:clipshare/core/database/tables/history.dart';
-import 'package:clipshare/shared/models/op_method.dart';
+import 'package:clipshare/shared/models/history/op_method.dart';
 import 'package:clipshare_clipboard_listener/models/clipboard_source.dart';
 
 /// 原始历史事件。

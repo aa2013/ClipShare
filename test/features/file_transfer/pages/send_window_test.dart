@@ -9,7 +9,7 @@ import 'package:clipshare/features/file_transfer/pages/send_window.dart';
 import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/app_toast_overlay.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';

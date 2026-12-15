@@ -1,5 +1,5 @@
 import 'package:clipshare/core/settings/quick_bar/quick_bar_item_config.dart';
-import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/models/history/search_filter.dart';
 
 /// 当前筛选命中的快捷项 key；无对应条目时返回空串，不高亮任何 chip。
 String activeQuickBarKey(List<QuickBarItemConfig> items, SearchFilter filter) {

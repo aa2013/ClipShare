@@ -7,7 +7,7 @@ import 'package:clipshare/core/services/transport/client/socket/secure_socket_se
 import 'package:clipshare/core/services/transport/models/local_socket_base_info.dart';
 import 'package:clipshare/core/services/transport/models/socket_crypto_config.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 固定小素数，避免生成 2048 位素数的开销，且共享密钥长度满足 AES key 的 32 字符截断。

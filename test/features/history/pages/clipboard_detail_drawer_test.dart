@@ -12,7 +12,7 @@ import 'package:clipshare/features/history/widgets/history_content_editor.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
-import 'package:clipshare/shared/models/module.dart';
+import 'package:clipshare/shared/models/history/module.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/multi_drawer.dart';

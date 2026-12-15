@@ -4,7 +4,7 @@ import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/shared/enums/device_id_generate_way.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 
 class BaseDeviceInfo {
   final String guid;

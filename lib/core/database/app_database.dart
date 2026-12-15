@@ -13,8 +13,8 @@ import 'package:clipshare/core/database/dao/rule_dao.dart';
 import 'package:clipshare/core/database/dao/script_module_dao.dart';
 import 'package:clipshare/core/database/dao/user_dao.dart';
 import 'package:clipshare/shared/enums/rule/rule_script_language.dart';
-import 'package:clipshare/shared/models/module.dart';
-import 'package:clipshare/shared/models/op_method.dart';
+import 'package:clipshare/shared/models/history/module.dart';
+import 'package:clipshare/shared/models/history/op_method.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 

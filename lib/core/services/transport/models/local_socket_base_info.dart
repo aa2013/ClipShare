@@ -1,5 +1,5 @@
 import 'package:clipshare/core/services/device/local_device_info.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 
 import 'socket_crypto_config.dart';
 

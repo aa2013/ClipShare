@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:clipshare/core/services/transport/message_sync/sync_receive_dispatcher_provider.dart';
-import 'package:clipshare/shared/models/module.dart';
+import 'package:clipshare/shared/models/history/module.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 调用载荷归一化函数，固定模块与操作 id 便于定位日志。

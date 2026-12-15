@@ -14,7 +14,7 @@ import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare/shared/utils/sorted_list.dart';
 import 'package:clipshare/shared/widgets/base/multi_drawer.dart';
 import 'package:flutter_test/flutter_test.dart';

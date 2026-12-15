@@ -10,7 +10,7 @@ import 'package:clipshare/core/services/transport/message_sync/parser/script_mod
 import 'package:clipshare/core/services/transport/message_sync/parser/tag_sync_payload_parser.dart';
 import 'package:clipshare/core/services/transport/models/message_data.dart';
 import 'package:clipshare/shared/enums/sync_source.dart';
-import 'package:clipshare/shared/models/module.dart';
+import 'package:clipshare/shared/models/history/module.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

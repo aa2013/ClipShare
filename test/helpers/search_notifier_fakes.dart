@@ -1,5 +1,5 @@
 import 'package:clipshare/features/history/providers/search_provider.dart';
-import 'package:clipshare/shared/models/search_filter.dart';
+import 'package:clipshare/shared/models/history/search_filter.dart';
 import 'package:nativeapi_flutter/nativeapi_flutter.dart' show WindowId;
 
 /// 固定空搜索态：跳过真实 Notifier 对设备/标签/来源的异步依赖。

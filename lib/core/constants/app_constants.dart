@@ -1,5 +1,5 @@
 import 'package:clipshare/shared/constants/assets.dart';
-import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:material_ui/material_ui.dart';
 
