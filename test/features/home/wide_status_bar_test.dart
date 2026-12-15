@@ -74,7 +74,6 @@ void main() {
           syncSeq: 0,
           syncTotal: 0,
           version: 'v1.5.5',
-          beta: false,
         ),
       ),
     );

@@ -23,7 +23,6 @@ class WideStatusBar extends StatelessWidget {
     required this.syncTotal,
     this.transfers = const [],
     this.version,
-    this.beta = isBeta,
     this.onManageDevices,
     this.onStopTransfer,
     this.onSendFiles,
@@ -39,9 +38,6 @@ class WideStatusBar extends StatelessWidget {
   /// 传输弹层中的任务快照，数量用于状态卡。
   final List<WideStatusTransfer> transfers;
   final String? version;
-
-  /// 是否在右下角展示 Beta 标识；默认跟随全局 [isBeta] 标记。
-  final bool beta;
 
   /// 设备弹层底部「管理设备」入口。
   final VoidCallback? onManageDevices;
@@ -91,7 +87,7 @@ class WideStatusBar extends StatelessWidget {
             SizedBox(width: sp.sp2),
             AppVersionLabel(
               version: version ?? '',
-              showBeta: beta,
+              betaInfo: betaInfo,
               textStyle: TextStyle(
                 fontSize: _versionFontSize,
                 color: colors.faint.withValues(alpha: 0.75),
