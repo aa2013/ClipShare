@@ -127,15 +127,17 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
         darkTheme: darkThemeData,
         scrollBehavior: _ScrollBehavior(),
         builder: (BuildContext context, Widget? child) {
-          // 窗口隐藏/最小化时统一关闭 Ticker，停掉全应用无限动画与依赖 TickerMode 的计时器。
-          return AppTickerGate(
-            windowVisible: windowVisible,
-            child: AppThemeSwitcher(
-              child: AppMaterialEffectsScope(
-                settings: materialEffects,
-                child: RepaintBoundary(
-                  child: CMeshBackground(
-                    child: AppWindowsHost(
+          return AppThemeSwitcher(
+            child: AppMaterialEffectsScope(
+              settings: materialEffects,
+              child: RepaintBoundary(
+                child: CMeshBackground(
+                  // 主窗口隐藏/最小化时只关闭主窗口内容的 Ticker。
+                  // TickerMode 的继承不受 LookupBoundary 隔离，包在外层会穿过
+                  // AppWindowsHost 的视图槽关掉弹窗窗口的动画。
+                  child: AppWindowsHost(
+                    child: AppTickerGate(
+                      windowVisible: windowVisible,
                       child: AppTitleBarLayout(
                         title: AppTitle(title: title),
                         child: AppUpdateListener(
@@ -159,18 +161,18 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
                   ),
                 ),
               ),
-              onThemeChanged: () async {
-                final appTheme = await ref.read(appThemeProvider.future);
-                if (appTheme != ThemeMode.system) {
-                  return;
-                }
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  context.updateTheme(context.isPlatformDarkMode);
-                  final androidChannel = ref.read(androidChannelProvider.notifier);
-                  androidChannel.setHistoryFloatThemeMode(ThemeMode.system);
-                });
-              },
             ),
+            onThemeChanged: () async {
+              final appTheme = await ref.read(appThemeProvider.future);
+              if (appTheme != ThemeMode.system) {
+                return;
+              }
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                context.updateTheme(context.isPlatformDarkMode);
+                final androidChannel = ref.read(androidChannelProvider.notifier);
+                androidChannel.setHistoryFloatThemeMode(ThemeMode.system);
+              });
+            },
           );
         },
       ),

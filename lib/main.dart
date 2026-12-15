@@ -20,7 +20,8 @@ Future<void> main(List<String> args) async {
   isWindowingEnabled = true;
   await runZonedGuarded(
     () async {
-      WidgetsFlutterBinding.ensureInitialized();
+      // 直接构造即注册为全局绑定实例，等价于 WidgetsFlutterBinding.ensureInitialized()。
+      ClipShareWidgetsFlutterBinding();
       Window? mainWindow;
       if (isDesktop) {
         mainWindow = _resolveMainWindow();
@@ -44,6 +45,23 @@ Future<void> main(List<String> args) async {
       logger.error('global-error', err, stack);
     },
   );
+}
+
+/// 桌面端保持帧调度的绑定。
+///
+/// 桌面引擎在全部窗口不可见时把生命周期推为 hidden（Windows 由
+/// WindowsLifecycleManager 汇总所有窗口可见性得出），默认实现随之关闭
+/// 全应用帧生产。弹窗与主窗口共用同一引擎和调度器，主窗口隐藏会连带
+/// 常驻弹窗无法渲染与交互；桌面端将停帧类状态按失活处理，移动端维持原语义。
+class ClipShareWidgetsFlutterBinding extends WidgetsFlutterBinding {
+  @override
+  void handleAppLifecycleStateChanged(AppLifecycleState state) {
+    var effective = state;
+    if (isDesktop && (state == .hidden || state == .paused || state == .detached)) {
+      effective = .inactive;
+    }
+    super.handleAppLifecycleStateChanged(effective);
+  }
 }
 
 /// 解析 runner 创建的主窗口。
