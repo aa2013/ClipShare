@@ -9,17 +9,6 @@ import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 设置分区内容页路由参数，go_router 通过 extra 携带目标分区与需要高亮的搜索项 id。
-class SettingsSectionRouteArgs {
-  final SettingsSection section;
-  final String? highlightedSearchId;
-
-  const SettingsSectionRouteArgs({
-    required this.section,
-    this.highlightedSearchId,
-  });
-}
-
 class SettingsSectionContentPage extends ConsumerWidget {
   final SettingsSection? section;
   final bool embedded;

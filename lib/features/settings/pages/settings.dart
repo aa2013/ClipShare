@@ -1,6 +1,5 @@
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_overview.dart';
-import 'package:clipshare/features/settings/pages/settings_section_content.dart';
 import 'package:clipshare/features/settings/pages/settings_tablet.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
@@ -25,6 +24,7 @@ class SettingsPage extends StatelessWidget {
   ///
   /// 规则管理归属独立路由，其余分区统一走分区内容页路由；
   /// [highlightedSearchId] 由搜索结果进入时携带，用于高亮定位到具体设置项。
+  /// 分区名与高亮 id 编码进 path/query，整页重建时可从 location 恢复。
   void _openSection(
     BuildContext context,
     SettingsSection section, {
@@ -36,10 +36,8 @@ class SettingsPage extends StatelessWidget {
     }
     context.pushNamed(
       AppRoutes.settingsSection.name,
-      extra: SettingsSectionRouteArgs(
-        section: section,
-        highlightedSearchId: highlightedSearchId,
-      ),
+      pathParameters: {'section': section.name},
+      queryParameters: highlightedSearchId == null ? {} : {'searchId': highlightedSearchId},
     );
   }
 

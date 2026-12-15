@@ -15,6 +15,7 @@ import 'package:clipshare/features/rules/pages/rule_detail.dart';
 import 'package:clipshare/features/rules/pages/rules_page.dart';
 import 'package:clipshare/features/rules/pages/script_module_detail.dart';
 import 'package:clipshare/features/segment_words/pages/segment_words_page.dart';
+import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_content.dart';
 import 'package:clipshare/features/splash/pages/splash_page.dart';
 import 'package:clipshare/features/update_log/pages/update_log_page.dart';
@@ -164,10 +165,10 @@ List<RouteBase> _buildAppRoutes({bool instantTransitions = false}) {
     route(
       appRoute: AppRoutes.settingsSection,
       builder: (context, state) {
-        final args = state.extra as SettingsSectionRouteArgs;
+        // 参数从 location 恢复而非 extra：go_router 整页重建（继承依赖变更清空 page 缓存）时 extra 为 null。
         return SettingsSectionContentPage(
-          section: args.section,
-          highlightedSearchId: args.highlightedSearchId,
+          section: SettingsSection.fromRouteName(state.pathParameters['section']),
+          highlightedSearchId: state.uri.queryParameters['searchId'],
         );
       },
     ),

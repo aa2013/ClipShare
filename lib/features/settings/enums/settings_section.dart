@@ -37,6 +37,22 @@ enum SettingsSection {
     this.opensSecondaryPage = true,
   });
 
+  /// 从路由 path 参数安全解析分区；缺失或未知值回退偏好分区。
+  ///
+  /// 值来自 URL（如 /settingsSection/appearance），可能是拼错或过期的名称，
+  /// 不能用 values.byName（未知值抛异常）。
+  static SettingsSection fromRouteName(String? name) {
+    if (name == null) {
+      return .preference;
+    }
+    for (final value in values) {
+      if (value.name == name) {
+        return value;
+      }
+    }
+    return .preference;
+  }
+
   /// 当前语言下的分区标题。
   String get title => switch (this) {
     .general => l10n.settingsSectionGeneral,
