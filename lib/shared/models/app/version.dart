@@ -55,6 +55,19 @@ class AppVersion {
   int get hashCode => code.hashCode;
 }
 
+class BetaInfo {
+  final bool enabled;
+  final String name;
+  final int code;
+
+  const BetaInfo(this.enabled, this.name, this.code);
+
+  @override
+  String toString() {
+    return '$name($code)';
+  }
+}
+
 class SemanticVersion implements Comparable<SemanticVersion> {
   final int major;
   final int minor;
@@ -96,12 +109,7 @@ class SemanticVersion implements Comparable<SemanticVersion> {
 
   @override
   bool operator ==(Object other) {
-    return identical(this, other) ||
-        other is SemanticVersion &&
-            runtimeType == other.runtimeType &&
-            major == other.major &&
-            minor == other.minor &&
-            patch == other.patch;
+    return identical(this, other) || other is SemanticVersion && runtimeType == other.runtimeType && major == other.major && minor == other.minor && patch == other.patch;
   }
 
   @override

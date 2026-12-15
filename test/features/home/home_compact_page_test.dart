@@ -1,7 +1,9 @@
 import 'package:clipshare/core/services/history/missing_data_sync_progress_provider.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
+import 'package:clipshare/features/history/models/history_locator_state.dart';
 import 'package:clipshare/features/history/pages/history_search_page.dart';
+import 'package:clipshare/features/history/providers/history_locator_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/history/widgets/search/history_search_bar.dart';
 import 'package:clipshare/features/home/pages/home_compact_page.dart';
@@ -26,6 +28,21 @@ import '../../helpers/search_notifier_fakes.dart';
 class _ActiveFakeSearchNotifier extends SearchNotifier {
   @override
   SearchState build(WindowId? windowId) => SearchState(filter: SearchFilter(content: 'active'));
+}
+
+/// 固定处于定位态的定位状态源，并记录外壳返回请求次数。
+class _FakeLocatorNotifier extends HistoryLocatorNotifier {
+  var exitRequests = 0;
+
+  @override
+  HistoryLocatorState build(WindowId? windowId) {
+    return const HistoryLocatorState(active: true, presented: true);
+  }
+
+  @override
+  void requestExit() {
+    exitRequests++;
+  }
 }
 
 /// 固定补数进度：跳过消息同步与设备生命周期事件订阅。
@@ -221,5 +238,57 @@ void main() {
     await tester.tap(find.text(l10n.dialogCancelText));
     await tester.pumpAndSettle();
     expect(find.byType(QuickBarManageDialog), findsNothing);
+  });
+
+  testWidgets('定位态历史节 AppBar 展示标题，切换节保持定位态，返回请求退出', (tester) async {
+    final locator = _FakeLocatorNotifier();
+    final container = ProviderContainer(overrides: [
+      searchProvider(null).overrideWith(FakeSearchNotifier.new),
+      missingDataSyncProgressProvider.overrideWith(_FakeSyncProgress.new),
+      quickBarConfigProvider.overrideWith(
+        (ref) async => QuickBarConfig.defaults,
+      ),
+      historyLocatorProvider(null).overrideWith(() => locator),
+    ]);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(buildApp(container));
+    await tester.pumpAndSettle();
+
+    final bar = find.byType(CAppBar);
+    expect(
+      find.descendant(of: bar, matching: find.text(l10n.historyLocateTitle)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: bar, matching: find.byType(AppBarBackButton)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: bar, matching: find.byIcon(Icons.search_rounded)),
+      findsNothing,
+    );
+
+    final nav = find.byType(CBottomNav);
+    await tester.tap(find.descendant(of: nav, matching: find.text('Devices')));
+    await tester.pump();
+    expect(
+      find.descendant(of: bar, matching: find.text('Devices')),
+      findsOneWidget,
+    );
+    expect(locator.exitRequests, 0);
+
+    await tester.tap(find.descendant(of: nav, matching: find.text('History')));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: bar, matching: find.text(l10n.historyLocateTitle)),
+      findsOneWidget,
+    );
+    expect(locator.exitRequests, 0);
+
+    await tester.tap(
+      find.descendant(of: bar, matching: find.byType(AppBarBackButton)),
+    );
+    await tester.pump();
+    expect(locator.exitRequests, 1);
   });
 }

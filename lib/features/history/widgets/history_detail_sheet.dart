@@ -19,11 +19,15 @@ class HistoryDetailSheet extends StatefulWidget {
     required this.open,
     required this.onClose,
     required this.onMenuSelected,
+    this.menuOptions = const HistoryMenuOptions(),
   });
 
   final History history;
   final bool open;
   final VoidCallback? onClose;
+
+  /// 「更多」菜单的动作模式选项。
+  final HistoryMenuOptions menuOptions;
 
   /// 「更多」菜单动作回调，与卡片右键菜单共用处理入口；
   /// 返回更新后的记录时面板同步刷新，如置顶取反。
@@ -110,7 +114,13 @@ class _HistoryDetailSheetState extends State<HistoryDetailSheet> {
 
   /// 「更多」菜单锚定在按钮上，与卡片右键菜单共用同一份菜单项。
   void _showMoreMenu() {
-    showHistoryMenu(context, _moreButtonKey, _history, _onMenuSelected);
+    showHistoryMenu(
+      context,
+      _moreButtonKey,
+      _history,
+      _onMenuSelected,
+      options: widget.menuOptions,
+    );
   }
 
   /// 执行菜单动作，并用返回的记录刷新面板快照。

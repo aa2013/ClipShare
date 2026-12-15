@@ -70,9 +70,14 @@ Future<RecordingSearchNotifier> _pumpWindow(
         theme: CTheme.light(material: const CMaterialConfig(useBlur: false)),
         home: Scaffold(
           body: HistoryWindow(
-            listView: const SizedBox.expand(key: Key('history-window-list')),
             selectionController: selection,
             scrollController: scroll,
+            onResetLocator: () {},
+            child: HistoryPopupSearchContent(
+              listView: const SizedBox.expand(key: Key('history-window-list')),
+              selectionController: selection,
+              onToggleSelection: () {},
+            ),
           ),
         ),
       ),

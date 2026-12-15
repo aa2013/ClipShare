@@ -115,11 +115,11 @@ class AppUpdateNotifier extends _$AppUpdateNotifier {
         logs.add(log);
       }
       logs.sort((a, b) => b.version - a.version);
-      final status = logs.isEmpty
-          ? AppUpdateCheckStatus.upToDate
+      final AppUpdateCheckStatus status = logs.isEmpty
+          ? .upToDate
           : !forceCheck && logs.first.version.code == settings.ignoreUpdateVersion
-              ? AppUpdateCheckStatus.ignored
-              : AppUpdateCheckStatus.available;
+              ? .ignored
+              : .available;
       return AppUpdateCheckResult(status: status, logs: logs, forceCheck: forceCheck);
     } catch (error, stackTrace) {
       return AppUpdateCheckResult(

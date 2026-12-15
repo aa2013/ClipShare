@@ -7,6 +7,17 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// 历史记录菜单的模式选项：搜索态可定位，定位态可返回搜索结果。
+class HistoryMenuOptions {
+  final bool showLocate;
+  final bool showReturnToSearch;
+
+  const HistoryMenuOptions({
+    this.showLocate = false,
+    this.showReturnToSearch = false,
+  });
+}
+
 /// 历史记录的操作菜单项，卡片右键菜单与详情面板的「更多」入口共用同一份清单。
 ///
 /// [history] 决定各项文案与是否展示，如置顶状态、可复制与可修改条件；
@@ -15,10 +26,23 @@ import 'package:material_ui/material_ui.dart';
 List<CMenuEntry> buildHistoryMenuEntries(
   BuildContext context,
   History history,
-  ValueChanged<HistoryCardMenuAction> onSelected,
-) {
+  ValueChanged<HistoryCardMenuAction> onSelected, {
+  HistoryMenuOptions options = const HistoryMenuOptions(),
+}) {
   final isMainWindow = context.isMainWindow;
   return [
+    if (options.showLocate)
+      CMenuEntry.item(
+        label: l10n.historyLocateAction,
+        icon: const Icon(Icons.my_location_rounded),
+        onTap: () => onSelected(.locate),
+      ),
+    if (options.showReturnToSearch)
+      CMenuEntry.item(
+        label: l10n.historyReturnToSearch,
+        icon: const Icon(Icons.arrow_back_rounded),
+        onTap: () => onSelected(.returnToSearch),
+      ),
     CMenuEntry.item(
       label: history.top ? l10n.cancelTopUp : l10n.topUp,
       icon: Icon(history.top ? Icons.push_pin : Icons.push_pin_outlined),
@@ -81,8 +105,9 @@ void showHistoryMenu(
   BuildContext context,
   GlobalKey anchorKey,
   History history,
-  ValueChanged<HistoryCardMenuAction> onSelected,
-) {
+  ValueChanged<HistoryCardMenuAction> onSelected, {
+  HistoryMenuOptions options = const HistoryMenuOptions(),
+}) {
   final anchorBox = anchorKey.currentContext?.findRenderObject() as RenderBox?;
   if (anchorBox == null) {
     return;
@@ -92,6 +117,6 @@ void showHistoryMenu(
     anchorRect: anchorBox.localToGlobal(Offset.zero) & anchorBox.size,
     minWidth: 0,
     barrierHitTestBehavior: HitTestBehavior.opaque,
-    entries: buildHistoryMenuEntries(context, history, onSelected),
+    entries: buildHistoryMenuEntries(context, history, onSelected, options: options),
   );
 }

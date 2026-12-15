@@ -26,6 +26,15 @@ class HistoryCardHeader extends ConsumerWidget {
   final bool selected;
   final VoidCallback? onOriginButtonClicked;
 
+  /// 搜索态定位按钮回调；为空时不展示定位入口。
+  final VoidCallback? onLocatePressed;
+
+  /// 定位态返回搜索结果按钮回调；为空时不展示返回图标。
+  final VoidCallback? onReturnPressed;
+
+  /// 定位/返回按钮的稳定锚点 key，供涟漪圆心测量。
+  final GlobalKey? actionAnchorKey;
+
   const HistoryCardHeader({
     super.key,
     required this.history,
@@ -33,6 +42,9 @@ class HistoryCardHeader extends ConsumerWidget {
     this.selectMode = false,
     this.selected = false,
     this.onOriginButtonClicked,
+    this.onLocatePressed,
+    this.onReturnPressed,
+    this.actionAnchorKey,
   });
 
   @override
@@ -61,6 +73,30 @@ class HistoryCardHeader extends ConsumerWidget {
         if (selectMode)
           HistoryCardSelectMark(selected: selected)
         else ...[
+          if (onReturnPressed != null)
+            CIconButton(
+              key: actionAnchorKey,
+              tooltip: l10n.historyReturnToSearch,
+              size: .sm,
+              onPressed: onReturnPressed,
+              icon: const Icon(
+                Icons.arrow_back_rounded,
+                size: 16,
+                color: Colors.blueGrey,
+              ),
+            )
+          else if (onLocatePressed != null)
+            CIconButton(
+              key: actionAnchorKey,
+              tooltip: l10n.historyLocateAction,
+              size: .sm,
+              onPressed: onLocatePressed,
+              icon: const Icon(
+                Icons.my_location_rounded,
+                size: 16,
+                color: Colors.blueGrey,
+              ),
+            ),
           if (history.extracted != null)
             CIconButton(
               tooltip: showOriginData ? l10n.displayExtractedContent : l10n.displayOriginContent,

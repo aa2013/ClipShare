@@ -82,6 +82,7 @@ class FakeHistoriesNotifier extends HistoriesNotifier {
   @override
   void addDelta(HistoryDeltaEvent delta) {
     deltas.add(delta);
+    super.addDelta(delta);
   }
 }
 

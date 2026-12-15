@@ -86,6 +86,10 @@ class HistoriesNotifier extends _$HistoriesNotifier {
     _controller.add(delta);
   }
 
+  /// 统一的实时历史变更流：同时覆盖数据落库事件与页面手动 [addDelta]，
+  /// 供定位态等派生列表按原始时间线增量维护。
+  Stream<HistoryDeltaEvent> get events => _controller.stream;
+
   @override
   bool updateShouldNotify(
     HistoryList previous,

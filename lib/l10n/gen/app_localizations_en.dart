@@ -1410,6 +1410,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historySwitchToList => 'Switch to list';
 
   @override
+  String get historyLocateAction => 'Locate in Full History';
+
+  @override
+  String get historyLocateTitle => 'History Locate';
+
+  @override
+  String get historyReturnToSearch => 'Back to Search Results';
+
+  @override
+  String get historyRecordNotFound => 'Record not found';
+
+  @override
   String get myDevice => 'Devices';
 
   @override

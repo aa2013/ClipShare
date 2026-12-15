@@ -15,6 +15,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
+import 'package:clipshare/shared/widgets/app_version_label.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,7 +78,7 @@ class SettingsAboutPage extends SettingsSectionView {
       SettingCardGroup(
         showHeader: false,
         cardList: buildSettingsAboutDetailEntries(
-          appVersionText: appVersion.toString(),
+          appVersionText: betaInfo.enabled ? betaInfo.toString() : appVersion.toString(),
           dbVersionText: dbVersion.toString(),
           onOpenUpdateLog: () {
             _openUpdateLogPage(context, ref);
@@ -238,6 +239,7 @@ List<SettingEntry> buildSettingsAboutDetailEntries({
         icon: Icons.info_outline,
         title: l10n.aboutPageVersionItemName,
         subtitle: appVersionText,
+        isAppVersion: true,
       ),
       value: null,
       action: (_) => versionAction,
@@ -292,6 +294,7 @@ Widget _buildAboutDetailTitle({
   required IconData icon,
   required String title,
   required String subtitle,
+  bool isAppVersion = false,
 }) {
   return Row(
     children: [
@@ -304,9 +307,15 @@ Widget _buildAboutDetailTitle({
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 16),
+          Row(
+            children: [
+              Text(
+                title,
+                style: const TextStyle(fontSize: 16),
+              ),
+              if(betaInfo.enabled && isAppVersion)
+                const AppBetaBadge()
+            ],
           ),
           Text(
             subtitle,

@@ -9,8 +9,8 @@ const appPkg = 'top.coclyun.clipshare';
 const appIconSize = 17.0;
 const minVersion = AppVersion('1.5.0', '27');
 
-// 全局 Beta 标记：为 true 时界面展示 Beta 标识（底栏版本号右侧的高亮徽标）
-const bool isBeta = true;
+// Beta 标记
+const betaInfo = BetaInfo(true, '2.0.0', 2026121501);
 
 // 历史记录分页大小
 const historyPageSize = 100;

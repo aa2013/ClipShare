@@ -29,6 +29,9 @@ class ClipboardDetailDrawer extends ConsumerStatefulWidget {
   final History history;
   final bool modifyMode;
 
+  /// 「更多」菜单的动作模式选项。
+  final HistoryMenuOptions menuOptions;
+
   /// 「更多」菜单动作回调，与卡片右键菜单共用处理入口；
   /// 返回更新后的记录时抽屉同步刷新，如置顶取反。
   final Future<History?> Function(
@@ -41,6 +44,7 @@ class ClipboardDetailDrawer extends ConsumerStatefulWidget {
     required this.history,
     required this.onMenuSelected,
     this.modifyMode = false,
+    this.menuOptions = const HistoryMenuOptions(),
   });
 
   @override
@@ -251,7 +255,13 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
 
   /// 「更多」菜单锚定在按钮上，与卡片右键菜单共用同一份菜单项。
   void _showMoreMenu() {
-    showHistoryMenu(context, _moreButtonKey, _history, _onMenuSelected);
+    showHistoryMenu(
+      context,
+      _moreButtonKey,
+      _history,
+      _onMenuSelected,
+      options: widget.menuOptions,
+    );
   }
 
   /// 「更多」菜单动作：修改内容在本抽屉内进入编辑态，删除前先收起抽屉；

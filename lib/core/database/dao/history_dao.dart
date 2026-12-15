@@ -278,6 +278,26 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
     return query.get();
   }
 
+  /// 按原始时间线获取 [id] 之后（id 更大、更新）的最近 [limit] 条，返回 id 降序。
+  Future<List<History>> getHistoriesNewerThan(int id, int limit) async {
+    final query = select(histories)
+      ..where((tbl) => tbl.id.isBiggerThanValue(id))
+      // 先按 id 升序取最近的记录，再反转为时间线展示顺序。
+      ..orderBy([(tbl) => OrderingTerm.asc(tbl.id)])
+      ..limit(limit);
+    final rows = await query.get();
+    return rows.reversed.toList();
+  }
+
+  /// 按原始时间线获取 [id] 之前（id 更小、更早）的最近 [limit] 条，返回 id 降序。
+  Future<List<History>> getHistoriesOlderThan(int id, int limit) {
+    final query = select(histories)
+      ..where((tbl) => tbl.id.isSmallerThanValue(id))
+      ..orderBy([(tbl) => OrderingTerm.desc(tbl.id)])
+      ..limit(limit);
+    return query.get();
+  }
+
   /// 置顶或取消置顶某记录。
   Future<int?> setTop(int id, bool top) {
     return (update(histories)..where((tbl) => tbl.id.equals(id))).write(

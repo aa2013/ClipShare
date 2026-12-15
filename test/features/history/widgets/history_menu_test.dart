@@ -132,4 +132,44 @@ void main() {
       expect(dangerEntries.map((entry) => entry.label), [l10nEn.delete]);
     });
   });
+
+  group('定位菜单项', () {
+    testWidgets('搜索态在最前面展示定位入口并回传定位动作', (tester) async {
+      final context = await _mainWindowContext(tester);
+      final actions = <HistoryCardMenuAction>[];
+      final entries = buildHistoryMenuEntries(
+        context,
+        testHistory(),
+        actions.add,
+        options: const HistoryMenuOptions(showLocate: true),
+      );
+
+      entries.first.onTap!();
+      expect(entries.first.label, l10nEn.historyLocateAction);
+      expect(actions, [HistoryCardMenuAction.locate]);
+      expect(
+        entries.map((entry) => entry.label),
+        isNot(contains(l10nEn.historyReturnToSearch)),
+      );
+    });
+
+    testWidgets('定位态在最前面展示返回搜索结果且不展示定位入口', (tester) async {
+      final context = await _mainWindowContext(tester);
+      final actions = <HistoryCardMenuAction>[];
+      final entries = buildHistoryMenuEntries(
+        context,
+        testHistory(),
+        actions.add,
+        options: const HistoryMenuOptions(showReturnToSearch: true),
+      );
+
+      entries.first.onTap!();
+      expect(entries.first.label, l10nEn.historyReturnToSearch);
+      expect(actions, [HistoryCardMenuAction.returnToSearch]);
+      expect(
+        entries.map((entry) => entry.label),
+        isNot(contains(l10nEn.historyLocateAction)),
+      );
+    });
+  });
 }

@@ -1,3 +1,4 @@
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,7 +10,7 @@ class AppVersionLabel extends StatelessWidget {
   const AppVersionLabel({
     super.key,
     required this.version,
-    required this.showBeta,
+    required this.betaInfo,
     this.textStyle,
     this.gap = 4,
   });
@@ -17,8 +18,8 @@ class AppVersionLabel extends StatelessWidget {
   /// 展示的版本文本，形如 `v1.5.5`；为空时不占位。
   final String version;
 
-  /// 是否展示 Beta 徽标；由调用方按全局 Beta 标记传入。
-  final bool showBeta;
+  /// beta 标记
+  final BetaInfo betaInfo;
 
   /// 版本文字样式；各宿主按自身字号与色阶传入。
   final TextStyle? textStyle;
@@ -31,13 +32,17 @@ class AppVersionLabel extends StatelessWidget {
     if (version.isEmpty) {
       return const SizedBox.shrink();
     }
+    final showBeta = betaInfo.enabled;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(version, style: textStyle),
+        Text(showBeta ? betaInfo.name : version, style: textStyle),
         if (showBeta) ...[
           SizedBox(width: gap),
-          const AppBetaBadge(),
+          CTooltip(
+            message: betaInfo.code.toString(),
+            child: const AppBetaBadge(),
+          ),
         ],
       ],
     );

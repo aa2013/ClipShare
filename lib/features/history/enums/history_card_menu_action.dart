@@ -1,4 +1,6 @@
 ﻿enum HistoryCardMenuAction {
+  locate,
+  returnToSearch,
   top,
   segment,
   copy,

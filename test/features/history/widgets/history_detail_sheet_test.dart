@@ -17,6 +17,7 @@ import 'package:clipshare/features/history/widgets/app_icon.dart';
 import 'package:clipshare/features/history/widgets/history_content_editor.dart';
 import 'package:clipshare/features/history/widgets/history_detail_sheet.dart';
 import 'package:clipshare/features/history/widgets/history_drawer_content.dart';
+import 'package:clipshare/features/history/widgets/history_menu.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/routing/app_routes.dart';
@@ -215,6 +216,7 @@ Future<void> _pumpSheet(
   required List<HistoryCardMenuAction> actions,
   Map<int, Set<String>> tags = const {},
   History? Function(HistoryCardMenuAction action)? onAction,
+  HistoryMenuOptions menuOptions = const HistoryMenuOptions(),
 }) async {
   final container = ProviderContainer(
     overrides: [
@@ -238,6 +240,7 @@ Future<void> _pumpSheet(
                 history: history,
                 open: true,
                 onClose: () {},
+                menuOptions: menuOptions,
                 onMenuSelected: (action, current) async {
                   actions.add(action);
                   return onAction?.call(action);
@@ -375,6 +378,41 @@ void main() {
       await _openMoreMenu(tester);
 
       expect(_menuLabels(tester), _textMenuLabels);
+    });
+    testWidgets('搜索态「更多」菜单展示定位入口并回传定位动作', (tester) async {
+      setViewSize(tester, _compactSize);
+      final actions = <HistoryCardMenuAction>[];
+      await _pumpSheet(
+        tester,
+        testHistory(),
+        actions: actions,
+        menuOptions: const HistoryMenuOptions(showLocate: true),
+      );
+      await _openMoreMenu(tester);
+
+      expect(_menuLabels(tester).first, l10n.historyLocateAction);
+      await tester.tap(find.text(l10n.historyLocateAction));
+      await tester.pumpAndSettle();
+      expect(actions, [HistoryCardMenuAction.locate]);
+    });
+
+    testWidgets('定位态「更多」菜单展示返回搜索结果且不展示定位入口', (tester) async {
+      setViewSize(tester, _compactSize);
+      final actions = <HistoryCardMenuAction>[];
+      await _pumpSheet(
+        tester,
+        testHistory(),
+        actions: actions,
+        menuOptions: const HistoryMenuOptions(showReturnToSearch: true),
+      );
+      await _openMoreMenu(tester);
+
+      final labels = _menuLabels(tester);
+      expect(labels.first, l10n.historyReturnToSearch);
+      expect(labels, isNot(contains(l10n.historyLocateAction)));
+      await tester.tap(find.text(l10n.historyReturnToSearch));
+      await tester.pumpAndSettle();
+      expect(actions, [HistoryCardMenuAction.returnToSearch]);
     });
 
     testWidgets('点选菜单项回调对应动作，菜单随点按收起', (tester) async {

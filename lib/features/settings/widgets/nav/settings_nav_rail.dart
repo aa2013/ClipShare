@@ -59,7 +59,7 @@ class SettingsNavRail extends ConsumerWidget {
               padding: EdgeInsets.only(left: sp.sp3, top: sp.sp2),
               child: AppVersionLabel(
                 version: appVersion == null ? '' : 'v${appVersion.name}',
-                showBeta: isBeta,
+                betaInfo: betaInfo,
                 textStyle: TextStyle(fontSize: CTextTheme.fs100, color: context.appColors.muted),
                 gap: sp.sp1,
               ),
