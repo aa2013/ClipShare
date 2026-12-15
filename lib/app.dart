@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:clipshare/core/constants/app_constants.dart';
@@ -18,13 +17,14 @@ import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/routing/router.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare/shared/widgets/base/app_scroll_behavior.dart';
 import 'package:clipshare/shared/widgets/base/app_theme_switcher.dart';
 import 'package:clipshare/shared/widgets/base/app_ticker_gate.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'app_title_layout.dart';
+import 'app_window_frame.dart';
 import 'theme/app/app_theme.dart';
 import 'theme/app/material_effects_scope.dart';
 
@@ -125,35 +125,26 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
         themeMode: initialThemeMode,
         theme: lightThemeData,
         darkTheme: darkThemeData,
-        scrollBehavior: _ScrollBehavior(),
+        scrollBehavior: const AppScrollBehavior(),
         builder: (BuildContext context, Widget? child) {
-          return AppThemeSwitcher(
-            child: AppMaterialEffectsScope(
-              settings: materialEffects,
-              child: RepaintBoundary(
-                child: CMeshBackground(
-                  // 主窗口隐藏/最小化时只关闭主窗口内容的 Ticker。
-                  // TickerMode 的继承不受 LookupBoundary 隔离，包在外层会穿过
-                  // AppWindowsHost 的视图槽关掉弹窗窗口的动画。
-                  child: AppWindowsHost(
-                    child: AppTickerGate(
-                      windowVisible: windowVisible,
-                      child: AppTitleBarLayout(
-                        title: AppTitle(title: title),
-                        child: AppUpdateListener(
-                          child: Stack(
-                            children: [
-                              child ?? const SizedBox.shrink(),
-                              // 大屏顶部、小屏底部，随窗口尺寸切换。
-                              SafeArea(
-                                child: CToastHost(
-                                  controller: toastController,
-                                  alignment: context.isCompactScreen
-                                      ? .bottomCenter
-                                      : .topCenter,
-                                ),
-                              ),
-                            ],
+          return ToastScope(
+            controller: toastController,
+            child: AppThemeSwitcher(
+              child: AppMaterialEffectsScope(
+                settings: materialEffects,
+                child: RepaintBoundary(
+                  child: CMeshBackground(
+                    // 主窗口隐藏/最小化时只关闭主窗口内容的 Ticker。
+                    // TickerMode 的继承不受 LookupBoundary 隔离，包在外层会穿过
+                    // AppWindowsHost 的视图槽关掉弹窗窗口的动画。
+                    child: AppWindowsHost(
+                      child: AppTickerGate(
+                        windowVisible: windowVisible,
+                        child: AppWindowFrame(
+                          title: title,
+                          toastController: toastController,
+                          child: AppUpdateListener(
+                            child: child ?? const SizedBox.shrink(),
                           ),
                         ),
                       ),
@@ -161,18 +152,18 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
                   ),
                 ),
               ),
+              onThemeChanged: () async {
+                final appTheme = await ref.read(appThemeProvider.future);
+                if (appTheme != ThemeMode.system) {
+                  return;
+                }
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  context.updateTheme(context.isPlatformDarkMode);
+                  final androidChannel = ref.read(androidChannelProvider.notifier);
+                  androidChannel.setHistoryFloatThemeMode(ThemeMode.system);
+                });
+              },
             ),
-            onThemeChanged: () async {
-              final appTheme = await ref.read(appThemeProvider.future);
-              if (appTheme != ThemeMode.system) {
-                return;
-              }
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                context.updateTheme(context.isPlatformDarkMode);
-                final androidChannel = ref.read(androidChannelProvider.notifier);
-                androidChannel.setHistoryFloatThemeMode(ThemeMode.system);
-              });
-            },
           );
         },
       ),
@@ -191,15 +182,4 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
         ? darkThemeData
         : lightThemeData;
   }
-}
-
-//解决 Windows 端 SingleChildScrollView 无法水平滚动的问题
-//https://stackoverflow.com/questions/72528980/horizontal-singlechildscrollview-not-working-inside-a-column-on-windows
-class _ScrollBehavior extends MaterialScrollBehavior {
-  // Override behavior methods like buildOverscrollIndicator and buildScrollbar
-  @override
-  Set<PointerDeviceKind> get dragDevices => {
-    ...super.dragDevices,
-    PointerDeviceKind.mouse,
-  };
 }

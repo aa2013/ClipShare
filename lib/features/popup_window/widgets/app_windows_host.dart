@@ -1,15 +1,19 @@
 // ignore_for_file: implementation_imports, invalid_use_of_internal_member
 
-import 'package:clipshare/app_title_layout.dart';
+import 'package:clipshare/app_window_frame.dart';
 import 'package:clipshare/core/platform/desktop/window/popup_window/popup_window_slot.dart';
 import 'package:clipshare/core/platform/desktop/window/popup_window/popup_windows_provider.dart';
 import 'package:clipshare/features/file_transfer/pages/send_window.dart';
 import 'package:clipshare/features/history/pages/history_page.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/routing/router.dart';
 import 'package:clipshare/shared/enums/popup_window/popup_kind.dart';
+import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare/shared/widgets/base/app_scroll_behavior.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/src/widgets/_window.dart' as fw;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 桌面弹窗窗口宿主。
@@ -36,25 +40,106 @@ class AppWindowsHost extends ConsumerWidget {
 
   /// 构建单个弹窗视图。
   Widget _buildWindow(BuildContext context, PopupWindowSlot slot) {
-    final theme = Theme.of(context);
     return fw.Window(
       key: ValueKey(slot.kind),
       controller: slot.controller,
-      child: TickerMode(
-        enabled: slot.visible,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: theme,
-          locale: Localizations.localeOf(context),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: CMeshBackground(
-            child: AppTitleBarLayout(
-              title: AppTitle(title: slot.title),
-              child: _buildContent(slot.kind),
+      child: _PopupWindowView(
+        slot: slot,
+        visible: slot.visible,
+      ),
+    );
+  }
+}
+
+/// 单个弹窗窗口的应用壳。
+///
+/// 包含独立 GoRouter、主题与本地化、滚动行为、自绘标题栏及窗口级 toast 作用域与宿主。
+class _PopupWindowView extends StatefulWidget {
+  const _PopupWindowView({
+    required this.slot,
+    required this.visible,
+  });
+
+  /// 弹窗槽位，提供窗口标题与内容类型。
+  final PopupWindowSlot slot;
+
+  /// 窗口当前是否可见；隐藏时复位路由并清空窗口内 toast。
+  final bool visible;
+
+  @override
+  State<_PopupWindowView> createState() => _PopupWindowViewState();
+}
+
+class _PopupWindowViewState extends State<_PopupWindowView> {
+  /// 弹窗窗口路由：根路由展示弹窗内容，其余路由与主窗口共用。
+  late final GoRouter _router;
+
+  /// 窗口级 toast 控制器，由窗口外壳持有并在隐藏/销毁时清理。
+  final _toastController = CToastController();
+
+  @override
+  void initState() {
+    super.initState();
+    _router = createPopupRouter(
+      rootBuilder: (context) => _buildContent(widget.slot.kind),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _PopupWindowView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.visible && !widget.visible) {
+      _resetOnHide();
+    }
+  }
+
+  @override
+  void dispose() {
+    _router.dispose();
+    _toastController.dispose();
+    super.dispose();
+  }
+
+  /// 窗口隐藏时回到根路由并清空 toast。
+  void _resetOnHide() {
+    // 隐藏发生在构建期间，路由跳转与通知延后到帧结束再执行。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      _router.go(popupRootLocation);
+      for (final item in List<CToastItem>.of(_toastController.items)) {
+        _toastController.finalizeDismiss(item.id);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context);
+    return TickerMode(
+      enabled: widget.visible,
+      child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
+        theme: theme,
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        scrollBehavior: const AppScrollBehavior(),
+        routerConfig: _router,
+        builder: (context, child) {
+          return ToastScope(
+            controller: _toastController,
+            child: CMeshBackground(
+              child: AppWindowFrame(
+                title: widget.slot.title,
+                toastController: _toastController,
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

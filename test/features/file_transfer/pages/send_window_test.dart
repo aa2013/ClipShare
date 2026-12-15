@@ -10,6 +10,8 @@ import 'package:clipshare/features/file_transfer/providers/send_compose_provider
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/shared/models/version.dart';
+import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare/shared/widgets/base/app_toast_overlay.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,16 +84,25 @@ Future<ProviderContainer> _container({
 }
 
 /// 测试宿主：384 宽等价弹窗窗口宽度，主题提供 CTheme token 扩展。
+/// 弹窗窗口外壳提供窗口级 toast 作用域与宿主，这里模拟同样的包裹结构。
 Widget _wrap(ProviderContainer container) {
+  final controller = CToastController();
+  addTearDown(controller.dispose);
   return UncontrolledProviderScope(
     container: container,
     child: MaterialApp(
       theme: CTheme.light(material: const CMaterialConfig(useBlur: false)),
-      home: const Scaffold(
+      home: Scaffold(
         body: SizedBox(
           width: 384,
           height: 679,
-          child: SendWindow(),
+          child: ToastScope(
+            controller: controller,
+            child: AppToastOverlay(
+              controller: controller,
+              child: const SendWindow(),
+            ),
+          ),
         ),
       ),
     ),

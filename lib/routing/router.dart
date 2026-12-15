@@ -25,38 +25,79 @@ import 'package:go_router/go_router.dart';
 
 import 'app_routes.dart';
 
+/// 弹窗窗口的根路由 location。
+const String popupRootLocation = '/';
+
 /// 处理无法匹配的 location：只记录日志并停留在当前页，不替换整页导航栈。
 /// 外部 intent 的 data（如 content:// 文件 uri）可能被平台层作为路由信息推入，
 /// 这类地址不属于应用路由表，默认错误页会把用户当前界面整体顶掉。
 void onUnmatchedLocation(BuildContext context, GoRouterState state, GoRouter router) {
-  logger.warn('appRouter', 'unmatched location: ${state.uri}, error: ${state.error}');
+  _handleUnmatchedLocation(
+    context,
+    state,
+    router,
+    tag: 'appRouter',
+    fallbackLocation: AppRoutes.splash.path,
+  );
+}
+
+/// 无法匹配 location 的统一处理：已有路由时保持当前页，冷启动无路由时回退到指定兜底页。
+void _handleUnmatchedLocation(
+  BuildContext context,
+  GoRouterState state,
+  GoRouter router, {
+  required String tag,
+  required String fallbackLocation,
+}) {
+  logger.warn(tag, 'unmatched location: ${state.uri}, error: ${state.error}');
   final delegate = router.routerDelegate;
-  // 冷启动时没有可停留的既有路由，回退启动页避免空白界面
+  // 冷启动时没有可停留的既有路由，回退兜底页避免空白界面
   if (delegate.currentConfiguration.isNotEmpty) {
     return;
   }
-  router.go(AppRoutes.splash.path);
+  router.go(fallbackLocation);
 }
 
-/// 应用统一路由配置，承接启动页与主控制台之间的切换。
-final appRouter = GoRouter(
-  navigatorKey: navigatorKey,
-  initialLocation: AppRoutes.splash.path,
-  onException: onUnmatchedLocation,
-  routes: [
-    GoRoute(
-      path: AppRoutes.splash.path,
-      name: AppRoutes.splash.name,
+/// 构建主窗口与弹窗窗口共用的路由表。
+///
+/// [instantTransitions] 为 true 时页面切换不播放路由过渡动画。
+List<RouteBase> _buildAppRoutes({bool instantTransitions = false}) {
+  /// 生成单个路由；主窗口保留默认页面过渡，弹窗窗口使用无过渡页面。
+  GoRoute route({
+    required AppRoutes appRoute,
+    required GoRouterWidgetBuilder builder,
+  }) {
+    if (!instantTransitions) {
+      return GoRoute(
+        path: appRoute.path,
+        name: appRoute.name,
+        builder: builder,
+      );
+    }
+    return GoRoute(
+      path: appRoute.path,
+      name: appRoute.name,
+      pageBuilder: (context, state) {
+        return NoTransitionPage(
+          key: state.pageKey,
+          name: state.name,
+          child: builder(context, state),
+        );
+      },
+    );
+  }
+
+  return [
+    route(
+      appRoute: AppRoutes.splash,
       builder: (context, state) => const SplashPage(),
     ),
-    GoRoute(
-      path: AppRoutes.home.path,
-      name: AppRoutes.home.name,
+    route(
+      appRoute: AppRoutes.home,
       builder: (context, state) => const HomePage(),
     ),
-    GoRoute(
-      path: AppRoutes.imagePreview.path,
-      name: AppRoutes.imagePreview.name,
+    route(
+      appRoute: AppRoutes.imagePreview,
       builder: (context, state) {
         final args = state.extra as PreviewRouteArgs;
         return PreviewPage(
@@ -67,49 +108,61 @@ final appRouter = GoRouter(
       },
     ),
     // 分词页以非不透明整页叠加在来源页面之上，供 BackdropFilter 采样实现高斯模糊背景
-    GoRoute(
-      path: AppRoutes.segmentWords.path,
-      name: AppRoutes.segmentWords.name,
-      pageBuilder: (context, state) {
-        final args = state.extra as SegmentWordsRouteArgs;
-        return CustomTransitionPage(
-          opaque: false,
-          child: SegmentWordsPage(text: args.text),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) => child,
-        );
-      },
-    ),
-    GoRoute(
-      path: AppRoutes.modifyContent.path,
-      name: AppRoutes.modifyContent.name,
+    if (instantTransitions)
+      GoRoute(
+        path: AppRoutes.segmentWords.path,
+        name: AppRoutes.segmentWords.name,
+        pageBuilder: (context, state) {
+          final args = state.extra as SegmentWordsRouteArgs;
+          return CustomTransitionPage(
+            key: state.pageKey,
+            name: state.name,
+            opaque: false,
+            transitionDuration: Duration.zero,
+            reverseTransitionDuration: Duration.zero,
+            child: SegmentWordsPage(text: args.text),
+            transitionsBuilder: (context, animation, secondaryAnimation, child) => child,
+          );
+        },
+      )
+    else
+      GoRoute(
+        path: AppRoutes.segmentWords.path,
+        name: AppRoutes.segmentWords.name,
+        pageBuilder: (context, state) {
+          final args = state.extra as SegmentWordsRouteArgs;
+          return CustomTransitionPage(
+            opaque: false,
+            child: SegmentWordsPage(text: args.text),
+            transitionsBuilder: (context, animation, secondaryAnimation, child) => child,
+          );
+        },
+      ),
+    route(
+      appRoute: AppRoutes.modifyContent,
       builder: (context, state) {
         final args = state.extra as ModifyContentRouteArgs;
         return ModifyContentPage(history: args.history);
       },
     ),
-    GoRoute(
-      path: AppRoutes.rules.path,
-      name: AppRoutes.rules.name,
+    route(
+      appRoute: AppRoutes.rules,
       builder: (context, state) => const RulesPage(),
     ),
-    GoRoute(
-      path: AppRoutes.ruleDetail.path,
-      name: AppRoutes.ruleDetail.name,
+    route(
+      appRoute: AppRoutes.ruleDetail,
       builder: (context, state) => const RuleDetail(),
     ),
-    GoRoute(
-      path: AppRoutes.scriptModuleDetail.path,
-      name: AppRoutes.scriptModuleDetail.name,
+    route(
+      appRoute: AppRoutes.scriptModuleDetail,
       builder: (context, state) => const ScriptModuleDetail(),
     ),
-    GoRoute(
-      path: AppRoutes.userGuide.path,
-      name: AppRoutes.userGuide.name,
+    route(
+      appRoute: AppRoutes.userGuide,
       builder: (context, state) => const UserGuidePage(),
     ),
-    GoRoute(
-      path: AppRoutes.settingsSection.path,
-      name: AppRoutes.settingsSection.name,
+    route(
+      appRoute: AppRoutes.settingsSection,
       builder: (context, state) {
         final args = state.extra as SettingsSectionRouteArgs;
         return SettingsSectionContentPage(
@@ -118,56 +171,86 @@ final appRouter = GoRouter(
         );
       },
     ),
-    GoRoute(
-      path: AppRoutes.authentication.path,
-      name: AppRoutes.authentication.name,
+    route(
+      appRoute: AppRoutes.authentication,
       builder: (context, state) {
         final args = state.extra as AuthenticationRouteArgs;
         return AuthenticationPage(args: args);
       },
     ),
-    GoRoute(
-      path: AppRoutes.workingModeSelection.path,
-      name: AppRoutes.workingModeSelection.name,
+    route(
+      appRoute: AppRoutes.workingModeSelection,
       builder: (context, state) => const WorkingModeSelectionPage(),
     ),
-    GoRoute(
-      path: AppRoutes.qrScanner.path,
-      name: AppRoutes.qrScanner.name,
+    route(
+      appRoute: AppRoutes.qrScanner,
       builder: (context, state) => const QRCodeScannerPage(),
     ),
-    GoRoute(
-      path: AppRoutes.logs.path,
-      name: AppRoutes.logs.name,
+    route(
+      appRoute: AppRoutes.logs,
       builder: (context, state) => const LogPage(),
     ),
-    GoRoute(
-      path: AppRoutes.logDetail.path,
-      name: AppRoutes.logDetail.name,
+    route(
+      appRoute: AppRoutes.logDetail,
       builder: (context, state) {
         final args = state.extra as LogDetailRouteArgs;
         return LogDetailPage(file: args.file);
       },
     ),
-    GoRoute(
-      path: AppRoutes.dbEditor.path,
-      name: AppRoutes.dbEditor.name,
+    route(
+      appRoute: AppRoutes.dbEditor,
       builder: (context, state) => const DbEditorPage(),
     ),
-    GoRoute(
-      path: AppRoutes.historySearch.path,
-      name: AppRoutes.historySearch.name,
+    route(
+      appRoute: AppRoutes.historySearch,
       builder: (context, state) => const HistorySearchPage(),
     ),
-    GoRoute(
-      path: AppRoutes.licenses.path,
-      name: AppRoutes.licenses.name,
+    route(
+      appRoute: AppRoutes.licenses,
       builder: (context, state) => const LicensesPage(),
     ),
-    GoRoute(
-      path: AppRoutes.updateLog.path,
-      name: AppRoutes.updateLog.name,
+    route(
+      appRoute: AppRoutes.updateLog,
       builder: (context, state) => const UpdateLogPage(),
     ),
-  ],
+  ];
+}
+
+/// 应用统一路由配置，承接启动页与主控制台之间的切换。
+final appRouter = GoRouter(
+  navigatorKey: navigatorKey,
+  initialLocation: AppRoutes.splash.path,
+  onException: onUnmatchedLocation,
+  routes: _buildAppRoutes(),
 );
+
+/// 为独立弹窗窗口创建路由配置。
+///
+/// 根路由展示弹窗内容，其余路由与主窗口共用。
+GoRouter createPopupRouter({required WidgetBuilder rootBuilder}) {
+  return GoRouter(
+    initialLocation: popupRootLocation,
+    onException: (context, state, router) {
+      _handleUnmatchedLocation(
+        context,
+        state,
+        router,
+        tag: 'popupRouter',
+        fallbackLocation: popupRootLocation,
+      );
+    },
+    routes: [
+      GoRoute(
+        path: popupRootLocation,
+        pageBuilder: (context, state) {
+          return NoTransitionPage(
+            key: state.pageKey,
+            name: state.name,
+            child: rootBuilder(context),
+          );
+        },
+      ),
+      ..._buildAppRoutes(instantTransitions: true),
+    ],
+  );
+}

@@ -15,6 +15,7 @@ import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/drop_veil.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,9 +60,6 @@ class SendWindow extends ConsumerStatefulWidget {
 class _SendWindowState extends ConsumerState<SendWindow> {
   static const tag = 'SendWindow';
 
-  /// 窗口内反馈用 toast；弹窗不在主窗口的 toast 宿主内，需自备宿主。
-  final _toastController = CToastController();
-
   /// 是否有文件正悬停在窗口上，决定拖入提示层。
   var _dragActive = false;
 
@@ -78,12 +76,6 @@ class _SendWindowState extends ConsumerState<SendWindow> {
       }
       _applyDefaultSelection();
     });
-  }
-
-  @override
-  void dispose() {
-    _toastController.dispose();
-    super.dispose();
   }
 
   /// 弹窗打开时的默认选中：默认不选，仅唯一在线设备时自动选中第一个。
@@ -171,7 +163,6 @@ class _SendWindowState extends ConsumerState<SendWindow> {
             ),
           ),
           if (_dragActive) const Positioned.fill(child: DropVeil()),
-          Positioned.fill(child: CToastHost(controller: _toastController)),
         ],
       ),
     );
@@ -544,15 +535,16 @@ class _SendWindowState extends ConsumerState<SendWindow> {
     popupWindows.hideByWindowId(windowId);
   }
 
-  /// 在弹窗内展示 toast。
+  /// 在弹窗内展示 toast；控制器由窗口外壳提供。
   void _showToast(String text, CToastType type) {
-    _toastController.show(text, type: type);
+    toastControllerOf(context).show(text, type: type);
   }
 
   /// 收起窗口内尚未消失的 toast。
   void _dismissToasts() {
-    for (final item in _toastController.items) {
-      _toastController.dismiss(item.id);
+    final controller = toastControllerOf(context);
+    for (final item in controller.items) {
+      controller.dismiss(item.id);
     }
   }
 }
