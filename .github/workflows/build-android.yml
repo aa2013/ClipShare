@@ -13,6 +13,8 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    # 构建失败后进程残留会挂到默认 6 小时上限，限制为足以完成一次完整构建的时长
+    timeout-minutes: 60
     outputs:
       artifact-name: android-apk
 
