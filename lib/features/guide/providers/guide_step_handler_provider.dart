@@ -18,7 +18,7 @@ part 'guide_step_handler_provider.g.dart';
 /// 引导流程的状态查询与步骤内容共用同一份处理器来源，避免两侧各自构造导致
 /// 判定对象与实际授权对象不一致。完成页没有完成条件，返回 null 表示其完成状态
 /// 不由处理器决定。
-@riverpod
+@Riverpod(keepAlive: true)
 Future<AbstractPermissionHandler?> guideStepHandler(Ref ref, GuideStep id) async {
   return switch (id) {
     .floatPermission => FloatPermissionHandler(

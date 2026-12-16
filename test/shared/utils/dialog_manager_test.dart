@@ -341,7 +341,7 @@ void main() {
       await closeRemaining(tester);
     });
 
-    testWidgets('关闭模糊后退化为 35% 遮罩且无背景模糊', (tester) async {
+    testWidgets('全局关闭模糊时弹窗仍保持模糊与 10% 遮罩', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(extensions: const [CMaterialConfig.degraded]),
@@ -355,8 +355,39 @@ void main() {
       final barrier = tester.widget<ModalBarrier>(
         find.byType(ModalBarrier).last,
       );
-      expect(barrier.color, const Color(0x59000000));
-      expect(find.byType(BackdropFilter), findsNothing);
+      expect(barrier.color, const Color(0x1A000000));
+      expect(find.byType(BackdropFilter), findsOneWidget);
+
+      await closeRemaining(tester);
+    });
+
+    testWidgets('全局关闭模糊时弹窗内嵌浮层仍保持模糊', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(extensions: const [CMaterialConfig.degraded]),
+          home: const _DialogHost(),
+        ),
+      );
+      final state = tester.state<_DialogHostState>(find.byType(_DialogHost));
+      // CDialog 的遮罩与模糊由 COverlay 从主题材质配置解析。
+      dialogManager.open(
+        state.context,
+        const CDialog(
+          open: true,
+          title: 'Picker',
+          body: Text('picker-body'),
+          actions: [],
+        ),
+        barrierColor: Colors.transparent,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('picker-body'), findsOneWidget);
+      // 路由级模糊 + COverlay 浮层模糊。
+      expect(find.descendant(
+        of: find.byType(CDialog),
+        matching: find.byType(BackdropFilter),
+      ), findsOneWidget);
 
       await closeRemaining(tester);
     });

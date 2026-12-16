@@ -35,16 +35,17 @@ class DialogManager {
   /// 由应用锁功能注册，验证期间避免弹窗遮挡验证页。
   static bool Function()? suppressTips;
 
-  /// 解析默认遮罩色：模糊可用时取 10% 黑，退化模式加深到 35% 保证可读性。
+  /// 解析默认遮罩色：弹窗始终启用模糊，固定取模糊态的 10% 黑遮罩。
   static Color _resolveBarrierColor(BuildContext context, Color? override) {
     if (override != null) {
       return override;
     }
-    final material = context.cMaterial;
-    return context.appColors.resolveScrim(material.resolveBlur(null));
+    return context.appColors.resolveScrim(true);
   }
 
   /// 公共的弹窗进出场过渡：毛玻璃模糊 + 淡入淡出，各弹窗统一复用。
+  ///
+  /// 弹窗始终带背景模糊，不跟随「毛玻璃效果」全局开关。
   static Widget _dialogTransition(
     BuildContext context,
     Animation<double> animation,
@@ -61,9 +62,6 @@ class DialogManager {
       opacity: curved,
       child: child,
     );
-    if (!material.resolveBlur(null)) {
-      return fade;
-    }
     final sigma = material.dialogSigma * curved.value;
     return ClipRRect(
       child: BackdropFilter(
@@ -101,10 +99,12 @@ class DialogManager {
       transitionBuilder: routeTransition
           ? _dialogTransition
           : (context, animation, secondaryAnimation, child) => child,
-      pageBuilder: (context, animation, secondaryAnimation) => PopScope(
-        canPop: dismissible,
-        key: dlgCtl.key,
-        child: widget,
+      pageBuilder: (context, animation, secondaryAnimation) => _DialogBlurScope(
+        child: PopScope(
+          canPop: dismissible,
+          key: dlgCtl.key,
+          child: widget,
+        ),
       ),
     );
     dlgCtl.future = future.then((value) => dlgCtl.close());
@@ -148,26 +148,28 @@ class DialogManager {
       context: context,
       transitionDuration: transitionDuration,
       transitionBuilder: _dialogTransition,
-      pageBuilder: (context, animation, secondaryAnimation) => PopScope(
-        canPop: dismissible,
-        key: dlgCtl.key,
-        child: DialogFrameLayout(
-          icon: icon,
-          title: title,
-          content: content,
-          width: width,
-          height: height,
-          fitContent: fitContent,
-          showCloseButton: showCloseButton,
-          backgroundColor: backgroundColor,
-          footer: footer,
-          actions: actions,
-          scrollable: scrollable,
-          autoDismiss: autoDismiss,
-          onClose: () {
-            onClose?.call();
-            dlgCtl.close();
-          },
+      pageBuilder: (context, animation, secondaryAnimation) => _DialogBlurScope(
+        child: PopScope(
+          canPop: dismissible,
+          key: dlgCtl.key,
+          child: DialogFrameLayout(
+            icon: icon,
+            title: title,
+            content: content,
+            width: width,
+            height: height,
+            fitContent: fitContent,
+            showCloseButton: showCloseButton,
+            backgroundColor: backgroundColor,
+            footer: footer,
+            actions: actions,
+            scrollable: scrollable,
+            autoDismiss: autoDismiss,
+            onClose: () {
+              onClose?.call();
+              dlgCtl.close();
+            },
+          ),
         ),
       ),
     );
@@ -269,43 +271,45 @@ class DialogManager {
           fontSize: 14,
           color: context.appColors.ink2,
         );
-        return PopScope(
-          canPop: autoDismiss,
-          key: dlgCtl.key,
-          child: Semantics(
-            scopesRoute: true,
-            namesRoute: true,
-            explicitChildNodes: true,
-            label: title,
-            child: CDialogPanel(
-              title: title,
-              maxWidth: maxWidth,
-              minWidth: _tipsMinWidth,
-              shrinkWrap: true,
-              maxHeight: context.screenHeight * _tipsMaxHeightRatio,
-              insetPadding: EdgeInsets.symmetric(
-                horizontal: sp.sp5,
-                vertical: sp.sp6,
-              ),
-              padding: EdgeInsets.all(sp.sp6),
-              titleGap: sp.sp2,
-              bodyGap: sp.sp3,
-              actionsGap: sp.sp5,
-              body: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Flexible(
-                    child: SingleChildScrollView(
-                      child: selectable
-                          ? CSelectableText(text, style: textStyle)
-                          : Text(text, style: textStyle),
+        return _DialogBlurScope(
+          child: PopScope(
+            canPop: autoDismiss,
+            key: dlgCtl.key,
+            child: Semantics(
+              scopesRoute: true,
+              namesRoute: true,
+              explicitChildNodes: true,
+              label: title,
+              child: CDialogPanel(
+                title: title,
+                maxWidth: maxWidth,
+                minWidth: _tipsMinWidth,
+                shrinkWrap: true,
+                maxHeight: context.screenHeight * _tipsMaxHeightRatio,
+                insetPadding: EdgeInsets.symmetric(
+                  horizontal: sp.sp5,
+                  vertical: sp.sp6,
+                ),
+                padding: EdgeInsets.all(sp.sp6),
+                titleGap: sp.sp2,
+                bodyGap: sp.sp3,
+                actionsGap: sp.sp5,
+                body: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: selectable
+                            ? CSelectableText(text, style: textStyle)
+                            : Text(text, style: textStyle),
+                      ),
                     ),
-                  ),
-                  ?customWidget,
-                ],
+                    ?customWidget,
+                  ],
+                ),
+                actions: _buildTipsActions(dlgCtl, autoDismiss, actions),
               ),
-              actions: _buildTipsActions(dlgCtl, autoDismiss, actions),
             ),
           ),
         );
@@ -335,46 +339,48 @@ class DialogManager {
       transitionBuilder: _dialogTransition,
       pageBuilder: (context, animation, secondaryAnimation) {
         final sp = context.cSpacings;
-        return PopScope(
-          canPop: dismissible,
-          key: dlgCtl.key,
-          child: Semantics(
-            scopesRoute: true,
-            namesRoute: true,
-            explicitChildNodes: true,
-            label: l10n.loading,
-            child: CDialogPanel(
-              maxWidth: 360,
-              insetPadding: EdgeInsets.symmetric(
-                horizontal: sp.sp5,
-                vertical: sp.sp6,
-              ),
-              padding: EdgeInsets.all(sp.sp6),
-              body: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    height: 80,
-                    child: Loading(
-                      width: 32,
-                      description: loadingText != null ? Text(loadingText) : null,
-                      controller: controller,
+        return _DialogBlurScope(
+          child: PopScope(
+            canPop: dismissible,
+            key: dlgCtl.key,
+            child: Semantics(
+              scopesRoute: true,
+              namesRoute: true,
+              explicitChildNodes: true,
+              label: l10n.loading,
+              child: CDialogPanel(
+                maxWidth: 360,
+                insetPadding: EdgeInsets.symmetric(
+                  horizontal: sp.sp5,
+                  vertical: sp.sp6,
+                ),
+                padding: EdgeInsets.all(sp.sp6),
+                body: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      height: 80,
+                      child: Loading(
+                        width: 32,
+                        description: loadingText != null ? Text(loadingText) : null,
+                        controller: controller,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Visibility(
-                    visible: showCancel,
-                    child: CButton(
-                      label: l10n.dialogCancelText,
-                      tone: CButtonTone.plain,
-                      hoverColor: context.appColors.stateHover,
-                      onPressed: () {
-                        dlgCtl.close();
-                        onCancel?.call();
-                      },
+                    const SizedBox(height: 10),
+                    Visibility(
+                      visible: showCancel,
+                      child: CButton(
+                        label: l10n.dialogCancelText,
+                        tone: CButtonTone.plain,
+                        hoverColor: context.appColors.stateHover,
+                        onPressed: () {
+                          dlgCtl.close();
+                          onCancel?.call();
+                        },
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -405,16 +411,18 @@ class DialogManager {
       transitionDuration: transitionDuration,
       transitionBuilder: _dialogTransition,
       pageBuilder: (context, animation, secondaryAnimation) {
-        return PopScope(
-          canPop: false,
-          key: dlgCtl.key,
-          child: DownloadDialog(
-            url: url,
-            savePath: filePath,
-            content: content,
-            onCancel: onCancel,
-            onFinished: onFinished,
-            onError: onError,
+        return _DialogBlurScope(
+          child: PopScope(
+            canPop: false,
+            key: dlgCtl.key,
+            child: DownloadDialog(
+              url: url,
+              savePath: filePath,
+              content: content,
+              onCancel: onCancel,
+              onFinished: onFinished,
+              onError: onError,
+            ),
           ),
         );
       },
@@ -446,6 +454,36 @@ class DialogManager {
     for (final dialog in dialogs) {
       await dialog._close(null, animated: animated);
     }
+  }
+}
+
+/// 弹窗材质作用域：弹窗始终启用毛玻璃，不跟随「毛玻璃效果」全局开关。
+///
+/// 弹窗内嵌的浮层（选择弹窗、底部面板、日期选择器等）从主题的 [CMaterialConfig]
+/// 读取模糊参数，在此局部覆盖 [CMaterialConfig.useBlur] 即可保持模糊；
+/// 渐变开关仍沿用全局设置。
+class _DialogBlurScope extends StatelessWidget {
+  const _DialogBlurScope({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.currentTheme;
+    final material = context.cMaterial;
+    if (material.useBlur) {
+      return child;
+    }
+    // 主题中的其它扩展原样保留，只覆盖模糊开关。
+    final extensions = [
+      for (final extension in theme.extensions.values)
+        if (extension is! CMaterialConfig) extension,
+      material.copyWith(useBlur: true),
+    ];
+    return Theme(
+      data: theme.copyWith(extensions: extensions),
+      child: child,
+    );
   }
 }
 

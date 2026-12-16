@@ -339,6 +339,7 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                         ),
                       ),
                       CIconButton(
+                        size: .xs,
                         icon: const Icon(Icons.info_outline, color: Colors.blueGrey),
                         onPressed: () {
                           dialogManager.tips( context, text: l10n.s3TypeTips);

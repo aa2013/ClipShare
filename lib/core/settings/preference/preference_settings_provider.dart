@@ -28,6 +28,7 @@ Future<PreferenceSettings> preferenceSettings(Ref ref) async {
   );
   final showOnRecentTasks = await cfg.getConfigByKey(.showOnRecentTasks, true);
   final showMoreItemsInRow = await cfg.getConfigByKey(.showMoreItemsInRow, true);
+  final quickBarOverlayAutoWidth = await cfg.getConfigByKey(.quickBarOverlayAutoWidth, false);
   final useTrayFlashingForConnection = await cfg.getConfigByKey(.useTrayFlashingForConnection, false);
   final recordHistoryDialogPosition = await cfg.getConfigByKey(.recordHistoryDialogPosition, false);
   final historyDialogPosition = await cfg.getConfigByKey(
@@ -82,6 +83,7 @@ Future<PreferenceSettings> preferenceSettings(Ref ref) async {
     windowSize: windowSize,
     showOnRecentTasks: showOnRecentTasks,
     showMoreItemsInRow: showMoreItemsInRow,
+    quickBarOverlayAutoWidth: quickBarOverlayAutoWidth,
     useTrayFlashingForConnection: useTrayFlashingForConnection,
     recordHistoryDialogPosition: recordHistoryDialogPosition,
     historyDialogPosition: historyDialogPosition,

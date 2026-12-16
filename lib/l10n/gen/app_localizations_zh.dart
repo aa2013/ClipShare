@@ -1487,6 +1487,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showMoreItemsInRowDesc => '当宽度足够时，历史记录和设备列表等将会在一行显示多项';
 
   @override
+  String get quickBarOverlayAutoWidth => '快捷栏浮层宽度自适应';
+
+  @override
+  String get quickBarOverlayAutoWidthDesc => '小屏快捷栏浮层放不下时按宽度自适应收缩，避免出现半截';
+
+  @override
   String get filter => '过滤器';
 
   @override

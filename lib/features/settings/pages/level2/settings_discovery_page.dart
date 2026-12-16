@@ -210,8 +210,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
               width: 5,
             ),
             CIconButton(
-              size: .sm,
-              iconSize: 15,
+              size: .xs,
               color: Colors.blueGrey,
               tooltip: l10n.discoveringSettingsHeartbeatIntervalTooltip,
               icon: const Icon(Icons.info_outline),

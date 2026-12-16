@@ -2,6 +2,8 @@ import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
+import 'package:clipshare/core/settings/preference/preference_settings.dart';
+import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
 import 'package:clipshare/features/history/pages/history_page.dart';
@@ -50,6 +52,7 @@ Future<void> _pumpPage(
   List<History>? histories,
   QuickBarConfig? quickBar,
   bool useBlur = false,
+  bool quickBarAutoWidth = false,
 }) async {
   final items = histories ?? _histories();
   final container = ProviderContainer(
@@ -64,6 +67,11 @@ Future<void> _pumpPage(
       // 类别快捷区读取快捷栏配置，测试中固定默认条目避免触库。
       quickBarConfigProvider.overrideWith(
         (ref) async => quickBar ?? QuickBarConfig.defaults,
+      ),
+      preferenceSettingsProvider.overrideWith(
+        (ref) async => PreferenceSettings(
+          quickBarOverlayAutoWidth: quickBarAutoWidth,
+        ),
       ),
     ],
   );
@@ -97,9 +105,9 @@ void main() {
   });
 
   group('历史列表留白', () {
-    testWidgets('小屏：浮层限制在页面留白内，列表为浮层预留顶部空间', (tester) async {
+    testWidgets('小屏：浮层限制在页面留白内，开启自适应宽度时收敛到完整条目', (tester) async {
       setViewSize(tester, _compactSize);
-      await _pumpPage(tester);
+      await _pumpPage(tester, quickBarAutoWidth: true);
 
       // 顶部预留 = 浮层上间距 8 + 面板高 36 + 浮层下间距 8。
       final grid = tester.widget<MasonryGridView>(find.byType(MasonryGridView));
@@ -108,23 +116,38 @@ void main() {
         const EdgeInsets.fromLTRB(16, 52, 16, compactBottomNavInset),
       );
 
-      // 默认条目宽度超过一屏，面板占满两侧留白，内部横向滚动。
+      // 默认条目宽度超过一屏：开启自适应后，面板宽度收敛到完整 chip 边界并保持居中。
       final panel = tester.getRect(find.byKey(HistoryPage.quickBarPanelKey));
       expect(panel.top, 8);
       expect(panel.height, 36);
-      expect(panel.left, 16);
-      expect(panel.right, _compactSize.width - 16);
+      expect(panel.left, greaterThanOrEqualTo(16));
+      expect(panel.right, lessThanOrEqualTo(_compactSize.width - 16));
+      expect(panel.center.dx, closeTo(_compactSize.width / 2, 0.01));
+      expect(panel.width, lessThan(_compactSize.width - 32));
 
       final firstCard = tester.getRect(find.byType(HistoryCard).first);
       expect(firstCard.top, 52);
-      expect(firstCard.left, panel.left);
-      expect(firstCard.right, panel.right);
+      expect(firstCard.left, 16);
+      expect(firstCard.right, _compactSize.width - 16);
       // chip 的外侧间距与两端渐隐同宽，滚动时首尾 chip 从渐隐区淡出。
       // 列表在 Stack 中先于浮层，需限定在面板内查找快捷 chip。
       final chips = find.descendant(
         of: find.byKey(HistoryPage.quickBarPanelKey),
         matching: find.byType(CChip),
       );
+      // 面板右缘对齐最后一个完整 chip 的外侧留白，不把 chip 裁成半截。
+      var lastWholeRight = 0.0;
+      for (var i = 0; i < chips.evaluate().length; i++) {
+        final chipRect = tester.getRect(chips.at(i));
+        final fullyInside = chipRect.right <= panel.right + 0.01;
+        // 只允许渐隐带内的残余露出。
+        final insideFade = chipRect.left >= panel.right - 4 - 0.01;
+        expect(fullyInside || insideFade, isTrue);
+        if (fullyInside) {
+          lastWholeRight = chipRect.right;
+        }
+      }
+      expect(panel.right - lastWholeRight, closeTo(4, 0.01));
       final firstChip = tester.getRect(chips.first);
       expect(firstChip.left, panel.left + 4);
       // 水平留白与垂直留白一致，内外胶囊端点同心。
@@ -143,6 +166,22 @@ void main() {
       );
       expect(firstChip.height, inInclusiveRange(27.5, 28.5));
       expect(_cardGap(tester), 8);
+    });
+
+    testWidgets('小屏：默认关闭自适应宽度时面板占满两侧留白', (tester) async {
+      setViewSize(tester, _compactSize);
+      await _pumpPage(tester);
+
+      // 默认条目宽度超过一屏，未开启自适应时面板占满两侧留白。
+      final panel = tester.getRect(find.byKey(HistoryPage.quickBarPanelKey));
+      expect(panel.left, 16);
+      expect(panel.right, _compactSize.width - 16);
+      final chips = find.descendant(
+        of: find.byKey(HistoryPage.quickBarPanelKey),
+        matching: find.byType(CChip),
+      );
+      final lastChip = tester.getRect(chips.at(chips.evaluate().length - 1));
+      expect(lastChip.right, greaterThan(panel.right));
     });
 
     testWidgets('小屏：快捷项不足一屏时玻璃面板随内容收缩并居中', (tester) async {
@@ -218,16 +257,22 @@ void main() {
       tester.widget<CCard>(find.byType(CCard).first).onLongPress!();
       await tester.pump();
 
-      // 多选数量条计入预留：52 + 间距 8 + 行高 24。
+      // 多选数量条计入预留：52 + 间距 8 + 胶囊高 28。
       final grid = tester.widget<MasonryGridView>(find.byType(MasonryGridView));
       expect(
         grid.padding,
-        const EdgeInsets.fromLTRB(16, 84, 16, compactBottomNavInset),
+        const EdgeInsets.fromLTRB(16, 88, 16, compactBottomNavInset),
       );
 
       final countText = find.text(l10n.historySelectedOf(1, _histories().length));
       expect(countText, findsOneWidget);
-      expect(tester.getRect(countText).left, 16);
+      // 数量条为独立玻璃胶囊：宽度随文字收缩，胶囊与卡片左边对齐，文字按水平内边距缩进。
+      final pill = tester.getRect(
+        find.ancestor(of: countText, matching: find.byType(CGlassSurface)),
+      );
+      expect(pill.left, 16);
+      expect(pill.height, 28);
+      expect(tester.getRect(countText).left, pill.left + 12);
     });
 
     testWidgets('大屏：卡片保留列间距与原卡片间距', (tester) async {

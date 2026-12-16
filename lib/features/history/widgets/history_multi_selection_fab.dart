@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:clipshare/features/history/widgets/back_top_button.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -49,13 +51,36 @@ class HistoryMultiSelectionFab extends StatelessWidget {
     this.bottomOffset = 0,
   });
 
+  /// 悬浮按钮与屏幕边缘的基础间距，与 ExpandableFab 内置的 kFloatingActionButtonMargin 保持一致。
+  static const _fabMargin = 16.0;
+
+  /// ExpandableFabSize.regular 对应的按钮边长。
+  static const _fabSize = 56.0;
+
+  /// 多选模式下回到顶部按钮与菜单按钮之间的垂直间距。
+  static const _selectModeGap = 13.0;
+
   @override
   Widget build(BuildContext context) {
     const fabSize = ExpandableFabSize.regular;
+    // Scaffold 会移除 FAB 子树四边的系统 padding，这里从当前窗口视图读取安全区与键盘高度。
+    final viewMedia = MediaQueryData.fromView(View.of(context));
+    // ExpandableFab 会在 margin 之外自行叠加系统底部安全区，键盘弹出时改按键盘高度叠加。
+    final viewInsets = viewMedia.viewInsets;
+    final expandableFabInset = viewInsets.bottom > 0
+        ? viewInsets.bottom
+        : viewMedia.viewPadding.bottom;
+    // 按钮实际距屏幕底边的抬升量：既覆盖调用方给的底部让位，也不少于系统占用的底部空间。
+    final bottomLift = math.max(bottomOffset, expandableFabInset);
+    // margin 只补 ExpandableFab 自身叠加后仍不足的部分，避免安全区被重复计算。
+    final fabBottomMargin = math.max(0.0, bottomOffset - expandableFabInset);
+    final fabRight = _fabMargin + viewMedia.padding.right;
+    final backTopBottom =
+        (selectMode ? _fabMargin + _fabSize + _selectModeGap : _fabMargin) + bottomLift;
     final children = <Widget>[
       AnimatedPositioned(
-        right: 15,
-        bottom: (selectMode ? 85 : 15) + bottomOffset,
+        right: fabRight,
+        bottom: backTopBottom,
         duration: 300.ms,
         child: BackTopButton(
           controller: scrollController,
@@ -68,7 +93,7 @@ class HistoryMultiSelectionFab extends StatelessWidget {
         child: ExpandableFab(
           distance: distance,
           type: ExpandableFabType.fan,
-          margin: EdgeInsets.only(bottom: bottomOffset),
+          margin: EdgeInsets.only(bottom: fabBottomMargin),
           overlayStyle: const ExpandableFabOverlayStyle(blur: 8),
           openButtonBuilder: _withTooltip(
             RotateFloatingActionButtonBuilder(

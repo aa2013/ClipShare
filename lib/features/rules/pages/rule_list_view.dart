@@ -249,8 +249,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                   if (tab == RulesPageTab.modules) ...[
                     const SizedBox(width: 3),
                     CIconButton(
-                      size: .sm,
-                      iconSize: 14,
+                      size: .xs,
                       tooltip: l10n.tips,
                       icon: const Icon(Icons.info_outline),
                       onPressed: () {

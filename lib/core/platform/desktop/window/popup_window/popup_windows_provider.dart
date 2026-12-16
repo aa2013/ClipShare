@@ -234,16 +234,16 @@ class PopupWindows extends _$PopupWindows {
     window.position = _computePosition(size, preference, slot.kind).toNative();
   }
 
-  /// 计算弹窗显示位置：历史弹窗可记忆位置优先，其余弹窗跟随光标并优先弹在光标上方。
+  /// 计算弹窗显示位置：历史弹窗可记忆位置优先，其余弹窗跟随光标并优先弹在光标下方。
   Offset _computePosition(Size size, PreferenceSettings preference, PopupKind kind) {
     final cursor = DisplayManager.instance.getCursorPosition().toOffset();
-    // 弹窗与光标/输入框的垂直间隔：弹上方贴紧光标上方，弹下方贴紧光标下方
+    // 弹窗与光标/输入框的垂直间隔：弹下方贴紧光标下方，弹上方贴紧光标上方
     const gapAbove = 15.0;
     const gapBelow = 15.0;
     final workArea = _workAreaOf(cursor);
     // 取不到显示器信息时跳过屏幕收缩，直接按光标位置计算
     if (workArea == null) {
-      return Offset(cursor.dx, cursor.dy - size.height - gapAbove);
+      return Offset(cursor.dx, cursor.dy + gapBelow);
     }
     // 弹窗可能比工作区宽/高，此时贴左/上边
     final maxX = max(workArea.left, workArea.right - size.width);
@@ -258,13 +258,14 @@ class PopupWindows extends _$PopupWindows {
         min(maxY, max(workArea.top, posCfg.dy)),
       );
     }
-    // 跟随光标：优先弹在光标/输入框上方（避免遮挡输入框与光标），
-    // 上方空间不足（弹窗较高时普通输入框位置也放不下）才弹到下方
+    // 跟随光标：优先弹在光标/输入框下方，
+    // 下方空间不足（光标靠近屏幕底部或弹窗较高）才弹到上方
     final x = min(maxX, max(workArea.left, cursor.dx));
+    final belowY = cursor.dy + gapBelow;
     final aboveY = cursor.dy - size.height - gapAbove;
-    final y = aboveY >= workArea.top
-        ? aboveY
-        : min(maxY, max(workArea.top, cursor.dy + gapBelow));
+    final y = belowY + size.height <= workArea.bottom
+        ? belowY
+        : min(maxY, max(workArea.top, aboveY));
     return Offset(x, y);
   }
 

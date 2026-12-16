@@ -191,8 +191,7 @@ class SettingsForwardPage extends SettingsSectionView {
               ),
               if (forwardSettings.way != .server)
                 CIconButton(
-                  size: .sm,
-                  iconSize: 15,
+                  size: .xs,
                   color: Colors.blueGrey,
                   tooltip: l10n.tips,
                   icon: const Icon(Icons.info_outline),
@@ -264,8 +263,7 @@ class SettingsForwardPage extends SettingsSectionView {
               const SizedBox(width: 5),
               if (forwardSettings.way == .server)
                 CIconButton(
-                  size: .sm,
-                  iconSize: 15,
+                  size: .xs,
                   color: Colors.blueGrey,
                   tooltip: l10n.forwardSettingsForwardDownloadTooltip,
                   icon: const Icon(Icons.info_outline),

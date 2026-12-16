@@ -129,8 +129,7 @@ class _EnvironmentSelectionsState extends State<EnvironmentSelections> with Auto
                 width: 5,
               ),
               CIconButton(
-                size: .sm,
-                iconSize: 20,
+                size: .xs,
                 color: Colors.blueGrey,
                 icon: const Icon(Icons.info_outline),
                 onPressed: () {

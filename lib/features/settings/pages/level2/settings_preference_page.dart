@@ -125,6 +125,27 @@ class SettingsPreferencePage extends SettingsSectionView {
           );
         },
       ),
+      SettingCard(
+        searchKeys: const [
+          .quickBarOverlayAutoWidth,
+          .quickBarOverlayAutoWidthDesc,
+        ],
+        title: Text(l10n.quickBarOverlayAutoWidth),
+        description: Text(l10n.quickBarOverlayAutoWidthDesc),
+        value: preference.quickBarOverlayAutoWidth,
+        action: (v) {
+          return CSwitch(
+            value: v,
+            onChanged: (checked) async {
+              await HapticFeedback.mediumImpact();
+              await configDao.addOrUpdate(.quickBarOverlayAutoWidth, checked.toString());
+              final _ = await ref.refresh(preferenceSettingsProvider.future);
+              return true;
+            },
+          );
+        },
+        show: (v) => isMobile,
+      ),
     ];
   }
 

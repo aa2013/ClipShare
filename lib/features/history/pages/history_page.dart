@@ -7,6 +7,7 @@ import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
+import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
 import 'package:clipshare/features/history/constants/history_locator_constants.dart';
@@ -69,6 +70,9 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
 
   /// 小屏快捷浮层的固定高度；列表顶部按同一高度预留，保证首屏首卡不被遮挡。
   static const _quickBarOverlayHeight = 36.0;
+
+  /// 小屏多选数量条玻璃胶囊的高度；与快捷 chip 胶囊同高，列表顶部按同一高度预留。
+  static const _selectionCountPillHeight = 28.0;
 
   /// 快捷 chip 的垂直内边距；与文字行高共同决定胶囊高度。
   static const _quickBarChipVerticalPadding = 6.0;
@@ -1377,11 +1381,40 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
     );
   }
 
-  /// 小屏列表顶部为快捷浮层预留的高度：浮层上下间距、面板高度，多选时再加数量条行。
+  /// 小屏列表顶部为快捷浮层预留的高度：浮层上下间距、面板高度，多选时再加数量条胶囊。
   double _quickBarReservedTop(BuildContext context, {required bool selecting}) {
     final sp = context.cSpacings;
     final base = sp.sp2 + _quickBarOverlayHeight + sp.sp2;
-    return selecting ? base + sp.sp2 + sp.sp6 : base;
+    return selecting ? base + sp.sp2 + _selectionCountPillHeight : base;
+  }
+
+  /// 多选数量条玻璃胶囊：宽度随文字收缩，卡片从下方穿过时被模糊，避免与数量文字叠在一起。
+  Widget _buildSelectionCountPill(
+    BuildContext context,
+    int loaded,
+  ) {
+    final sp = context.cSpacings;
+    final radii = context.cRadii;
+    final shadows = context.cShadows;
+    // 与快捷栏面板一致：玻璃自身不透点击，滚到胶囊下方的卡片不能从空白处被误触。
+    return Listener(
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        height: _selectionCountPillHeight,
+        child: CGlassSurface(
+          small: true,
+          borderRadius: radii.borderFull,
+          boxShadow: shadows.pop,
+          child: Center(
+            widthFactor: 1,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: sp.sp3),
+              child: _buildSelectionCount(context, loaded),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// 小屏快捷浮层：玻璃面板与多选数量条固定叠在列表上方。
@@ -1426,12 +1459,9 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
         if (_selectionController.enabled)
           Padding(
             padding: EdgeInsets.fromLTRB(sp.sp4, sp.sp2, sp.sp4, 0),
-            child: SizedBox(
-              height: sp.sp6,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: _buildSelectionCount(context, loaded),
-              ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _buildSelectionCountPill(context, loaded),
             ),
           ),
       ],
@@ -1449,6 +1479,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
     final radii = context.cRadii;
     final items = quickBar.normalizedItems();
     final filter = search.filter;
+    final preference = ref.watch(preferenceSettingsProvider).value;
     return CChipRow(
       // 与面板的垂直留白一致（4）：内外胶囊端点同心，滚动内容由面板圆角裁切。
       padding: EdgeInsets.symmetric(horizontal: sp.sp1),
@@ -1461,6 +1492,8 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
       chipBorderRadius: radii.borderFull,
       // 渐隐与外侧留白同宽，静止时首尾 chip 不被淡化。
       fadeExtent: sp.sp1,
+      // 开启偏好后条目溢出时收敛浮层宽度到完整 chip 边界，避免露出半截 chip。
+      wholeItemViewport: preference?.quickBarOverlayAutoWidth ?? false,
       items: quickBarChipItems(context, items),
       selectedKey: activeQuickBarKey(items, filter),
       onChanged: (key) {

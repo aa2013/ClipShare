@@ -1548,6 +1548,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use available width to fit more history & device items per row.';
 
   @override
+  String get quickBarOverlayAutoWidth => 'Auto Quick Bar Width';
+
+  @override
+  String get quickBarOverlayAutoWidthDesc =>
+      'Shrink the compact quick bar overlay when items overflow to avoid clipped items.';
+
+  @override
   String get filter => 'Filter';
 
   @override

@@ -182,10 +182,10 @@ packages:
     dependency: "direct main"
     description:
       name: clipshare_ui
-      sha256: ecf464aa845508849dfe0da0b50b6893562bcd4393e03278131332766249c723
+      sha256: fab90b1ed1d9ed0f0b07008e6e6146c06183db773c0029b286d502f2ae0cd47d
       url: "https://pub.flutter-io.cn"
     source: hosted
-    version: "1.1.0"
+    version: "1.2.0"
   clock:
     dependency: transitive
     description:
@@ -598,10 +598,10 @@ packages:
     dependency: "direct main"
     description:
       name: go_router
-      sha256: d7a3576cb312649eaa51f2356450aed686085fb58fcdebda5b359aa951eef7ea
+      sha256: e6a22be350fee0b36b17cbb9f786fec804d314b9187149353877a575ef25ef2c
       url: "https://pub.flutter-io.cn"
     source: hosted
-    version: "17.5.0"
+    version: "18.2.1"
   graphic:
     dependency: "direct main"
     description:

@@ -17,6 +17,63 @@ final _themeConfig = CThemeConfig.standard.copyWith(
   fontFamily: isWindows ? _windowsFontFamily : null,
 );
 
+/// 主窗口页面过渡：新页自右侧滑入并淡入，旧页反向滑出并淡出。
+///
+/// 位移按固定逻辑像素计算，避免按屏宽百分比位移导致大/小屏观感不一致。
+class AppPageTransitionsBuilder extends PageTransitionsBuilder {
+  const AppPageTransitionsBuilder();
+
+  /// 进入/退出时的水平位移距离（逻辑像素）。
+  static const double _slideOffset = 40;
+
+  /// 页面过渡时长，取主题动效 token。
+  @override
+  Duration get transitionDuration => CMotion.standard.page;
+
+  @override
+  Duration get reverseTransitionDuration => CMotion.standard.page;
+
+  /// 进入动画与次动画（被新页覆盖）组合成对称的横移 + 淡入淡出。
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curve = context.cMotion.ease;
+    final enter = animation.drive(CurveTween(curve: curve));
+    final exit = secondaryAnimation.drive(CurveTween(curve: curve));
+    return AnimatedBuilder(
+      animation: Listenable.merge([enter, exit]),
+      child: child,
+      builder: (context, child) {
+        final enterValue = enter.value;
+        final exitValue = exit.value;
+        final opacity = (enterValue * (1 - exitValue)).clamp(0.0, 1.0);
+        final dx = (1 - enterValue - exitValue) * _slideOffset;
+        return Opacity(
+          opacity: opacity,
+          child: Transform.translate(offset: Offset(dx, 0), child: child),
+        );
+      },
+    );
+  }
+}
+
+/// 主窗口全平台统一的页面过渡；弹窗窗口及叠加页走自定义过渡，不受此配置影响。
+const _pageTransitionsTheme = PageTransitionsTheme(
+  builders: {
+    TargetPlatform.android: AppPageTransitionsBuilder(),
+    TargetPlatform.iOS: AppPageTransitionsBuilder(),
+    TargetPlatform.macOS: AppPageTransitionsBuilder(),
+    TargetPlatform.windows: AppPageTransitionsBuilder(),
+    TargetPlatform.linux: AppPageTransitionsBuilder(),
+    TargetPlatform.fuchsia: AppPageTransitionsBuilder(),
+  },
+);
+
 final _baseNoneBorderInputDecoration = InputDecoration(
   isDense: true,
   filled: true,

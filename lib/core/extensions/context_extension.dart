@@ -84,10 +84,6 @@ void enterImmersiveSystemBars() {
 
 /// 基于 [BuildContext] 的主题相关扩展。
 extension ThemeContextExtension on BuildContext {
-  /// 无边框输入框装饰，按当前明暗模式选择。
-  InputDecoration get noneBorderInputDecoration => isDarkMode
-      ? darkNoneBorderInputDecoration
-      : lightNoneBorderInputDecoration;
 
   /// 验证码输入框（Pinput）主题，按当前明暗模式选择。
   PinTheme get pinInputTheme => isDarkMode ? darkPinTheme : lightPinTheme;
