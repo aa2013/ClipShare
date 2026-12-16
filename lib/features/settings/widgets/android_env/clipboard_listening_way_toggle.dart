@@ -98,8 +98,7 @@ class ClipboardListeningWayToggle extends StatelessWidget {
   /// 说明入口：桌面端悬停预览，移动端点击查看完整说明
   Widget _buildTips(BuildContext context) {
     return CIconButton(
-      size: .sm,
-      iconSize: 15,
+      size: .xs,
       color: Colors.blueGrey,
       tooltip: l10n.clipboardListeningWayTips,
       icon: const Icon(Icons.info_outline),

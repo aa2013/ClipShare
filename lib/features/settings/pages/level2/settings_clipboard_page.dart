@@ -60,8 +60,7 @@ class SettingsClipboardPage extends SettingsSectionView {
               Padding(
                 padding: const EdgeInsets.only(left: 5),
                 child: CIconButton(
-                  size: .sm,
-                  iconSize: 15,
+                  size: .xs,
                   color: Colors.blueGrey,
                   tooltip: l10n.clipboardSettingsSourceRecordTitleTooltip,
                   icon: const Icon(Icons.info_outline),
@@ -153,8 +152,7 @@ class SettingsClipboardPage extends SettingsSectionView {
             ),
             const SizedBox(width: 5),
             CIconButton(
-              size: .sm,
-              iconSize: 15,
+              size: .xs,
               color: Colors.blueGrey,
               tooltip: l10n.explain,
               icon: const Icon(Icons.info_outline),
@@ -201,8 +199,7 @@ class SettingsClipboardPage extends SettingsSectionView {
             ),
             const SizedBox(width: 5),
             CIconButton(
-              size: .sm,
-              iconSize: 15,
+              size: .xs,
               color: Colors.blueGrey,
               icon: const Icon(Icons.info_outline),
               onPressed: () {

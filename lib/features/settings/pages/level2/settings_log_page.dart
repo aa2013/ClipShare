@@ -135,8 +135,7 @@ class SettingsLogPage extends SettingsSectionView {
             ),
             const SizedBox(width: 5),
             CIconButton(
-              size: .sm,
-              iconSize: 15,
+              size: .xs,
               color: Colors.blueGrey,
               icon: const Icon(Icons.info_outline),
               onPressed: () {
