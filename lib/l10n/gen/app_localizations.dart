@@ -2668,6 +2668,30 @@ abstract class AppLocalizations {
   /// **'Switch to list'**
   String get historySwitchToList;
 
+  /// 历史卡片按钮与菜单中的定位操作文案 / Label for the locate action in the history card button and menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Locate in Full History'**
+  String get historyLocateAction;
+
+  /// 历史定位态的页面标题 / Title of the in-place history locate view.
+  ///
+  /// In en, this message translates to:
+  /// **'History Locate'**
+  String get historyLocateTitle;
+
+  /// 定位态菜单中返回原搜索结果的文案 / Menu label for returning to the preserved search results from locate mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Search Results'**
+  String get historyReturnToSearch;
+
+  /// 定位目标记录已不存在时的提示 / Toast shown when the locate target record no longer exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Record not found'**
+  String get historyRecordNotFound;
+
   /// 首页侧边导航中的设备入口标签 / Label for the devices entry in the home sidebar navigation.
   ///
   /// In en, this message translates to:

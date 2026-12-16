@@ -6,6 +6,7 @@ import 'package:clipshare/features/history/widgets/card/history_card.dart';
 import 'package:clipshare/features/history/widgets/card/history_card_header.dart';
 import 'package:clipshare/features/history/widgets/card/history_card_select_mark.dart';
 import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
+import 'package:clipshare/features/history/widgets/history_menu.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -79,6 +80,78 @@ void main() {
 
       expect(find.byType(HistoryCardSelectMark), findsOneWidget);
       expect(find.byIcon(Icons.check), findsOneWidget);
+    });
+
+    testWidgets('搜索态展示定位按钮且位于复制按钮左侧', (tester) async {
+      var pressed = 0;
+      await _pump(
+        tester,
+        HistoryCardHeader(
+          history: _history(),
+          onLocatePressed: () => pressed++,
+        ),
+      );
+
+      final locateButton = find.byWidgetPredicate(
+        (widget) =>
+            widget is CIconButton &&
+            widget.icon is Icon &&
+            (widget.icon as Icon).icon == Icons.my_location_rounded,
+      );
+      expect(locateButton, findsOneWidget);
+      expect(find.byType(CopyIconButton), findsOneWidget);
+      expect(
+        tester.getRect(locateButton).right,
+        lessThanOrEqualTo(tester.getRect(find.byType(CopyIconButton)).left),
+      );
+      await tester.tap(locateButton);
+      await tester.pump();
+      expect(pressed, 1);
+    });
+
+    testWidgets('定位态展示返回按钮并替代定位按钮', (tester) async {
+      var returned = 0;
+      await _pump(
+        tester,
+        HistoryCardHeader(
+          history: _history(),
+          onLocatePressed: () {},
+          onReturnPressed: () => returned++,
+        ),
+      );
+
+      final returnButton = find.byWidgetPredicate(
+        (widget) =>
+            widget is CIconButton &&
+            widget.icon is Icon &&
+            (widget.icon as Icon).icon == Icons.arrow_back_rounded,
+      );
+      expect(returnButton, findsOneWidget);
+      expect(find.byIcon(Icons.my_location_rounded), findsNothing);
+      await tester.tap(returnButton);
+      await tester.pump();
+      expect(returned, 1);
+    });
+
+    testWidgets('未提供回调时不展示定位按钮', (tester) async {
+      await _pump(tester, HistoryCardHeader(history: _history()));
+
+      expect(find.byIcon(Icons.my_location_rounded), findsNothing);
+    });
+
+    testWidgets('多选态隐藏定位与返回按钮', (tester) async {
+      await _pump(
+        tester,
+        HistoryCardHeader(
+          history: _history(),
+          selectMode: true,
+          onLocatePressed: () {},
+          onReturnPressed: () {},
+        ),
+      );
+
+      expect(find.byIcon(Icons.my_location_rounded), findsNothing);
+      expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
     });
   });
 
@@ -185,6 +258,57 @@ void main() {
 
       expect(actions, [HistoryCardMenuAction.delete]);
       expect(menu, findsNothing);
+    });
+
+    testWidgets('搜索态右键菜单展示定位入口并回传定位动作', (tester) async {
+      final actions = <HistoryCardMenuAction>[];
+      await _pump(
+        tester,
+        HistoryCard(
+          history: _history(),
+          onMenuSelected: actions.add,
+          menuOptions: const HistoryMenuOptions(showLocate: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await rightClick(tester);
+      final labels = tester
+          .widget<CContextMenuPanel>(find.byType(CContextMenuPanel))
+          .entries
+          .map((entry) => entry.label)
+          .toList();
+      expect(labels.first, l10n.historyLocateAction);
+
+      await tester.tap(find.text(l10n.historyLocateAction));
+      await tester.pumpAndSettle();
+      expect(actions, [HistoryCardMenuAction.locate]);
+    });
+
+    testWidgets('定位态右键菜单展示返回搜索结果且不展示定位入口', (tester) async {
+      final actions = <HistoryCardMenuAction>[];
+      await _pump(
+        tester,
+        HistoryCard(
+          history: _history(),
+          onMenuSelected: actions.add,
+          menuOptions: const HistoryMenuOptions(showReturnToSearch: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await rightClick(tester);
+      final labels = tester
+          .widget<CContextMenuPanel>(find.byType(CContextMenuPanel))
+          .entries
+          .map((entry) => entry.label)
+          .toList();
+      expect(labels.first, l10n.historyReturnToSearch);
+      expect(labels, isNot(contains(l10n.historyLocateAction)));
+
+      await tester.tap(find.text(l10n.historyReturnToSearch));
+      await tester.pumpAndSettle();
+      expect(actions, [HistoryCardMenuAction.returnToSearch]);
     });
   });
 

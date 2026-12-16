@@ -7,6 +7,8 @@ import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/pages/preview_page.dart';
 import 'package:clipshare/features/history/widgets/history_menu.dart';
 import 'package:clipshare/routing/app_routes.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/double_tap_wrapper.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -30,6 +32,21 @@ class HistoryCard extends StatefulWidget {
   final VoidCallback? onToggleSelected;
   final ValueChanged<HistoryCardMenuAction> onMenuSelected;
 
+  /// 搜索态定位按钮回调。
+  final VoidCallback? onLocatePressed;
+
+  /// 定位态卡片返回搜索结果按钮回调。
+  final VoidCallback? onReturnPressed;
+
+  /// 卡片右上角定位/返回按钮的锚点 key。
+  final GlobalKey? actionAnchorKey;
+
+  /// 本次是否触发目标高亮闪烁。
+  final bool highlighted;
+
+  /// 当前卡片菜单的定位/返回模式。
+  final HistoryMenuOptions menuOptions;
+
   const HistoryCard({
     super.key,
     required this.history,
@@ -41,6 +58,11 @@ class HistoryCard extends StatefulWidget {
     this.onDoubleTap,
     this.onLongPress,
     this.onToggleSelected,
+    this.onLocatePressed,
+    this.onReturnPressed,
+    this.actionAnchorKey,
+    this.highlighted = false,
+    this.menuOptions = const HistoryMenuOptions(),
   });
 
   @override
@@ -55,6 +77,9 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
   late DoubleTapWrapper leftTapWrapper;
   late final DoubleTapWrapper rightTapWrapper;
   late final slidController = SlidableController(this);
+  late final AnimationController _highlightController;
+  late final Animation<double> _highlightOpacity;
+  var _highlightedTriggered = false;
   var showOriginData = false;
 
   @override
@@ -72,6 +97,19 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
     slidController.animation.addListener(() {
       slided = slidController.animation.value != 0;
     });
+    _highlightController = AnimationController(
+      vsync: this,
+      duration: locateHighlightDuration,
+    );
+    _highlightOpacity = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 0, end: 1), weight: 18),
+      TweenSequenceItem(tween: Tween(begin: 1, end: 0), weight: 22),
+      TweenSequenceItem(tween: Tween(begin: 0, end: 1), weight: 18),
+      TweenSequenceItem(tween: Tween(begin: 1, end: 0), weight: 42),
+    ]).animate(CurvedAnimation(parent: _highlightController, curve: Curves.easeInOut));
+    if (widget.highlighted) {
+      _scheduleHighlight();
+    }
     super.initState();
   }
 
@@ -100,10 +138,33 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
     if ((oldWidget.onDoubleTap == null) != (widget.onDoubleTap == null)) {
       leftTapWrapper = _createLeftTapWrapper();
     }
+    if (oldWidget.highlighted != widget.highlighted) {
+      if (widget.highlighted) {
+        _highlightedTriggered = false;
+        _scheduleHighlight();
+      } else {
+        _highlightedTriggered = false;
+        _highlightController.reset();
+      }
+    }
+  }
+
+  /// 在卡片挂载后触发一次定位高亮闪烁。
+  void _scheduleHighlight() {
+    if (_highlightedTriggered) {
+      return;
+    }
+    _highlightedTriggered = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _highlightController.forward(from: 0);
+      }
+    });
   }
 
   @override
   void dispose() {
+    _highlightController.dispose();
     slidController.dispose();
     super.dispose();
   }
@@ -152,12 +213,15 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
               showOriginData = !showOriginData;
             });
           },
+          onLocatePressed: widget.onLocatePressed,
+          onReturnPressed: widget.onReturnPressed,
+          actionAnchorKey: widget.actionAnchorKey,
         ),
         buildContent(context),
         HistoryCardFooter(history: widget.history),
       ],
     );
-    return TweenAnimationBuilder<Color?>(
+    final card = TweenAnimationBuilder<Color?>(
       tween: ColorTween(end: targetColor),
       duration: context.cMotion.micro,
       curve: context.cMotion.ease,
@@ -174,6 +238,23 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
         );
       },
       child: content,
+    );
+    return AnimatedBuilder(
+      animation: _highlightOpacity,
+      builder: (context, child) {
+        final highlightColor = context.colorScheme.primary.withValues(
+          alpha: (context.isDarkMode ? 0.22 : 0.14) * _highlightOpacity.value,
+        );
+        return DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            color: highlightColor,
+            borderRadius: context.cRadii.borderMd,
+          ),
+          child: child,
+        );
+      },
+      child: card,
     );
   }
 
@@ -237,7 +318,12 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
     CContextMenuPanel.show(
       context,
       globalPosition: position,
-      entries: buildHistoryMenuEntries(context, widget.history, widget.onMenuSelected),
+      entries: buildHistoryMenuEntries(
+        context,
+        widget.history,
+        widget.onMenuSelected,
+        options: widget.menuOptions,
+      ),
     );
   }
 }

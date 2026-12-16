@@ -9,6 +9,7 @@ import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/pages/clipboard_detail_drawer.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/features/history/widgets/history_content_editor.dart';
+import 'package:clipshare/features/history/widgets/history_menu.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
@@ -131,6 +132,7 @@ Future<_DrawerHost> _openDrawer(
     HistoryCardMenuAction action,
     History history,
   ) onMenuSelected,
+  HistoryMenuOptions menuOptions = const HistoryMenuOptions(),
   bool withDatabase = false,
 }) async {
   final controller = MultiDrawerController();
@@ -195,7 +197,11 @@ Future<_DrawerHost> _openDrawer(
   await tester.pumpAndSettle();
   // 宿主先挂载再压入抽屉，与应用的打开顺序一致
   controller.push(
-    ClipboardDetailDrawer(history: history, onMenuSelected: onMenuSelected),
+    ClipboardDetailDrawer(
+      history: history,
+      onMenuSelected: onMenuSelected,
+      menuOptions: menuOptions,
+    ),
     () => true,
   );
   await tester.pumpAndSettle();
@@ -263,6 +269,60 @@ void main() {
             .map((entry) => entry.label);
         expect(labels, _textMenuLabels);
         expect(host.controller.length, 1);
+      });
+    });
+
+    testWidgets('搜索态「更多」菜单展示定位入口并回调定位动作', (tester) async {
+      final actions = <HistoryCardMenuAction>[];
+      final host = await _openDrawer(
+        tester,
+        history: testHistory(id: _recordId),
+        menuOptions: const HistoryMenuOptions(showLocate: true),
+        onMenuSelected: (action, _) async {
+          actions.add(action);
+          return null;
+        },
+      );
+
+      await runTest(tester, () async {
+        await _openMoreMenu(tester);
+        final labels = tester
+            .widget<CContextMenuPanel>(_menu)
+            .entries
+            .map((entry) => entry.label)
+            .toList();
+        expect(labels.first, l10n.historyLocateAction);
+        await _selectMenu(tester, l10n.historyLocateAction);
+
+        expect(actions, [HistoryCardMenuAction.locate]);
+        expect(host.controller.length, 1);
+      });
+    });
+
+    testWidgets('定位态「更多」菜单展示返回搜索结果且不展示定位入口', (tester) async {
+      final actions = <HistoryCardMenuAction>[];
+      await _openDrawer(
+        tester,
+        history: testHistory(id: _recordId),
+        menuOptions: const HistoryMenuOptions(showReturnToSearch: true),
+        onMenuSelected: (action, _) async {
+          actions.add(action);
+          return null;
+        },
+      );
+
+      await runTest(tester, () async {
+        await _openMoreMenu(tester);
+        final labels = tester
+            .widget<CContextMenuPanel>(_menu)
+            .entries
+            .map((entry) => entry.label)
+            .toList();
+        expect(labels.first, l10n.historyReturnToSearch);
+        expect(labels, isNot(contains(l10n.historyLocateAction)));
+        await _selectMenu(tester, l10n.historyReturnToSearch);
+
+        expect(actions, [HistoryCardMenuAction.returnToSearch]);
       });
     });
 

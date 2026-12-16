@@ -23,7 +23,10 @@ import 'package:clipshare/features/history/pages/clipboard_detail_drawer.dart';
 import 'package:clipshare/features/history/pages/modify_content_page.dart';
 import 'package:clipshare/features/history/providers/history_delete_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
+import 'package:clipshare/features/history/utils/history_card_anchor_registry.dart';
+import 'package:clipshare/features/history/utils/history_card_layout.dart';
 import 'package:clipshare/features/history/widgets/history_detail_sheet.dart';
+import 'package:clipshare/features/history/widgets/history_menu.dart';
 import 'package:clipshare/features/history/widgets/history_multi_selection_controller.dart';
 import 'package:clipshare/features/history/widgets/history_multi_selection_fab.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
@@ -81,6 +84,15 @@ class ClipListView extends ConsumerStatefulWidget {
     this.controller,
     this.fabBottomOffset,
     this.itemSpacing,
+    this.showLocateAction = false,
+    this.showReturnToSearch = false,
+    this.returnActionHistoryId,
+    this.highlightedHistoryId,
+    this.onLocateRequested,
+    this.onReturnToSearchRequested,
+    this.onReturnActionRequested,
+    this.anchorRegistry,
+    this.interactionLocked = false,
   });
 
   /// 多选状态由页面持有，页面工具栏与列表共用。
@@ -98,6 +110,33 @@ class ClipListView extends ConsumerStatefulWidget {
   /// 相邻卡片的垂直间距；为空时小屏取 sp2、其余取 sp3。
   final double? itemSpacing;
 
+  /// 搜索态是否展示卡片定位按钮。
+  final bool showLocateAction;
+
+  /// 定位态菜单是否展示「返回搜索结果」。
+  final bool showReturnToSearch;
+
+  /// 需要展示卡片返回图标的记录 id，仅定位目标卡片使用。
+  final int? returnActionHistoryId;
+
+  /// 需要触发定位高亮的记录 id。
+  final int? highlightedHistoryId;
+
+  /// 卡片定位与菜单定位入口。
+  final ValueChanged<History>? onLocateRequested;
+
+  /// 菜单返回搜索结果入口。
+  final VoidCallback? onReturnToSearchRequested;
+
+  /// 卡片返回图标入口。
+  final ValueChanged<History>? onReturnActionRequested;
+
+  /// 卡片与操作按钮的锚点登记表。
+  final HistoryCardAnchorRegistry? anchorRegistry;
+
+  /// 过渡动画期间是否停用列表快捷键。
+  final bool interactionLocked;
+
   final Future<void> Function() onLoadMoreData;
 
   /// 导出入口，由 HistoryPage 下传；多选导出复用其确认弹窗、进度与分页逻辑。
@@ -109,18 +148,6 @@ class ClipListView extends ConsumerStatefulWidget {
 
 class _ClipListViewState extends ConsumerState<ClipListView> {
   static const tag = 'ClipListView';
-
-  /// 多列布局下相邻两列卡片各让出的水平间距。
-  static const _multiColumnCardGap = 2.0;
-
-  /// 文本卡片高度上限的桌面基准值，按头部紧凑操作钮尺寸计算。
-  static const _textCardBaseMaxHeight = 120.0;
-
-  /// 文本卡片高度下限。
-  static const _textCardMinHeight = 80.0;
-
-  /// 桌面紧凑规格的图标按钮盒子尺寸，用于换算触控平台的头部增量。
-  static const _compactIconButtonSize = 28.0;
 
   /// 未传入外部控制器时自建的滚动控制器，仅由本组件负责释放。
   ScrollController? _ownedScrollController;
@@ -198,16 +225,18 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: CustomKeyboardListener(
-        shortcuts: [
-          KeyboardShortcut(
-            physicalKeys: {PhysicalKeyboardKey.escape},
-            onTrigger: exitSelectionMode,
-          ),
-          KeyboardShortcut(
-            physicalKeys: {PhysicalKeyboardKey.delete},
-            onTrigger: showSelectedDeleteDialog,
-          ),
-        ],
+        shortcuts: widget.interactionLocked
+            ? const []
+            : [
+                KeyboardShortcut(
+                  physicalKeys: {PhysicalKeyboardKey.escape},
+                  onTrigger: exitSelectionMode,
+                ),
+                KeyboardShortcut(
+                  physicalKeys: {PhysicalKeyboardKey.delete},
+                  onTrigger: showSelectedDeleteDialog,
+                ),
+              ],
         child: _buildBody(clickToPaste),
       ),
       floatingActionButtonLocation: ExpandableFab.location,
@@ -255,7 +284,8 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
 
   Widget _buildBody(bool clickToPaste) {
     Widget list;
-    if (widget.list.isEmpty) {
+    final slotsEmpty = widget.list.isEmpty;
+    if (slotsEmpty) {
       list = Stack(
         children: [
           ListView(),
@@ -286,19 +316,20 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     return LayoutBuilder(
       builder: (ctx, constraints) {
         final isImageMode = widget.imageMode;
-        final maxWidth = isImageMode ? 200.0 : 240.0;
-        // 小屏宽度不足以容纳多列，多列会挤压卡片内容，固定单列
-        final wantMultiColumn = widget.grid || isImageMode;
         final compact = context.isCompactScreen;
         final sp = context.cSpacings;
-        final count = !compact && wantMultiColumn
-            ? max(2, constraints.maxWidth ~/ maxWidth)
-            : 1;
+        // 小屏宽度不足以容纳多列，多列会挤压卡片内容，固定单列
+        final count = isImageMode
+            ? (!compact ? max(2, constraints.maxWidth ~/ 200.0) : 1)
+            : historyGridColumnCount(
+                compact: compact,
+                grid: widget.grid,
+                maxWidth: constraints.maxWidth,
+              );
         // 头部操作钮随平台取紧凑/触控尺寸，卡片高度上限按同一差额补偿，
         // 使两行正文在触控尺寸下仍能完整展示。
-        final controls = context.cControls;
-        final textCardMaxHeight =
-            _textCardBaseMaxHeight + (controls.iconButtonSm - _compactIconButtonSize);
+        final textCardMaxHeight = historyTextCardHeight(context);
+        final itemCount = widget.list.length;
         return Listener(
           child: MasonryGridView.count(
             crossAxisCount: count,
@@ -306,29 +337,29 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
             mainAxisSpacing: widget.itemSpacing ?? (compact ? sp.sp2 : sp.sp3),
             padding: widget.padding,
             shrinkWrap: true,
-            itemCount: widget.list.length,
+            itemCount: itemCount,
             controller: _scrollController,
             physics: alwaysScrollPhysics,
             itemBuilder: (context, index) {
+              final child = _renderItem(index, clickToPaste);
               if (isImageMode) {
-                return _renderItem(index, clickToPaste);
-              } else {
-                return Container(
-                  // 单列没有列间距，卡片直接对齐列表外边距
-                  padding: EdgeInsets.symmetric(
-                    horizontal: compact ? 0 : _multiColumnCardGap,
-                  ),
-                  constraints: BoxConstraints(
-                    maxHeight: textCardMaxHeight,
-                    minHeight: _textCardMinHeight,
-                  ),
-                  child: _renderItem(index, clickToPaste),
-                );
+                return child;
               }
+              return Container(
+                // 单列没有列间距，卡片直接对齐列表外边距
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 0 : historyCardMultiColumnGap,
+                ),
+                constraints: BoxConstraints(
+                  maxHeight: textCardMaxHeight,
+                  minHeight: historyTextCardMinHeight,
+                ),
+                child: child,
+              );
             },
           ),
           onPointerSignal: (e) {
-            if (e is PointerScrollEvent) {
+            if (e is PointerScrollEvent && !widget.interactionLocked) {
               final pos = _scrollController.position.pixels;
               final maxExtent = _scrollController.position.maxScrollExtent;
               if (pos == maxExtent) {
@@ -348,7 +379,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     // 开启后单击即粘贴，不再挂双击以免单击被判定延迟。
     final popup = !context.isMainWindow;
     final enableDoubleTap = popup && !clickToPaste && !selectMode;
-    return HistoryCard(
+    final card = HistoryCard(
       key: ValueKey(history.id),
       history: history,
       selected: _selectionController.contains(history),
@@ -358,7 +389,21 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       onLongPress: () => onCardLongPress(history),
       onToggleSelected: () => onCardToggleSelected(history),
       onMenuSelected: (action) => onCardMenuSelected(action, history),
+      onLocatePressed: widget.showLocateAction
+          ? () => widget.onLocateRequested?.call(history)
+          : null,
+      onReturnPressed: widget.returnActionHistoryId == history.id
+          ? () => widget.onReturnActionRequested?.call(history)
+          : null,
+      actionAnchorKey: widget.anchorRegistry?.actionKey(history.id),
+      highlighted: widget.highlightedHistoryId == history.id,
+      menuOptions: _menuOptions,
     );
+    final cardKey = widget.anchorRegistry?.cardKey(history.id);
+    if (cardKey == null) {
+      return card;
+    }
+    return KeyedSubtree(key: cardKey, child: card);
   }
 
   void onCardTap(History history) {
@@ -423,6 +468,12 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     }
   }
 
+  /// 按当前列表模式生成菜单选项。
+  HistoryMenuOptions get _menuOptions => HistoryMenuOptions(
+        showLocate: widget.showLocateAction,
+        showReturnToSearch: widget.showReturnToSearch,
+      );
+
   /// 打开历史详情抽屉；每次打开都从默认宽度开始，避免继承上一次的展开宽度。
   void _openDetailDrawer(History history, {bool modifyMode = false}) {
     final drawer = ref.read(drawerProvider);
@@ -432,6 +483,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       ClipboardDetailDrawer(
         history: history,
         modifyMode: modifyMode,
+        menuOptions: _menuOptions,
         onMenuSelected: onDetailMenuSelected,
       ),
       () {
@@ -449,6 +501,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
         history: history,
         open: open,
         onClose: onClose,
+        menuOptions: _menuOptions,
         onMenuSelected: onDetailMenuSelected,
       ),
     );
@@ -491,6 +544,12 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
 
   void onCardMenuSelected(HistoryCardMenuAction action, History history){
     switch(action){
+      case .locate:
+        widget.onLocateRequested?.call(history);
+        break;
+      case .returnToSearch:
+        widget.onReturnToSearchRequested?.call();
+        break;
       case .top:
         onTopMenuSelected(history);
         break;
@@ -528,6 +587,21 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     HistoryCardMenuAction action,
     History history,
   ) async {
+    if (action == .locate || action == .returnToSearch) {
+      await _detailSheet?.close();
+      if (!mounted) {
+        return null;
+      }
+      if (context.isMainWindow && !context.isCompactScreen) {
+        final drawer = ref.read(drawerProvider);
+        final controller = drawer.controller;
+        if (!controller.isEmpty) {
+          controller.pop();
+        }
+      }
+      onCardMenuSelected(action, history);
+      return null;
+    }
     if (action == .top) {
       return onTopMenuSelected(history);
     }

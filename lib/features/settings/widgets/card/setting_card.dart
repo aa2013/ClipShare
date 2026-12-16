@@ -1,6 +1,7 @@
 import 'package:clipshare/features/settings/enums/settings_search_key.dart';
 import 'package:clipshare/features/settings/utils/settings_text_styles.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_search_highlight_scope.dart';
+import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,7 +88,7 @@ class _SettingCardState<T> extends State<SettingCard<T>> with SingleTickerProvid
     super.initState();
     _highlightController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1300),
+      duration: locateHighlightDuration,
     );
     _highlightOpacity = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 0, end: 1), weight: 18),

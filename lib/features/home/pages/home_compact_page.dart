@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:clipshare/core/services/history/missing_data_sync_progress_provider.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
+import 'package:clipshare/features/history/providers/history_locator_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/features/home/providers/navigation_provider.dart';
@@ -12,6 +13,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
+import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -104,6 +106,19 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
 
   /// 顶部节栏：节图标 + 节名，历史节右侧追加补数进度与搜索入口。
   Widget _buildMobileBar(BuildContext context, int pageIndex) {
+    final windowId = context.popupWindowId;
+    final locator = ref.watch(historyLocatorProvider(windowId));
+    if (pageIndex == historyPageIndex && locator.presented) {
+      final locatorNotifier = ref.read(
+        historyLocatorProvider(windowId).notifier,
+      );
+      return CAppBar(
+        primary: false,
+        title: l10n.historyLocateTitle,
+        showBrandLogo: false,
+        leading: AppBarBackButton(onPressed: locatorNotifier.requestExit),
+      );
+    }
     final nav = widget.navItems[pageIndex];
     // 外层 SafeArea 已消费顶部安全区，栏自身不再重复处理。
     return CAppBar(

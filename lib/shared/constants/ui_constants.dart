@@ -18,3 +18,6 @@ const double pinInputBoxCornerRadius = 8;
 
 // 验证码输入框（Pinput）格子内数字的字号
 const double pinInputFontSize = 20;
+
+// 定位到具体内容后的闪烁高亮时长：历史定位与设置搜索定位共用同一时长
+const Duration locateHighlightDuration = Duration(milliseconds: 1300);

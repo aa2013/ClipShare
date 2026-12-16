@@ -1357,6 +1357,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historySwitchToList => '切换单列';
 
   @override
+  String get historyLocateAction => '在完整历史中定位';
+
+  @override
+  String get historyLocateTitle => '历史定位';
+
+  @override
+  String get historyReturnToSearch => '返回搜索结果';
+
+  @override
+  String get historyRecordNotFound => '记录不存在';
+
+  @override
   String get myDevice => '我的设备';
 
   @override

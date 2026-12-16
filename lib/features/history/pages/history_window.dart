@@ -18,25 +18,26 @@ import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 桌面历史弹窗内容：工具行、内联类别快捷栏与列表。
-///
-/// 列表由 [HistoryPage] 构建后传入，保持搜索状态与主窗口共用同一份数据源；
-/// 弹窗隐藏时复位搜索、多选与滚动位置，保证下次打开是干净的首屏。
+/// 桌面历史弹窗外壳：承载定位/搜索双层内容，并在弹窗隐藏时复位页面状态。
 class HistoryWindow extends ConsumerStatefulWidget {
-  /// 已按所在窗口构建好的历史列表（或加载占位）。
-  final Widget listView;
+  /// 弹窗内容（历史页的搜索层/定位层/过渡层统一由内容区构建）。
+  final Widget child;
 
-  /// 与列表共用的多选状态，工具栏按钮与数量条据此展示。
+  /// 与搜索列表共用的多选状态，隐藏弹窗时清理。
   final HistoryMultiSelectionController selectionController;
 
-  /// 与列表共用的滚动控制器，隐藏时用于复位滚动位置。
+  /// 搜索列表滚动控制器，隐藏弹窗时复位到顶部。
   final ScrollController scrollController;
+
+  /// 弹窗隐藏时清理定位态的回调。
+  final VoidCallback onResetLocator;
 
   const HistoryWindow({
     super.key,
-    required this.listView,
+    required this.child,
     required this.selectionController,
     required this.scrollController,
+    required this.onResetLocator,
   });
 
   @override
@@ -48,27 +49,9 @@ class _HistoryWindowState extends ConsumerState<HistoryWindow> {
   bool _wasVisible = false;
 
   @override
-  void initState() {
-    super.initState();
-    widget.selectionController.addListener(_onSelectionChanged);
-  }
-
-  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _wasVisible = _slotOf(ref.read(popupWindowsProvider))?.visible ?? false;
-  }
-
-  @override
-  void dispose() {
-    widget.selectionController.removeListener(_onSelectionChanged);
-    super.dispose();
-  }
-
-  void _onSelectionChanged() {
-    if (mounted) {
-      setState(() {});
-    }
   }
 
   /// 当前窗口对应的弹窗槽位；窗口未注册或已销毁时返回 null。
@@ -85,7 +68,7 @@ class _HistoryWindowState extends ConsumerState<HistoryWindow> {
     return null;
   }
 
-  /// 弹窗隐藏时复位页面：清理残留浮层、滚动位置、搜索条件与多选态。
+  /// 弹窗隐藏时复位页面：清理残留浮层、滚动位置、搜索/定位状态与多选态。
   void _resetOnHide() {
     if (!mounted) {
       return;
@@ -100,6 +83,7 @@ class _HistoryWindowState extends ConsumerState<HistoryWindow> {
     if (widget.scrollController.hasClients) {
       widget.scrollController.jumpTo(0);
     }
+    widget.onResetLocator();
     final searchNotifier = ref.read(searchProvider(windowId).notifier);
     searchNotifier.reset();
     widget.selectionController.clearAndExit();
@@ -107,11 +91,7 @@ class _HistoryWindowState extends ConsumerState<HistoryWindow> {
 
   @override
   Widget build(BuildContext context) {
-    final windowId = context.popupWindowId;
-    final search = ref.watch(searchProvider(windowId));
-    final realtimeList = ref.watch(historiesProvider);
-    final list = search.searching ? search.list : realtimeList;
-    // 弹窗隐藏后立即复位，重开时不再有旧搜索词或残留多选。
+    // 弹窗隐藏后立即复位，重开时不再有旧搜索词或残留多选/定位态。
     ref.listen(popupWindowsProvider, (previous, next) {
       final slot = _slotOf(next);
       final visible = slot?.visible ?? false;
@@ -122,70 +102,88 @@ class _HistoryWindowState extends ConsumerState<HistoryWindow> {
         _resetOnHide();
       }
     });
+    return Material(
+      type: .transparency,
+      child: widget.child,
+    );
+  }
+}
+
+/// 弹窗搜索态内容：工具行、多选数量条、内联快捷栏与列表。
+class HistoryPopupSearchContent extends ConsumerWidget {
+  final Widget listView;
+  final HistoryMultiSelectionController selectionController;
+  final VoidCallback onToggleSelection;
+
+  const HistoryPopupSearchContent({
+    super.key,
+    required this.listView,
+    required this.selectionController,
+    required this.onToggleSelection,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final windowId = context.popupWindowId;
+    final search = ref.watch(searchProvider(windowId));
+    final realtimeList = ref.watch(historiesProvider);
+    final list = search.searching ? search.list : realtimeList;
     final quickBar = ref.watch(quickBarConfigProvider).value ?? QuickBarConfig.defaults;
     final items = quickBar.normalizedItems();
     final searchNotifier = ref.read(searchProvider(windowId).notifier);
-    final selectionController = widget.selectionController;
     final sp = context.cSpacings;
-    return Material(
-      type: .transparency,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(sp.sp4, sp.sp2, sp.sp4, sp.sp2),
-            child: HistoryFilter(
-              compact: true,
-              value: search.filter,
-              devices: search.devices,
-              tags: search.tags,
-              sources: search.sources,
-              onChanged: searchNotifier.updateFilter,
-              onSearch: searchNotifier.search,
-              selectionEnabled: selectionController.enabled,
-              onToggleSelection: _toggleSelection,
-              showExport: false,
-              showLayoutToggle: false,
-            ),
-          ),
-          if (selectionController.enabled)
+    return ListenableBuilder(
+      listenable: selectionController,
+      builder: (context, child) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: sp.sp4, vertical: sp.sp1),
-              child: Text(
-                l10n.historySelectedOf(selectionController.selectedCount, list.length),
-                style: TextStyle(fontSize: 12, color: context.appColors.muted),
+              padding: EdgeInsets.fromLTRB(sp.sp4, sp.sp2, sp.sp4, sp.sp2),
+              child: HistoryFilter(
+                compact: true,
+                value: search.filter,
+                devices: search.devices,
+                tags: search.tags,
+                sources: search.sources,
+                onChanged: searchNotifier.updateFilter,
+                onSearch: searchNotifier.search,
+                selectionEnabled: selectionController.enabled,
+                onToggleSelection: onToggleSelection,
+                showExport: false,
+                showLayoutToggle: false,
               ),
             ),
-          // 弹窗内类别快捷栏按原型内联在内容流中，横向滚动与渐隐由 CChipRow 处理。
-          CChipRow(
-            items: quickBarChipItems(context, items),
-            selectedKey: activeQuickBarKey(items, search.filter),
-            onChanged: (key) {
-              final item = quickBarItemByKey(items, key);
-              if (item == null) {
-                return;
-              }
-              final filter = search.filter;
-              final next = applyQuickBarItemFilter(filter, item);
-              // 条件未变化时不重复查询。
-              if (next.toString() == filter.toString()) {
-                return;
-              }
-              searchNotifier.updateFilter(next);
-            },
-          ),
-          Expanded(child: widget.listView),
-        ],
-      ),
+            if (selectionController.enabled)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: sp.sp4, vertical: sp.sp1),
+                child: Text(
+                  l10n.historySelectedOf(selectionController.selectedCount, list.length),
+                  style: TextStyle(fontSize: 12, color: context.appColors.muted),
+                ),
+              ),
+            // 弹窗内类别快捷栏按原型内联在内容流中，横向滚动与渐隐由 CChipRow 处理。
+            CChipRow(
+              items: quickBarChipItems(context, items),
+              selectedKey: activeQuickBarKey(items, search.filter),
+              onChanged: (key) {
+                final item = quickBarItemByKey(items, key);
+                if (item == null) {
+                  return;
+                }
+                final filter = search.filter;
+                final next = applyQuickBarItemFilter(filter, item);
+                // 条件未变化时不重复查询。
+                if (next.toString() == filter.toString()) {
+                  return;
+                }
+                searchNotifier.updateFilter(next);
+              },
+            ),
+            Expanded(child: listView),
+          ],
+        );
+      },
     );
-  }
-
-  /// 多选按钮：进入多选或清空选中集退出。
-  void _toggleSelection() {
-    if (widget.selectionController.enabled) {
-      widget.selectionController.clearAndExit();
-      return;
-    }
-    widget.selectionController.enable();
   }
 }
