@@ -254,6 +254,8 @@ class _MultiDrawerState extends State<MultiDrawer> with TickerProviderStateMixin
           ),
           for (var i = 0; i < drawers.length; i++)
             AnimatedBuilder(
+              // 按抽屉实例绑定 key，栈内下标位移时避免复用前一个抽屉的状态
+              key: ObjectKey(drawers[i]),
               animation: _slideControllers[i],
               builder: (context, child) {
                 final animation = _slideAnimations[i];
