@@ -15,6 +15,9 @@ class PreferenceSettings {
   ///在一行中显示更多项
   final bool showMoreItemsInRow;
 
+  ///小屏快捷栏浮层放不下时按宽度自适应收缩
+  final bool quickBarOverlayAutoWidth;
+
   ///设备连接变化是托盘闪烁
   final bool useTrayFlashingForConnection;
 
@@ -50,6 +53,7 @@ class PreferenceSettings {
     this.windowSize = defaultWindowSize,
     this.showOnRecentTasks = true,
     this.showMoreItemsInRow = true,
+    this.quickBarOverlayAutoWidth = false,
     this.useTrayFlashingForConnection = false,
     this.recordHistoryDialogPosition = false,
     this.historyDialogPosition,

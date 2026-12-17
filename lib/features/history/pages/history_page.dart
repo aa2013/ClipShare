@@ -7,6 +7,7 @@ import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
+import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
 import 'package:clipshare/features/history/constants/history_locator_constants.dart';
@@ -1478,6 +1479,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
     final radii = context.cRadii;
     final items = quickBar.normalizedItems();
     final filter = search.filter;
+    final preference = ref.watch(preferenceSettingsProvider).value;
     return CChipRow(
       // 与面板的垂直留白一致（4）：内外胶囊端点同心，滚动内容由面板圆角裁切。
       padding: EdgeInsets.symmetric(horizontal: sp.sp1),
@@ -1490,8 +1492,8 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
       chipBorderRadius: radii.borderFull,
       // 渐隐与外侧留白同宽，静止时首尾 chip 不被淡化。
       fadeExtent: sp.sp1,
-      // 条目溢出时将浮层宽度收敛到完整 chip 边界，避免露出半截 chip。
-      wholeItemViewport: true,
+      // 开启偏好后条目溢出时收敛浮层宽度到完整 chip 边界，避免露出半截 chip。
+      wholeItemViewport: preference?.quickBarOverlayAutoWidth ?? false,
       items: quickBarChipItems(context, items),
       selectedKey: activeQuickBarKey(items, filter),
       onChanged: (key) {

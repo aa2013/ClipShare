@@ -2,6 +2,8 @@ import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
+import 'package:clipshare/core/settings/preference/preference_settings.dart';
+import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
 import 'package:clipshare/features/history/pages/history_page.dart';
@@ -50,6 +52,7 @@ Future<void> _pumpPage(
   List<History>? histories,
   QuickBarConfig? quickBar,
   bool useBlur = false,
+  bool quickBarAutoWidth = false,
 }) async {
   final items = histories ?? _histories();
   final container = ProviderContainer(
@@ -64,6 +67,11 @@ Future<void> _pumpPage(
       // 类别快捷区读取快捷栏配置，测试中固定默认条目避免触库。
       quickBarConfigProvider.overrideWith(
         (ref) async => quickBar ?? QuickBarConfig.defaults,
+      ),
+      preferenceSettingsProvider.overrideWith(
+        (ref) async => PreferenceSettings(
+          quickBarOverlayAutoWidth: quickBarAutoWidth,
+        ),
       ),
     ],
   );
@@ -97,9 +105,9 @@ void main() {
   });
 
   group('历史列表留白', () {
-    testWidgets('小屏：浮层限制在页面留白内，列表为浮层预留顶部空间', (tester) async {
+    testWidgets('小屏：浮层限制在页面留白内，开启自适应宽度时收敛到完整条目', (tester) async {
       setViewSize(tester, _compactSize);
-      await _pumpPage(tester);
+      await _pumpPage(tester, quickBarAutoWidth: true);
 
       // 顶部预留 = 浮层上间距 8 + 面板高 36 + 浮层下间距 8。
       final grid = tester.widget<MasonryGridView>(find.byType(MasonryGridView));
@@ -108,7 +116,7 @@ void main() {
         const EdgeInsets.fromLTRB(16, 52, 16, compactBottomNavInset),
       );
 
-      // 默认条目宽度超过一屏：面板宽度收敛到完整 chip 边界并保持居中。
+      // 默认条目宽度超过一屏：开启自适应后，面板宽度收敛到完整 chip 边界并保持居中。
       final panel = tester.getRect(find.byKey(HistoryPage.quickBarPanelKey));
       expect(panel.top, 8);
       expect(panel.height, 36);
@@ -158,6 +166,22 @@ void main() {
       );
       expect(firstChip.height, inInclusiveRange(27.5, 28.5));
       expect(_cardGap(tester), 8);
+    });
+
+    testWidgets('小屏：默认关闭自适应宽度时面板占满两侧留白', (tester) async {
+      setViewSize(tester, _compactSize);
+      await _pumpPage(tester);
+
+      // 默认条目宽度超过一屏，未开启自适应时面板占满两侧留白。
+      final panel = tester.getRect(find.byKey(HistoryPage.quickBarPanelKey));
+      expect(panel.left, 16);
+      expect(panel.right, _compactSize.width - 16);
+      final chips = find.descendant(
+        of: find.byKey(HistoryPage.quickBarPanelKey),
+        matching: find.byType(CChip),
+      );
+      final lastChip = tester.getRect(chips.at(chips.evaluate().length - 1));
+      expect(lastChip.right, greaterThan(panel.right));
     });
 
     testWidgets('小屏：快捷项不足一屏时玻璃面板随内容收缩并居中', (tester) async {

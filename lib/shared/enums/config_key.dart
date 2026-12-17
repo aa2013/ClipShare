@@ -50,6 +50,7 @@ enum ConfigKey {
   autoCloseConnAfterScreenOff,
   cleanDataConfig,
   showMoreItemsInRow,
+  quickBarOverlayAutoWidth,
   clipboardListeningWay,
   closeOnSameHotKey,
   clickToPaste,

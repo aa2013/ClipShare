@@ -2926,6 +2926,18 @@ abstract class AppLocalizations {
   /// **'Use available width to fit more history & device items per row.'**
   String get showMoreItemsInRowDesc;
 
+  /// 偏好设置项标题，快捷栏浮层宽度自适应 / Preference setting title for adaptive quick bar overlay width.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Quick Bar Width'**
+  String get quickBarOverlayAutoWidth;
+
+  /// 快捷栏浮层宽度自适应开关的说明，放不下时收缩避免出现半截 / Description for the adaptive quick bar width switch: shrink the overlay when items overflow to avoid clipped items.
+  ///
+  /// In en, this message translates to:
+  /// **'Shrink the compact quick bar overlay when items overflow to avoid clipped items.'**
+  String get quickBarOverlayAutoWidthDesc;
+
   /// 数据清理页过滤器卡片的标题 / Section title of the filter card on the data cleanup page.
   ///
   /// In en, this message translates to:
