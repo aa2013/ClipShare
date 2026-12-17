@@ -84,11 +84,11 @@ class GuideBootstrapNotifier extends _$GuideBootstrapNotifier {
 
   /// 查询单个步骤是否已完成，查询异常按未完成处理并记录日志。
   Future<bool> _isCompleted(GuideStep step) async {
-    final handler = await ref.read(guideStepHandlerProvider(step).future);
-    if (handler == null) {
-      return true;
-    }
     try {
+      final handler = await ref.read(guideStepHandlerProvider(step).future);
+      if (handler == null) {
+        return true;
+      }
       final result = await handler.hasPermission();
       return result;
     } catch (err, stack) {
