@@ -70,6 +70,9 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
   /// 小屏快捷浮层的固定高度；列表顶部按同一高度预留，保证首屏首卡不被遮挡。
   static const _quickBarOverlayHeight = 36.0;
 
+  /// 小屏多选数量条玻璃胶囊的高度；与快捷 chip 胶囊同高，列表顶部按同一高度预留。
+  static const _selectionCountPillHeight = 28.0;
+
   /// 快捷 chip 的垂直内边距；与文字行高共同决定胶囊高度。
   static const _quickBarChipVerticalPadding = 6.0;
 
@@ -1377,11 +1380,40 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
     );
   }
 
-  /// 小屏列表顶部为快捷浮层预留的高度：浮层上下间距、面板高度，多选时再加数量条行。
+  /// 小屏列表顶部为快捷浮层预留的高度：浮层上下间距、面板高度，多选时再加数量条胶囊。
   double _quickBarReservedTop(BuildContext context, {required bool selecting}) {
     final sp = context.cSpacings;
     final base = sp.sp2 + _quickBarOverlayHeight + sp.sp2;
-    return selecting ? base + sp.sp2 + sp.sp6 : base;
+    return selecting ? base + sp.sp2 + _selectionCountPillHeight : base;
+  }
+
+  /// 多选数量条玻璃胶囊：宽度随文字收缩，卡片从下方穿过时被模糊，避免与数量文字叠在一起。
+  Widget _buildSelectionCountPill(
+    BuildContext context,
+    int loaded,
+  ) {
+    final sp = context.cSpacings;
+    final radii = context.cRadii;
+    final shadows = context.cShadows;
+    // 与快捷栏面板一致：玻璃自身不透点击，滚到胶囊下方的卡片不能从空白处被误触。
+    return Listener(
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        height: _selectionCountPillHeight,
+        child: CGlassSurface(
+          small: true,
+          borderRadius: radii.borderFull,
+          boxShadow: shadows.pop,
+          child: Center(
+            widthFactor: 1,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: sp.sp3),
+              child: _buildSelectionCount(context, loaded),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// 小屏快捷浮层：玻璃面板与多选数量条固定叠在列表上方。
@@ -1426,12 +1458,9 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
         if (_selectionController.enabled)
           Padding(
             padding: EdgeInsets.fromLTRB(sp.sp4, sp.sp2, sp.sp4, 0),
-            child: SizedBox(
-              height: sp.sp6,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: _buildSelectionCount(context, loaded),
-              ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _buildSelectionCountPill(context, loaded),
             ),
           ),
       ],
