@@ -1490,6 +1490,8 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
       chipBorderRadius: radii.borderFull,
       // 渐隐与外侧留白同宽，静止时首尾 chip 不被淡化。
       fadeExtent: sp.sp1,
+      // 条目溢出时将浮层宽度收敛到完整 chip 边界，避免露出半截 chip。
+      wholeItemViewport: true,
       items: quickBarChipItems(context, items),
       selectedKey: activeQuickBarKey(items, filter),
       onChanged: (key) {

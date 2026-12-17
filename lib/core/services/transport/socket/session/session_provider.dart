@@ -240,7 +240,7 @@ class SessionNotifier extends _$SessionNotifier implements MessageSender {
     }
   }
 
-  /// 请求设备同步缺失数据，保留原有暂时屏蔽的同步实现。
+  /// 请求设备同步缺失数据
   Future<void> requestMissingData([String? devId]) async {
     final clipboardSource = await ref.read(clipboardSourceProvider.future);
     if (devId != null) {

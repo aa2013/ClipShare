@@ -181,11 +181,10 @@ packages:
   clipshare_ui:
     dependency: "direct main"
     description:
-      name: clipshare_ui
-      sha256: f9e80c69d102c1d6ea42b1340d5acd7b02c74aa6a6ad29052372ce0ca3b6c201
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "1.1.1"
+      path: "../clipshare_ui"
+      relative: true
+    source: path
+    version: "1.2.0"
   clock:
     dependency: transitive
     description:

@@ -260,6 +260,7 @@ class SyncPushNotifier extends _$SyncPushNotifier {
         'total': pending.length,
         'seq': i + 1,
       });
+      //todo
       await Future.delayed(_missingDataInterval);
     }
   }

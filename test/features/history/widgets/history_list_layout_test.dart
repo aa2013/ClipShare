@@ -108,23 +108,38 @@ void main() {
         const EdgeInsets.fromLTRB(16, 52, 16, compactBottomNavInset),
       );
 
-      // 默认条目宽度超过一屏，面板占满两侧留白，内部横向滚动。
+      // 默认条目宽度超过一屏：面板宽度收敛到完整 chip 边界并保持居中。
       final panel = tester.getRect(find.byKey(HistoryPage.quickBarPanelKey));
       expect(panel.top, 8);
       expect(panel.height, 36);
-      expect(panel.left, 16);
-      expect(panel.right, _compactSize.width - 16);
+      expect(panel.left, greaterThanOrEqualTo(16));
+      expect(panel.right, lessThanOrEqualTo(_compactSize.width - 16));
+      expect(panel.center.dx, closeTo(_compactSize.width / 2, 0.01));
+      expect(panel.width, lessThan(_compactSize.width - 32));
 
       final firstCard = tester.getRect(find.byType(HistoryCard).first);
       expect(firstCard.top, 52);
-      expect(firstCard.left, panel.left);
-      expect(firstCard.right, panel.right);
+      expect(firstCard.left, 16);
+      expect(firstCard.right, _compactSize.width - 16);
       // chip 的外侧间距与两端渐隐同宽，滚动时首尾 chip 从渐隐区淡出。
       // 列表在 Stack 中先于浮层，需限定在面板内查找快捷 chip。
       final chips = find.descendant(
         of: find.byKey(HistoryPage.quickBarPanelKey),
         matching: find.byType(CChip),
       );
+      // 面板右缘对齐最后一个完整 chip 的外侧留白，不把 chip 裁成半截。
+      var lastWholeRight = 0.0;
+      for (var i = 0; i < chips.evaluate().length; i++) {
+        final chipRect = tester.getRect(chips.at(i));
+        final fullyInside = chipRect.right <= panel.right + 0.01;
+        // 只允许渐隐带内的残余露出。
+        final insideFade = chipRect.left >= panel.right - 4 - 0.01;
+        expect(fullyInside || insideFade, isTrue);
+        if (fullyInside) {
+          lastWholeRight = chipRect.right;
+        }
+      }
+      expect(panel.right - lastWholeRight, closeTo(4, 0.01));
       final firstChip = tester.getRect(chips.first);
       expect(firstChip.left, panel.left + 4);
       // 水平留白与垂直留白一致，内外胶囊端点同心。
