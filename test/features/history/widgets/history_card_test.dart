@@ -1,5 +1,6 @@
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
+import 'package:clipshare/core/services/script/script_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/widgets/card/history_card.dart';
@@ -28,6 +29,7 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
     overrides: [
       deviceProvider.overrideWith(FakeDeviceNotifier.new),
       tagProvider.overrideWith(FakeTagNotifier.new),
+      scriptsProvider.overrideWith(FakeScriptsNotifier.new),
     ],
   );
   addTearDown(container.dispose);
@@ -247,6 +249,7 @@ void main() {
         l10n.topUp,
         l10n.segmentWords,
         l10n.copyContent,
+        l10n.customScripts,
         l10n.resyncRecord,
         l10n.tagsManagement,
         l10n.modifyContent,

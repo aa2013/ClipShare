@@ -23,6 +23,7 @@ import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/notify/notify_provider.dart';
 import 'package:clipshare/core/services/operation_record/operation_record_cleanup_provider.dart';
 import 'package:clipshare/core/services/permission/permission_helper.dart';
+import 'package:clipshare/core/services/script/script_executor.dart';
 import 'package:clipshare/core/services/transport/message_sender/message_sender_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
@@ -357,6 +358,85 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
 
   void removeLuaUserFun(String hash) {
     _lua.run("remove_user_sandbox_method('$hash')");
+  }
+
+  /// 编译一段用户 Lua 代码，成功返回 null，失败返回错误信息；临时函数随即移除。
+  String? compileLuaUserCode(String code) {
+    final funcHash = 'compile_${_idGenerator.nextIdStr()}';
+    final (success, hash, errorMsg) = loadLuaUserFunc(
+      funcHash,
+      code,
+      hash: funcHash,
+    );
+    removeLuaUserFun(hash);
+    return success ? null : (errorMsg ?? l10n.ruleCompileFailedPrefix(''));
+  }
+
+  /// 执行已加载的用户 Lua 函数，返回沙箱原始结果字符串。
+  ///
+  /// 参数 JSON 经 base64 传入，避免历史内容中的引号或换行破坏 Lua 源码。
+  Future<String> invokeLuaUserFunc(
+    String hash,
+    Map<String, dynamic> params, {
+    Duration timeout = scriptExecTimeout,
+  }) async {
+    final taskId = _idGenerator.nextIdStr();
+    final completer = Completer<String>();
+    _luaCallbacks[taskId] = completer;
+    final paramsJson = jsonEncode(params);
+    final encodedParams = base64Encode(utf8.encode(paramsJson));
+    final result = _lua.run(
+      "return run_user_sandbox_method('$taskId', '$hash', __customModules.base64.decode('$encodedParams'))",
+    );
+    logger.debug(tag, 'run lua user func result: $result');
+    if (result.containsIgnoreCase('error') && !completer.isCompleted) {
+      _luaCallbacks.remove(taskId);
+      completer.complete(result);
+    }
+    return completer.future.timeout(
+      timeout,
+      onTimeout: () {
+        _luaCallbacks.remove(taskId);
+        return 'Lua script execution timed out';
+      },
+    );
+  }
+
+  /// 以测试模式加载并执行一段用户 Lua 代码，返回编译/执行错误、原始结果与日志。
+  Future<({String? error, String result, List<String> outputs})> runLuaTestCode(
+    String code,
+    Map<String, dynamic> params,
+  ) async {
+    final funcHash = 'test_${_idGenerator.nextIdStr()}';
+    final (success, hash, errorMsg) = loadLuaUserFunc(
+      funcHash,
+      '-- test\n$code',
+      hash: funcHash,
+      isTest: true,
+    );
+    if (!success) {
+      return (
+        error: errorMsg ?? l10n.ruleCompileFailedPrefix(''),
+        result: '',
+        outputs: const <String>[],
+      );
+    }
+    _testOutputs.clear();
+    try {
+      final result = await invokeLuaUserFunc(
+        hash,
+        params,
+        timeout: scriptExecTimeout,
+      );
+      return (
+        error: null,
+        result: result,
+        outputs: List<String>.from(_testOutputs),
+      );
+    } finally {
+      removeLuaUserFun(hash);
+      _testOutputs.clear();
+    }
   }
 
   //endregion

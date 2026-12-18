@@ -10,6 +10,7 @@ import 'package:clipshare/core/database/dao/operation_record_dao.dart';
 import 'package:clipshare/core/database/dao/operation_sync_dao.dart';
 import 'package:clipshare/core/database/dao/pending_storage_ack_dao.dart';
 import 'package:clipshare/core/database/dao/rule_dao.dart';
+import 'package:clipshare/core/database/dao/script_dao.dart';
 import 'package:clipshare/core/database/dao/script_module_dao.dart';
 import 'package:clipshare/core/database/dao/user_dao.dart';
 import 'package:clipshare/shared/enums/rule/rule_script_language.dart';
@@ -68,6 +69,7 @@ class AppDriftValueSerializer extends ValueSerializer {
     AppInfos,
     Rules,
     ScriptModules,
+    Scripts,
     PendingStorageAcks,
   ],
   daos: [
@@ -81,6 +83,7 @@ class AppDriftValueSerializer extends ValueSerializer {
     AppInfoDao,
     RuleDao,
     ScriptModuleDao,
+    ScriptDao,
     PendingStorageAckDao,
   ],
 )
@@ -101,6 +104,8 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration {
+    // 如果是新增字段调用该方法以避免字段存在而报错（降级再升级的情况）
+    // await m.addColumnIfNotExists(table, column);
     return MigrationStrategy(
       onCreate: (m) async {
         await m.createAll();
@@ -109,7 +114,19 @@ class AppDatabase extends _$AppDatabase {
         //老版本迁移（dbVersion<=10）
         await _upgradeFromLegacySchema(from);
         if (from < 11) {
-          //await m.addColumnIfNotExists(table, column);
+          await customStatement('''
+            CREATE TABLE IF NOT EXISTS `Script` (
+              `id` INTEGER NOT NULL,
+              `name` TEXT NOT NULL,
+              `description` TEXT NOT NULL,
+              `supportedTypes` TEXT NOT NULL,
+              `scriptContent` TEXT NOT NULL,
+              `enabled` INTEGER NOT NULL,
+              `order` INTEGER NOT NULL,
+              `version` INTEGER NOT NULL,
+              PRIMARY KEY (`id`)
+            )
+          ''');
         }
       },
       beforeOpen: (details) async {

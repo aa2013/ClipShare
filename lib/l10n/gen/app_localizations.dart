@@ -6172,6 +6172,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get compactNavSettings;
+
+  /// No description provided for @scripts.
+  ///
+  /// In en, this message translates to:
+  /// **'Scripts'**
+  String get scripts;
+
+  /// No description provided for @customScripts.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Scripts'**
+  String get customScripts;
+
+  /// No description provided for @manageScripts.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Scripts…'**
+  String get manageScripts;
+
+  /// No description provided for @scriptDetailPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Script Details'**
+  String get scriptDetailPageTitle;
+
+  /// No description provided for @scriptDetailNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get scriptDetailNameLabel;
+
+  /// No description provided for @scriptDetailNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter script name'**
+  String get scriptDetailNameHint;
+
+  /// No description provided for @scriptDetailDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get scriptDetailDescriptionLabel;
+
+  /// No description provided for @scriptDetailDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional description of what the script does'**
+  String get scriptDetailDescriptionHint;
+
+  /// No description provided for @scriptDetailSupportedTypesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported Types'**
+  String get scriptDetailSupportedTypesLabel;
+
+  /// No description provided for @scriptNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Script name cannot be empty'**
+  String get scriptNameRequired;
+
+  /// No description provided for @scriptSupportedTypesRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one supported type'**
+  String get scriptSupportedTypesRequired;
+
+  /// No description provided for @scriptContentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Script content cannot be empty'**
+  String get scriptContentRequired;
+
+  /// No description provided for @scriptTypeNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get scriptTypeNotSupported;
+
+  /// No description provided for @scriptDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Script {index}'**
+  String scriptDefaultName(String index);
+
+  /// No description provided for @scriptInvalidResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid script result'**
+  String get scriptInvalidResult;
+
+  /// No description provided for @scriptTypeImmutable.
+  ///
+  /// In en, this message translates to:
+  /// **'History type cannot be changed'**
+  String get scriptTypeImmutable;
+
+  /// No description provided for @scriptContentInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Script content must be a string'**
+  String get scriptContentInvalid;
+
+  /// No description provided for @scriptPersistInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Script persist must be a boolean'**
+  String get scriptPersistInvalid;
+
+  /// No description provided for @scriptNotificationContentInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification content must be a valid JSON object'**
+  String get scriptNotificationContentInvalid;
+
+  /// No description provided for @scriptRunningIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Running \"{name}\"…'**
+  String scriptRunningIndicator(String name);
+
+  /// No description provided for @scriptNoAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No scripts for this type'**
+  String get scriptNoAvailable;
+
+  /// No description provided for @scriptSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to history'**
+  String get scriptSaved;
+
+  /// No description provided for @scriptAppliedTemp.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied temporarily (not saved)'**
+  String get scriptAppliedTemp;
+
+  /// No description provided for @scriptNoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes'**
+  String get scriptNoChanges;
+
+  /// No description provided for @scriptExecFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Script failed: {message}'**
+  String scriptExecFailed(String message);
+
+  /// No description provided for @scriptRevertTemporary.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert Temporary Result'**
+  String get scriptRevertTemporary;
+
+  /// No description provided for @scriptTemporaryTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary'**
+  String get scriptTemporaryTag;
+
+  /// No description provided for @scriptTemporaryTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved to history'**
+  String get scriptTemporaryTooltip;
+
+  /// No description provided for @scriptListDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete script \"{name}\"?'**
+  String scriptListDeleteConfirm(String name);
+
+  /// No description provided for @scriptPersistTrue.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to history'**
+  String get scriptPersistTrue;
+
+  /// No description provided for @scriptPersistFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary only'**
+  String get scriptPersistFalse;
+
+  /// No description provided for @scriptTestContentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Test content'**
+  String get scriptTestContentLabel;
+
+  /// No description provided for @scriptTestContentPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter test content'**
+  String get scriptTestContentPlaceholder;
 }
 
 class _AppLocalizationsDelegate

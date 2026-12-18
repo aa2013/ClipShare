@@ -12,6 +12,7 @@ enum BackupType {
   operationSync('operationSync.bin'),
   rule('rule.bin'),
   scriptModule('scriptModule.bin'),
+  script('script.bin'),
   version('version.json');
 
   final String filename;
@@ -41,6 +42,8 @@ enum BackupType {
         return l10n.rules;
       case .scriptModule:
         return l10n.scriptModules;
+      case .script:
+        return l10n.scripts;
       case .version:
         return l10n.version;
     }

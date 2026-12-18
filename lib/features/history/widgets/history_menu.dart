@@ -2,8 +2,11 @@ import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/extensions/history_data_extension.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
+import 'package:clipshare/features/history/models/history_script_run_state.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare/shared/models/script/script_item.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,8 +31,20 @@ List<CMenuEntry> buildHistoryMenuEntries(
   History history,
   ValueChanged<HistoryCardMenuAction> onSelected, {
   HistoryMenuOptions options = const HistoryMenuOptions(),
+  List<ScriptItem> scripts = const [],
+  HistoryScriptRunInfo? runningScript,
+  bool hasTemporaryOverride = false,
+  ValueChanged<ScriptItem>? onScriptSelected,
+  VoidCallback? onManageScripts,
+  VoidCallback? onRevertTemporary,
 }) {
   final isMainWindow = context.isMainWindow;
+  final sp = context.cSpacings;
+  final historyType = HistoryContentType.parse(history.type);
+  final availableScripts = scripts
+      .where((script) => script.supportsType(historyType))
+      .toList();
+  final running = runningScript != null;
   return [
     if (options.showLocate)
       CMenuEntry.item(
@@ -60,6 +75,57 @@ List<CMenuEntry> buildHistoryMenuEntries(
         icon: const Icon(Icons.copy),
         onTap: () => onSelected(.copy),
       ),
+    CMenuEntry.item(
+      label: l10n.customScripts,
+      icon: const Icon(Icons.auto_fix_high_rounded),
+      children: [
+        if (runningScript != null)
+          CMenuEntry.item(
+            label: l10n.scriptRunningIndicator(runningScript.scriptName),
+            icon: SizedBox(
+              width: sp.iconSm,
+              height: sp.iconSm,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: context.appColors.brand,
+              ),
+            ),
+            enabled: false,
+          ),
+        if (availableScripts.isEmpty && !running)
+          CMenuEntry.item(
+            label: l10n.scriptNoAvailable,
+            enabled: false,
+          ),
+        for (final script in availableScripts)
+          CMenuEntry.item(
+            label: script.name,
+            icon: const Icon(Icons.play_arrow_rounded),
+            enabled: !running && onScriptSelected != null,
+            onTap: running || onScriptSelected == null
+                ? null
+                : () => onScriptSelected(script),
+          ),
+        if (hasTemporaryOverride) ...[
+          const CMenuEntry.separator(),
+          CMenuEntry.item(
+            label: l10n.scriptRevertTemporary,
+            icon: const Icon(Icons.undo_rounded),
+            enabled: !running && onRevertTemporary != null,
+            onTap: running ? null : onRevertTemporary,
+          ),
+        ],
+        if (onManageScripts != null) ...[
+          const CMenuEntry.separator(),
+          CMenuEntry.item(
+            label: l10n.manageScripts,
+            icon: const Icon(Icons.settings_outlined),
+            enabled: !running,
+            onTap: running ? null : onManageScripts,
+          ),
+        ],
+      ],
+    ),
     if (!history.isFile)
       CMenuEntry.item(
         label: history.sync ? l10n.resyncRecord : l10n.syncRecord,
@@ -107,6 +173,12 @@ void showHistoryMenu(
   History history,
   ValueChanged<HistoryCardMenuAction> onSelected, {
   HistoryMenuOptions options = const HistoryMenuOptions(),
+  List<ScriptItem> scripts = const [],
+  HistoryScriptRunInfo? runningScript,
+  bool hasTemporaryOverride = false,
+  ValueChanged<ScriptItem>? onScriptSelected,
+  VoidCallback? onManageScripts,
+  VoidCallback? onRevertTemporary,
 }) {
   final anchorBox = anchorKey.currentContext?.findRenderObject() as RenderBox?;
   if (anchorBox == null) {
@@ -117,6 +189,17 @@ void showHistoryMenu(
     anchorRect: anchorBox.localToGlobal(Offset.zero) & anchorBox.size,
     minWidth: 0,
     barrierHitTestBehavior: HitTestBehavior.opaque,
-    entries: buildHistoryMenuEntries(context, history, onSelected, options: options),
+    entries: buildHistoryMenuEntries(
+      context,
+      history,
+      onSelected,
+      options: options,
+      scripts: scripts,
+      runningScript: runningScript,
+      hasTemporaryOverride: hasTemporaryOverride,
+      onScriptSelected: onScriptSelected,
+      onManageScripts: onManageScripts,
+      onRevertTemporary: onRevertTemporary,
+    ),
   );
 }

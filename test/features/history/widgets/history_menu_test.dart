@@ -48,6 +48,9 @@ void main() {
       final actions = <HistoryCardMenuAction>[];
       final entries = buildHistoryMenuEntries(context, testHistory(), actions.add);
       for (final entry in entries) {
+        if (entry.onTap == null) {
+          continue;
+        }
         entry.onTap!();
       }
       final labels = entries.map((entry) => entry.label).toList();
@@ -65,6 +68,7 @@ void main() {
         l10nEn.topUp,
         l10nEn.segmentWords,
         l10nEn.copyContent,
+        l10nEn.customScripts,
         l10nEn.resyncRecord,
         l10nEn.tagsManagement,
         l10nEn.modifyContent,

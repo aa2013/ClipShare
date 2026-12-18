@@ -3,15 +3,22 @@ import 'dart:io';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/extensions/history_data_extension.dart';
+import 'package:clipshare/core/services/script/script_provider.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
+import 'package:clipshare/features/history/models/history_script_run_state.dart';
 import 'package:clipshare/features/history/pages/preview_page.dart';
+import 'package:clipshare/features/history/providers/history_script_execution_provider.dart';
+import 'package:clipshare/features/history/providers/history_script_override_provider.dart';
 import 'package:clipshare/features/history/widgets/history_menu.dart';
+import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
+import 'package:clipshare/shared/models/script/script_item.dart';
 import 'package:clipshare/shared/utils/double_tap_wrapper.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +28,7 @@ import 'history_card_footer.dart';
 import 'history_card_header.dart';
 import 'history_native_drag_item_wrapper.dart';
 
-class HistoryCard extends StatefulWidget {
+class HistoryCard extends ConsumerStatefulWidget {
   final History history;
   final bool selected;
   final bool selectMode;
@@ -47,6 +54,15 @@ class HistoryCard extends StatefulWidget {
   /// 当前卡片菜单的定位/返回模式。
   final HistoryMenuOptions menuOptions;
 
+  /// 自定义脚本子菜单中选择脚本回调。
+  final ValueChanged<ScriptItem>? onScriptSelected;
+
+  /// 管理脚本入口。
+  final VoidCallback? onManageScripts;
+
+  /// 还原当前记录临时脚本结果入口。
+  final VoidCallback? onRevertTemporary;
+
   const HistoryCard({
     super.key,
     required this.history,
@@ -63,13 +79,16 @@ class HistoryCard extends StatefulWidget {
     this.actionAnchorKey,
     this.highlighted = false,
     this.menuOptions = const HistoryMenuOptions(),
+    this.onScriptSelected,
+    this.onManageScripts,
+    this.onRevertTemporary,
   });
 
   @override
-  State<StatefulWidget> createState() => _HistoryCardState();
+  ConsumerState<HistoryCard> createState() => _HistoryCardState();
 }
 
-class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin {
+class _HistoryCardState extends ConsumerState<HistoryCard> with TickerProviderStateMixin {
   /// 选中卡片品牌淡底透明度，与原型 `brand-soft 55%` 对齐。
   static const selectedBackgroundAlpha = 0.55;
 
@@ -91,7 +110,7 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
         showMenu(details!.globalPosition);
       },
       onDoubleTap: (details) {
-        widget.history.copyContent(context: context, showFeedback: true);
+        _copyDisplayedContent();
       },
     );
     slidController.animation.addListener(() {
@@ -171,16 +190,21 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
-    final card = _buildCard();
-    final Widget child;
-    final wrapSlidable = shouldWrapSlidable(
-      mobilePlatform: isMobile,
-      selectMode: widget.selectMode,
+    final override = ref.watch(
+      historyScriptOverridesProvider.select((map) => map[widget.history.id]),
     );
+    final running = ref.watch(
+      historyScriptExecutionProvider.select((map) => map[widget.history.id]),
+    );
+    final displayHistory = applyHistoryScriptOverride(widget.history, override);
+    final card = _buildCard(displayHistory, running, override != null);
+    final Widget child;
+    final isCompactScreen = context.isCompactScreen;
+    final wrapSlidable = isCompactScreen && widget.selectMode;
     if (wrapSlidable) {
       child = _buildSlidable(card);
     } else {
-      child = HistoryNativeDragItemWrapper(history: widget.history, child: card);
+      child = HistoryNativeDragItemWrapper(history: displayHistory, child: card);
     }
     return GestureDetector(
       // 多选态禁用单卡右键菜单，交互统一为点选
@@ -193,7 +217,12 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
     );
   }
 
-  Widget _buildCard() {
+  /// 构建卡片主体，按临时脚本结果与执行状态渲染内容。
+  Widget _buildCard(
+    History history,
+    HistoryScriptRunInfo? running,
+    bool temporary,
+  ) {
     final colors = context.appColors;
     final material = context.cMaterial;
     // 未选中回落玻璃卡默认底色，选中铺品牌淡底；在两者之间插值做微过渡
@@ -204,7 +233,7 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         HistoryCardHeader(
-          history: widget.history,
+          history: history,
           showOriginData: showOriginData,
           selectMode: widget.selectMode,
           selected: widget.selected,
@@ -217,8 +246,8 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
           onReturnPressed: widget.onReturnPressed,
           actionAnchorKey: widget.actionAnchorKey,
         ),
-        buildContent(context),
-        HistoryCardFooter(history: widget.history),
+        buildContent(context, history, running),
+        HistoryCardFooter(history: history, temporary: temporary),
       ],
     );
     final card = TweenAnimationBuilder<Color?>(
@@ -281,14 +310,18 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
     );
   }
 
-  Widget buildContent(BuildContext context) {
+  Widget buildContent(
+    BuildContext context,
+    History history,
+    HistoryScriptRunInfo? running,
+  ) {
     if (widget.imageMode) {
-      return IntrinsicHeight(
+      final image = IntrinsicHeight(
         child: GestureDetector(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: Image.file(
-              File(widget.history.content),
+              File(history.content),
               fit: BoxFit.fitWidth,
               width: 200,
             ),
@@ -296,25 +329,109 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
           onTap: () {
             context.pushNamed(
               AppRoutes.imagePreview.name,
-              extra: PreviewRouteArgs(history: widget.history),
+              extra: PreviewRouteArgs(history: history),
             );
           },
         ),
       );
+      return _wrapRunningOverlay(context, running, image);
     }
     return Expanded(
-      child: Container(
-        alignment: Alignment.centerLeft,
-        child: HistoryCardContent(
-          history: widget.history,
-          showOriginData: showOriginData,
+      child: _wrapRunningOverlay(
+        context,
+        running,
+        Container(
+          alignment: Alignment.centerLeft,
+          child: HistoryCardContent(
+            history: history,
+            showOriginData: showOriginData,
+          ),
         ),
       ),
     );
   }
 
+  /// 为正在执行脚本的卡片内容叠加遮罩与进度提示。
+  Widget _wrapRunningOverlay(
+    BuildContext context,
+    HistoryScriptRunInfo? running,
+    Widget child,
+  ) {
+    if (running == null) {
+      return child;
+    }
+    final colors = context.appColors;
+    final radii = context.cRadii;
+    final sp = context.cSpacings;
+    return Stack(
+      children: [
+        child,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.cardGlassBg.withValues(alpha: 0.45),
+                borderRadius: radii.borderSm,
+              ),
+            ),
+          ),
+        ),
+        Center(
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: sp.sp2,
+              vertical: sp.sp1,
+            ),
+            decoration: BoxDecoration(
+              color: colors.panelFill,
+              borderRadius: radii.borderSm,
+              border: Border.all(color: colors.line),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: sp.iconSm,
+                  height: sp.iconSm,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: colors.brand,
+                  ),
+                ),
+                SizedBox(width: sp.sp1),
+                Flexible(
+                  child: Text(
+                    l10n.scriptRunningIndicator(running.scriptName),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: colors.ink2),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 复制卡片当前展示内容，存在临时脚本结果时复制临时内容。
+  void _copyDisplayedContent() {
+    final override = ref.read(historyScriptOverridesProvider)[widget.history.id];
+    final display = applyHistoryScriptOverride(widget.history, override);
+    display.copyContent(context: context, showFeedback: true);
+  }
+
   ///右键菜单
   void showMenu(Offset position) {
+    final scripts = ref.read(scriptsProvider).value?.scripts ?? const <ScriptItem>[];
+    final running = ref.read(historyScriptExecutionProvider)[widget.history.id];
+    final hasOverride = ref
+        .read(historyScriptOverridesProvider)
+        .containsKey(widget.history.id);
     CContextMenuPanel.show(
       context,
       globalPosition: position,
@@ -323,18 +440,13 @@ class _HistoryCardState extends State<HistoryCard> with TickerProviderStateMixin
         widget.history,
         widget.onMenuSelected,
         options: widget.menuOptions,
+        scripts: scripts,
+        runningScript: running,
+        hasTemporaryOverride: hasOverride,
+        onScriptSelected: widget.onScriptSelected,
+        onManageScripts: widget.onManageScripts,
+        onRevertTemporary: widget.onRevertTemporary,
       ),
     );
   }
-}
-
-/// 卡片是否需要用滑动容器包裹。
-///
-/// 移动端常驻包裹，使滑动在任何状态都能触发多选；桌面端仅多选态包裹用于滑动补选，
-/// 非多选态保留原生拖拽。
-bool shouldWrapSlidable({
-  required bool mobilePlatform,
-  required bool selectMode,
-}) {
-  return mobilePlatform || selectMode;
 }

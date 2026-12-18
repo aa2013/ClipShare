@@ -5,6 +5,7 @@ import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/history/history_recorder_provider.dart';
+import 'package:clipshare/features/history/providers/history_script_override_provider.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/sorted_list.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -41,19 +42,37 @@ class HistoriesNotifier extends _$HistoriesNotifier {
   var _hasMore = true;
   final _lock = Lock();
 
+  HistoryScriptOverridesNotifier get _scriptOverrides =>
+      ref.read(historyScriptOverridesProvider.notifier);
+
   bool get searching => _searching;
 
   set searching(bool value) {
     _searching = value;
     if (!_searching) {
+      final beforeIds = _recentHistories.map((item) => item.id).toSet();
       _recentHistories = SortedList.from(
         _recentHistories.take(historyPageSize),
         comparator: historyComparator,
         deduplicate: true,
         keyOf: historyKeyOf,
       );
+      _pruneScriptOverrides(beforeIds);
       _scheduleRefresh();
     }
+  }
+
+  /// 列表裁剪后清理已不在实时列表内存中的临时脚本结果。
+  void _pruneScriptOverrides(Set<int> beforeIds) {
+    if (beforeIds.isEmpty) {
+      return;
+    }
+    final currentIds = _recentHistories.map((item) => item.id).toSet();
+    final removedIds = beforeIds.where((id) => !currentIds.contains(id));
+    if (removedIds.isEmpty) {
+      return;
+    }
+    _scriptOverrides.removeOverrides(removedIds);
   }
 
   /// 最新的一条历史。
@@ -123,9 +142,11 @@ class HistoriesNotifier extends _$HistoriesNotifier {
         } else if (event.isUpdate) {
           _recentHistories.replaceFirst((item) => item.id == history.id,
               history);
+          _scriptOverrides.removeOverride(history.id);
         } else {
           //delete
           _recentHistories.removeWhere((item) => item.id == history.id);
+          _scriptOverrides.removeOverride(history.id);
         }
         _scheduleRefresh();
       } catch (err, stack) {
@@ -142,6 +163,7 @@ class HistoriesNotifier extends _$HistoriesNotifier {
   Future<void> _refresh() async {
     final db = await ref.read(appDbProvider.future);
     final list = await db.historyDao.getHistoriesTop100();
+    final beforeIds = _recentHistories.map((item) => item.id).toSet();
     _recentHistories = SortedList.from(
       list,
       comparator: historyComparator,
@@ -150,6 +172,7 @@ class HistoriesNotifier extends _$HistoriesNotifier {
       keyOf: historyKeyOf,
     );
     _hasMore = list.length >= historyPageSize;
+    _pruneScriptOverrides(beforeIds);
     state = _recentHistories;
   }
 
@@ -178,8 +201,10 @@ class HistoriesNotifier extends _$HistoriesNotifier {
   /// 回到顶部时保留当前列表第一页，并重置下一次分页起点。
   Future<void> trimToFirstPage() async {
     await _lock.synchronized(() {
+      final beforeIds = _recentHistories.map((item) => item.id).toSet();
       _recentHistories.setBounded(historyPageSize);
       _hasMore = _recentHistories.length >= historyPageSize;
+      _pruneScriptOverrides(beforeIds);
       state = _recentHistories;
     });
   }

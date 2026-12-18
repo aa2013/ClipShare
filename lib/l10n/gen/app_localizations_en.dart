@@ -3294,4 +3294,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get compactNavSettings => 'Settings';
+
+  @override
+  String get scripts => 'Scripts';
+
+  @override
+  String get customScripts => 'Custom Scripts';
+
+  @override
+  String get manageScripts => 'Manage Scripts…';
+
+  @override
+  String get scriptDetailPageTitle => 'Script Details';
+
+  @override
+  String get scriptDetailNameLabel => 'Name';
+
+  @override
+  String get scriptDetailNameHint => 'Enter script name';
+
+  @override
+  String get scriptDetailDescriptionLabel => 'Description';
+
+  @override
+  String get scriptDetailDescriptionHint =>
+      'Optional description of what the script does';
+
+  @override
+  String get scriptDetailSupportedTypesLabel => 'Supported Types';
+
+  @override
+  String get scriptNameRequired => 'Script name cannot be empty';
+
+  @override
+  String get scriptSupportedTypesRequired =>
+      'Select at least one supported type';
+
+  @override
+  String get scriptContentRequired => 'Script content cannot be empty';
+
+  @override
+  String get scriptTypeNotSupported => 'Coming soon';
+
+  @override
+  String scriptDefaultName(String index) {
+    return 'Script $index';
+  }
+
+  @override
+  String get scriptInvalidResult => 'Invalid script result';
+
+  @override
+  String get scriptTypeImmutable => 'History type cannot be changed';
+
+  @override
+  String get scriptContentInvalid => 'Script content must be a string';
+
+  @override
+  String get scriptPersistInvalid => 'Script persist must be a boolean';
+
+  @override
+  String get scriptNotificationContentInvalid =>
+      'Notification content must be a valid JSON object';
+
+  @override
+  String scriptRunningIndicator(String name) {
+    return 'Running \"$name\"…';
+  }
+
+  @override
+  String get scriptNoAvailable => 'No scripts for this type';
+
+  @override
+  String get scriptSaved => 'Saved to history';
+
+  @override
+  String get scriptAppliedTemp => 'Applied temporarily (not saved)';
+
+  @override
+  String get scriptNoChanges => 'No changes';
+
+  @override
+  String scriptExecFailed(String message) {
+    return 'Script failed: $message';
+  }
+
+  @override
+  String get scriptRevertTemporary => 'Revert Temporary Result';
+
+  @override
+  String get scriptTemporaryTag => 'Temporary';
+
+  @override
+  String get scriptTemporaryTooltip => 'Not saved to history';
+
+  @override
+  String scriptListDeleteConfirm(String name) {
+    return 'Delete script \"$name\"?';
+  }
+
+  @override
+  String get scriptPersistTrue => 'Save to history';
+
+  @override
+  String get scriptPersistFalse => 'Temporary only';
+
+  @override
+  String get scriptTestContentLabel => 'Test content';
+
+  @override
+  String get scriptTestContentPlaceholder => 'Enter test content';
 }

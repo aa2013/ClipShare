@@ -1,15 +1,21 @@
 import 'package:clipshare/core/database/tables/history.dart';
+import 'package:clipshare/core/services/script/script_provider.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
+import 'package:clipshare/features/history/providers/history_script_execution_provider.dart';
+import 'package:clipshare/features/history/providers/history_script_override_provider.dart';
+import 'package:clipshare/features/history/utils/history_script_ui.dart';
 import 'package:clipshare/features/history/widgets/app_icon.dart';
 import 'package:clipshare/features/history/widgets/card/history_tag_row.dart';
 import 'package:clipshare/features/history/widgets/history_drawer_content.dart';
 import 'package:clipshare/features/history/widgets/history_menu.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/models/script/script_item.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 小屏历史详情底部面板：首行为来源图标、标签与「更多」动作入口，其下展示全内容。
-class HistoryDetailSheet extends StatefulWidget {
+class HistoryDetailSheet extends ConsumerStatefulWidget {
   /// 面板的最大宽度：面板打开期间窗口变宽时限宽并在宿主内居中。
   static const double _maxWidth = 640;
 
@@ -37,10 +43,10 @@ class HistoryDetailSheet extends StatefulWidget {
   ) onMenuSelected;
 
   @override
-  State<HistoryDetailSheet> createState() => _HistoryDetailSheetState();
+  ConsumerState<HistoryDetailSheet> createState() => _HistoryDetailSheetState();
 }
 
-class _HistoryDetailSheetState extends State<HistoryDetailSheet> {
+class _HistoryDetailSheetState extends ConsumerState<HistoryDetailSheet> {
   /// 面板展示用快照，仅随面板内触发的动作更新。
   late History _history;
 
@@ -55,8 +61,12 @@ class _HistoryDetailSheetState extends State<HistoryDetailSheet> {
   @override
   Widget build(BuildContext context) {
     final sp = context.cSpacings;
+    final override = ref.watch(
+      historyScriptOverridesProvider.select((map) => map[_history.id]),
+    );
+    final displayHistory = applyHistoryScriptOverride(_history, override);
     final contentView = HistoryDrawerContentView(
-      history: _history,
+      history: displayHistory,
       filePathSelectable: true,
       detailMode: true,
     );
@@ -114,13 +124,50 @@ class _HistoryDetailSheetState extends State<HistoryDetailSheet> {
 
   /// 「更多」菜单锚定在按钮上，与卡片右键菜单共用同一份菜单项。
   void _showMoreMenu() {
+    final scripts = ref.read(scriptsProvider).value?.scripts ?? const <ScriptItem>[];
+    final running = ref.read(historyScriptExecutionProvider)[_history.id];
+    final hasOverride = ref
+        .read(historyScriptOverridesProvider)
+        .containsKey(_history.id);
     showHistoryMenu(
       context,
       _moreButtonKey,
       _history,
       _onMenuSelected,
       options: widget.menuOptions,
+      scripts: scripts,
+      runningScript: running,
+      hasTemporaryOverride: hasOverride,
+      onScriptSelected: _onScriptSelected,
+      onManageScripts: _onManageScripts,
+      onRevertTemporary: _onRevertTemporary,
     );
+  }
+
+  /// 在底部面板内执行脚本；写回成功后同步本面板快照，临时结果由覆盖层驱动展示。
+  Future<void> _onScriptSelected(ScriptItem script) async {
+    final execution = ref.read(historyScriptExecutionProvider.notifier);
+    final outcome = await execution.run(_history, script);
+    if (!mounted) {
+      return;
+    }
+    final updated = outcome.updatedHistory;
+    if (outcome.status == .saved && updated != null) {
+      setState(() => _history = updated);
+    }
+    showHistoryScriptRunFeedback(context, outcome);
+  }
+
+  /// 还原当前记录的临时脚本结果。
+  void _onRevertTemporary() {
+    final overrides = ref.read(historyScriptOverridesProvider.notifier);
+    overrides.removeOverride(_history.id);
+  }
+
+  /// 关闭底部面板后进入脚本管理。
+  void _onManageScripts() {
+    widget.onClose?.call();
+    openScriptsManagement(context, ref);
   }
 
   /// 执行菜单动作，并用返回的记录刷新面板快照。

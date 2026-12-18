@@ -4,7 +4,7 @@ import 'package:clipshare/shared/models/history/op_method.dart';
 import 'package:drift/drift.dart';
 
 /// 数据库物理结构版本
-const int dbSchemaVersion = 10;
+const int dbSchemaVersion = 11;
 
 /// 历史列表和清理页的默认分页大小。
 const int historyPageSize = 100;
@@ -256,6 +256,32 @@ class ScriptModules extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {moduleName};
+}
+
+@DataClassName('Script')
+class Scripts extends Table {
+  @override
+  String get tableName => 'Script';
+
+  IntColumn get id => integer()();
+
+  TextColumn get name => text()();
+
+  TextColumn get description => text()();
+
+  /// 逗号分隔的 HistoryContentType.value 列表。
+  TextColumn get supportedTypes => text().named('supportedTypes')();
+
+  TextColumn get scriptContent => text().named('scriptContent')();
+
+  BoolColumn get enabled => boolean()();
+
+  IntColumn get order => integer()();
+
+  IntColumn get version => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
 }
 
 @DataClassName('PendingStorageAck')

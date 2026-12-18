@@ -5,8 +5,12 @@ import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
+import 'package:clipshare/core/services/script/script_provider.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/providers/history_modify_provider.dart';
+import 'package:clipshare/features/history/providers/history_script_execution_provider.dart';
+import 'package:clipshare/features/history/providers/history_script_override_provider.dart';
+import 'package:clipshare/features/history/utils/history_script_ui.dart';
 import 'package:clipshare/features/history/widgets/card/history_tag_row.dart';
 import 'package:clipshare/features/history/widgets/clipboard_source_head.dart';
 import 'package:clipshare/features/history/widgets/history_content_editor.dart';
@@ -16,6 +20,7 @@ import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
+import 'package:clipshare/shared/models/script/script_item.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
@@ -87,6 +92,10 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
     final wide = drawerWidth > defaultDrawerWidth;
     final fullPageWidth = context.screenWidth * wideDrawerWidthRatio;
     final sp = context.cSpacings;
+    final override = ref.watch(
+      historyScriptOverridesProvider.select((map) => map[_history.id]),
+    );
+    final displayHistory = applyHistoryScriptOverride(_history, override);
     return CDrawerPanel(
       title: l10n.clipboardContent,
       closeTooltip: l10n.close,
@@ -98,7 +107,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ClipboardSourceHead(
-            history: _history,
+            history: displayHistory,
             onAdded: (appId) {
               // 抽屉使用本地快照渲染，来源新增后需同步快照，否则 header 仍展示旧来源
               setState(() {
@@ -117,7 +126,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
             },
           ),
           SizedBox(height: sp.sp5),
-          _buildInfoRows(context),
+          _buildInfoRows(context, displayHistory),
           SizedBox(height: sp.sp5),
           HistoryTagRow(
             hisId: _history.id,
@@ -125,14 +134,14 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
             showAddButton: true,
           ),
           SizedBox(height: sp.sp5),
-          Expanded(child: _buildContent(context)),
+          Expanded(child: _buildContent(context, displayHistory)),
         ],
       ),
     );
   }
 
   /// 设备 / 时间 / 字数或大小。
-  Widget _buildInfoRows(BuildContext context) {
+  Widget _buildInfoRows(BuildContext context, History history) {
     final theme = context.currentTheme;
     final colors = context.appColors;
     final valueStyle = theme.textTheme.bodyMedium?.copyWith(color: colors.ink);
@@ -146,11 +155,11 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
         ),
         DrawerInfoRow(
           label: l10n.time,
-          value: Text(_history.timeStr, style: valueStyle),
+          value: Text(history.timeStr, style: valueStyle),
         ),
         DrawerInfoRow(
-          label: _history.sizeByWords ? l10n.wordCount : l10n.contentSize,
-          value: Text(_history.sizeText, style: valueStyle),
+          label: history.sizeByWords ? l10n.wordCount : l10n.contentSize,
+          value: Text(history.sizeText, style: valueStyle),
         ),
       ],
     );
@@ -228,12 +237,12 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
   }
 
   /// 内容区：编辑态为编辑框，展示态按类型渲染。
-  Widget _buildContent(BuildContext context) {
+  Widget _buildContent(BuildContext context, History history) {
     if (_editing) {
       return HistoryContentEditor(controller: editController);
     }
     return HistoryDrawerContentView(
-      history: _history,
+      history: history,
       filePathSelectable: true,
       detailMode: true,
     );
@@ -255,13 +264,51 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
 
   /// 「更多」菜单锚定在按钮上，与卡片右键菜单共用同一份菜单项。
   void _showMoreMenu() {
+    final scripts = ref.read(scriptsProvider).value?.scripts ?? const <ScriptItem>[];
+    final running = ref.read(historyScriptExecutionProvider)[_history.id];
+    final hasOverride = ref
+        .read(historyScriptOverridesProvider)
+        .containsKey(_history.id);
     showHistoryMenu(
       context,
       _moreButtonKey,
       _history,
       _onMenuSelected,
       options: widget.menuOptions,
+      scripts: scripts,
+      runningScript: running,
+      hasTemporaryOverride: hasOverride,
+      onScriptSelected: _onScriptSelected,
+      onManageScripts: _onManageScripts,
+      onRevertTemporary: _onRevertTemporary,
     );
+  }
+
+  /// 在详情抽屉内执行脚本；写回成功后同步本抽屉快照，临时结果由覆盖层驱动展示。
+  Future<void> _onScriptSelected(ScriptItem script) async {
+    final execution = ref.read(historyScriptExecutionProvider.notifier);
+    final outcome = await execution.run(_history, script);
+    if (!mounted) {
+      return;
+    }
+    final updated = outcome.updatedHistory;
+    if (outcome.status == .saved && updated != null) {
+      setState(() => _history = updated);
+    }
+    showHistoryScriptRunFeedback(context, outcome);
+  }
+
+  /// 还原当前记录的临时脚本结果。
+  void _onRevertTemporary() {
+    final overrides = ref.read(historyScriptOverridesProvider.notifier);
+    overrides.removeOverride(_history.id);
+  }
+
+  /// 收起抽屉后进入脚本管理。
+  void _onManageScripts() {
+    final drawer = ref.read(drawerProvider);
+    unawaited(drawer.controller.popWithAnimation());
+    openScriptsManagement(context, ref);
   }
 
   /// 「更多」菜单动作：修改内容在本抽屉内进入编辑态，删除前先收起抽屉；
@@ -306,6 +353,8 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
       toast.error(context, l10n.updateFailed);
       return;
     }
+    final overrides = ref.read(historyScriptOverridesProvider.notifier);
+    overrides.removeOverride(_history.id);
     setState(() {
       _editing = false;
       _history = updated;

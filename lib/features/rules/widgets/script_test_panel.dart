@@ -18,6 +18,12 @@ typedef WidgetBuilder = Widget Function(BuildContext context);
 class ScriptTestPanel extends StatefulWidget {
   final bool showUnfoldButton;
   final TextEditingController? paramsController;
+
+  /// 参数面板的页签标题；为空时使用默认参数文案。
+  final String? paramsTitle;
+
+  /// 参数输入框占位提示；为空时使用默认请输入文案。
+  final String? paramsPlaceholder;
   final RuleExecResult? runningResult;
   final WidgetBuilder? toolWidget;
   final String compileInfo;
@@ -34,6 +40,8 @@ class ScriptTestPanel extends StatefulWidget {
     this.runningResult,
     this.showOutputsInfo = true,
     this.paramsController,
+    this.paramsTitle,
+    this.paramsPlaceholder,
     this.compileInfo = '',
     this.showUnfoldButton = false,
     this.onUnfoldButtonClicked,
@@ -99,11 +107,19 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
   Widget buildParamsPanel(BuildContext context) {
     return CInput(
       controller: widget.paramsController,
-      placeholder: l10n.pleaseInput,
+      placeholder: widget.paramsPlaceholder ?? l10n.pleaseInput,
       multiline: true,
       minLines: 4,
       maxLines: 4,
     );
+  }
+
+  /// 生成页签标题，参数页签允许调用方覆盖文案。
+  String _tabTitle(ScriptTestPanelTab tab) {
+    if (tab == .params && widget.paramsTitle != null) {
+      return widget.paramsTitle!;
+    }
+    return tab.title;
   }
 
   Widget buildCompileInfoPanel(BuildContext context) {
@@ -174,7 +190,7 @@ class _ScriptTestPanelState extends State<ScriptTestPanel> {
                 final showBadge = tab != paramsTab && (badgeShowFlags[tab] ?? false);
                 return Row(
                   children: [
-                    Text(tab.title),
+                    Text(_tabTitle(tab)),
                     if (showBadge)
                       Container(
                         margin: 4.insetL,

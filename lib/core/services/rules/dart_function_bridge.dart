@@ -339,6 +339,7 @@ int _base64Encode(Pointer<lua_State> L) {
   }
 }
 
+/// 解码 base64 文本并按 UTF-8 字节长度压入 Lua，避免非 ASCII 字符被截断。
 int _base64Decode(Pointer<lua_State> L) {
   try {
     final bindings = LuaRuntime.lua;
@@ -346,11 +347,13 @@ int _base64Decode(Pointer<lua_State> L) {
     final contentPtr = bindings.lua_tolstring(L, 1, nullptr);
     final content = contentPtr.cast<Utf8>().toDartString();
     final result = CryptoUtil.base64DecodeStr(content);
-    final resultPtr = result.toNativeUtf8();
+    final bytes = utf8.encode(result);
+    final resultPtr = malloc<Uint8>(bytes.length);
+    resultPtr.asTypedList(bytes.length).setAll(0, bytes);
     bindings.lua_pushlstring(
       L,
       resultPtr.cast(),
-      result.length,
+      bytes.length,
     );
     malloc.free(resultPtr);
     return 1;

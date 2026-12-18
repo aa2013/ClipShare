@@ -29,6 +29,23 @@ enum HistoryContentType {
     notification,
   ];
 
+  /// 脚本详情中展示的全部具体历史类型（图片、文件当前仅展示不可选）。
+  static const List<HistoryContentType> scriptTypes = [
+    text,
+    richText,
+    image,
+    file,
+    sms,
+    notification,
+  ];
+
+  /// 当前版本允许脚本处理的历史类型。
+  bool get scriptSupported =>
+      this == .text ||
+      this == .richText ||
+      this == .sms ||
+      this == .notification;
+
   String get label {
     switch (this) {
       case .unknown:

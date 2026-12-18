@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "en",
   "unitWord": "words",
   "@unitWord": {
@@ -4244,5 +4244,66 @@
   "compactNavSettings": "Settings",
   "@compactNavSettings": {
     "description": "小屏底部导航与节栏使用的设置短标签 / Short settings label used by the compact bottom navigation and mobile bar."
-  }
+  },
+  "scripts": "Scripts",
+  "customScripts": "Custom Scripts",
+  "manageScripts": "Manage Scripts…",
+  "scriptDetailPageTitle": "Script Details",
+  "scriptDetailNameLabel": "Name",
+  "scriptDetailNameHint": "Enter script name",
+  "scriptDetailDescriptionLabel": "Description",
+  "scriptDetailDescriptionHint": "Optional description of what the script does",
+  "scriptDetailSupportedTypesLabel": "Supported Types",
+  "scriptNameRequired": "Script name cannot be empty",
+  "scriptSupportedTypesRequired": "Select at least one supported type",
+  "scriptContentRequired": "Script content cannot be empty",
+  "scriptTypeNotSupported": "Coming soon",
+  "scriptDefaultName": "Script {index}",
+  "@scriptDefaultName": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "scriptInvalidResult": "Invalid script result",
+  "scriptTypeImmutable": "History type cannot be changed",
+  "scriptContentInvalid": "Script content must be a string",
+  "scriptPersistInvalid": "Script persist must be a boolean",
+  "scriptNotificationContentInvalid": "Notification content must be a valid JSON object",
+  "scriptRunningIndicator": "Running \"{name}\"…",
+  "@scriptRunningIndicator": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scriptNoAvailable": "No scripts for this type",
+  "scriptSaved": "Saved to history",
+  "scriptAppliedTemp": "Applied temporarily (not saved)",
+  "scriptNoChanges": "No changes",
+  "scriptExecFailed": "Script failed: {message}",
+  "@scriptExecFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "scriptRevertTemporary": "Revert Temporary Result",
+  "scriptTemporaryTag": "Temporary",
+  "scriptTemporaryTooltip": "Not saved to history",
+  "scriptListDeleteConfirm": "Delete script \"{name}\"?",
+  "@scriptListDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scriptPersistTrue": "Save to history",
+  "scriptPersistFalse": "Temporary only",
+  "scriptTestContentLabel": "Test content",
+  "scriptTestContentPlaceholder": "Enter test content"
 }

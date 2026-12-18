@@ -198,7 +198,8 @@ dependencies:
   pointycastle: ^3.9.1
   material_ui: ^1.0.1
   cupertino_ui: ^1.1.8
-  clipshare_ui: ^1.2.0
+  clipshare_ui:
+    path: ../clipshare_ui
   nativeapi_flutter: ^0.6.3
   # nativeapi 裸绑定，其 Image 被 nativeapi_flutter 隐藏，托盘图标需要直接使用
   nativeapi: ^0.6.3

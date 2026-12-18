@@ -1003,8 +1003,7 @@ class VHistoryTagHold extends ViewInfo<VHistoryTagHold, VHistoryTagHoldData>
   String get entityName => 'VHistoryTagHold';
   @override
   Map<SqlDialect, String> get createViewStatements => {
-    SqlDialect.sqlite:
-        'CREATE VIEW VHistoryTagHold AS SELECT t1.*,(t2.hisId IS NOT NULL)AS hasTag FROM (SELECT DISTINCT h.id AS hisId, tag.tagName FROM history AS h,historyTag AS tag) AS t1 LEFT JOIN (SELECT * FROM HistoryTag) AS t2 ON t2.hisId = t1.hisId AND t2.tagName = t1.tagName',
+    SqlDialect.sqlite: 'CREATE VIEW VHistoryTagHold AS SELECT t1.*, (t2.hisId IS NOT NULL) AS hasTag FROM (SELECT DISTINCT h.id AS hisId, tag.tagName FROM history AS h, historyTag AS tag) AS t1 LEFT JOIN (SELECT * FROM HistoryTag) AS t2 ON t2.hisId = t1.hisId AND t2.tagName = t1.tagName',
   };
   @override
   VHistoryTagHold get asDslTable => this;
@@ -4788,6 +4787,519 @@ class ScriptModulesCompanion extends UpdateCompanion<ScriptModule> {
   }
 }
 
+class $ScriptsTable extends Scripts with TableInfo<$ScriptsTable, Script> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ScriptsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _supportedTypesMeta = const VerificationMeta(
+    'supportedTypes',
+  );
+  @override
+  late final GeneratedColumn<String> supportedTypes = GeneratedColumn<String>(
+    'supportedTypes',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scriptContentMeta = const VerificationMeta(
+    'scriptContent',
+  );
+  @override
+  late final GeneratedColumn<String> scriptContent = GeneratedColumn<String>(
+    'scriptContent',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _orderMeta = const VerificationMeta('order');
+  @override
+  late final GeneratedColumn<int> order = GeneratedColumn<int>(
+    'order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    description,
+    supportedTypes,
+    scriptContent,
+    enabled,
+    order,
+    version,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'Script';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Script> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_descriptionMeta);
+    }
+    if (data.containsKey('supportedTypes')) {
+      context.handle(
+        _supportedTypesMeta,
+        supportedTypes.isAcceptableOrUnknown(
+          data['supportedTypes']!,
+          _supportedTypesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_supportedTypesMeta);
+    }
+    if (data.containsKey('scriptContent')) {
+      context.handle(
+        _scriptContentMeta,
+        scriptContent.isAcceptableOrUnknown(
+          data['scriptContent']!,
+          _scriptContentMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_scriptContentMeta);
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_enabledMeta);
+    }
+    if (data.containsKey('order')) {
+      context.handle(
+        _orderMeta,
+        order.isAcceptableOrUnknown(data['order']!, _orderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orderMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Script map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Script(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
+      supportedTypes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}supportedTypes'],
+      )!,
+      scriptContent: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scriptContent'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+      order: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}order'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+    );
+  }
+
+  @override
+  $ScriptsTable createAlias(String alias) {
+    return $ScriptsTable(attachedDatabase, alias);
+  }
+}
+
+class Script extends DataClass implements Insertable<Script> {
+  final int id;
+  final String name;
+  final String description;
+
+  /// 逗号分隔的 HistoryContentType.value 列表。
+  final String supportedTypes;
+  final String scriptContent;
+  final bool enabled;
+  final int order;
+  final int version;
+  const Script({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.supportedTypes,
+    required this.scriptContent,
+    required this.enabled,
+    required this.order,
+    required this.version,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['description'] = Variable<String>(description);
+    map['supportedTypes'] = Variable<String>(supportedTypes);
+    map['scriptContent'] = Variable<String>(scriptContent);
+    map['enabled'] = Variable<bool>(enabled);
+    map['order'] = Variable<int>(order);
+    map['version'] = Variable<int>(version);
+    return map;
+  }
+
+  ScriptsCompanion toCompanion(bool nullToAbsent) {
+    return ScriptsCompanion(
+      id: Value(id),
+      name: Value(name),
+      description: Value(description),
+      supportedTypes: Value(supportedTypes),
+      scriptContent: Value(scriptContent),
+      enabled: Value(enabled),
+      order: Value(order),
+      version: Value(version),
+    );
+  }
+
+  factory Script.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Script(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String>(json['description']),
+      supportedTypes: serializer.fromJson<String>(json['supportedTypes']),
+      scriptContent: serializer.fromJson<String>(json['scriptContent']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      order: serializer.fromJson<int>(json['order']),
+      version: serializer.fromJson<int>(json['version']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String>(description),
+      'supportedTypes': serializer.toJson<String>(supportedTypes),
+      'scriptContent': serializer.toJson<String>(scriptContent),
+      'enabled': serializer.toJson<bool>(enabled),
+      'order': serializer.toJson<int>(order),
+      'version': serializer.toJson<int>(version),
+    };
+  }
+
+  Script copyWith({
+    int? id,
+    String? name,
+    String? description,
+    String? supportedTypes,
+    String? scriptContent,
+    bool? enabled,
+    int? order,
+    int? version,
+  }) => Script(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    description: description ?? this.description,
+    supportedTypes: supportedTypes ?? this.supportedTypes,
+    scriptContent: scriptContent ?? this.scriptContent,
+    enabled: enabled ?? this.enabled,
+    order: order ?? this.order,
+    version: version ?? this.version,
+  );
+  Script copyWithCompanion(ScriptsCompanion data) {
+    return Script(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      supportedTypes: data.supportedTypes.present
+          ? data.supportedTypes.value
+          : this.supportedTypes,
+      scriptContent: data.scriptContent.present
+          ? data.scriptContent.value
+          : this.scriptContent,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      order: data.order.present ? data.order.value : this.order,
+      version: data.version.present ? data.version.value : this.version,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Script(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('supportedTypes: $supportedTypes, ')
+          ..write('scriptContent: $scriptContent, ')
+          ..write('enabled: $enabled, ')
+          ..write('order: $order, ')
+          ..write('version: $version')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    description,
+    supportedTypes,
+    scriptContent,
+    enabled,
+    order,
+    version,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Script &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.description == this.description &&
+          other.supportedTypes == this.supportedTypes &&
+          other.scriptContent == this.scriptContent &&
+          other.enabled == this.enabled &&
+          other.order == this.order &&
+          other.version == this.version);
+}
+
+class ScriptsCompanion extends UpdateCompanion<Script> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> description;
+  final Value<String> supportedTypes;
+  final Value<String> scriptContent;
+  final Value<bool> enabled;
+  final Value<int> order;
+  final Value<int> version;
+  const ScriptsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.description = const Value.absent(),
+    this.supportedTypes = const Value.absent(),
+    this.scriptContent = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.order = const Value.absent(),
+    this.version = const Value.absent(),
+  });
+  ScriptsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String description,
+    required String supportedTypes,
+    required String scriptContent,
+    required bool enabled,
+    required int order,
+    required int version,
+  }) : name = Value(name),
+       description = Value(description),
+       supportedTypes = Value(supportedTypes),
+       scriptContent = Value(scriptContent),
+       enabled = Value(enabled),
+       order = Value(order),
+       version = Value(version);
+  static Insertable<Script> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? description,
+    Expression<String>? supportedTypes,
+    Expression<String>? scriptContent,
+    Expression<bool>? enabled,
+    Expression<int>? order,
+    Expression<int>? version,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      if (supportedTypes != null) 'supportedTypes': supportedTypes,
+      if (scriptContent != null) 'scriptContent': scriptContent,
+      if (enabled != null) 'enabled': enabled,
+      if (order != null) 'order': order,
+      if (version != null) 'version': version,
+    });
+  }
+
+  ScriptsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? description,
+    Value<String>? supportedTypes,
+    Value<String>? scriptContent,
+    Value<bool>? enabled,
+    Value<int>? order,
+    Value<int>? version,
+  }) {
+    return ScriptsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      supportedTypes: supportedTypes ?? this.supportedTypes,
+      scriptContent: scriptContent ?? this.scriptContent,
+      enabled: enabled ?? this.enabled,
+      order: order ?? this.order,
+      version: version ?? this.version,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (supportedTypes.present) {
+      map['supportedTypes'] = Variable<String>(supportedTypes.value);
+    }
+    if (scriptContent.present) {
+      map['scriptContent'] = Variable<String>(scriptContent.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (order.present) {
+      map['order'] = Variable<int>(order.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScriptsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('supportedTypes: $supportedTypes, ')
+          ..write('scriptContent: $scriptContent, ')
+          ..write('enabled: $enabled, ')
+          ..write('order: $order, ')
+          ..write('version: $version')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PendingStorageAcksTable extends PendingStorageAcks
     with TableInfo<$PendingStorageAcksTable, PendingStorageAck> {
   @override
@@ -5026,6 +5538,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AppInfosTable appInfos = $AppInfosTable(this);
   late final $RulesTable rules = $RulesTable(this);
   late final $ScriptModulesTable scriptModules = $ScriptModulesTable(this);
+  late final $ScriptsTable scripts = $ScriptsTable(this);
   late final $PendingStorageAcksTable pendingStorageAcks =
       $PendingStorageAcksTable(this);
   late final Index indexHistoryDevId = Index(
@@ -5068,6 +5581,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final ScriptModuleDao scriptModuleDao = ScriptModuleDao(
     this as AppDatabase,
   );
+  late final ScriptDao scriptDao = ScriptDao(this as AppDatabase);
   late final PendingStorageAckDao pendingStorageAckDao = PendingStorageAckDao(
     this as AppDatabase,
   );
@@ -5087,6 +5601,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     appInfos,
     rules,
     scriptModules,
+    scripts,
     pendingStorageAcks,
     indexHistoryDevId,
     indexHistoryDevIdSource,
@@ -5097,36 +5612,34 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
 }
 
-typedef $$HistoriesTableCreateCompanionBuilder =
-    HistoriesCompanion Function({
-      Value<int> id,
-      required int uid,
-      required String time,
-      required String content,
-      Value<String?> extracted,
-      required String type,
-      required String devId,
-      required bool top,
-      required bool sync,
-      required int size,
-      Value<String?> updateTime,
-      Value<String?> source,
-    });
-typedef $$HistoriesTableUpdateCompanionBuilder =
-    HistoriesCompanion Function({
-      Value<int> id,
-      Value<int> uid,
-      Value<String> time,
-      Value<String> content,
-      Value<String?> extracted,
-      Value<String> type,
-      Value<String> devId,
-      Value<bool> top,
-      Value<bool> sync,
-      Value<int> size,
-      Value<String?> updateTime,
-      Value<String?> source,
-    });
+typedef $$HistoriesTableCreateCompanionBuilder = HistoriesCompanion Function({
+  Value<int> id,
+  required int uid,
+  required String time,
+  required String content,
+  Value<String?> extracted,
+  required String type,
+  required String devId,
+  required bool top,
+  required bool sync,
+  required int size,
+  Value<String?> updateTime,
+  Value<String?> source,
+});
+typedef $$HistoriesTableUpdateCompanionBuilder = HistoriesCompanion Function({
+  Value<int> id,
+  Value<int> uid,
+  Value<String> time,
+  Value<String> content,
+  Value<String?> extracted,
+  Value<String> type,
+  Value<String> devId,
+  Value<bool> top,
+  Value<bool> sync,
+  Value<int> size,
+  Value<String?> updateTime,
+  Value<String?> source,
+});
 
 class $$HistoriesTableFilterComposer
     extends Composer<_$AppDatabase, $HistoriesTable> {
@@ -5399,7 +5912,16 @@ class $$HistoriesTableTableManager
                 source: source,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$HistoriesTable, History>(table),
+                  BaseReferences<_$AppDatabase, $HistoriesTable, History>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5531,13 +6053,11 @@ class $$HistoryTagsTableTableManager
               $$HistoryTagsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$HistoryTagsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                Value<String> tagName = const Value.absent(),
-                Value<int> hisId = const Value.absent(),
-              }) =>
-                  HistoryTagsCompanion(id: id, tagName: tagName, hisId: hisId),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> tagName = const Value.absent(),
+            Value<int> hisId = const Value.absent(),
+          }) => HistoryTagsCompanion(id: id, tagName: tagName, hisId: hisId),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -5549,7 +6069,16 @@ class $$HistoryTagsTableTableManager
                 hisId: hisId,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$HistoryTagsTable, HistoryTag>(table),
+                  BaseReferences<_$AppDatabase, $HistoryTagsTable, HistoryTag>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5573,20 +6102,18 @@ typedef $$HistoryTagsTableProcessedTableManager =
       HistoryTag,
       PrefetchHooks Function()
     >;
-typedef $$ConfigsTableCreateCompanionBuilder =
-    ConfigsCompanion Function({
-      required String key,
-      required String value,
-      required int uid,
-      Value<int> rowid,
-    });
-typedef $$ConfigsTableUpdateCompanionBuilder =
-    ConfigsCompanion Function({
-      Value<String> key,
-      Value<String> value,
-      Value<int> uid,
-      Value<int> rowid,
-    });
+typedef $$ConfigsTableCreateCompanionBuilder = ConfigsCompanion Function({
+  required String key,
+  required String value,
+  required int uid,
+  Value<int> rowid,
+});
+typedef $$ConfigsTableUpdateCompanionBuilder = ConfigsCompanion Function({
+  Value<String> key,
+  Value<String> value,
+  Value<int> uid,
+  Value<int> rowid,
+});
 
 class $$ConfigsTableFilterComposer
     extends Composer<_$AppDatabase, $ConfigsTable> {
@@ -5708,7 +6235,16 @@ class $$ConfigsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$ConfigsTable, Config>(table),
+                  BaseReferences<_$AppDatabase, $ConfigsTable, Config>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5729,30 +6265,28 @@ typedef $$ConfigsTableProcessedTableManager =
       Config,
       PrefetchHooks Function()
     >;
-typedef $$DevicesTableCreateCompanionBuilder =
-    DevicesCompanion Function({
-      required String guid,
-      required String devName,
-      required int uid,
-      Value<String?> customName,
-      required String type,
-      Value<String?> address,
-      Value<String?> internalAddress,
-      required bool isPaired,
-      Value<int> rowid,
-    });
-typedef $$DevicesTableUpdateCompanionBuilder =
-    DevicesCompanion Function({
-      Value<String> guid,
-      Value<String> devName,
-      Value<int> uid,
-      Value<String?> customName,
-      Value<String> type,
-      Value<String?> address,
-      Value<String?> internalAddress,
-      Value<bool> isPaired,
-      Value<int> rowid,
-    });
+typedef $$DevicesTableCreateCompanionBuilder = DevicesCompanion Function({
+  required String guid,
+  required String devName,
+  required int uid,
+  Value<String?> customName,
+  required String type,
+  Value<String?> address,
+  Value<String?> internalAddress,
+  required bool isPaired,
+  Value<int> rowid,
+});
+typedef $$DevicesTableUpdateCompanionBuilder = DevicesCompanion Function({
+  Value<String> guid,
+  Value<String> devName,
+  Value<int> uid,
+  Value<String?> customName,
+  Value<String> type,
+  Value<String?> address,
+  Value<String?> internalAddress,
+  Value<bool> isPaired,
+  Value<int> rowid,
+});
 
 class $$DevicesTableFilterComposer
     extends Composer<_$AppDatabase, $DevicesTable> {
@@ -5963,7 +6497,16 @@ class $$DevicesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$DevicesTable, Device>(table),
+                  BaseReferences<_$AppDatabase, $DevicesTable, Device>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5984,20 +6527,18 @@ typedef $$DevicesTableProcessedTableManager =
       Device,
       PrefetchHooks Function()
     >;
-typedef $$UsersTableCreateCompanionBuilder =
-    UsersCompanion Function({
-      Value<int?> id,
-      required String account,
-      required String password,
-      required String type,
-    });
-typedef $$UsersTableUpdateCompanionBuilder =
-    UsersCompanion Function({
-      Value<int?> id,
-      Value<String> account,
-      Value<String> password,
-      Value<String> type,
-    });
+typedef $$UsersTableCreateCompanionBuilder = UsersCompanion Function({
+  Value<int?> id,
+  required String account,
+  required String password,
+  required String type,
+});
+typedef $$UsersTableUpdateCompanionBuilder = UsersCompanion Function({
+  Value<int?> id,
+  Value<String> account,
+  Value<String> password,
+  Value<String> type,
+});
 
 class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
   $$UsersTableFilterComposer({
@@ -6131,7 +6672,16 @@ class $$UsersTableTableManager
                 type: type,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$UsersTable, User>(table),
+                  BaseReferences<_$AppDatabase, $UsersTable, User>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -6311,7 +6861,16 @@ class $$OperationSyncsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$OperationSyncsTable, OperationSync>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $OperationSyncsTable,
+                    OperationSync
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -6591,7 +7150,16 @@ class $$OperationRecordsTableTableManager
                 storageSync: storageSync,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$OperationRecordsTable, OperationRecord>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $OperationRecordsTable,
+                    OperationRecord
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -6615,22 +7183,20 @@ typedef $$OperationRecordsTableProcessedTableManager =
       OperationRecord,
       PrefetchHooks Function()
     >;
-typedef $$AppInfosTableCreateCompanionBuilder =
-    AppInfosCompanion Function({
-      Value<int> id,
-      required String appId,
-      required String devId,
-      required String name,
-      required String iconB64,
-    });
-typedef $$AppInfosTableUpdateCompanionBuilder =
-    AppInfosCompanion Function({
-      Value<int> id,
-      Value<String> appId,
-      Value<String> devId,
-      Value<String> name,
-      Value<String> iconB64,
-    });
+typedef $$AppInfosTableCreateCompanionBuilder = AppInfosCompanion Function({
+  Value<int> id,
+  required String appId,
+  required String devId,
+  required String name,
+  required String iconB64,
+});
+typedef $$AppInfosTableUpdateCompanionBuilder = AppInfosCompanion Function({
+  Value<int> id,
+  Value<String> appId,
+  Value<String> devId,
+  Value<String> name,
+  Value<String> iconB64,
+});
 
 class $$AppInfosTableFilterComposer
     extends Composer<_$AppDatabase, $AppInfosTable> {
@@ -6782,7 +7348,16 @@ class $$AppInfosTableTableManager
                 iconB64: iconB64,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$AppInfosTable, AppInfo>(table),
+                  BaseReferences<_$AppDatabase, $AppInfosTable, AppInfo>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -6803,50 +7378,48 @@ typedef $$AppInfosTableProcessedTableManager =
       AppInfo,
       PrefetchHooks Function()
     >;
-typedef $$RulesTableCreateCompanionBuilder =
-    RulesCompanion Function({
-      Value<int> id,
-      required String name,
-      required String platforms,
-      required String sources,
-      required String trigger,
-      required String type,
-      Value<String?> regexWhiteBlackMode,
-      required String regexMain,
-      required bool regexAllowExtractData,
-      required String regexExtractedContent,
-      required bool regexAllowAddTag,
-      required String regexTags,
-      required bool regexIsSyncDisabled,
-      required bool regexIsFinalRule,
-      required String scriptLanguage,
-      required String scriptContent,
-      required int version,
-      required bool enabled,
-      required int order,
-    });
-typedef $$RulesTableUpdateCompanionBuilder =
-    RulesCompanion Function({
-      Value<int> id,
-      Value<String> name,
-      Value<String> platforms,
-      Value<String> sources,
-      Value<String> trigger,
-      Value<String> type,
-      Value<String?> regexWhiteBlackMode,
-      Value<String> regexMain,
-      Value<bool> regexAllowExtractData,
-      Value<String> regexExtractedContent,
-      Value<bool> regexAllowAddTag,
-      Value<String> regexTags,
-      Value<bool> regexIsSyncDisabled,
-      Value<bool> regexIsFinalRule,
-      Value<String> scriptLanguage,
-      Value<String> scriptContent,
-      Value<int> version,
-      Value<bool> enabled,
-      Value<int> order,
-    });
+typedef $$RulesTableCreateCompanionBuilder = RulesCompanion Function({
+  Value<int> id,
+  required String name,
+  required String platforms,
+  required String sources,
+  required String trigger,
+  required String type,
+  Value<String?> regexWhiteBlackMode,
+  required String regexMain,
+  required bool regexAllowExtractData,
+  required String regexExtractedContent,
+  required bool regexAllowAddTag,
+  required String regexTags,
+  required bool regexIsSyncDisabled,
+  required bool regexIsFinalRule,
+  required String scriptLanguage,
+  required String scriptContent,
+  required int version,
+  required bool enabled,
+  required int order,
+});
+typedef $$RulesTableUpdateCompanionBuilder = RulesCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  Value<String> platforms,
+  Value<String> sources,
+  Value<String> trigger,
+  Value<String> type,
+  Value<String?> regexWhiteBlackMode,
+  Value<String> regexMain,
+  Value<bool> regexAllowExtractData,
+  Value<String> regexExtractedContent,
+  Value<bool> regexAllowAddTag,
+  Value<String> regexTags,
+  Value<bool> regexIsSyncDisabled,
+  Value<bool> regexIsFinalRule,
+  Value<String> scriptLanguage,
+  Value<String> scriptContent,
+  Value<int> version,
+  Value<bool> enabled,
+  Value<int> order,
+});
 
 class $$RulesTableFilterComposer extends Composer<_$AppDatabase, $RulesTable> {
   $$RulesTableFilterComposer({
@@ -7251,7 +7824,16 @@ class $$RulesTableTableManager
                 order: order,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$RulesTable, Rule>(table),
+                  BaseReferences<_$AppDatabase, $RulesTable, Rule>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -7453,7 +8035,16 @@ class $$ScriptModulesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$ScriptModulesTable, ScriptModule>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ScriptModulesTable,
+                    ScriptModule
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -7475,6 +8066,264 @@ typedef $$ScriptModulesTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $ScriptModulesTable, ScriptModule>,
       ),
       ScriptModule,
+      PrefetchHooks Function()
+    >;
+typedef $$ScriptsTableCreateCompanionBuilder = ScriptsCompanion Function({
+  Value<int> id,
+  required String name,
+  required String description,
+  required String supportedTypes,
+  required String scriptContent,
+  required bool enabled,
+  required int order,
+  required int version,
+});
+typedef $$ScriptsTableUpdateCompanionBuilder = ScriptsCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  Value<String> description,
+  Value<String> supportedTypes,
+  Value<String> scriptContent,
+  Value<bool> enabled,
+  Value<int> order,
+  Value<int> version,
+});
+
+class $$ScriptsTableFilterComposer
+    extends Composer<_$AppDatabase, $ScriptsTable> {
+  $$ScriptsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get supportedTypes => $composableBuilder(
+    column: $table.supportedTypes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scriptContent => $composableBuilder(
+    column: $table.scriptContent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get order => $composableBuilder(
+    column: $table.order,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ScriptsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ScriptsTable> {
+  $$ScriptsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get supportedTypes => $composableBuilder(
+    column: $table.supportedTypes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scriptContent => $composableBuilder(
+    column: $table.scriptContent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get order => $composableBuilder(
+    column: $table.order,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ScriptsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ScriptsTable> {
+  $$ScriptsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get supportedTypes => $composableBuilder(
+    column: $table.supportedTypes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get scriptContent => $composableBuilder(
+    column: $table.scriptContent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<int> get order =>
+      $composableBuilder(column: $table.order, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+}
+
+class $$ScriptsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ScriptsTable,
+          Script,
+          $$ScriptsTableFilterComposer,
+          $$ScriptsTableOrderingComposer,
+          $$ScriptsTableAnnotationComposer,
+          $$ScriptsTableCreateCompanionBuilder,
+          $$ScriptsTableUpdateCompanionBuilder,
+          (Script, BaseReferences<_$AppDatabase, $ScriptsTable, Script>),
+          Script,
+          PrefetchHooks Function()
+        > {
+  $$ScriptsTableTableManager(_$AppDatabase db, $ScriptsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ScriptsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ScriptsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ScriptsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> description = const Value.absent(),
+                Value<String> supportedTypes = const Value.absent(),
+                Value<String> scriptContent = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<int> order = const Value.absent(),
+                Value<int> version = const Value.absent(),
+              }) => ScriptsCompanion(
+                id: id,
+                name: name,
+                description: description,
+                supportedTypes: supportedTypes,
+                scriptContent: scriptContent,
+                enabled: enabled,
+                order: order,
+                version: version,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String description,
+                required String supportedTypes,
+                required String scriptContent,
+                required bool enabled,
+                required int order,
+                required int version,
+              }) => ScriptsCompanion.insert(
+                id: id,
+                name: name,
+                description: description,
+                supportedTypes: supportedTypes,
+                scriptContent: scriptContent,
+                enabled: enabled,
+                order: order,
+                version: version,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ScriptsTable, Script>(table),
+                  BaseReferences<_$AppDatabase, $ScriptsTable, Script>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ScriptsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ScriptsTable,
+      Script,
+      $$ScriptsTableFilterComposer,
+      $$ScriptsTableOrderingComposer,
+      $$ScriptsTableAnnotationComposer,
+      $$ScriptsTableCreateCompanionBuilder,
+      $$ScriptsTableUpdateCompanionBuilder,
+      (Script, BaseReferences<_$AppDatabase, $ScriptsTable, Script>),
+      Script,
       PrefetchHooks Function()
     >;
 typedef $$PendingStorageAcksTableCreateCompanionBuilder =
@@ -7607,7 +8456,18 @@ class $$PendingStorageAcksTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$PendingStorageAcksTable, PendingStorageAck>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PendingStorageAcksTable,
+                    PendingStorageAck
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -7659,6 +8519,8 @@ class $AppDatabaseManager {
       $$RulesTableTableManager(_db, _db.rules);
   $$ScriptModulesTableTableManager get scriptModules =>
       $$ScriptModulesTableTableManager(_db, _db.scriptModules);
+  $$ScriptsTableTableManager get scripts =>
+      $$ScriptsTableTableManager(_db, _db.scripts);
   $$PendingStorageAcksTableTableManager get pendingStorageAcks =>
       $$PendingStorageAcksTableTableManager(_db, _db.pendingStorageAcks);
 }
