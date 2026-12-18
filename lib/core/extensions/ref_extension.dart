@@ -9,6 +9,7 @@ import 'package:clipshare/core/database/dao/operation_record_dao.dart';
 import 'package:clipshare/core/database/dao/operation_sync_dao.dart';
 import 'package:clipshare/core/database/dao/pending_storage_ack_dao.dart';
 import 'package:clipshare/core/database/dao/rule_dao.dart';
+import 'package:clipshare/core/database/dao/script_dao.dart';
 import 'package:clipshare/core/database/dao/script_module_dao.dart';
 import 'package:clipshare/core/database/dao/user_dao.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,6 +51,9 @@ extension AppDbRefExtension on Ref {
 
   /// 脚本模块表访问器。
   ScriptModuleDao get scriptModuleDao => appDb.scriptModuleDao;
+
+  /// 脚本表访问器。
+  ScriptDao get scriptDao => appDb.scriptDao;
 
   /// 用户表访问器。
   UserDao get userDao => appDb.userDao;
@@ -95,6 +99,9 @@ extension AppDbWidgetRefExtension on WidgetRef {
 
   /// 脚本模块表访问器。
   ScriptModuleDao get scriptModuleDao => appDb.scriptModuleDao;
+
+  /// 脚本表访问器。
+  ScriptDao get scriptDao => appDb.scriptDao;
 
   /// 用户表访问器。
   UserDao get userDao => appDb.userDao;

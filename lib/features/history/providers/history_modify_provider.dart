@@ -39,6 +39,20 @@ class HistoryModifyNotifier extends _$HistoryModifyNotifier {
       size: content.length,
       updateTime: Value(DateTime.now().toString()),
     );
+    return _persistUpdate(updated);
+  }
+
+  /// 将脚本处理后的记录写回数据库，刷新字数与更新时间。
+  Future<History?> applyScriptUpdate(History updated) {
+    final normalized = updated.copyWith(
+      size: updated.content.length,
+      updateTime: Value(DateTime.now().toString()),
+    );
+    return _persistUpdate(normalized);
+  }
+
+  /// 写库、登记同步操作并通知历史列表刷新。
+  Future<History?> _persistUpdate(History updated) async {
     try {
       final db = await _appDb;
       final cnt = await db.historyDao.updateHistory(updated);

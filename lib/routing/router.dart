@@ -13,6 +13,7 @@ import 'package:clipshare/features/logs/pages/log_page.dart';
 import 'package:clipshare/features/qr_scanner/pages/qr_code_scanner_page.dart';
 import 'package:clipshare/features/rules/pages/rule_detail.dart';
 import 'package:clipshare/features/rules/pages/rules_page.dart';
+import 'package:clipshare/features/rules/pages/script_detail.dart';
 import 'package:clipshare/features/rules/pages/script_module_detail.dart';
 import 'package:clipshare/features/segment_words/pages/segment_words_page.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
@@ -157,6 +158,10 @@ List<RouteBase> _buildAppRoutes({bool instantTransitions = false}) {
     route(
       appRoute: AppRoutes.scriptModuleDetail,
       builder: (context, state) => const ScriptModuleDetail(),
+    ),
+    route(
+      appRoute: AppRoutes.scriptDetail,
+      builder: (context, state) => const ScriptDetail(),
     ),
     route(
       appRoute: AppRoutes.userGuide,

@@ -8,6 +8,7 @@ import 'package:clipshare/core/database/dao/history_dao.dart';
 import 'package:clipshare/core/database/dao/history_tag_dao.dart';
 import 'package:clipshare/core/database/dao/operation_record_dao.dart';
 import 'package:clipshare/core/database/dao/rule_dao.dart';
+import 'package:clipshare/core/database/dao/script_dao.dart';
 import 'package:clipshare/core/database/dao/script_module_dao.dart';
 import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/device.dart';
@@ -15,6 +16,7 @@ import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/core/database/tables/history_tag.dart';
 import 'package:clipshare/core/database/tables/operation_record.dart';
 import 'package:clipshare/core/database/tables/rule.dart';
+import 'package:clipshare/core/database/tables/script.dart';
 import 'package:clipshare/core/database/tables/script_module.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
@@ -54,6 +56,8 @@ class SyncPushNotifier extends _$SyncPushNotifier {
 
   ScriptModuleDao get _scriptModuleDao => ref.scriptModuleDao;
 
+  ScriptDao get _scriptDao => ref.scriptDao;
+
   AppInfoDao get _appInfoDao => ref.appInfoDao;
 
   MessageSenderNotifier get _messageSender => ref.read(messageSenderProvider.notifier);
@@ -89,6 +93,9 @@ class SyncPushNotifier extends _$SyncPushNotifier {
         break;
       case .scriptModule:
         processFunc = _processScriptModulePayload;
+        break;
+      case .script:
+        processFunc = _processScriptPayload;
         break;
       case .appInfo:
         processFunc = _processAppInfoPayload;
@@ -201,6 +208,22 @@ class SyncPushNotifier extends _$SyncPushNotifier {
       }
     } else {
       payload['data'] = scriptModuleToSyncPayload(module);
+    }
+    return shouldRemove;
+  }
+
+  Future<bool> _processScriptPayload(OperationRecord record, Map<String, dynamic> payload) async {
+    var shouldRemove = false;
+    final id = int.parse(record.data);
+    final script = await _scriptDao.getById(id);
+    if (script == null) {
+      if (record.method == .delete) {
+        payload['data'] = scriptToSyncPayload(emptyScript(id: id));
+      } else {
+        shouldRemove = true;
+      }
+    } else {
+      payload['data'] = scriptToSyncPayload(script);
     }
     return shouldRemove;
   }

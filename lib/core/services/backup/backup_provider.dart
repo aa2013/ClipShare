@@ -19,6 +19,7 @@ import 'package:clipshare/core/services/backup/handlers/history_tag_backup_handl
 import 'package:clipshare/core/services/backup/handlers/operation_record_backup_handler.dart';
 import 'package:clipshare/core/services/backup/handlers/operation_sync_backup_handler.dart';
 import 'package:clipshare/core/services/backup/handlers/rule_backup_handler.dart';
+import 'package:clipshare/core/services/backup/handlers/script_backup_handler.dart';
 import 'package:clipshare/core/services/backup/handlers/script_module_backup_handler.dart';
 import 'package:clipshare/core/services/backup/handlers/version_backup_handler.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
@@ -91,6 +92,7 @@ class BackupNotifier extends _$BackupNotifier {
       OperationSyncBackupHandler(db, snowflake),
       RuleBackupHandler(db, snowflake),
       ScriptModuleBackupHandler(db, snowflake),
+      ScriptBackupHandler(db, snowflake),
     ];
   }
 

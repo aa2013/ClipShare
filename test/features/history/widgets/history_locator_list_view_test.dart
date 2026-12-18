@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
+import 'package:clipshare/core/services/script/script_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/features/history/models/history_locator_state.dart';
 import 'package:clipshare/features/history/utils/history_card_anchor_registry.dart';
@@ -238,6 +239,7 @@ void main() {
         deviceProvider.overrideWith(FakeDeviceNotifier.new),
         tagProvider.overrideWith(FakeTagNotifier.new),
         clipboardSourceProvider.overrideWith(FakeClipboardSourceNotifier.new),
+        scriptsProvider.overrideWith(FakeScriptsNotifier.new),
       ],
     );
     addTearDown(container.dispose);

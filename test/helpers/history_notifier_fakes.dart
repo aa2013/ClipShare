@@ -8,6 +8,8 @@ import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/device_registry.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/history/history_event.dart';
+import 'package:clipshare/core/services/script/models/scripts_state.dart';
+import 'package:clipshare/core/services/script/script_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
@@ -15,6 +17,8 @@ import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/models/app/version.dart';
+import 'package:clipshare/shared/models/script/script_exec_result.dart';
+import 'package:clipshare/shared/models/script/script_item.dart';
 import 'package:clipshare/shared/utils/sorted_list.dart';
 import 'package:clipshare/shared/widgets/base/multi_drawer.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -161,4 +165,22 @@ void setViewSize(WidgetTester tester, Size size) {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
+}
+
+
+/// 脚本服务固定为空列表，避免卡片与详情菜单测试启动 Lua 与数据库依赖。
+class FakeScriptsNotifier extends ScriptsNotifier {
+  @override
+  Future<ScriptsState> build() async {
+    return const ScriptsState(scripts: []);
+  }
+
+  @override
+  Future<ScriptExecResult> executeScript(
+    ScriptItem script,
+    Map<String, dynamic> params, {
+    required HistoryContentType type,
+  }) async {
+    return ScriptExecResult.error('unsupported');
+  }
 }

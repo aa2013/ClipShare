@@ -3166,4 +3166,111 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get compactNavSettings => '设置';
+
+  @override
+  String get scripts => '脚本';
+
+  @override
+  String get customScripts => '自定义脚本';
+
+  @override
+  String get manageScripts => '管理脚本…';
+
+  @override
+  String get scriptDetailPageTitle => '脚本详情';
+
+  @override
+  String get scriptDetailNameLabel => '名称';
+
+  @override
+  String get scriptDetailNameHint => '请输入脚本名称';
+
+  @override
+  String get scriptDetailDescriptionLabel => '描述';
+
+  @override
+  String get scriptDetailDescriptionHint => '选填，用于说明脚本用途';
+
+  @override
+  String get scriptDetailSupportedTypesLabel => '适用类型';
+
+  @override
+  String get scriptNameRequired => '脚本名称不能为空';
+
+  @override
+  String get scriptSupportedTypesRequired => '请至少选择一种可用的适用类型';
+
+  @override
+  String get scriptContentRequired => '脚本内容不能为空';
+
+  @override
+  String get scriptTypeNotSupported => '暂未开放';
+
+  @override
+  String scriptDefaultName(String index) {
+    return '脚本 $index';
+  }
+
+  @override
+  String get scriptInvalidResult => '脚本返回结果无效';
+
+  @override
+  String get scriptTypeImmutable => '历史类型不能修改';
+
+  @override
+  String get scriptContentInvalid => '脚本返回的 content 必须是字符串';
+
+  @override
+  String get scriptPersistInvalid => '脚本返回的 persist 必须是布尔值';
+
+  @override
+  String get scriptNotificationContentInvalid => '通知类历史的 content 必须是合法 JSON 对象';
+
+  @override
+  String scriptRunningIndicator(String name) {
+    return '正在执行「$name」…';
+  }
+
+  @override
+  String get scriptNoAvailable => '当前类型暂无可用脚本';
+
+  @override
+  String get scriptSaved => '已写回历史记录';
+
+  @override
+  String get scriptAppliedTemp => '已临时应用（未写回历史记录）';
+
+  @override
+  String get scriptNoChanges => '内容未变化';
+
+  @override
+  String scriptExecFailed(String message) {
+    return '脚本执行失败：$message';
+  }
+
+  @override
+  String get scriptRevertTemporary => '还原临时结果';
+
+  @override
+  String get scriptTemporaryTag => '临时';
+
+  @override
+  String get scriptTemporaryTooltip => '未写回历史记录';
+
+  @override
+  String scriptListDeleteConfirm(String name) {
+    return '确定删除脚本「$name」吗？';
+  }
+
+  @override
+  String get scriptPersistTrue => '写回历史记录';
+
+  @override
+  String get scriptPersistFalse => '仅临时显示';
+
+  @override
+  String get scriptTestContentLabel => '测试内容';
+
+  @override
+  String get scriptTestContentPlaceholder => '输入测试内容';
 }

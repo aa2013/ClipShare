@@ -31,6 +31,8 @@ import 'package:clipshare/core/services/permission/permission_info_provider.dart
 import 'package:clipshare/core/services/rules/rule_sync_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/services/rules/script_module_sync_provider.dart';
+import 'package:clipshare/core/services/script/script_provider.dart';
+import 'package:clipshare/core/services/script/script_sync_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/core/services/tag/tag_sync_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/ack_sync_consumer_provider.dart';
@@ -108,6 +110,7 @@ Future<void> appStartup(Ref ref) async {
     deviceProvider.future,
     clipboardSourceProvider.future,
     rulesExecutorProvider.future,
+    scriptsProvider.future,
     clipboardProvider.future,
     historyRecorderProvider.future,
     permissionInfoProvider.future,
@@ -127,6 +130,7 @@ Future<void> appStartup(Ref ref) async {
   ref.read(appInfoSyncProvider);
   ref.read(ruleSyncProvider);
   ref.read(scriptModuleSyncProvider);
+  ref.read(scriptSyncProvider);
 
   // 固定定时任务注册表，需在进入 UI 前挂载，才能在 uiReady 后立即注册任务
   ref.read(schedulerRegistryProvider);

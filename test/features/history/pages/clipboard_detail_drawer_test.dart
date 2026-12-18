@@ -3,6 +3,7 @@ import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
+import 'package:clipshare/core/services/script/script_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
@@ -51,6 +52,7 @@ List<String> get _textMenuLabels => [
   l10n.topUp,
   l10n.segmentWords,
   l10n.copyContent,
+  l10n.customScripts,
   l10n.resyncRecord,
   l10n.tagsManagement,
   l10n.modifyContent,
@@ -152,6 +154,7 @@ Future<_DrawerHost> _openDrawer(
       deviceProvider.overrideWith(FakeDeviceNotifier.new),
       tagProvider.overrideWith(FakeTagNotifier.new),
       clipboardSourceProvider.overrideWith(FakeClipboardSourceNotifier.new),
+      scriptsProvider.overrideWith(FakeScriptsNotifier.new),
       localDeviceInfoProvider.overrideWith(
         (ref) async => fakeLocalDeviceInfo(),
       ),

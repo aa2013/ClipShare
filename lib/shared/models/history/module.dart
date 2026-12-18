@@ -10,6 +10,7 @@ enum Module {
   rules(moduleName: '规则设置'),
   rule(moduleName: '规则管理'),
   scriptModule(moduleName: '脚本模块'),
+  script(moduleName: '脚本'),
   historyTop(moduleName: '历史记录置顶'),
   historySource(moduleName: '历史记录来源'),
   appInfo(moduleName: 'App信息');

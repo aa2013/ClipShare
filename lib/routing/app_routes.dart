@@ -9,6 +9,7 @@ enum AppRoutes {
   rules('/rules', 'rules'),
   ruleDetail('/ruleDetail', 'ruleDetail'),
   scriptModuleDetail('/scriptModuleDetail', 'scriptModuleDetail'),
+  scriptDetail('/scriptDetail', 'scriptDetail'),
   userGuide('/userGuide', 'userGuide'),
   // 分区名作为 path 参数编码进 location，整页重建时可从 URL 恢复参数，不依赖 extra。
   settingsSection('/settingsSection/:section', 'settingsSection'),

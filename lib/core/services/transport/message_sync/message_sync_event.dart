@@ -236,6 +236,23 @@ class ScriptModuleSyncEvent extends MessageSyncEvent {
   });
 }
 
+/// 自定义脚本同步
+class ScriptSyncEvent extends MessageSyncEvent {
+  final Script script;
+
+  @override
+  Module get module => .script;
+
+  const ScriptSyncEvent({
+    required super.sender,
+    required super.method,
+    required super.opId,
+    required super.time,
+    required super.source,
+    required this.script,
+  });
+}
+
 /// 设备模块 ack
 class DeviceAckSyncEvent extends MessageAckSyncEvent {
   @override
@@ -300,6 +317,14 @@ class ScriptModuleAckSyncEvent extends MessageAckSyncEvent {
   const ScriptModuleAckSyncEvent({required super.sender, required super.opId});
 }
 
+/// 脚本模块 ack
+class ScriptAckSyncEvent extends MessageAckSyncEvent {
+  @override
+  Module get module => .script;
+
+  const ScriptAckSyncEvent({required super.sender, required super.opId});
+}
+
 /// 按模块构造对应的确认事件。
 ///
 /// `unknown` 与已废弃的 `rules` 模块不参与当前同步协议，返回 null。
@@ -316,6 +341,7 @@ MessageAckSyncEvent? ackEventOfModule(
   .appInfo => AppInfoAckSyncEvent(sender: sender, opId: opId),
   .rule => RuleAckSyncEvent(sender: sender, opId: opId),
   .scriptModule => ScriptModuleAckSyncEvent(sender: sender, opId: opId),
+  .script => ScriptAckSyncEvent(sender: sender, opId: opId),
   .unknown || .rules => null,
 };
 

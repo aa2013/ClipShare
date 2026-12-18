@@ -8,6 +8,7 @@ import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
+import 'package:clipshare/features/history/providers/history_script_override_provider.dart';
 import 'package:clipshare/shared/models/history/search_filter.dart';
 import 'package:nativeapi_flutter/nativeapi_flutter.dart' show WindowId;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -93,6 +94,9 @@ class SearchNotifier extends _$SearchNotifier {
   /// 加载动画最短展示时长，避免查询过快导致列表闪烁。
   static const minLoadingDuration = Duration(milliseconds: 300);
 
+  HistoryScriptOverridesNotifier get _scriptOverrides =>
+      ref.read(historyScriptOverridesProvider.notifier);
+
   Timer? _contentDebounce;
 
   /// 实时历史变化后重查搜索结果的防抖。
@@ -138,6 +142,7 @@ class SearchNotifier extends _$SearchNotifier {
     if (searching) {
       unawaited(search());
     } else {
+      _pruneClearedSearchOverrides();
       state = state.copyWith(list: const [], hasMore: false);
     }
   }
@@ -153,6 +158,7 @@ class SearchNotifier extends _$SearchNotifier {
   /// 清空搜索条件，恢复实时列表。
   void reset() {
     _contentDebounce?.cancel();
+    _pruneClearedSearchOverrides();
     state = state.copyWith(
       filter: SearchFilter(),
       searching: false,
@@ -181,6 +187,7 @@ class SearchNotifier extends _$SearchNotifier {
   Future<void> _query({required bool silent}) async {
     await _lock.synchronized(() async {
       final filter = state.filter;
+      final beforeIds = state.list.map((item) => item.id).toSet();
       if (!silent) {
         state = state.copyWith(searching: true, loading: true);
       }
@@ -194,7 +201,36 @@ class SearchNotifier extends _$SearchNotifier {
         loading: false,
         hasMore: list.length >= historyPageSize,
       );
+      _pruneScriptOverrides(beforeIds);
     });
+  }
+
+  /// 搜索列表清空时清理已不在实时列表内存中的临时脚本结果。
+  void _pruneClearedSearchOverrides() {
+    final ids = state.list.map((item) => item.id).toSet();
+    if (ids.isEmpty) {
+      return;
+    }
+    final realtimeHistories = ref.read(historiesProvider);
+    final realtimeIds = realtimeHistories.map((item) => item.id).toSet();
+    final removedIds = ids.where((id) => !realtimeIds.contains(id));
+    if (removedIds.isEmpty) {
+      return;
+    }
+    _scriptOverrides.removeOverrides(removedIds);
+  }
+
+  /// 搜索结果刷新后清理已离开当前搜索列表内存的临时脚本结果。
+  void _pruneScriptOverrides(Set<int> beforeIds) {
+    if (beforeIds.isEmpty) {
+      return;
+    }
+    final currentIds = state.list.map((item) => item.id).toSet();
+    final removedIds = beforeIds.where((id) => !currentIds.contains(id));
+    if (removedIds.isEmpty) {
+      return;
+    }
+    _scriptOverrides.removeOverrides(removedIds);
   }
 
   /// 分页加载更多。
@@ -230,11 +266,13 @@ class SearchNotifier extends _$SearchNotifier {
   /// 回到顶部时裁剪当前结果并重置分页游标。
   Future<void> trimToFirstPage() async {
     await _lock.synchronized(() {
+      final beforeIds = state.list.map((item) => item.id).toSet();
       final list = state.list.take(historyPageSize).toList();
       state = state.copyWith(
         list: list,
         hasMore: state.list.length >= historyPageSize,
       );
+      _pruneScriptOverrides(beforeIds);
     });
   }
 }

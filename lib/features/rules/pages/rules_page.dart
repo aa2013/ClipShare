@@ -6,15 +6,19 @@ import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
+import 'package:clipshare/core/services/script/script_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/features/rules/pages/rule_list_view.dart';
+import 'package:clipshare/features/rules/pages/script_detail.dart';
 import 'package:clipshare/features/rules/pages/script_module_detail.dart';
+import 'package:clipshare/features/rules/providers/rules_page_tab_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/models/rule/rule_item.dart';
+import 'package:clipshare/shared/models/script/script_item.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
@@ -52,22 +56,38 @@ class RulesPage extends ConsumerWidget {
           _buildRuleList(context),
           Expanded(
             child: consumerWrapper((context, ref) {
+              final activeTab = ref.watch(rulesPageTabProvider);
+              if (activeTab == .scripts) {
+                final selectedScript = ref.watch(scriptsProvider.select((asyncValue) {
+                  return asyncValue.value?.selectedScript;
+                }));
+                if (selectedScript != null) {
+                  return Padding(
+                    padding: 5.insetR,
+                    child: const ScriptDetail(),
+                  );
+                }
+                return CEmpty(text: l10n.emptyData);
+              }
+              if (activeTab == .modules) {
+                final selectedLuaModuleItem = ref.watch(rulesExecutorProvider.select((asyncValue) {
+                  return asyncValue.value?.selectedLuaModuleItem;
+                }));
+                if (selectedLuaModuleItem != null) {
+                  return Padding(
+                    padding: 5.insetR,
+                    child: const ScriptModuleDetail(),
+                  );
+                }
+                return CEmpty(text: l10n.emptyData);
+              }
               final selectedRuleItem = ref.watch(rulesExecutorProvider.select((asyncValue) {
                 return asyncValue.value?.selectedRuleItem;
-              }),);
-              final selectedLuaModuleItem = ref.watch(rulesExecutorProvider.select((asyncValue) {
-                return asyncValue.value?.selectedLuaModuleItem;
               }),);
               if (selectedRuleItem != null) {
                 return Padding(
                   padding: 5.insetR,
                   child: const RuleDetail(),
-                );
-              }
-              if (selectedLuaModuleItem != null) {
-                return Padding(
-                  padding: 5.insetR,
-                  child: const ScriptModuleDetail(),
                 );
               }
               return CEmpty(text: l10n.emptyData);
@@ -82,7 +102,8 @@ class RulesPage extends ConsumerWidget {
   Future<bool> _abortAskDialog(BuildContext context, WidgetRef ref) async {
     var abort = false;
     final rules = ref.read(rulesExecutorProvider).requireValue;
-    if (rules.activeItemChanged) {
+    final scriptsChanged = ref.read(scriptsProvider).value?.activeItemChanged ?? false;
+    if (rules.activeItemChanged || scriptsChanged) {
       DialogController? dialog;
       dialog = await dialogManager.tips(
         context,
@@ -107,6 +128,9 @@ class RulesPage extends ConsumerWidget {
     final listView = Consumer(builder: (context, ref, child) {
       final ruleState = ref.watch(rulesExecutorProvider).requireValue;
       final rulesExecutor = ref.watch(rulesExecutorProvider.notifier);
+      final scriptState = ref.watch(scriptsProvider).value;
+      final scriptsNotifier = ref.watch(scriptsProvider.notifier);
+      final scripts = scriptState?.scripts ?? const <ScriptItem>[];
 
       final snowflake = ref.read(idProvider);
       final baseDevInfo = ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
@@ -119,8 +143,10 @@ class RulesPage extends ConsumerWidget {
       return RuleListView(
         rules: ruleState.rules,
         scriptModules: ruleState.scriptModules,
+        scripts: scripts,
         activeLuaModuleItem: ruleState.selectedLuaModuleItem,
         activeRuleItem: ruleState.selectedRuleItem,
+        activeScriptItem: scriptState?.selectedScript,
         disableRulesDrag: ruleState.activeItemChanged,
         onRuleDragged: () {
           rulesExecutor.saveRules();
@@ -334,6 +360,76 @@ class RulesPage extends ConsumerWidget {
               toast.error(context, l10n.deletionFailed);
             }
           }
+        },
+        onScriptItemTap: (ScriptItem item) async {
+          final currentState = ref.read(scriptsProvider).value;
+          final selected = currentState?.selectedScript;
+          final isCurrent = item.id == selected?.id;
+          if (isCurrent && !context.isCompactScreen) {
+            return false;
+          }
+          if (await _abortAskDialog(context, ref)) {
+            return false;
+          }
+          if ((selected?.isNewData ?? false) && selected!.id != item.id) {
+            scriptsNotifier.discardDraftScript(selected);
+          }
+          scriptsNotifier.updateActiveItemChanged(false);
+          scriptsNotifier.updateSelectedScript(item.copy());
+          rulesExecutor.updateSelectedRuleItem(null);
+          rulesExecutor.updateSelectedScriptModule(null);
+          if (context.mounted && context.isCompactScreen) {
+            unawaited(context.pushNamed(AppRoutes.scriptDetail.name));
+          }
+          return true;
+        },
+        onScriptItemAdd: (ScriptItem value) async {
+          if (await _abortAskDialog(context, ref)) {
+            return;
+          }
+          final selected = ref.read(scriptsProvider).value?.selectedScript;
+          if (selected?.isNewData ?? false) {
+            scriptsNotifier.discardDraftScript(selected!);
+          }
+          scriptsNotifier.updateActiveItemChanged(false);
+          scriptsNotifier.addDraftScript(value);
+          rulesExecutor.updateSelectedRuleItem(null);
+          rulesExecutor.updateSelectedScriptModule(null);
+          if (context.mounted && context.isCompactScreen) {
+            unawaited(context.pushNamed(AppRoutes.scriptDetail.name));
+          }
+        },
+        onScriptItemRemove: (ScriptItem item) async {
+          final selected = ref.read(scriptsProvider).value?.selectedScript;
+          final success = await scriptsNotifier.deleteScript(item);
+          if (!context.mounted) {
+            return;
+          }
+          if (!success) {
+            toast.error(context, l10n.deletionFailed);
+            return;
+          }
+          if (selected?.id == item.id) {
+            scriptsNotifier.updateActiveItemChanged(false);
+          }
+          toast.success(context, l10n.deleteSuccess);
+        },
+        onScriptItemEnabledChanged: (ScriptItem item, bool enabled) async {
+          final next = item.copy()..enabled = enabled;
+          final validation = next.validate();
+          if (validation != null) {
+            toast.warn(context, validation);
+            return false;
+          }
+          final success = await scriptsNotifier.saveScript(item, next);
+          if (!context.mounted) {
+            return success;
+          }
+          if (!success) {
+            toast.error(context, l10n.saveFailed);
+            return false;
+          }
+          return true;
         },
       );
     },);

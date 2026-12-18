@@ -5,10 +5,15 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/tables/script_module.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
+import 'package:clipshare/core/services/script/script_provider.dart';
+import 'package:clipshare/core/services/script/script_template.dart';
 import 'package:clipshare/features/rules/enums/rules_page_tab.dart';
+import 'package:clipshare/features/rules/providers/rules_page_tab_provider.dart';
 import 'package:clipshare/features/rules/widgets/rule_card.dart';
+import 'package:clipshare/features/rules/widgets/script_card.dart';
 import 'package:clipshare/features/rules/widgets/script_module_card.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/enums/support_platform.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -19,6 +24,7 @@ import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/models/rule/rule_item.dart';
 import 'package:clipshare/shared/models/rule/rule_regex_content.dart';
 import 'package:clipshare/shared/models/rule/rule_script_content.dart';
+import 'package:clipshare/shared/models/script/script_item.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
@@ -33,10 +39,16 @@ import 'package:material_ui/material_ui.dart';
 
 typedef OnRuleItemTap = FutureOr<bool> Function(RuleItem item);
 typedef OnScriptModuleItemTap = FutureOr<bool> Function(ScriptModule item);
+typedef OnScriptItemTap = FutureOr<bool> Function(ScriptItem item);
+typedef OnScriptItemEnabledChanged = FutureOr<bool> Function(
+  ScriptItem script,
+  bool enabled,
+);
 
 class RuleListView extends ConsumerStatefulWidget {
   final List<RuleItem> rules;
   final List<ScriptModule> scriptModules;
+  final List<ScriptItem> scripts;
   final VoidCallback onRuleDragged;
   final ValueChanged<RuleItem> onRuleItemChanged;
   final OnRuleItemTap onRuleItemTap;
@@ -45,14 +57,20 @@ class RuleListView extends ConsumerStatefulWidget {
   final OnScriptModuleItemTap onScriptModuleItemTap;
   final ValueChanged<ScriptModule> onScriptModuleItemAdd;
   final ValueChanged<ScriptModule> onScriptModuleItemRemove;
+  final OnScriptItemTap onScriptItemTap;
+  final ValueChanged<ScriptItem> onScriptItemAdd;
+  final ValueChanged<ScriptItem> onScriptItemRemove;
+  final OnScriptItemEnabledChanged onScriptItemEnabledChanged;
   final bool disableRulesDrag;
   final RuleItem? activeRuleItem;
   final ScriptModule? activeLuaModuleItem;
+  final ScriptItem? activeScriptItem;
 
   const RuleListView({
     super.key,
     required this.rules,
     required this.scriptModules,
+    required this.scripts,
     required this.onRuleDragged,
     required this.onRuleItemChanged,
     required this.onRuleItemTap,
@@ -61,9 +79,14 @@ class RuleListView extends ConsumerStatefulWidget {
     required this.onScriptModuleItemTap,
     required this.onScriptModuleItemAdd,
     required this.onScriptModuleItemRemove,
+    required this.onScriptItemTap,
+    required this.onScriptItemAdd,
+    required this.onScriptItemRemove,
+    required this.onScriptItemEnabledChanged,
     this.disableRulesDrag = false,
     this.activeRuleItem,
     this.activeLuaModuleItem,
+    this.activeScriptItem,
   });
 
   @override
@@ -75,15 +98,22 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
   late final TabController tabController;
   final rulesController = ScrollController();
   final scriptModulesController = ScrollController();
-  static const categories = [RulesPageTab.rules, RulesPageTab.modules];
-  late final controllers = [rulesController, scriptModulesController];
+  final scriptsController = ScrollController();
+  static const categories = [
+    RulesPageTab.rules,
+    RulesPageTab.modules,
+    RulesPageTab.scripts,
+  ];
+  late final controllers = [rulesController, scriptModulesController, scriptsController];
   static const tag = 'RuleListView';
   var multiSelectMode = false;
   final Set<int> selectedRules = {};
   RuleItem? activeRuleItem;
   ScriptModule? activeScriptModuleItem;
+  ScriptItem? activeScriptItem;
   List<RuleItem> searchRules = [];
   List<ScriptModule> searchScriptModules = [];
+  List<ScriptItem> searchScripts = [];
 
   RulesPageTab currentTab = .rules;
 
@@ -94,21 +124,55 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
     super.initState();
     searchRules = List.from(widget.rules);
     searchScriptModules = List.from(widget.scriptModules);
+    searchScripts = List.from(widget.scripts);
+    currentTab = ref.read(rulesPageTabProvider);
     tabController = TabController(
       length: categories.length,
       vsync: this,
-      initialIndex: 0,
+      initialIndex: categories.indexOf(currentTab),
     );
     tabController.addListener(() {
+      final tab = categories[tabController.index];
+      if (tab == currentTab) {
+        return;
+      }
+      final previousTab = currentTab;
       setState(() {
-        currentTab = categories[tabController.index];
+        currentTab = tab;
       });
+      if (previousTab == .scripts) {
+        final scriptsNotifier = ref.read(scriptsProvider.notifier);
+        scriptsNotifier.updateActiveItemChanged(false);
+      }
+      final tabNotifier = ref.read(rulesPageTabProvider.notifier);
+      tabNotifier.set(tab);
     });
     updateActiveItem();
   }
 
   void _selectDefaultDesktopItem() {
     if (context.isCompactScreen) {
+      return;
+    }
+    if (currentTab == .scripts) {
+      final scriptsState = ref.read(scriptsProvider).value;
+      if (scriptsState == null || scriptsState.selectedScript != null) {
+        return;
+      }
+      if (widget.scripts.isEmpty) {
+        return;
+      }
+      final firstScript = widget.scripts.first.copy();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        final scriptsNotifier = ref.read(scriptsProvider.notifier);
+        scriptsNotifier.updateSelectedScript(firstScript);
+        final rulesExecutor = ref.read(rulesExecutorProvider.notifier);
+        rulesExecutor.updateSelectedRuleItem(null);
+        rulesExecutor.updateSelectedScriptModule(null);
+      });
       return;
     }
     final rulesState = ref.read(rulesExecutorProvider).requireValue;
@@ -137,6 +201,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
   void updateActiveItem() {
     activeRuleItem = widget.activeRuleItem;
     activeScriptModuleItem = widget.activeLuaModuleItem;
+    activeScriptItem = widget.activeScriptItem;
   }
 
   void updateSearchResult() {
@@ -145,6 +210,14 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
     searchScriptModules = widget.scriptModules
         .where(
           (e) => search.isNullOrEmpty || e.moduleName.containsIgnoreCase(search) || e.displayName.containsIgnoreCase(search),
+        )
+        .toList();
+    searchScripts = widget.scripts
+        .where(
+          (e) =>
+              search.isNullOrEmpty ||
+              e.name.containsIgnoreCase(search) ||
+              e.description.containsIgnoreCase(search),
         )
         .toList();
   }
@@ -271,6 +344,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
             children: [
               buildRulesListView(),
               buildLibsListView(),
+              buildScriptsListView(),
             ],
           ),
         ),
@@ -354,6 +428,59 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
     );
   }
 
+  /// 构建脚本页签列表：卡片点击打开详情，删除前确认。
+  Widget buildScriptsListView() {
+    if (searchScripts.isEmpty) {
+      return CEmpty(text: l10n.emptyData);
+    }
+    final isSmallScreen = context.isCompactScreen;
+    return Padding(
+      padding: 2.insetH,
+      child: ListView.builder(
+        controller: scriptsController,
+        itemBuilder: (BuildContext context, int index) {
+          final script = searchScripts[index];
+          return ScriptCard(
+            key: ValueKey(script.id),
+            script: script,
+            isActive: !isSmallScreen &&
+                script.id == activeScriptItem?.id &&
+                currentTab == .scripts,
+            onTap: () async {
+              final success = await widget.onScriptItemTap(script);
+              if (success) {
+                setState(() {
+                  activeScriptItem = script;
+                  activeRuleItem = null;
+                  activeScriptModuleItem = null;
+                });
+              }
+            },
+            onDeleteTap: () {
+              dialogManager.tips(
+                context,
+                title: l10n.deleteTips,
+                text: l10n.scriptListDeleteConfirm(script.name),
+                actions: DialogActions(
+                  cancel: const DialogAction(),
+                  confirm: DialogAction(
+                    onPressed: () {
+                      widget.onScriptItemRemove(script);
+                    },
+                  ),
+                ),
+              );
+            },
+            onEnabledChanged: (enabled) {
+              return widget.onScriptItemEnabledChanged(script, enabled);
+            },
+          );
+        },
+        itemCount: searchScripts.length,
+      ),
+    );
+  }
+
   /// 普通尺寸的悬浮按钮，带气泡提示。
   Widget _regularFab({
     required VoidCallback? onPressed,
@@ -391,6 +518,18 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
   @override
   Widget build(BuildContext context) {
     _selectDefaultDesktopItem();
+    final requestedTab = ref.watch(rulesPageTabProvider);
+    if (requestedTab != currentTab) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        final index = categories.indexOf(requestedTab);
+        if (index >= 0 && tabController.index != index) {
+          tabController.index = index;
+        }
+      });
+    }
     final isSmallScreen = context.isCompactScreen;
     final fabSize = isSmallScreen ? ExpandableFabSize.regular : ExpandableFabSize.small;
     final fabButtonFun = isSmallScreen ? _regularFab : _smallFab;
@@ -533,7 +672,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                         isNewData: true,
                       );
                       widget.onRuleItemAdd(newRule);
-                    } else {
+                    } else if (currentTab == .modules) {
                       //ScriptModule
                       var newScriptModule = ScriptModule(
                         moduleName: 'Module${widget.scriptModules.length + 1}',
@@ -545,6 +684,21 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                       // 新建状态由 ScriptModule 扩展保存，避免污染数据库字段。
                       newScriptModule.isNewData = true;
                       widget.onScriptModuleItemAdd(newScriptModule);
+                    } else {
+                      // ScriptItem 草稿
+                      final idGenerator = ref.read(idProvider);
+                      final draft = ScriptItem(
+                        id: idGenerator.nextId(),
+                        name: l10n.scriptDefaultName((widget.scripts.length + 1).toString()),
+                        description: '',
+                        supportedTypes: {HistoryContentType.text},
+                        scriptContent: scriptTemplateLua,
+                        enabled: false,
+                        order: widget.scripts.length + 1,
+                        version: 0,
+                        isNewData: true,
+                      );
+                      widget.onScriptItemAdd(draft);
                     }
                     //controller 只会attach到当前的tab
                     WidgetsBinding.instance.addPostFrameCallback((_) {
