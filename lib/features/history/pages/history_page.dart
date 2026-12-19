@@ -141,11 +141,17 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
   Timer? _highlightTimer;
   HistoryLocatorNotifier? _boundLocatorNotifier;
 
+  /// 当前窗口的定位态状态。
+  HistoryLocatorState get _locatorState => ref.read(historyLocatorProvider(context.popupWindowId));
+
+  /// 当前窗口的定位态通知器。
+  HistoryLocatorNotifier get _locator => ref.read(historyLocatorProvider(context.popupWindowId).notifier);
+
   @override
   void initState() {
     super.initState();
     _selectionController.addListener(_onSelectionChanged);
-    _locateSelectionController.addListener(_onLocateSelectionChanged);
+    _locateSelectionController.addListener(_onSelectionChanged);
     _rippleController = AnimationController(vsync: this)
       ..addStatusListener(_onRippleStatus);
     _settleController = AnimationController(vsync: this)
@@ -155,9 +161,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final notifier = ref.read(
-      historyLocatorProvider(context.popupWindowId).notifier,
-    );
+    final notifier = _locator;
     if (_boundLocatorNotifier != notifier) {
       _boundLocatorNotifier?.bindExitHandler(null);
       notifier.bindExitHandler(_returnToSearchDirect);
@@ -173,20 +177,15 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
     _rippleController.dispose();
     _settleController.dispose();
     _selectionController.removeListener(_onSelectionChanged);
-    _locateSelectionController.removeListener(_onLocateSelectionChanged);
+    _locateSelectionController.removeListener(_onSelectionChanged);
     _selectionController.dispose();
     _locateSelectionController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
+  /// 搜索层与定位层的多选状态变化时重建数量条。
   void _onSelectionChanged() {
-    if (mounted) {
-      setState(() {});
-    }
-  }
-
-  void _onLocateSelectionChanged() {
     if (mounted) {
       setState(() {});
     }
@@ -395,7 +394,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildHeader(context, search, searchNotifier),
-          if (_selectionController.enabled) _buildSelectionCount(context, length),
+          if (_selectionController.enabled) _buildSelectionCount(context, length, _selectionController),
           Expanded(child: listView),
         ],
       ),
@@ -582,7 +581,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
         final compact = context.isCompactScreen;
         final sp = context.cSpacings;
         final selectionCount = _locateSelectionController.enabled
-            ? _buildLocateSelectionCount(context, state.list.length)
+            ? _buildSelectionCount(context, state.list.length, _locateSelectionController)
             : null;
 
         /// 列表区域：真实定位态挂载定位列表，揭示阶段按视口偏移换算目标矩形展示舞台。
@@ -603,10 +602,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
               final viewportTop = contentHeight -
                   outerPadding.bottom -
                   viewportConstraints.maxHeight;
-              final localTargetRect = targetRect.translate(
-                -outerPadding.left,
-                -viewportTop,
-              );
+              final localTargetRect = targetRect.translate(-outerPadding.left, -viewportTop);
               return HistoryLocatorStage(
                 state: state,
                 targetRect: localTargetRect,
@@ -618,95 +614,68 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
           );
         }
 
-        if (popup) {
-          if (compact) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                CAppBar(
-                  primary: false,
-                  title: l10n.historyLocateTitle,
-                  showBrandLogo: false,
-                  leading: AppBarBackButton(onPressed: _returnToSearchDirect),
-                  trailing: CIconButton(
-                    size: .sm,
-                    icon: const Icon(Icons.checklist),
-                    tooltip: l10n.multiSelect,
-                    selected: _locateSelectionController.enabled,
-                    onPressed: _toggleLocateSelection,
-                  ),
-                ),
-                if (selectionCount != null)
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: sp.sp4,
-                      vertical: sp.sp1,
-                    ),
-                    child: selectionCount,
-                  ),
-                Expanded(child: buildListArea(EdgeInsets.zero)),
-              ],
-            );
-          }
-          final padding = EdgeInsets.fromLTRB(
-            sp.sp4,
-            sp.sp2,
-            sp.sp4,
-            sp.sp2,
-          );
-          return Padding(
-            padding: padding,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: sp.sp2,
-              children: [
-                HistoryLocatorHeader(
-                  onBack: _returnToSearchDirect,
-                  selectionEnabled: _locateSelectionController.enabled,
-                  onToggleSelection: _toggleLocateSelection,
-                ),
-                if (selectionCount != null) selectionCount,
-                Expanded(child: buildListArea(padding)),
-              ],
-            ),
-          );
-        }
-        if (compact) {
+        if (popup && compact) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              CAppBar(
+                primary: false,
+                title: l10n.historyLocateTitle,
+                showBrandLogo: false,
+                leading: AppBarBackButton(onPressed: _returnToSearchDirect),
+                trailing: HistoryLocatorSelectionButton(
+                  selectionEnabled: _locateSelectionController.enabled,
+                  onToggleSelection: _toggleLocateSelection,
+                ),
+              ),
               if (selectionCount != null)
                 Padding(
-                  padding: EdgeInsets.fromLTRB(sp.sp4, sp.sp2, sp.sp4, 0),
+                  padding: EdgeInsets.symmetric(horizontal: sp.sp4, vertical: sp.sp1),
                   child: selectionCount,
                 ),
               Expanded(child: buildListArea(EdgeInsets.zero)),
             ],
           );
         }
-        final padding = EdgeInsets.fromLTRB(
-          sp.sp5,
-          sp.sp4,
-          sp.sp5,
-          sp.sp4,
-        );
-        return Padding(
-          padding: padding,
-          child: Column(
-            spacing: sp.sp2,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              HistoryLocatorHeader(
-                onBack: _returnToSearchDirect,
-                selectionEnabled: _locateSelectionController.enabled,
-                onToggleSelection: _toggleLocateSelection,
+        if (popup || !compact) {
+          // 弹窗与大屏都内嵌头部，外边距按所在窗口取值。
+          final horizontal = popup ? sp.sp4 : sp.sp5;
+          final vertical = popup ? sp.sp2 : sp.sp4;
+          final padding = EdgeInsets.fromLTRB(horizontal, vertical, horizontal, vertical);
+          return Padding(
+            padding: padding,
+            child: Column(
+              spacing: sp.sp2,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildLocatorHeader(),
+                if (selectionCount != null) selectionCount,
+                Expanded(child: buildListArea(padding)),
+              ],
+            ),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (selectionCount != null)
+              Padding(
+                padding: EdgeInsets.fromLTRB(sp.sp4, sp.sp2, sp.sp4, 0),
+                child: selectionCount,
               ),
-              if (selectionCount != null) selectionCount,
-              Expanded(child: buildListArea(padding)),
-            ],
-          ),
+            Expanded(child: buildListArea(EdgeInsets.zero)),
+          ],
         );
       },
+    );
+  }
+
+  /// 定位态内嵌头部：返回搜索、标题与多选入口。
+  Widget _buildLocatorHeader() {
+    return HistoryLocatorHeader(
+      onBack: _returnToSearchDirect,
+      selectionEnabled: _locateSelectionController.enabled,
+      onToggleSelection: _toggleLocateSelection,
     );
   }
 
@@ -750,12 +719,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
       itemSpacing = sp.sp3;
       fabBottomOffset = 0;
     } else if (compact) {
-      padding = EdgeInsets.fromLTRB(
-        sp.sp4,
-        sp.sp4,
-        sp.sp4,
-        context.compactNavContentInset,
-      );
+      padding = EdgeInsets.fromLTRB(sp.sp4, sp.sp4, sp.sp4, context.compactNavContentInset);
       itemSpacing = null;
       fabBottomOffset = null;
     } else {
@@ -763,8 +727,6 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
       itemSpacing = null;
       fabBottomOffset = null;
     }
-    final windowId = context.popupWindowId;
-    final locatorNotifier = ref.read(historyLocatorProvider(windowId).notifier);
     final exportNotifier = ref.read(historyExportProvider.notifier);
     return HistoryLocatorListView(
       state: state,
@@ -782,19 +744,9 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
       highlightedHistoryId: _highlightedHistoryId,
       onReturnActionRequested: _startReverseRipple,
       onReturnToSearchRequested: _returnToSearchDirect,
-      onLoadNewer: locatorNotifier.loadNewer,
-      onLoadOlder: locatorNotifier.loadOlder,
-      onRefresh: () async {},
+      onLoadNewer: _locator.loadNewer,
+      onLoadOlder: _locator.loadOlder,
       onExport: (loadDataFunc) => exportNotifier.export(context, loadDataFunc),
-    );
-  }
-
-  /// 定位态多选数量条。
-  Widget _buildLocateSelectionCount(BuildContext context, int loaded) {
-    final colors = context.appColors;
-    return Text(
-      l10n.historySelectedOf(_locateSelectionController.selectedCount, loaded),
-      style: TextStyle(fontSize: 13, color: colors.muted),
     );
   }
 
@@ -842,6 +794,17 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
     _highlightedHistoryId = null;
   }
 
+  /// 内容区尺寸；未挂载或尚未布局时取零。
+  Size get _contentBoundarySize {
+    final box = _contentBoundaryKey.currentContext?.findRenderObject() as RenderBox?;
+    return box != null && box.hasSize ? box.size : Size.zero;
+  }
+
+  /// 锚点圆心；内容区尚未布局取不到锚点时退化为内容区中心。
+  Offset _resolveAnchorCenter(HistoryAnchorInfo? anchor, Size boundarySize) {
+    return anchor?.origin ?? Offset(boundarySize.width / 2, boundarySize.height / 2);
+  }
+
   /// 将锚点信息转换为可用的舞台目标矩形。
   Rect _resolveStageTargetRect(
     HistoryAnchorInfo? anchor,
@@ -851,8 +814,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
     if (cardRect != null && cardRect.width > 0 && cardRect.height > 0) {
       return cardRect;
     }
-    final fallbackCenter = anchor?.origin ??
-        Offset(boundarySize.width / 2, boundarySize.height / 2);
+    final fallbackCenter = _resolveAnchorCenter(anchor, boundarySize);
     final maxWidth = max(
       _fallbackStageCardMinWidth,
       boundarySize.width - _fallbackStageHorizontalPadding,
@@ -872,31 +834,21 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
       return;
     }
     final windowId = context.popupWindowId;
-    final locatorState = ref.read(historyLocatorProvider(windowId));
-    if (locatorState.active) {
+    if (_locatorState.active) {
       return;
     }
-    final boundaryBox = _contentBoundaryKey.currentContext?.findRenderObject()
-        as RenderBox?;
-    final anchor = _searchAnchorRegistry.measure(
-      target.id,
-      boundaryKey: _contentBoundaryKey,
-    );
-    final boundarySize = boundaryBox?.size ?? Size.zero;
-    final origin = anchor?.origin ??
-        Offset(boundarySize.width / 2, boundarySize.height / 2);
+    final anchor = _searchAnchorRegistry.measure(target.id, boundaryKey: _contentBoundaryKey);
+    final boundarySize = _contentBoundarySize;
+    final origin = _resolveAnchorCenter(anchor, boundarySize);
     final stageRect = _resolveStageTargetRect(anchor, boundarySize);
-    final locatorNotifier = ref.read(
-      historyLocatorProvider(windowId).notifier,
-    );
+    final locatorNotifier = _locator;
 
     // 首批窗口按当前列数与目标在搜索结果中的网格列对齐，保持目标相对位置不变。
     final searchState = ref.read(searchProvider(windowId));
     final searchIndex = searchState.searching
         ? searchState.list.indexWhere((item) => item.id == target.id)
         : -1;
-    final searchListBox = _searchListKey.currentContext?.findRenderObject()
-        as RenderBox?;
+    final searchListBox = _searchListKey.currentContext?.findRenderObject() as RenderBox?;
     final searchListWidth = searchListBox != null && searchListBox.hasSize
         ? searchListBox.size.width
         : boundarySize.width;
@@ -998,9 +950,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
 
   /// 正向揭示结束：数据已就绪则结算，否则移除旧快照并重复纯浪花波纹。
   void _handleForwardRevealComplete() {
-    final windowId = context.popupWindowId;
-    final locatorState = ref.read(historyLocatorProvider(windowId));
-    if (locatorState.initialLoadCompleted) {
+    if (_locatorState.initialLoadCompleted) {
       _beginForwardSettle();
       return;
     }
@@ -1015,9 +965,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
 
   /// 纯浪花等待轮次结束：数据就绪后进入结算，否则继续完整播放下一轮。
   void _handleForwardWaitingCycleComplete() {
-    final windowId = context.popupWindowId;
-    final locatorState = ref.read(historyLocatorProvider(windowId));
-    if (locatorState.initialLoadCompleted) {
+    if (_locatorState.initialLoadCompleted) {
       _beginForwardSettle();
       return;
     }
@@ -1031,13 +979,10 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
 
   /// 开始正向结算：先隐藏挂载真实定位列表，等待其对齐后滑入自然位置。
   void _beginForwardSettle() {
-    final windowId = context.popupWindowId;
-    final locatorState = ref.read(historyLocatorProvider(windowId));
-    final targetId = locatorState.targetId;
+    final locatorState = _locatorState;
     _disposeSnapshot();
     _rippleController.stop();
-    if (targetId == null ||
-        !locatorState.list.any((item) => item.id == targetId)) {
+    if (!locatorState.hasTarget) {
       _completeForwardLocate();
       return;
     }
@@ -1052,13 +997,10 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
 
   /// 真实定位列表完成目标对齐后读取实际位置并进入位置结算。
   void _handleLocateAligned() {
-    if (!mounted ||
-        !_preparingSettle ||
-        _phase != _HistoryTransitionPhase.forwardSettling) {
+    if (!mounted || !_preparingSettle || _phase != _HistoryTransitionPhase.forwardSettling) {
       return;
     }
-    final windowId = context.popupWindowId;
-    final targetId = ref.read(historyLocatorProvider(windowId)).targetId;
+    final targetId = _locatorState.targetId;
     if (targetId == null) {
       _completeForwardLocate();
       return;
@@ -1068,10 +1010,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
 
   /// 读取对齐后的真实目标位置并切换到定位列表，必要时播放位置结算过渡。
   void _applyForwardSettle(int targetId) {
-    final anchor = _locateAnchorRegistry.measure(
-      targetId,
-      boundaryKey: _contentBoundaryKey,
-    );
+    final anchor = _locateAnchorRegistry.measure(targetId, boundaryKey: _contentBoundaryKey);
     final realRect = anchor?.cardRect;
     final stageRect = _stageTargetRect;
     _preparingSettle = false;
@@ -1095,7 +1034,6 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
 
   /// 完成正向定位结算：解除锁定、切换返回图标并触发目标高亮。
   void _completeForwardLocate() {
-    final windowId = context.popupWindowId;
     _settleController.stop();
     _settleController.reset();
     _rippleController.stop();
@@ -1108,11 +1046,9 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
     _returnIconVisible = true;
     _locked = false;
     _transitionBusy = false;
-    final locatorState = ref.read(historyLocatorProvider(windowId));
-    final targetId = locatorState.targetId;
-    if (targetId != null &&
-        locatorState.list.any((item) => item.id == targetId)) {
-      _highlightedHistoryId = targetId;
+    final locatorState = _locatorState;
+    if (locatorState.hasTarget) {
+      _highlightedHistoryId = locatorState.targetId;
       _highlightTimer?.cancel();
       _highlightTimer = Timer(locateHighlightDuration, () {
         if (!mounted) {
@@ -1135,30 +1071,13 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
     if (!mounted || _transitionBusy || _phase != _HistoryTransitionPhase.locating) {
       return;
     }
-    final windowId = context.popupWindowId;
-    final locatorState = ref.read(historyLocatorProvider(windowId));
-    final targetId = locatorState.targetId;
+    final targetId = _locatorState.targetId;
     if (targetId == null) {
       return;
     }
-    final boundaryBox = _contentBoundaryKey.currentContext?.findRenderObject()
-        as RenderBox?;
-    final locateAnchor = _locateAnchorRegistry.measure(
-      targetId,
-      boundaryKey: _contentBoundaryKey,
-    );
-    final searchAnchor = _searchAnchorRegistry.measure(
-      targetId,
-      boundaryKey: _contentBoundaryKey,
-    );
-    final boundarySize = boundaryBox?.size ?? Size.zero;
-    final origin = locateAnchor?.origin ??
-        Offset(boundarySize.width / 2, boundarySize.height / 2);
-    final locateRect = locateAnchor?.cardRect;
-    final searchRect = searchAnchor?.cardRect;
-    final delta = locateRect != null && searchRect != null
-        ? locateRect.topLeft - searchRect.topLeft
-        : Offset.zero;
+    final anchors = _measureTargetAnchors(targetId);
+    final delta = _layerDelta(anchors.locate, anchors.search);
+    final origin = _resolveAnchorCenter(anchors.locate, _contentBoundarySize);
     final token = ++_transitionToken;
     _transitionBusy = true;
     _locked = true;
@@ -1209,26 +1128,8 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
     if (!mounted || _transitionBusy || _phase != _HistoryTransitionPhase.locating) {
       return;
     }
-    final windowId = context.popupWindowId;
-    final locatorState = ref.read(historyLocatorProvider(windowId));
-    final targetId = locatorState.targetId;
-    final locateAnchor = targetId == null
-        ? null
-        : _locateAnchorRegistry.measure(
-            targetId,
-            boundaryKey: _contentBoundaryKey,
-          );
-    final searchAnchor = targetId == null
-        ? null
-        : _searchAnchorRegistry.measure(
-            targetId,
-            boundaryKey: _contentBoundaryKey,
-          );
-    final locateRect = locateAnchor?.cardRect;
-    final searchRect = searchAnchor?.cardRect;
-    final delta = locateRect != null && searchRect != null
-        ? locateRect.topLeft - searchRect.topLeft
-        : Offset.zero;
+    final anchors = _measureTargetAnchors(_locatorState.targetId);
+    final delta = _layerDelta(anchors.locate, anchors.search);
     if (delta == Offset.zero) {
       _finishExitToSearch();
       return;
@@ -1245,58 +1146,60 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
     _settleController.forward(from: 0);
   }
 
+  /// 目标卡片在定位层与搜索层的锚点；目标为空时两层锚点均为空。
+  ({HistoryAnchorInfo? locate, HistoryAnchorInfo? search}) _measureTargetAnchors(int? targetId) {
+    if (targetId == null) {
+      return (locate: null, search: null);
+    }
+    final locate = _locateAnchorRegistry.measure(targetId, boundaryKey: _contentBoundaryKey);
+    final search = _searchAnchorRegistry.measure(targetId, boundaryKey: _contentBoundaryKey);
+    return (locate: locate, search: search);
+  }
+
+  /// 同一张卡片在两层间的左上角位移；任一层未渲染时为零位移。
+  Offset _layerDelta(HistoryAnchorInfo? locate, HistoryAnchorInfo? search) {
+    final locateRect = locate?.cardRect;
+    final searchRect = search?.cardRect;
+    if (locateRect == null || searchRect == null) {
+      return Offset.zero;
+    }
+    return locateRect.topLeft - searchRect.topLeft;
+  }
+
+  /// 复位过渡期间的临时状态：作废进行中的异步结果，并清空快照、动画、位移、多选、高亮与锁。
+  void _resetTransitionState() {
+    _transitionToken++;
+    _disposeSnapshot();
+    _rippleController.stop();
+    _rippleController.reset();
+    _settleController.stop();
+    _settleController.reset();
+    _locateSelectionController.clearAndExit();
+    _searchLayerOffset = Offset.zero;
+    _settleFromOffset = Offset.zero;
+    _returnIconVisible = false;
+    _stageVisible = false;
+    _preparingSettle = false;
+    _cancelHighlight();
+    _phase = _HistoryTransitionPhase.idle;
+    _locked = false;
+    _transitionBusy = false;
+  }
+
   /// 退出定位态并恢复搜索层交互。
   void _finishExitToSearch() {
     if (!mounted) {
       return;
     }
-    final windowId = context.popupWindowId;
-    _transitionToken++;
-    _disposeSnapshot();
-    _rippleController.stop();
-    _rippleController.reset();
-    _settleController.stop();
-    _settleController.reset();
-    _locateSelectionController.clearAndExit();
-    _searchLayerOffset = Offset.zero;
-    _settleFromOffset = Offset.zero;
-    _returnIconVisible = false;
-    _stageVisible = false;
-    _preparingSettle = false;
-    _cancelHighlight();
-    _phase = _HistoryTransitionPhase.idle;
-    _locked = false;
-    _transitionBusy = false;
-    final locatorNotifier = ref.read(
-      historyLocatorProvider(windowId).notifier,
-    );
-    locatorNotifier.reset();
+    _resetTransitionState();
+    _locator.reset();
     setState(() {});
   }
 
   /// 弹窗隐藏时立即清理未完成的定位过渡与定位状态。
   void _resetLocatorOnHide() {
-    _transitionToken++;
-    _disposeSnapshot();
-    _rippleController.stop();
-    _rippleController.reset();
-    _settleController.stop();
-    _settleController.reset();
-    _locateSelectionController.clearAndExit();
-    _searchLayerOffset = Offset.zero;
-    _settleFromOffset = Offset.zero;
-    _stageVisible = false;
-    _preparingSettle = false;
-    _returnIconVisible = false;
-    _cancelHighlight();
-    _phase = _HistoryTransitionPhase.idle;
-    _locked = false;
-    _transitionBusy = false;
-    final windowId = context.popupWindowId;
-    final locatorNotifier = ref.read(
-      historyLocatorProvider(windowId).notifier,
-    );
-    locatorNotifier.reset();
+    _resetTransitionState();
+    _locator.reset();
   }
 
   /// 按当前筛选条件导出。
@@ -1372,11 +1275,11 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
     );
   }
 
-  /// 多选数量条。
-  Widget _buildSelectionCount(BuildContext context, int loaded) {
+  /// 多选数量条：已选数量 / 已加载数量，[controller] 为当前列表所在层的多选状态。
+  Widget _buildSelectionCount(BuildContext context, int loaded, HistoryMultiSelectionController controller) {
     final colors = context.appColors;
     return Text(
-      l10n.historySelectedOf(_selectionController.selectedCount, loaded),
+      l10n.historySelectedOf(controller.selectedCount, loaded),
       style: TextStyle(fontSize: 13, color: colors.muted),
     );
   }
@@ -1409,7 +1312,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
             widthFactor: 1,
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: sp.sp3),
-              child: _buildSelectionCount(context, loaded),
+              child: _buildSelectionCount(context, loaded, _selectionController),
             ),
           ),
         ),

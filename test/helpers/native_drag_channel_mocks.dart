@@ -8,8 +8,7 @@ import 'package:super_native_extensions/src/native/context.dart' as sne;
 /// 模拟原生拖拽与菜单通道，避免测试进程在挂载拖拽组件时因缺少原生实现抛异常。
 void mockNativeDragChannels() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final messenger =
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(
     const MethodChannel('dev.irondash.engine_context'),
     (call) async {

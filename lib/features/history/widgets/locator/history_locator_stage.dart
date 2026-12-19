@@ -55,39 +55,29 @@ class HistoryLocatorStage extends StatelessWidget {
           return targetRect.left + (column - anchorColumn) * cellWidth;
         }
         final children = <Widget>[];
-        final targetIndex = state.list.indexWhere(
-          (item) => item.id == state.targetId,
-        );
+        final targetIndex = state.targetIndex;
+
+        /// 按舞台网格放置一张卡片；完整滚出可见区域时跳过。
+        void placeAt(int row, int column, Widget child) {
+          final top = targetRect.top + row * stride;
+          if (top + cardHeight < 0 || top > contentHeight) {
+            return;
+          }
+          children.add(_positioned(cardWidth, cardHeight, columnLeft(column), top, child));
+        }
+
         if (state.loading) {
-          final target = targetIndex < 0 ? null : state.list[targetIndex];
+          final target = state.target;
           // 骨架槽位只覆盖目标上下可见区域，避免固定数量的无效迭代。
           final rowsAbove = max(0, (targetRect.top / stride).ceil());
-          final rowsBelow = max(
-            0,
-            ((contentHeight - targetRect.bottom) / stride).ceil(),
-          );
+          final rowsBelow = max(0, ((contentHeight - targetRect.bottom) / stride).ceil());
           for (var row = -rowsAbove; row <= rowsBelow; row++) {
-            final top = targetRect.top + row * stride;
-            if (top + cardHeight < 0 || top > contentHeight) {
-              continue;
-            }
             for (var column = 0; column < columnCount; column++) {
               final offset = row * columnCount + column - anchorColumn;
-              final Widget child;
-              if (offset == 0 && target != null) {
-                child = _buildLockedCard(target, showLocate: true);
-              } else {
-                child = const HistoryCardSkeleton();
-              }
-              children.add(
-                _positioned(
-                  cardWidth,
-                  cardHeight,
-                  columnLeft(column),
-                  top,
-                  child,
-                ),
-              );
+              final child = offset == 0 && target != null
+                  ? _buildLockedCard(target, showLocate: true)
+                  : const HistoryCardSkeleton();
+              placeAt(row, column, child);
             }
           }
           return _frame(children);
@@ -98,23 +88,9 @@ class HistoryLocatorStage extends StatelessWidget {
         for (var index = 0; index < state.list.length; index++) {
           final offset = index - targetIndex;
           final shifted = anchorColumn + offset;
-          final column = shifted % columnCount;
           final row = (shifted / columnCount).floor();
-          final top = targetRect.top + row * stride;
-          if (top + cardHeight < 0 || top > contentHeight) {
-            continue;
-          }
-          final item = state.list[index];
-          final child = _buildLockedCard(item, showLocate: offset == 0);
-          children.add(
-            _positioned(
-              cardWidth,
-              cardHeight,
-              columnLeft(column),
-              top,
-              child,
-            ),
-          );
+          final child = _buildLockedCard(state.list[index], showLocate: offset == 0);
+          placeAt(row, shifted % columnCount, child);
         }
         return _frame(children);
       },

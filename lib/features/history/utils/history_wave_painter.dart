@@ -3,6 +3,13 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+/// 圆心到画布最远角的距离，即圆形边界可达的最大半径。
+double historyWaveMaxRadius(Size size, Offset center) {
+  final dx = math.max(center.dx, size.width - center.dx);
+  final dy = math.max(center.dy, size.height - center.dy);
+  return math.sqrt(dx * dx + dy * dy);
+}
+
 /// 计算涟漪圆形边界的当前半径；反向动画由满屏收缩到圆心。
 double historyWaveRadius({
   required Size size,
@@ -10,9 +17,7 @@ double historyWaveRadius({
   required double progress,
   required bool reverse,
 }) {
-  final dx = math.max(origin.dx, size.width - origin.dx);
-  final dy = math.max(origin.dy, size.height - origin.dy);
-  final maxRadius = math.sqrt(dx * dx + dy * dy);
+  final maxRadius = historyWaveMaxRadius(size, origin);
   final eased = reverse
       ? Curves.easeInOutCubic.transform(progress)
       : Curves.easeOutCubic.transform(progress);
@@ -52,17 +57,12 @@ class HistoryWavePainter extends CustomPainter {
     if (radius <= 0.5) {
       return;
     }
-    final maxRadius = math.sqrt(
-      math.pow(math.max(center.dx, size.width - center.dx), 2) +
-          math.pow(math.max(center.dy, size.height - center.dy), 2),
-    );
+    final maxRadius = historyWaveMaxRadius(size, center);
     final edgeStrength = reverse
         ? (radius / maxRadius).clamp(0.0, 1.0)
         : (0.35 + 0.65 * progress).clamp(0.0, 1.0);
-    final lakeTint = isDark
-        ? const Color(0xFF9BE7FF)
-        : const Color(0xFF6EC6FF);
-    final white = Colors.white.withValues(alpha: 1.0);
+    final lakeTint = isDark ? const Color(0xFF9BE7FF) : const Color(0xFF6EC6FF);
+    const white = Colors.white;
 
     // 外侧淡青蓝散光与内侧水光拖尾共同构成清澈的水面感。
     final glowWidth = (radius * 0.09).clamp(12.0, 38.0);
@@ -132,11 +132,9 @@ class HistoryWavePainter extends CustomPainter {
       if (ringRadius <= 1) {
         continue;
       }
-      final position = center +
-          Offset(math.cos(angle), math.sin(angle)) * ringRadius;
+      final position = center + Offset(math.cos(angle), math.sin(angle)) * ringRadius;
       final sparkSize = 0.7 + (i % 3) * 0.55 + twinkle * 1.15;
-      final alpha =
-          (0.18 + 0.72 * twinkle) * edgeStrength * (i % 4 == 0 ? 0.9 : 0.62);
+      final alpha = (0.18 + 0.72 * twinkle) * edgeStrength * (i % 4 == 0 ? 0.9 : 0.62);
       twinklePaint
         ..color = white.withValues(alpha: alpha.clamp(0.0, 0.95))
         ..maskFilter = i % 4 == 0
@@ -150,16 +148,8 @@ class HistoryWavePainter extends CustomPainter {
         glintPaint
           ..strokeWidth = 0.9
           ..color = white.withValues(alpha: (alpha * 0.75).clamp(0.0, 0.9));
-        canvas.drawLine(
-          position - Offset(glintLength, 0),
-          position + Offset(glintLength, 0),
-          glintPaint,
-        );
-        canvas.drawLine(
-          position - Offset(0, glintLength),
-          position + Offset(0, glintLength),
-          glintPaint,
-        );
+        canvas.drawLine(position - Offset(glintLength, 0), position + Offset(glintLength, 0), glintPaint);
+        canvas.drawLine(position - Offset(0, glintLength), position + Offset(0, glintLength), glintPaint);
       }
     }
   }
@@ -174,8 +164,8 @@ class HistoryWavePainter extends CustomPainter {
   }
 }
 
-/// 在画布上绘制圆形裁剪路径。
-Path buildCircleClipPath(Size size, Offset center, double radius) {
+/// 构建圆内区域的裁剪路径。
+Path buildCircleClipPath(Offset center, double radius) {
   return Path()..addOval(Rect.fromCircle(center: center, radius: radius));
 }
 

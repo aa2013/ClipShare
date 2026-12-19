@@ -227,27 +227,21 @@ Finder _cardOf(int id) {
   );
 }
 
-/// 取卡片上的定位按钮。
-Finder _locateButtonOf(int id) {
+/// 取卡片上带指定图标的操作按钮。
+Finder _actionButtonOf(int id, IconData icon) {
   return find.descendant(
     of: _cardOf(id),
     matching: find.byWidgetPredicate(
-      (widget) => widget is CIconButton && widget.icon is Icon &&
-          (widget.icon as Icon).icon == Icons.my_location_rounded,
+      (widget) => widget is CIconButton && widget.icon is Icon && (widget.icon as Icon).icon == icon,
     ),
   );
 }
 
+/// 取卡片上的定位按钮。
+Finder _locateButtonOf(int id) => _actionButtonOf(id, Icons.my_location_rounded);
+
 /// 取卡片上的返回搜索结果按钮。
-Finder _returnButtonOf(int id) {
-  return find.descendant(
-    of: _cardOf(id),
-    matching: find.byWidgetPredicate(
-      (widget) => widget is CIconButton && widget.icon is Icon &&
-          (widget.icon as Icon).icon == Icons.arrow_back_rounded,
-    ),
-  );
-}
+Finder _returnButtonOf(int id) => _actionButtonOf(id, Icons.arrow_back_rounded);
 
 /// 触发卡片定位按钮。
 void _pressLocate(WidgetTester tester, int id) {

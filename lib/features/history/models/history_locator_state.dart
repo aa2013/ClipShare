@@ -23,9 +23,6 @@ class HistoryLocatorState {
   /// 是否还可能存在更早（id 更小）的记录。
   final bool hasOlder;
 
-  /// 首批记录加载是否失败。
-  final bool failed;
-
   const HistoryLocatorState({
     this.active = false,
     this.presented = false,
@@ -34,11 +31,22 @@ class HistoryLocatorState {
     this.list = const [],
     this.hasNewer = false,
     this.hasOlder = false,
-    this.failed = false,
   });
 
   /// 首批数据是否已结束加载；失败也视为结束，避免过渡动画无限等待。
   bool get initialLoadCompleted => active && !loading;
+
+  /// 目标记录在列表中的下标；目标为空或不在列表中时为 -1。
+  int get targetIndex => list.indexWhere((item) => item.id == targetId);
+
+  /// 列表中的目标记录；已被删除或尚未加载时为空。
+  History? get target {
+    final index = targetIndex;
+    return index < 0 ? null : list[index];
+  }
+
+  /// 目标记录是否仍在列表中。
+  bool get hasTarget => target != null;
 
   HistoryLocatorState copyWith({
     bool? active,
@@ -48,7 +56,6 @@ class HistoryLocatorState {
     List<History>? list,
     bool? hasNewer,
     bool? hasOlder,
-    bool? failed,
   }) {
     return HistoryLocatorState(
       active: active ?? this.active,
@@ -58,7 +65,6 @@ class HistoryLocatorState {
       list: list ?? this.list,
       hasNewer: hasNewer ?? this.hasNewer,
       hasOlder: hasOlder ?? this.hasOlder,
-      failed: failed ?? this.failed,
     );
   }
 }

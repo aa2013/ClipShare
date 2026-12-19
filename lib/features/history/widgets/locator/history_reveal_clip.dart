@@ -105,7 +105,7 @@ class _HistoryRevealClipper extends CustomClipper<Path> {
       return Path()..addRect(Offset.zero & size);
     }
     if (inside) {
-      return buildCircleClipPath(size, center, radius);
+      return buildCircleClipPath(center, radius);
     }
     return buildOutsideCircleClipPath(size, center, radius);
   }

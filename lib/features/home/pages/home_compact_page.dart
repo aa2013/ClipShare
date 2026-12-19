@@ -109,9 +109,7 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
     final windowId = context.popupWindowId;
     final locator = ref.watch(historyLocatorProvider(windowId));
     if (pageIndex == historyPageIndex && locator.presented) {
-      final locatorNotifier = ref.read(
-        historyLocatorProvider(windowId).notifier,
-      );
+      final locatorNotifier = ref.read(historyLocatorProvider(windowId).notifier);
       return CAppBar(
         primary: false,
         title: l10n.historyLocateTitle,

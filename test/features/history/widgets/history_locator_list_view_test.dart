@@ -34,6 +34,11 @@ List<History> _records() {
 /// 目标卡片期望停留的内容区矩形。
 const _alignRect = Rect.fromLTWH(16, 120, 352, 100);
 
+/// 按记录 id 查找卡片。
+Finder _cardOf(int id) {
+  return find.byWidgetPredicate((widget) => widget is HistoryCard && widget.history.id == id);
+}
+
 /// 挂载定位态列表并等待首帧布局与目标原位校正完成。
 Future<HistoryMultiSelectionController> _pumpLocatorList(
   WidgetTester tester, {
@@ -87,7 +92,6 @@ Future<HistoryMultiSelectionController> _pumpLocatorList(
               onReturnToSearchRequested: () {},
               onLoadNewer: onLoadNewer,
               onLoadOlder: onLoadOlder,
-              onRefresh: () async {},
               onExport: onExport,
             ),
           ),
@@ -108,8 +112,7 @@ ScrollPosition _verticalPosition(WidgetTester tester) {
       .descendant(
         of: find.byType(MasonryGridView),
         matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is Scrollable && widget.axisDirection == AxisDirection.down,
+          (widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down,
         ),
       )
       .first;
@@ -128,9 +131,7 @@ void main() {
       onLoadOlder: () async {},
     );
 
-    final targetFinder = find.byWidgetPredicate(
-      (widget) => widget is HistoryCard && widget.history.id == 15,
-    );
+    final targetFinder = _cardOf(15);
     expect(targetFinder, findsOneWidget);
     final targetRect = tester.getRect(targetFinder);
     expect(targetRect.top, closeTo(_alignRect.top, 1.0));
@@ -163,10 +164,7 @@ void main() {
       alignRect: const Rect.fromLTWH(16, 300, 352, 100),
     );
 
-    final targetFinder = find.byWidgetPredicate(
-      (widget) => widget is HistoryCard && widget.history.id == 30,
-    );
-    final targetRect = tester.getRect(targetFinder);
+    final targetRect = tester.getRect(_cardOf(30));
     expect(targetRect.top, lessThan(300));
     expect(targetRect.top, closeTo(8, 1.0));
   });
@@ -221,11 +219,7 @@ void main() {
     expect(fab.selectMode, isTrue);
     final enabledActions = fab.actions.where((action) => action.onPressed != null);
     expect(enabledActions.length, 4);
-    final targetCard = tester.widget<HistoryCard>(
-      find.byWidgetPredicate(
-        (widget) => widget is HistoryCard && widget.history.id == 15,
-      ),
-    );
+    final targetCard = tester.widget<HistoryCard>(_cardOf(15));
     expect(targetCard.selectMode, isTrue);
     expect(targetCard.selected, isTrue);
   });
@@ -271,7 +265,6 @@ void main() {
               onReturnToSearchRequested: () => returned++,
               onLoadNewer: () async {},
               onLoadOlder: () async {},
-              onRefresh: () async {},
             ),
           ),
         ),
@@ -281,9 +274,7 @@ void main() {
       await tester.pump();
     }
 
-    final targetFinder = find.byWidgetPredicate(
-      (widget) => widget is HistoryCard && widget.history.id == 15,
-    );
+    final targetFinder = _cardOf(15);
     final detector = tester.widget<GestureDetector>(
       find.descendant(
         of: targetFinder,

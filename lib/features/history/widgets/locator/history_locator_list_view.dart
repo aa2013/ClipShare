@@ -36,7 +36,6 @@ class HistoryLocatorListView extends StatefulWidget {
   final VoidCallback onReturnToSearchRequested;
   final Future<void> Function() onLoadNewer;
   final Future<void> Function() onLoadOlder;
-  final Future<void> Function() onRefresh;
 
   /// 多选导出入口，与常规列表复用同一导出流程类型。
   final Future Function(FutureOr<List<History>> Function(int lastId) loadDataFunc)? onExport;
@@ -52,7 +51,6 @@ class HistoryLocatorListView extends StatefulWidget {
     required this.onReturnToSearchRequested,
     required this.onLoadNewer,
     required this.onLoadOlder,
-    required this.onRefresh,
     this.alignTargetRect,
     this.contentBoundaryKey,
     this.onAligned,
@@ -75,6 +73,9 @@ class _HistoryLocatorListViewState extends State<HistoryLocatorListView> {
   /// 首帧对齐的最大跨帧尝试次数，覆盖目标卡片尚未构建时的渐进校正。
   static const int _maxAlignAttempts = 12;
 
+  /// 定位列表是围绕目标截取的固定窗口，没有可整体重拉的数据源；下拉刷新保留手势但不做事。
+  static Future<void> _noopRefresh() async {}
+
   ScrollController? _controller;
   var _readyForLoad = false;
   var _aligned = false;
@@ -96,8 +97,7 @@ class _HistoryLocatorListViewState extends State<HistoryLocatorListView> {
 
   /// 解析当前列表垂直卡片间距，与 ClipListView 的内部取值保持一致。
   double _resolveSpacing(BuildContext context, bool compact) {
-    return widget.itemSpacing ??
-        (compact ? context.cSpacings.sp2 : context.cSpacings.sp3);
+    return widget.itemSpacing ?? (compact ? context.cSpacings.sp2 : context.cSpacings.sp3);
   }
 
   /// 解析当前列表列数，与 ClipListView 的内部取值保持一致。
@@ -117,18 +117,14 @@ class _HistoryLocatorListViewState extends State<HistoryLocatorListView> {
     BoxConstraints constraints,
   ) {
     final state = widget.state;
-    final targetIndex = state.list.indexWhere(
-      (item) => item.id == state.targetId,
-    );
+    final targetIndex = state.targetIndex;
     if (targetIndex < 0) {
       return 0;
     }
     final compact = context.isCompactScreen;
     final spacing = _resolveSpacing(context, compact);
     final columns = _alignColumns;
-    final resolvedPadding = widget.padding.resolve(
-      Directionality.of(context),
-    );
+    final resolvedPadding = widget.padding.resolve(Directionality.of(context));
     final cardHeight = historyTextCardHeight(context);
     final rowStride = cardHeight + spacing;
     final targetRow = targetIndex ~/ columns;
@@ -191,29 +187,37 @@ class _HistoryLocatorListViewState extends State<HistoryLocatorListView> {
     WidgetsBinding.instance.scheduleFrame();
   }
 
+  /// 对齐所需的三项输入：目标期望矩形、内容区边界与目标记录；任一缺失时为空。
+  ({Rect alignRect, GlobalKey boundaryKey, int targetId})? _alignInputs() {
+    final alignRect = widget.alignTargetRect;
+    final boundaryKey = widget.contentBoundaryKey;
+    final targetId = widget.state.targetId;
+    if (alignRect == null || boundaryKey == null || targetId == null) {
+      return null;
+    }
+    return (alignRect: alignRect, boundaryKey: boundaryKey, targetId: targetId);
+  }
+
   /// 按实测目标卡片矩形校正滚动偏移；目标未构建时用最近已构建卡片估算偏差。
   void _attemptAlign(ScrollController controller) {
     if (_aligned || !mounted || _controller != controller) {
       return;
     }
-    final alignRect = widget.alignTargetRect;
-    final boundaryKey = widget.contentBoundaryKey;
-    final targetId = widget.state.targetId;
-    if (alignRect == null || boundaryKey == null || targetId == null) {
+    final inputs = _alignInputs();
+    if (inputs == null) {
       _markAligned();
       return;
     }
-    final targetAnchor = widget.anchorRegistry.measure(
-      targetId,
-      boundaryKey: boundaryKey,
-    );
+    final boundaryKey = inputs.boundaryKey;
+    final targetId = inputs.targetId;
+    final targetAnchor = widget.anchorRegistry.measure(targetId, boundaryKey: boundaryKey);
     final targetRect = targetAnchor?.cardRect;
     if (targetRect != null) {
-      _correctOffset(controller, targetRect.top - alignRect.top);
+      _correctOffset(controller, targetRect.top - inputs.alignRect.top);
       return;
     }
     final list = widget.state.list;
-    final targetIndex = list.indexWhere((item) => item.id == targetId);
+    final targetIndex = widget.state.targetIndex;
     if (targetIndex >= 0) {
       final columns = max(1, _alignColumns);
       final targetColumn = targetIndex % columns;
@@ -227,10 +231,7 @@ class _HistoryLocatorListViewState extends State<HistoryLocatorListView> {
         if (nearestDistance != null && distance >= nearestDistance) {
           continue;
         }
-        final anchor = widget.anchorRegistry.measure(
-          list[index].id,
-          boundaryKey: boundaryKey,
-        );
+        final anchor = widget.anchorRegistry.measure(list[index].id, boundaryKey: boundaryKey);
         final cardRect = anchor?.cardRect;
         if (cardRect == null) {
           continue;
@@ -238,7 +239,7 @@ class _HistoryLocatorListViewState extends State<HistoryLocatorListView> {
         final offset = index - targetIndex;
         final shifted = targetColumn + offset;
         final row = (shifted / columns).floor();
-        final predictedTop = alignRect.top + row * _alignStride;
+        final predictedTop = inputs.alignRect.top + row * _alignStride;
         nearestDistance = distance;
         correction = cardRect.top - predictedTop;
       }
@@ -268,9 +269,8 @@ class _HistoryLocatorListViewState extends State<HistoryLocatorListView> {
     }
     final position = controller.position;
     final pixels = position.pixels;
-    if (pixels <= _loadEdgeThreshold &&
-        widget.state.hasNewer &&
-        !_loadingNewer) {
+    final maxScroll = position.maxScrollExtent;
+    if (pixels <= _loadEdgeThreshold && widget.state.hasNewer && !_loadingNewer) {
       _loadingNewer = true;
       unawaited(
         widget.onLoadNewer().whenComplete(() {
@@ -278,9 +278,7 @@ class _HistoryLocatorListViewState extends State<HistoryLocatorListView> {
         }),
       );
     }
-    if (pixels >= position.maxScrollExtent - _loadEdgeThreshold &&
-        widget.state.hasOlder &&
-        !_loadingOlder) {
+    if (pixels >= maxScroll - _loadEdgeThreshold && widget.state.hasOlder && !_loadingOlder) {
       _loadingOlder = true;
       unawaited(
         widget.onLoadOlder().whenComplete(() {
@@ -292,12 +290,8 @@ class _HistoryLocatorListViewState extends State<HistoryLocatorListView> {
 
   void _bindController(BuildContext context, BoxConstraints constraints) {
     final compact = context.isCompactScreen;
-    _alignColumns = max(
-      1,
-      _resolveColumns(context, constraints.maxWidth),
-    );
-    _alignStride = historyTextCardHeight(context) +
-        _resolveSpacing(context, compact);
+    _alignColumns = max(1, _resolveColumns(context, constraints.maxWidth));
+    _alignStride = historyTextCardHeight(context) + _resolveSpacing(context, compact);
     final initialOffset = _estimateBootstrapOffset(context, constraints);
     final controller = ScrollController();
     controller.addListener(_onScroll);
@@ -317,11 +311,7 @@ class _HistoryLocatorListViewState extends State<HistoryLocatorListView> {
           jumped = true;
         }
       }
-      final alignRect = widget.alignTargetRect;
-      final targetId = widget.state.targetId;
-      if (alignRect == null ||
-          widget.contentBoundaryKey == null ||
-          targetId == null) {
+      if (_alignInputs() == null) {
         _markAligned();
         return;
       }
@@ -349,12 +339,11 @@ class _HistoryLocatorListViewState extends State<HistoryLocatorListView> {
           fabBottomOffset: widget.fabBottomOffset,
           itemSpacing: widget.itemSpacing,
           onLoadMoreData: widget.onLoadOlder,
-          onRefresh: widget.onRefresh,
+          onRefresh: _noopRefresh,
           onExport: widget.onExport,
           showLocateAction: false,
           showReturnToSearch: true,
-          returnActionHistoryId:
-              widget.showReturnAction ? widget.state.targetId : null,
+          returnActionHistoryId: widget.showReturnAction ? widget.state.targetId : null,
           highlightedHistoryId: widget.highlightedHistoryId,
           onReturnToSearchRequested: widget.onReturnToSearchRequested,
           onReturnActionRequested: widget.onReturnActionRequested,

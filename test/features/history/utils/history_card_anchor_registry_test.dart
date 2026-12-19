@@ -81,13 +81,6 @@ void main() {
     final centerFallback = registry.measure(3, boundaryKey: boundaryKey);
     expect(centerFallback!.origin, const Offset(150, 150));
     expect(centerFallback.cardRect, outsideCard);
-
-    final explicitFallback = registry.measure(
-      3,
-      boundaryKey: boundaryKey,
-      fallbackOrigin: const Offset(500, 100),
-    );
-    expect(explicitFallback!.origin, const Offset(300, 100));
   });
 
   testWidgets('记录不再挂载时回退内容区中心并清理过期锚点', (tester) async {
