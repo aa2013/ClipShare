@@ -1481,12 +1481,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncSettingsAutoCopyScreenShotDesc => '部分系统可能在后台会有延迟';
 
   @override
-  String get showMoreItemsInRow => '在一行中显示更多项';
-
-  @override
-  String get showMoreItemsInRowDesc => '当宽度足够时，历史记录和设备列表等将会在一行显示多项';
-
-  @override
   String get quickBarOverlayAutoWidth => '快捷栏浮层宽度自适应';
 
   @override
@@ -1880,6 +1874,9 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get permissionSettingsNotificationRecordDesc =>
       '该权限用于记录通知历史。在某些设备上，授予此权限可能导致应用进程无法完全终止。如需停止应用，可点击此处取消授权后再进行操作。';
+
+  @override
+  String get noNotificationRecordPermTips => '无通知历史访问权限，无法记录通知历史';
 
   @override
   String get recordNotification => '记录通知历史';

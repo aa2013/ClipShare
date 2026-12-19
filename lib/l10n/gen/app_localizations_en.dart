@@ -1541,13 +1541,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Background copy may be delayed on some systems.';
 
   @override
-  String get showMoreItemsInRow => 'More per Row';
-
-  @override
-  String get showMoreItemsInRowDesc =>
-      'Use available width to fit more history & device items per row.';
-
-  @override
   String get quickBarOverlayAutoWidth => 'Auto Quick Bar Width';
 
   @override
@@ -1962,6 +1955,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get permissionSettingsNotificationRecordDesc =>
       'Records notification history. On some devices it may keep the app from fully stopping; revoke it before stopping the app.';
+
+  @override
+  String get noNotificationRecordPermTips =>
+      'Notification History access is missing, so notification history cannot be recorded.';
 
   @override
   String get recordNotification => 'Record Notification History';

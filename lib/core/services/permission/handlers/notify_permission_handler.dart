@@ -19,7 +19,7 @@ class NotifyPermissionHandler extends AbstractPermissionHandler {
   Future<void> request(BuildContext context) async {
     if (!isAndroid && !isIOS) return;
     if (isAndroid) {
-      showAuthorizeDialog(
+      await showAuthorizeDialog(
         context: context,
         title: l10n.notificationPermRequestDialogTitle,
         content: l10n.notificationPermRequestDialogContent,

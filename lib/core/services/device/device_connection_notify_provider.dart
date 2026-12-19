@@ -60,7 +60,7 @@ class DeviceConnectionNotifyNotifier extends _$DeviceConnectionNotifyNotifier {
     } else if (event is DeviceDisconnected) {
       _showDisconnected(
         event.deviceId,
-        notifySystem: event.notify,
+        eventNotify: event.notify,
         manual: event.manual,
       );
     }
@@ -87,10 +87,12 @@ class DeviceConnectionNotifyNotifier extends _$DeviceConnectionNotifyNotifier {
   }
 
   /// 设备断开后按开关发送系统通知和/或托盘闪烁。
-  /// [notifySystem] 沿用原业务路径的系统通知判定，[manual] 为用户在设备页手动断开。
-  void _showDisconnected(String devId, {required bool notifySystem, required bool manual}) {
+  /// [eventNotify] 为事件携带的提示判定，[manual] 为用户在设备页手动断开。
+  void _showDisconnected(String devId, {required bool eventNotify, required bool manual}) {
     final isPaired = _isPaired(devId);
-    // 手动断开只跳过托盘闪烁，系统通知仍按原条件处理
+    // 系统通知同时受事件判定与断开通知开关约束
+    final notifySystem = eventNotify && _notificationSettings.notifyOnDevDisconn;
+    // 手动断开只跳过托盘闪烁，系统通知仍按事件判定与开关处理
     final useFlash = _preferenceSettings.useTrayFlashingForConnection && isDesktop && !manual;
     if (!isPaired || (!notifySystem && !useFlash)) {
       return;

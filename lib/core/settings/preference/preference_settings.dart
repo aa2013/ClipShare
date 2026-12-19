@@ -12,8 +12,8 @@ class PreferenceSettings {
   ///（Android）是否在最近任务展示
   final bool showOnRecentTasks;
 
-  ///在一行中显示更多项
-  final bool showMoreItemsInRow;
+  ///历史记录列表是否按多列（网格）布局展示
+  final bool historyGrid;
 
   ///小屏快捷栏浮层放不下时按宽度自适应收缩
   final bool quickBarOverlayAutoWidth;
@@ -52,7 +52,7 @@ class PreferenceSettings {
     this.rememberWindowSize = false,
     this.windowSize = defaultWindowSize,
     this.showOnRecentTasks = true,
-    this.showMoreItemsInRow = true,
+    this.historyGrid = true,
     this.quickBarOverlayAutoWidth = false,
     this.useTrayFlashingForConnection = false,
     this.recordHistoryDialogPosition = false,

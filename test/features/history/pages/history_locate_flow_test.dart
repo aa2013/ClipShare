@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
+import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
 import 'package:clipshare/features/history/models/history_locator_state.dart';
@@ -13,12 +16,10 @@ import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/history/utils/history_card_layout.dart';
 import 'package:clipshare/features/history/widgets/card/history_card.dart';
-import 'package:clipshare/features/history/widgets/card/history_card_skeleton.dart';
 import 'package:clipshare/features/history/widgets/history_detail_sheet.dart';
 import 'package:clipshare/features/history/widgets/history_list_view.dart';
 import 'package:clipshare/features/history/widgets/locator/history_locator_header.dart';
 import 'package:clipshare/features/history/widgets/locator/history_locator_list_view.dart';
-import 'package:clipshare/features/history/widgets/locator/history_locator_stage.dart';
 import 'package:clipshare/features/history/widgets/locator/history_reveal_clip.dart';
 import 'package:clipshare/features/history/widgets/locator/history_reveal_overlay.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
@@ -63,14 +64,16 @@ class _LocateSearchNotifier extends SearchNotifier {
   }
 }
 
-/// 可手动控制首批数据完成时机的定位状态源，用于验证骨架等待与浪花轮次。
+/// 可手动控制首批数据完成时机的定位状态源，用于验证揭示前等待加载。
 class _ManualLocatorNotifier extends HistoryLocatorNotifier {
+  final _activation = Completer<bool>();
+
   @override
   Future<bool> activate(
     History target, {
     required int newerCount,
     required int olderCount,
-  }) async {
+  }) {
     state = HistoryLocatorState(
       active: true,
       loading: true,
@@ -79,7 +82,7 @@ class _ManualLocatorNotifier extends HistoryLocatorNotifier {
       hasNewer: true,
       hasOlder: true,
     );
-    return true;
+    return _activation.future;
   }
 
   /// 结束首批加载并写入完整窗口。
@@ -90,6 +93,9 @@ class _ManualLocatorNotifier extends HistoryLocatorNotifier {
       hasNewer: false,
       hasOlder: false,
     );
+    if (!_activation.isCompleted) {
+      _activation.complete(true);
+    }
   }
 }
 
@@ -211,7 +217,6 @@ Future<void> _waitForLocated(
     if (state.presented &&
         state.initialLoadCompleted &&
         find.byType(HistoryLocatorListView).evaluate().isNotEmpty &&
-        find.byType(HistoryLocatorStage).evaluate().isEmpty &&
         find.byType(HistoryRevealOverlay).evaluate().isEmpty &&
         locked.evaluate().isEmpty) {
       return;
@@ -227,27 +232,21 @@ Finder _cardOf(int id) {
   );
 }
 
-/// 取卡片上的定位按钮。
-Finder _locateButtonOf(int id) {
+/// 取卡片上带指定图标的操作按钮。
+Finder _actionButtonOf(int id, IconData icon) {
   return find.descendant(
     of: _cardOf(id),
     matching: find.byWidgetPredicate(
-      (widget) => widget is CIconButton && widget.icon is Icon &&
-          (widget.icon as Icon).icon == Icons.my_location_rounded,
+      (widget) => widget is CIconButton && widget.icon is Icon && (widget.icon as Icon).icon == icon,
     ),
   );
 }
 
+/// 取卡片上的定位按钮。
+Finder _locateButtonOf(int id) => _actionButtonOf(id, Icons.my_location_rounded);
+
 /// 取卡片上的返回搜索结果按钮。
-Finder _returnButtonOf(int id) {
-  return find.descendant(
-    of: _cardOf(id),
-    matching: find.byWidgetPredicate(
-      (widget) => widget is CIconButton && widget.icon is Icon &&
-          (widget.icon as Icon).icon == Icons.arrow_back_rounded,
-    ),
-  );
-}
+Finder _returnButtonOf(int id) => _actionButtonOf(id, Icons.arrow_back_rounded);
 
 /// 触发卡片定位按钮。
 void _pressLocate(WidgetTester tester, int id) {
@@ -312,7 +311,7 @@ void main() {
     expect(find.byIcon(Icons.my_location_rounded), findsNothing);
   });
 
-  testWidgets('揭示期间锁定交互并固定目标卡片位置，动画结束后自然落位', (tester) async {
+  testWidgets('揭示期间锁定交互并保持目标卡片原位', (tester) async {
     setViewSize(tester, const Size(384, 700));
     final target = (await db.historyDao.getById(15))!;
     final container = await _createContainer(db, searchResults: [target]);
@@ -328,11 +327,11 @@ void main() {
       () => find.byType(HistoryRevealOverlay).evaluate().isNotEmpty,
     );
 
-    expect(find.byType(HistoryLocatorStage), findsOneWidget);
+    expect(find.byType(HistoryLocatorListView), findsOneWidget);
     // 揭示期间定位层被裁剪在圆内，圆外仅保留旧视图快照。
     final locateClip = tester.widget<HistoryRevealProgressClip>(
       find.ancestor(
-        of: find.byType(HistoryLocatorStage),
+        of: find.byType(HistoryLocatorListView),
         matching: find.byType(HistoryRevealProgressClip),
       ).first,
     );
@@ -353,21 +352,22 @@ void main() {
       ),
       findsOneWidget,
     );
-    final searchList = tester.widget<ClipListView>(
+    final lists = tester.widgetList<ClipListView>(
       find.byType(ClipListView, skipOffstage: false),
     );
-    expect(searchList.interactionLocked, isTrue);
-    // 舞台目标卡片固定在原来搜索卡片的位置。
-    final stageRect = _cardRect(tester, 15);
-    expect(stageRect.left, closeTo(searchRect.left, 0.01));
-    expect(stageRect.top, closeTo(searchRect.top, 0.01));
-    expect(stageRect.width, closeTo(searchRect.width, 0.01));
-    expect(stageRect.height, closeTo(searchRect.height, 0.01));
+    expect(lists, isNotEmpty);
+    expect(lists.every((list) => list.interactionLocked), isTrue);
+    // 定位列表已对齐到搜索卡片原位置。
+    final revealRect = _cardRect(tester, 15);
+    expect(revealRect.left, closeTo(searchRect.left, 0.01));
+    expect(revealRect.top, closeTo(searchRect.top, 0.01));
+    expect(revealRect.width, closeTo(searchRect.width, 0.01));
+    expect(revealRect.height, closeTo(searchRect.height, 0.01));
 
     // 锁定期间系统返回不退出定位流程。
     await tester.binding.handlePopRoute();
     await tester.pump();
-    expect(find.byType(HistoryLocatorStage), findsOneWidget);
+    expect(find.byType(HistoryRevealOverlay), findsOneWidget);
 
     await _waitForLocated(tester, container);
     expect(find.byType(HistoryRevealOverlay), findsNothing);
@@ -378,7 +378,7 @@ void main() {
       findsNothing,
     );
     expect(_returnButtonOf(15), findsOneWidget);
-    // 结算后目标卡片仍停留在定位前的原位置，而非自动滚动到视口中央。
+    // 定位后目标卡片仍停留在定位前的原位置，而非自动滚动到视口中央。
     final settledRect = _cardRect(tester, 15);
     expect(settledRect.top, closeTo(searchRect.top, 1.0));
     expect(settledRect.left, closeTo(searchRect.left, 1.0));
@@ -421,7 +421,7 @@ void main() {
     );
   });
 
-  testWidgets('首批数据未就绪时移除快照并完整重复浪花轮次，就绪后结算', (tester) async {
+  testWidgets('首批数据未就绪时保持锁定等待，就绪对齐后播放一次揭示', (tester) async {
     setViewSize(tester, const Size(384, 700));
     final target = (await db.historyDao.getById(15))!;
     final notifier = _ManualLocatorNotifier();
@@ -437,65 +437,34 @@ void main() {
     await tester.pump();
     await _pumpUntil(
       tester,
+      () => find.byWidgetPredicate(
+        (widget) => widget is AbsorbPointer && widget.absorbing,
+      ).evaluate().isNotEmpty,
+    );
+    // 首批数据未就绪：停留在搜索页并保持锁定，不提前挂载定位层或播放揭示。
+    expect(container.read(historyLocatorProvider(null)).loading, isTrue);
+    expect(find.byType(MasonryGridView), findsOneWidget);
+    expect(find.byType(HistoryLocatorListView), findsNothing);
+    expect(find.byType(HistoryRevealOverlay), findsNothing);
+
+    notifier.finishLoad([target]);
+    await tester.pump();
+    await _pumpUntil(
+      tester,
       () => find.byType(HistoryRevealOverlay).evaluate().isNotEmpty,
     );
-    final firstOverlay = tester.widget<HistoryRevealOverlay>(
+    final overlay = tester.widget<HistoryRevealOverlay>(
       find.byType(HistoryRevealOverlay),
     );
-    expect(firstOverlay.snapshot, isNotNull);
-    expect(find.byType(HistoryLocatorStage), findsOneWidget);
-    final skeletonFinder = find.byType(HistoryCardSkeleton);
-    expect(skeletonFinder, findsWidgets);
-    final skeletonRect = tester.getRect(skeletonFinder.first);
-    final targetRect = tester.getRect(
-      find.byWidgetPredicate(
-        (widget) => widget is HistoryCard && widget.history.id == 15,
-      ),
-    );
-    expect(skeletonRect.width, closeTo(targetRect.width, 0.01));
-    expect(skeletonRect.height, closeTo(targetRect.height, 0.01));
-
-    // 第一轮动画完整结束后数据仍未就绪：移除旧快照，保留骨架并继续下一次完整轮次。
-    for (var i = 0; i < 20; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-      final current = tester.widget<HistoryRevealOverlay>(
-        find.byType(HistoryRevealOverlay),
-      );
-      if (current.snapshot == null) {
-        break;
-      }
-    }
-    final waitingOverlay = tester.widget<HistoryRevealOverlay>(
-      find.byType(HistoryRevealOverlay),
-    );
-    expect(waitingOverlay.snapshot, isNull);
-    expect(find.byType(HistoryLocatorStage), findsOneWidget);
-    expect(find.byType(HistoryCardSkeleton), findsWidgets);
-    expect(find.byType(HistoryLocatorListView), findsNothing);
-
-    // 第二轮进行中数据就绪，仍需等待本轮完整结束才进入结算。
-    for (var i = 0; i < 20; i++) {
-      final current = tester.widget<HistoryRevealOverlay>(
-        find.byType(HistoryRevealOverlay),
-      );
-      if (current.progress > 0.1 && current.progress < 0.5) {
-        break;
-      }
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    notifier.finishLoad([target]);
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(HistoryRevealOverlay), findsOneWidget);
-    expect(find.byType(HistoryLocatorStage), findsOneWidget);
-    final midProgress = tester
-        .widget<HistoryRevealOverlay>(find.byType(HistoryRevealOverlay))
-        .progress;
+    expect(overlay.snapshot, isNotNull);
+    expect(overlay.reverse, isFalse);
+    expect(find.byType(HistoryLocatorListView), findsOneWidget);
+    final startProgress = overlay.progress;
     await tester.pump(const Duration(milliseconds: 100));
     final laterProgress = tester
         .widget<HistoryRevealOverlay>(find.byType(HistoryRevealOverlay))
         .progress;
-    expect(laterProgress, greaterThan(midProgress));
-    expect(find.byType(HistoryLocatorStage), findsOneWidget);
+    expect(laterProgress, greaterThan(startProgress));
 
     for (var i = 0; i < 30; i++) {
       if (find.byType(HistoryRevealOverlay).evaluate().isEmpty) {
@@ -503,19 +472,11 @@ void main() {
       }
       await tester.pump(const Duration(milliseconds: 50));
     }
-    expect(find.byType(HistoryRevealOverlay), findsNothing);
-    for (var i = 0; i < 20; i++) {
-      if (find.byType(HistoryLocatorListView).evaluate().isNotEmpty &&
-          find.byType(HistoryLocatorStage).evaluate().isEmpty &&
-          find.byType(HistoryRevealOverlay).evaluate().isEmpty) {
-        break;
-      }
-      await tester.pump(const Duration(milliseconds: 50));
-    }
     await tester.pump();
-    expect(find.byType(HistoryLocatorStage), findsNothing);
+    expect(find.byType(HistoryRevealOverlay), findsNothing);
     expect(find.byType(HistoryLocatorListView), findsOneWidget);
     expect(container.read(historyLocatorProvider(null)).loading, isFalse);
+    expect(container.read(historyLocatorProvider(null)).presented, isTrue);
   });
 
   testWidgets('卡片返回图标触发反向镜像并保持搜索滚动位置', (tester) async {
@@ -553,7 +514,7 @@ void main() {
     expect(overlay.reverse, isTrue);
     expect(overlay.snapshotInsideCircle, isTrue);
     expect(overlay.snapshot, isNotNull);
-    // 反向揭示期间搜索层被裁剪在圆外，圆内仅保留旧定位快照。
+    // 反向揭示期间搜索层被裁剪在圆外，圆内仅保留旧定位快照，避免透明区域透出搜索内容。
     final searchClip = tester.widget<HistoryRevealProgressClip>(
       find.ancestor(
         of: find.byType(MasonryGridView),
@@ -709,7 +670,6 @@ void main() {
           state.initialLoadCompleted &&
           find.byType(HistoryDetailSheet).evaluate().isEmpty &&
           find.byType(HistoryLocatorListView).evaluate().isNotEmpty &&
-          find.byType(HistoryLocatorStage).evaluate().isEmpty &&
           find.byType(HistoryRevealOverlay).evaluate().isEmpty &&
           locked.evaluate().isEmpty) {
         break;
@@ -868,27 +828,14 @@ void main() {
     final searchRect = _cardRect(tester, 59);
     await _pumpUntil(
       tester,
-      () => find.byType(HistoryLocatorStage).evaluate().isNotEmpty,
+      () => find.byType(HistoryRevealOverlay).evaluate().isNotEmpty,
     );
-    final stage = tester.widget<HistoryLocatorStage>(
-      find.byType(HistoryLocatorStage),
-    );
-    expect(stage.columns, columns);
     // 揭示阶段已展示定位态标题栏，避免动画结束后标题才出现。
     expect(find.byType(HistoryLocatorHeader), findsOneWidget);
     expect(find.text(l10n.historyLocateTitle), findsOneWidget);
-    final stageCards = find.descendant(
-      of: find.byType(HistoryLocatorStage),
-      matching: find.byType(HistoryCard),
-    );
-    final stageLefts = <double>{};
-    for (final card in tester.widgetList<HistoryCard>(stageCards)) {
-      stageLefts.add(tester.getRect(find.byWidget(card)).left);
-    }
-    expect(stageLefts.length, columns);
-    final stageTargetRect = _cardRect(tester, 59);
-    expect(stageTargetRect.left, closeTo(searchRect.left, 0.01));
-    expect(stageTargetRect.top, closeTo(searchRect.top, 0.01));
+    final revealTargetRect = _cardRect(tester, 59);
+    expect(revealTargetRect.left, closeTo(searchRect.left, 0.01));
+    expect(revealTargetRect.top, closeTo(searchRect.top, 0.01));
     await _waitForLocated(tester, container);
 
     final expectedColumn = 1 % columns;
@@ -899,9 +846,44 @@ void main() {
     );
     expect(notifier.lastNewerCount, inInclusiveRange(1, 50));
     expect(notifier.lastOlderCount, inInclusiveRange(1, 50));
-    // 大屏结算后目标仍落回原搜索位置，不因首次定位丢失或偏移。
+    // 大屏定位后目标仍落回原搜索位置，不因首次定位丢失或偏移。
     final settledRect = _cardRect(tester, 59);
     expect(settledRect.left, closeTo(searchRect.left, 1.0));
     expect(settledRect.top, closeTo(searchRect.top, 1.0));
+  });
+
+  testWidgets('大屏切换历史布局自动写入配置，重新挂载后按配置恢复', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    setViewSize(tester, const Size(1000, 700));
+    final target = (await db.historyDao.getById(15))!;
+    final container = await _createContainer(db, searchResults: [target]);
+    addTearDown(container.dispose);
+    await _pumpHistoryPage(tester, container);
+    // 未配置时默认多列。
+    expect(tester.widget<ClipListView>(find.byType(ClipListView).first).grid, isTrue);
+
+    final toggle = find.byWidgetPredicate(
+      (widget) => widget is CIconButton && widget.icon is Icon && (widget.icon as Icon).icon == Icons.filter_list,
+    );
+    tester.widget<CIconButton>(toggle).onPressed!();
+    await tester.pump();
+    expect(tester.widget<ClipListView>(find.byType(ClipListView).first).grid, isFalse);
+    // 等待异步写库与配置刷新完成。
+    await _pumpUntil(
+      tester,
+      () => container.read(preferenceSettingsProvider).value?.historyGrid == false,
+    );
+    expect(await tester.runAsync(() => db.configDao.getConfigByKey(.historyGrid, true)), isFalse);
+
+    final reopened = await _createContainer(db, searchResults: [target]);
+    addTearDown(reopened.dispose);
+    await tester.pumpWidget(const SizedBox());
+    await _pumpHistoryPage(tester, reopened);
+    await _pumpUntil(
+      tester,
+      () => !tester.widget<ClipListView>(find.byType(ClipListView).first).grid,
+    );
+    expect(tester.widget<ClipListView>(find.byType(ClipListView).first).grid, isFalse);
   });
 }

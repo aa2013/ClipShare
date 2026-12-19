@@ -2,10 +2,13 @@ import 'dart:async';
 
 import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:clipshare/core/constants/app_constants.dart';
+import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/extensions/context_extension.dart';
+import 'package:clipshare/core/platform/android/android_notification_listener_provider.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/main_window_visibility_provider.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
+import 'package:clipshare/core/services/permission/permission_info_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/settings/material/material_effects_settings.dart';
 import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
@@ -58,9 +61,31 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
         if (appStateNotifier.initStatus == .initialized) {
           final rulesExecutor = ref.read(rulesExecutorProvider.notifier);
           rulesExecutor.ensureSmsSyncReady(showDialog: true);
+          if (isAndroid) {
+            // 回到前台校准通知监听与无障碍授权，权限被回收时提示授权
+            unawaited(_syncAndroidFeatures());
+          }
         }
       },
     );
+    // 冷启动进入 UI 后补一次 Android 能力校准；冷启动的 resumed 早于初始化完成，无法在那里弹授权引导
+    ref.listenManual(appStateProvider.select((state) => state.initStatus), (previous, next) {
+      if (!isAndroid || next != .uiReady || previous == .uiReady) {
+        return;
+      }
+      unawaited(_syncAndroidFeatures());
+    }, fireImmediately: true);
+  }
+
+  /// 串行校准 Android 通知监听与无障碍授权，避免多个授权引导弹窗重叠。
+  Future<void> _syncAndroidFeatures() async {
+    final notificationListener = ref.read(androidNotificationListenerProvider.notifier);
+    await notificationListener.syncListeningState(showPermissionDialog: true);
+    if (!mounted) {
+      return;
+    }
+    final permissionNotifier = ref.read(permissionInfoProvider.notifier);
+    await permissionNotifier.syncAccessibilityPermission(showDialog: true);
   }
 
   @override
@@ -132,7 +157,12 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
             child: AppThemeSwitcher(
               child: AppMaterialEffectsScope(
                 settings: materialEffects,
-                child: RepaintBoundary(
+                // 背景快照边界包裹整个窗口内容（含舞台背景），
+                // 捕获时再按根 Overlay 区域裁到浮层坐标空间。
+                // The snapshot boundary wraps the whole window content including
+                // the stage backdrop; capture crops to the root Overlay area so it
+                // shares the overlay coordinate space.
+                child: CBackdropSnapshotBoundary(
                   child: CMeshBackground(
                     // 主窗口隐藏/最小化时只关闭主窗口内容的 Ticker。
                     // TickerMode 的继承不受 LookupBoundary 隔离，包在外层会穿过

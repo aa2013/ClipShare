@@ -35,9 +35,7 @@ class _EventHistoriesNotifier extends HistoriesNotifier {
 /// 写入指定范围的历史记录。
 Future<void> _insertHistories(AppDatabase db, int from, int to) async {
   for (var id = from; id <= to; id++) {
-    await db.historyDao.add(
-      testHistory(id: id, content: 'content $id', top: id == 110 || id == 5),
-    );
+    await db.historyDao.add(testHistory(id: id, content: 'content $id', top: id == 110 || id == 5));
   }
 }
 
@@ -78,22 +76,14 @@ void main() {
   });
 
   test('目标记录不存在时不激活定位态', () async {
-    final found = await notifier.activate(
-      testHistory(id: 999),
-      newerCount: 50,
-      olderCount: 50,
-    );
+    final found = await notifier.activate(testHistory(id: 999), newerCount: 50, olderCount: 50);
 
     expect(found, isFalse);
     expect(container.read(historyLocatorProvider(null)).active, isFalse);
   });
 
   test('按指定数量加载目标两侧记录并按 id 降序排列', () async {
-    final found = await notifier.activate(
-      testHistory(id: 60),
-      newerCount: 49,
-      olderCount: 50,
-    );
+    final found = await notifier.activate(testHistory(id: 60), newerCount: 49, olderCount: 50);
     await _waitInitialLoad(container);
 
     final state = container.read(historyLocatorProvider(null));
@@ -111,11 +101,7 @@ void main() {
   });
 
   test('目标靠近历史边界时按实际条数加载并关闭对应方向分页', () async {
-    await notifier.activate(
-      testHistory(id: 5),
-      newerCount: 50,
-      olderCount: 50,
-    );
+    await notifier.activate(testHistory(id: 5), newerCount: 50, olderCount: 50);
     await _waitInitialLoad(container);
 
     final state = container.read(historyLocatorProvider(null));
@@ -127,11 +113,7 @@ void main() {
   });
 
   test('两端分页继续加载更新与更早记录', () async {
-    await notifier.activate(
-      testHistory(id: 60),
-      newerCount: 50,
-      olderCount: 50,
-    );
+    await notifier.activate(testHistory(id: 60), newerCount: 50, olderCount: 50);
     await _waitInitialLoad(container);
 
     await notifier.loadNewer();
@@ -149,11 +131,7 @@ void main() {
   });
 
   test('置顶更新原位替换，不改变原始时间线顺序', () async {
-    await notifier.activate(
-      testHistory(id: 60),
-      newerCount: 50,
-      olderCount: 50,
-    );
+    await notifier.activate(testHistory(id: 60), newerCount: 50, olderCount: 50);
     await _waitInitialLoad(container);
     final before = container.read(historyLocatorProvider(null)).list;
     final target = before.firstWhere((item) => item.id == 60);
@@ -172,11 +150,7 @@ void main() {
   });
 
   test('删除事件从列表移除对应记录', () async {
-    await notifier.activate(
-      testHistory(id: 60),
-      newerCount: 50,
-      olderCount: 50,
-    );
+    await notifier.activate(testHistory(id: 60), newerCount: 50, olderCount: 50);
     await _waitInitialLoad(container);
 
     histories.emit(
@@ -193,11 +167,7 @@ void main() {
   });
 
   test('reset 清空定位态并丢弃未完成的加载结果', () async {
-    await notifier.activate(
-      testHistory(id: 60),
-      newerCount: 50,
-      olderCount: 50,
-    );
+    await notifier.activate(testHistory(id: 60), newerCount: 50, olderCount: 50);
     notifier.reset();
     await Future<void>.delayed(const Duration(milliseconds: 20));
 

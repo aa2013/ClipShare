@@ -26,6 +26,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import 'app_routes.dart';
+import 'route_transition_drain_observer.dart';
 
 /// 弹窗窗口的根路由 location。
 const String popupRootLocation = '/';
@@ -227,6 +228,7 @@ final appRouter = GoRouter(
   navigatorKey: navigatorKey,
   initialLocation: AppRoutes.splash.path,
   onException: onUnmatchedLocation,
+  observers: [RouteTransitionDrainObserver()],
   routes: _buildAppRoutes(),
 );
 
@@ -236,6 +238,7 @@ final appRouter = GoRouter(
 GoRouter createPopupRouter({required WidgetBuilder rootBuilder}) {
   return GoRouter(
     initialLocation: popupRootLocation,
+    observers: [RouteTransitionDrainObserver()],
     onException: (context, state, router) {
       _handleUnmatchedLocation(
         context,

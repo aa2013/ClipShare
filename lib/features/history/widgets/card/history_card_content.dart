@@ -4,6 +4,7 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/features/history/pages/preview_page.dart';
+import 'package:clipshare/features/history/widgets/display_sized_image.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -56,7 +57,7 @@ class HistoryCardContent extends StatelessWidget {
       }
       return const SizedBox.shrink();
     } else {
-      image = Image.file(File(content));
+      image = DisplaySizedImage(image: FileImage(File(content)));
     }
     return MouseRegion(
       cursor: isMobile ? SystemMouseCursors.click : MouseCursor.defer,

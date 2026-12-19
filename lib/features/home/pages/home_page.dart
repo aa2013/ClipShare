@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
+import 'package:clipshare/core/services/permission/permission_info_provider.dart';
 import 'package:clipshare/core/services/transport/socket/discovery/discovery_provider.dart';
 import 'package:clipshare/core/services/transport/storage/storage_provider.dart';
 import 'package:clipshare/features/auth/providers/app_lock_provider.dart';
@@ -79,6 +81,11 @@ class _HomeState extends ConsumerState<HomePage> {
       // 应用锁：实例化以注册生命周期/亮屏重验监听并同步防截屏状态，随后按配置触发启动锁
       final appLock = ref.read(appLockProvider.notifier);
       unawaited(appLock.maybeLockOnStartup());
+      if (isAndroid) {
+        // 进入首页后补齐缺失的悬浮窗与通知权限引导
+        final permissionNotifier = ref.read(permissionInfoProvider.notifier);
+        unawaited(permissionNotifier.requestMissingStartupPermissions());
+      }
     });
     //唯一在线设备时自动选中
     ref.listenManual(deviceProvider, (prev, next) {

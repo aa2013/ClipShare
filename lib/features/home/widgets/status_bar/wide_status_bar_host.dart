@@ -1,3 +1,4 @@
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
@@ -44,6 +45,7 @@ class WideStatusBarHost extends ConsumerWidget {
       syncing: syncProgress.syncing,
       syncSeq: syncProgress.sumSeq,
       syncTotal: syncProgress.sumTotal,
+      betaInfo: betaInfo,
       transfers: [
         for (final task in sortedTasks)
           WideStatusTransfer(

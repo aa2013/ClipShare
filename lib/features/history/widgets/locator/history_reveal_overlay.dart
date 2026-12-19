@@ -1,12 +1,11 @@
 import 'dart:ui' as ui;
 
-import 'package:clipshare/features/history/utils/history_wave_painter.dart';
 import 'package:clipshare/features/history/widgets/locator/history_reveal_clip.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 圆形涟漪过渡覆盖层：快照遮罩 + 白浪花光边。
+/// 圆形涟漪过渡覆盖层：仅保留快照与圆形裁剪。
 class HistoryRevealOverlay extends StatelessWidget {
-  /// 旧视图快照；为空时只绘制浪花波纹。
+  /// 旧视图快照；为空时不绘制内容。
   final ui.Image? snapshot;
 
   /// 快照是否保留在圆内（反向收缩）；false 时快照覆盖圆外（正向揭示）。
@@ -21,9 +20,6 @@ class HistoryRevealOverlay extends StatelessWidget {
   /// 是否反向收缩。
   final bool reverse;
 
-  /// 当前主题是否为深色。
-  final bool isDark;
-
   const HistoryRevealOverlay({
     super.key,
     this.snapshot,
@@ -31,7 +27,6 @@ class HistoryRevealOverlay extends StatelessWidget {
     required this.origin,
     required this.progress,
     this.reverse = false,
-    required this.isDark,
   });
 
   @override
@@ -41,7 +36,7 @@ class HistoryRevealOverlay extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final size = Size(constraints.maxWidth, constraints.maxHeight);
-          final radius = historyWaveRadius(
+          final radius = historyRevealRadius(
             size: size,
             origin: origin,
             progress: progress,
@@ -62,17 +57,6 @@ class HistoryRevealOverlay extends StatelessWidget {
                     filterQuality: FilterQuality.low,
                   ),
                 ),
-              IgnorePointer(
-                child: CustomPaint(
-                  painter: HistoryWavePainter(
-                    center: origin,
-                    radius: radius,
-                    progress: progress,
-                    reverse: reverse,
-                    isDark: isDark,
-                  ),
-                ),
-              ),
             ],
           );
         },

@@ -5,7 +5,7 @@
 # IDEs (https://dart.dev/tools#ides-and-editors). The analyzer can also be
 # invoked from the command line by running `flutter analyze`.
 
-# 启用本地 analyzer 插件：校验分层依赖方向（仅允许 shared -> core -> features）。
+# 启用本地 analyzer 插件：校验分层依赖方向（A -> B 表示 A 依赖 B，仅允许 features -> core -> shared）。
 plugins:
   clipshare_dependency_lint:
     path: tools/clipshare_dependency_lint

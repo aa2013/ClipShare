@@ -2,7 +2,9 @@
 import 'package:clipshare/core/database/tables/history_tag.dart';
 import 'package:clipshare/core/database/views/v_history_tag_hold.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
+import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
+import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -60,6 +62,9 @@ class TagEditState {
 /// 采用 autoDispose：弹窗关闭后自动销毁，下次打开天然重置。
 @riverpod
 class TagEditController extends _$TagEditController {
+  /// 历史列表状态源，用于补发标签变更后的历史 update 增量。
+  HistoriesNotifier get _histories => ref.read(historiesProvider.notifier);
+
   @override
   Future<TagEditState> build(int hisId) async {
     final dao = (await ref.read(appDbProvider.future)).historyTagDao;
@@ -80,9 +85,11 @@ class TagEditController extends _$TagEditController {
     if (current == null || current.saving) {
       return false;
     }
+    final histories = _histories;
     state = AsyncData(current.copyWith(selected: Set.of(selected), saving: true));
     try {
-      final dao = (await ref.read(appDbProvider.future)).historyTagDao;
+      final db = await ref.read(appDbProvider.future);
+      final dao = db.historyTagDao;
       final willRemove = current.originalSelected.difference(selected);
       final willAdd = selected.difference(current.originalSelected);
 
@@ -101,6 +108,19 @@ class TagEditController extends _$TagEditController {
       final tagNotifier = ref.read(tagProvider.notifier);
       await tagNotifier.removeList(removeList);
       await tagNotifier.addList(addList);
+
+      if (willRemove.isNotEmpty || willAdd.isNotEmpty) {
+        // 标签变化会影响按标签筛选的搜索结果，补发历史 update 增量。
+        final history = await db.historyDao.getById(hisId);
+        if (history != null) {
+          histories.addDelta(
+            HistoryDeltaEvent(
+              history: history,
+              operation: .update,
+            ),
+          );
+        }
+      }
 
       final latest = state.value;
       if (latest != null) {

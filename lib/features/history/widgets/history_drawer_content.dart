@@ -6,6 +6,7 @@ import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/features/history/pages/preview_page.dart';
 import 'package:clipshare/features/history/widgets/card/history_card_content.dart';
+import 'package:clipshare/features/history/widgets/display_sized_image.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/widgets/re-editor/large_text.dart';
@@ -168,28 +169,20 @@ class _HistoryDrawerContentViewState extends State<HistoryDrawerContentView> {
     );
   }
 
+  /// 按抽屉宽度展示图片或通知图标，点击进入全尺寸预览。
   Widget _buildImage(double maxWidth) {
-    Widget image;
-    if (widget.history.isImage) {
-      image = Image.file(
-        File(widget.history.content),
-        fit: BoxFit.contain,
-        width: maxWidth,
-      );
-    } else {
-      if (widget.history.notificationImage == null) {
-        return const SizedBox.shrink();
-      }
-      image = Image.memory(
-        widget.history.notificationImage!,
-        fit: BoxFit.contain,
-        width: maxWidth,
-      );
+    final history = widget.history;
+    final notificationImage = history.notificationImage;
+    if (!history.isImage && notificationImage == null) {
+      return const SizedBox.shrink();
     }
+    final ImageProvider<Object> image = history.isImage
+        ? FileImage(File(history.content))
+        : MemoryImage(notificationImage!);
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: InkWell(
-        child: image,
+        child: DisplaySizedImage(image: image, width: maxWidth, fit: BoxFit.contain),
         onTap: () {
           Navigator.push(
             context,

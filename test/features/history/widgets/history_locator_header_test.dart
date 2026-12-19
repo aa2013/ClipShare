@@ -27,6 +27,11 @@ Future<void> _pumpHeader(
   );
 }
 
+/// 头部的多选入口按钮。
+Finder _selectButton() {
+  return find.byWidgetPredicate((widget) => widget is CIconButton && widget.tooltip == l10n.multiSelect);
+}
+
 void main() {
   setUp(() {
     l10n = AppLocalizationsEn();
@@ -43,13 +48,9 @@ void main() {
 
     expect(find.text(l10n.historyLocateTitle), findsOneWidget);
     expect(find.byType(AppBarBackButton), findsOneWidget);
-    final selectButton = find.byWidgetPredicate(
-      (widget) =>
-          widget is CIconButton &&
-          widget.tooltip == l10n.multiSelect &&
-          widget.selected == false,
-    );
+    final selectButton = _selectButton();
     expect(selectButton, findsOneWidget);
+    expect(tester.widget<CIconButton>(selectButton).selected, isFalse);
 
     await tester.tap(find.byType(AppBarBackButton));
     await tester.pump();
@@ -68,11 +69,7 @@ void main() {
       onToggleSelection: () {},
     );
 
-    final selectButton = tester.widget<CIconButton>(
-      find.byWidgetPredicate(
-        (widget) => widget is CIconButton && widget.tooltip == l10n.multiSelect,
-      ),
-    );
+    final selectButton = tester.widget<CIconButton>(_selectButton());
     expect(selectButton.selected, isTrue);
   });
 }

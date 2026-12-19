@@ -1,5 +1,5 @@
 name: clipshare_dependency_lint
-description: 校验 clipshare 分层依赖方向的 analyzer 插件（仅允许 shared -> core -> features）。
+description: 校验 clipshare 分层依赖方向的 analyzer 插件（A -> B 表示 A 依赖 B，仅允许 features -> core -> shared）。
 version: 0.1.0
 publish_to: none
 

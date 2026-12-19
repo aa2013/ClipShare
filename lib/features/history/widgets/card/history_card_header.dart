@@ -49,6 +49,8 @@ class HistoryCardHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 返回搜索入口优先于定位入口，两者共用卡片右上角的锚点按钮位。
+    final isReturnAction = onReturnPressed != null;
     return Row(
       children: [
         //剪贴板来源
@@ -73,26 +75,14 @@ class HistoryCardHeader extends ConsumerWidget {
         if (selectMode)
           HistoryCardSelectMark(selected: selected)
         else ...[
-          if (onReturnPressed != null)
+          if (isReturnAction || onLocatePressed != null)
             CIconButton(
               key: actionAnchorKey,
-              tooltip: l10n.historyReturnToSearch,
+              tooltip: isReturnAction ? l10n.historyReturnToSearch : l10n.historyLocateAction,
               size: .sm,
-              onPressed: onReturnPressed,
-              icon: const Icon(
-                Icons.arrow_back_rounded,
-                size: 16,
-                color: Colors.blueGrey,
-              ),
-            )
-          else if (onLocatePressed != null)
-            CIconButton(
-              key: actionAnchorKey,
-              tooltip: l10n.historyLocateAction,
-              size: .sm,
-              onPressed: onLocatePressed,
-              icon: const Icon(
-                Icons.my_location_rounded,
+              onPressed: isReturnAction ? onReturnPressed : onLocatePressed,
+              icon: Icon(
+                isReturnAction ? Icons.arrow_back_rounded : Icons.my_location_rounded,
                 size: 16,
                 color: Colors.blueGrey,
               ),

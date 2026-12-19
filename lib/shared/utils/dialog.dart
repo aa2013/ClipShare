@@ -1,6 +1,6 @@
 
 import 'dart:async';
-import 'dart:ui';
+import 'dart:ui' as ui;
 
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
@@ -46,12 +46,16 @@ class DialogManager {
   /// 公共的弹窗进出场过渡：毛玻璃模糊 + 淡入淡出，各弹窗统一复用。
   ///
   /// 弹窗始终带背景模糊，不跟随「毛玻璃效果」全局开关。
+  /// 传入 [snapshot] 时对冻结的背景快照做静态模糊，不再实时读回整窗背景；
+  /// 未传入时回退为实时 `BackdropFilter`。
   static Widget _dialogTransition(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
+    Widget child, {
+    ui.Image? snapshot,
+    Color? barrierColor,
+  }) {
     final material = context.cMaterial;
     final curved = CurvedAnimation(
       parent: animation,
@@ -63,14 +67,100 @@ class DialogManager {
       child: child,
     );
     final sigma = material.dialogSigma * curved.value;
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(
-          sigmaX: sigma,
-          sigmaY: sigma,
+    if (snapshot == null) {
+      return ClipRRect(
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(
+            sigmaX: sigma,
+            sigmaY: sigma,
+          ),
+          child: fade,
         ),
-        child: fade,
+      );
+    }
+    // 快照遮罩在模糊后的快照上叠回遮罩色，与「背景色再模糊」的外观一致；
+    // 快照随进场淡入，按帧直接调制 alpha，避免用不透明度层包住整窗画面。
+    // The snapshot scrim puts the barrier tint back over the blurred frame and
+    // fades in with the transition; alpha is modulated per frame instead of
+    // wrapping the whole window in an opacity layer.
+    final tint = barrierColor ?? _resolveBarrierColor(context, null);
+    return ClipRRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          AnimatedBuilder(
+            animation: curved,
+            builder: (context, _) => _DialogBackdropSnapshot(
+              image: snapshot,
+              tint: tint,
+              opacity: curved.value,
+            ),
+          ),
+          fade,
+        ],
       ),
+    );
+  }
+
+  /// 构建弹窗过渡：优先用打开瞬间烘焙好的背景快照，失败时回退实时模糊。
+  /// Builds the dialog transition, preferring a backdrop snapshot blurred at
+  /// open time and falling back to the live blur when capture is unavailable.
+  static RouteTransitionsBuilder _buildTransition(BuildContext context, Color barrierColor) {
+    final snapshot = CBackdropSnapshotBoundary.captureBlurred(
+      context,
+      sigma: context.cMaterial.dialogSigma,
+    );
+    if (snapshot == null) {
+      return (context, animation, secondaryAnimation, child) => _dialogTransition(
+        context,
+        animation,
+        secondaryAnimation,
+        child,
+      );
+    }
+    return (context, animation, secondaryAnimation, child) => _dialogTransition(
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+      snapshot: snapshot,
+      barrierColor: barrierColor,
+    );
+  }
+
+  /// 打开弹窗路由：若背景中仍有瞬态浮层（菜单、弹层、下拉、提示）或浮层刚移除
+  /// 尚未重绘出干净画面，先收起浮层并等待一帧，再捕获背景快照并推入路由，
+  /// 避免浮层残影被冻结进遮罩快照。无瞬态浮层时同步推入路由，不增加额外帧。
+  static Future<dynamic> _showDialogRoute(
+    BuildContext context, {
+    required bool dismissible,
+    required String? barrierLabel,
+    required Color barrierColor,
+    required Duration transitionDuration,
+    required bool routeTransition,
+    required Widget Function(
+      BuildContext context,
+      Animation<double> animation,
+      Animation<double> secondaryAnimation,
+    ) pageBuilder,
+  }) async {
+    if (routeTransition && CTransientOverlay.needsCleanFrame(context)) {
+      await CTransientOverlay.dismissAndWait(context);
+      if (!context.mounted) {
+        return null;
+      }
+    }
+    final RouteTransitionsBuilder transitionBuilder = routeTransition
+        ? _buildTransition(context, barrierColor)
+        : (context, animation, secondaryAnimation, child) => child;
+    return showGeneralDialog(
+      barrierDismissible: dismissible,
+      barrierLabel: barrierLabel,
+      barrierColor: barrierColor,
+      context: context,
+      transitionDuration: transitionDuration,
+      transitionBuilder: transitionBuilder,
+      pageBuilder: (context, animation, secondaryAnimation) => pageBuilder(context, animation, secondaryAnimation),
     );
   }
 
@@ -90,15 +180,14 @@ class DialogManager {
     final transitionDuration = routeTransition
         ? context.cMotion.overlay
         : Duration.zero;
-    final future = showGeneralDialog(
-      barrierDismissible: dismissible,
+    final barrier = _resolveBarrierColor(context, barrierColor);
+    final future = _showDialogRoute(
+      context,
+      dismissible: dismissible,
       barrierLabel: dismissible ? barrierLabel ?? '' : null,
-      barrierColor: _resolveBarrierColor(context, barrierColor),
-      context: context,
+      barrierColor: barrier,
       transitionDuration: transitionDuration,
-      transitionBuilder: routeTransition
-          ? _dialogTransition
-          : (context, animation, secondaryAnimation, child) => child,
+      routeTransition: routeTransition,
       pageBuilder: (context, animation, secondaryAnimation) => _DialogBlurScope(
         child: PopScope(
           canPop: dismissible,
@@ -141,13 +230,14 @@ class DialogManager {
   }) {
     final dlgCtl = DialogController(context);
     final transitionDuration = context.cMotion.overlay;
-    final future = showGeneralDialog(
-      barrierDismissible: dismissible,
+    final barrier = _resolveBarrierColor(context, barrierColor);
+    final future = _showDialogRoute(
+      context,
+      dismissible: dismissible,
       barrierLabel: dismissible ? barrierLabel ?? '' : null,
-      barrierColor: _resolveBarrierColor(context, barrierColor),
-      context: context,
+      barrierColor: barrier,
       transitionDuration: transitionDuration,
-      transitionBuilder: _dialogTransition,
+      routeTransition: true,
       pageBuilder: (context, animation, secondaryAnimation) => _DialogBlurScope(
         child: PopScope(
           canPop: dismissible,
@@ -257,14 +347,15 @@ class DialogManager {
     title = title ?? l10n.tips;
     final dlgCtl = DialogController(context);
     final transitionDuration = context.cMotion.overlay;
+    final barrier = _resolveBarrierColor(context, null);
 
-    final feature = showGeneralDialog(
-      context: context,
-      barrierDismissible: autoDismiss,
+    final feature = _showDialogRoute(
+      context,
+      dismissible: autoDismiss,
       barrierLabel: l10n.tips,
-      barrierColor: _resolveBarrierColor(context, null),
+      barrierColor: barrier,
       transitionDuration: transitionDuration,
-      transitionBuilder: _dialogTransition,
+      routeTransition: true,
       pageBuilder: (context, animation, secondaryAnimation) {
         final sp = context.cSpacings;
         final textStyle = TextStyle(
@@ -330,13 +421,14 @@ class DialogManager {
   }) {
     final dlgCtl = DialogController(context);
     final transitionDuration = context.cMotion.overlay;
-    final feature = showGeneralDialog(
-      context: context,
-      barrierDismissible: dismissible,
+    final barrier = _resolveBarrierColor(context, null);
+    final feature = _showDialogRoute(
+      context,
+      dismissible: dismissible,
       barrierLabel: l10n.loading,
-      barrierColor: _resolveBarrierColor(context, null),
+      barrierColor: barrier,
       transitionDuration: transitionDuration,
-      transitionBuilder: _dialogTransition,
+      routeTransition: true,
       pageBuilder: (context, animation, secondaryAnimation) {
         final sp = context.cSpacings;
         return _DialogBlurScope(
@@ -403,13 +495,14 @@ class DialogManager {
   }) {
     final dlgCtl = DialogController(context);
     final transitionDuration = context.cMotion.overlay;
-    final feature = showGeneralDialog(
-      context: context,
-      barrierDismissible: false,
+    final barrier = _resolveBarrierColor(context, null);
+    final feature = _showDialogRoute(
+      context,
+      dismissible: false,
       barrierLabel: l10n.downloading,
-      barrierColor: _resolveBarrierColor(context, null),
+      barrierColor: barrier,
       transitionDuration: transitionDuration,
-      transitionBuilder: _dialogTransition,
+      routeTransition: true,
       pageBuilder: (context, animation, secondaryAnimation) {
         return _DialogBlurScope(
           child: PopScope(
@@ -454,6 +547,52 @@ class DialogManager {
     for (final dialog in dialogs) {
       await dialog._close(null, animated: animated);
     }
+  }
+}
+
+/// 弹窗背景快照层：持有冻结的背景图，路由销毁时释放。
+/// Dialog backdrop snapshot layer that owns the frozen image until the route
+/// is disposed.
+class _DialogBackdropSnapshot extends StatefulWidget {
+  const _DialogBackdropSnapshot({
+    required this.image,
+    required this.tint,
+    required this.opacity,
+  });
+
+  /// 已烘焙模糊的背景图，由本组件释放。
+  /// Pre-blurred backdrop image, disposed by this widget.
+  final ui.Image image;
+
+  /// 叠加在模糊画面之上的遮罩色。
+  /// Barrier tint drawn over the blurred frame.
+  final Color tint;
+
+  /// 当前进场不透明度，取值 0~1。
+  /// Current enter opacity in 0~1.
+  final double opacity;
+
+  @override
+  State<_DialogBackdropSnapshot> createState() => _DialogBackdropSnapshotState();
+}
+
+class _DialogBackdropSnapshotState extends State<_DialogBackdropSnapshot> {
+  @override
+  void dispose() {
+    widget.image.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final opacity = widget.opacity.clamp(0.0, 1.0);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        CBackdropSnapshot(image: widget.image, opacity: opacity),
+        ColoredBox(color: widget.tint.withValues(alpha: widget.tint.a * opacity)),
+      ],
+    );
   }
 }
 

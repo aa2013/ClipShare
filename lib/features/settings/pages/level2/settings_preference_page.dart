@@ -107,26 +107,6 @@ class SettingsPreferencePage extends SettingsSectionView {
       ),
       SettingCard(
         searchKeys: const [
-          .showMoreItemsInRow,
-          .showMoreItemsInRowDesc,
-        ],
-        title: Text(l10n.showMoreItemsInRow),
-        description: Text(l10n.showMoreItemsInRowDesc),
-        value: preference.showMoreItemsInRow,
-        action: (v) {
-          return CSwitch(
-            value: v,
-            onChanged: (checked) async {
-              await HapticFeedback.mediumImpact();
-              await configDao.addOrUpdate(.showMoreItemsInRow, checked.toString());
-              final _ = await ref.refresh(preferenceSettingsProvider.future);
-              return true;
-            },
-          );
-        },
-      ),
-      SettingCard(
-        searchKeys: const [
           .quickBarOverlayAutoWidth,
           .quickBarOverlayAutoWidthDesc,
         ],

@@ -1998,14 +1998,6 @@
   "@syncSettingsAutoCopyScreenShotDesc": {
     "description": "自动复制截图开关的说明，提示部分系统在后台复制可能有延迟 / Description for the auto-copy-screenshot switch, noting possible background delays on some systems."
   },
-  "showMoreItemsInRow": "More per Row",
-  "@showMoreItemsInRow": {
-    "description": "偏好设置项标题，在一行中显示更多项 / Preference setting title to show more items per row."
-  },
-  "showMoreItemsInRowDesc": "Use available width to fit more history & device items per row.",
-  "@showMoreItemsInRowDesc": {
-    "description": "列表单行多项显示开关的说明，宽度足够时历史与设备列表一行显示多项 / Description for the multi-item row switch: history and device lists show more items per row when width allows."
-  },
   "quickBarOverlayAutoWidth": "Auto Quick Bar Width",
   "@quickBarOverlayAutoWidth": {
     "description": "偏好设置项标题，快捷栏浮层宽度自适应 / Preference setting title for adaptive quick bar overlay width."
@@ -2532,6 +2524,10 @@
   "permissionSettingsNotificationRecordDesc": "Records notification history. On some devices it may keep the app from fully stopping; revoke it before stopping the app.",
   "@permissionSettingsNotificationRecordDesc": {
     "description": "通知历史权限的说明，提示该权限可能阻止应用进程完全退出 / Description for the notification history permission, warning that it may keep the app process from fully stopping."
+  },
+  "noNotificationRecordPermTips": "Notification History access is missing, so notification history cannot be recorded.",
+  "@noNotificationRecordPermTips": {
+    "description": "通知记录已开启但通知历史访问权限缺失时的引导弹窗文案 / Prompt shown when notification recording is enabled but notification history access is missing."
   },
   "recordNotification": "Record Notification History",
   "@recordNotification": {

@@ -96,7 +96,11 @@ class HistoriesNotifier extends _$HistoriesNotifier {
   @override
   HistoryList build() {
     unawaited(_listen());
-    ref.onDispose(_controller.close);
+    ref.onDispose(() {
+      // 取消待执行的合并刷新并关闭事件流。
+      _flushTimer?.cancel();
+      _controller.close();
+    });
     return _recentHistories;
   }
 

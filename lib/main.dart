@@ -62,6 +62,17 @@ class ClipShareWidgetsFlutterBinding extends WidgetsFlutterBinding {
     }
     super.handleAppLifecycleStateChanged(effective);
   }
+
+  /// Android 由服务在无 Activity 的后台拉起引擎时生命周期为 detached，
+  /// 普通帧调度会被停帧状态吞掉；将此时的重绘请求转为强制帧，保证异步启动链路能够推进。
+  @override
+  void scheduleFrame() {
+    if (isAndroid && lifecycleState == .detached) {
+      scheduleForcedFrame();
+      return;
+    }
+    super.scheduleFrame();
+  }
 }
 
 /// 解析 runner 创建的主窗口。

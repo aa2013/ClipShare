@@ -143,6 +143,9 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
 
   /// 存储中转是否已启动
   bool _started = false;
+
+  /// 当前一轮启动流程的取消令牌源；stop 时取消，阻断在途流程继续执行。
+  CancelTokenSource? _startTokenSource;
   late final StorageWsService _wsService;
   int _notificationVersionRequestId = 0;
 
@@ -220,6 +223,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
   }
 
   void _onDispose() {
+    _startTokenSource?.cancel();
     _screenEventsSubscription?.cancel();
     _discoverySub?.cancel();
   }
@@ -246,9 +250,8 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
 
   //region Init
 
-  Future<bool> _createBaseDirectories() async {
-    if (_client == null) return false;
-    var result = true;
+  /// 按启动轮次创建基础目录；令牌取消后立即停止，避免继续操作旧客户端。
+  Future<bool> _createBaseDirectories(StorageClient client, CancelToken token) async {
     final selfDevId = _selfDevId;
     final dirs = [..._baseDirs];
     final today = DateTime.now().format('yyyy-MM-dd');
@@ -257,33 +260,44 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
       dirs.add(getHistoryDatePath(selfDevId, today));
     }
     for (var dirPath in dirs) {
-      final created = await _client?.createDirectory(dirPath) ?? false;
+      if (token.isCanceled) {
+        return false;
+      }
+      final created = await client.createDirectory(dirPath);
+      if (token.isCanceled) {
+        return false;
+      }
       if (!created) {
         logger.debug(tag, 'Create Directory failed: $dirPath');
         return false;
       }
     }
-    return result;
+    return true;
   }
 
-  Future<void> _updateBaseInfo() async {
-    final client = _client;
-    if (client == null) {
-      logger.warn(tag, '_updateBaseInfo storage client is null');
+  /// 写入本机设备基础信息；令牌取消后不再继续后续写文件。
+  Future<void> _updateBaseInfo(StorageClient client, CancelToken token) async {
+    final device = _localDeviceInfo.self.copyWith(customName: Value(_localDeviceInfo.localName));
+    if (token.isCanceled) {
       return;
     }
-    final device = _localDeviceInfo.self.copyWith(customName: Value(_localDeviceInfo.localName));
     // WebDAV 在部分服务端上不会自动补父目录，这里统一让写文件顺带补齐路径。
     await client.createFile(
       getDeviceInfoPath(_selfDevId),
       utf8.encode(jsonEncode(device)),
       createDir: true,
     );
+    if (token.isCanceled) {
+      return;
+    }
     await client.createFile(
       getDeviceVersionPath(_selfDevId),
       utf8.encode(jsonEncode(_localDeviceInfo.appVersion)),
       createDir: true,
     );
+    if (token.isCanceled) {
+      return;
+    }
     await client.createFile(
       getDeviceMinVersionPath(_selfDevId),
       utf8.encode(jsonEncode(minVersion)),
@@ -291,40 +305,51 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
     );
   }
 
-  /// 检查并上传缺失的本机app信息
-  Future<void> _checkAndUploadLocalAppInfo() async {
-    final client = _client;
-    if (client == null) {
-      logger.warn(tag, '_checkAndUploadLocalAppInfo storage client is null');
+  /// 检查并上传缺失的本机app信息；令牌取消后停止后续上传。
+  Future<void> _checkAndUploadLocalAppInfo(StorageClient client, CancelToken token) async {
+    if (token.isCanceled) {
       return;
     }
     final dirPath = getAppInfoDirectoryPath(_selfDevId);
     var result = await client.createDirectory(dirPath);
+    if (token.isCanceled) {
+      return;
+    }
     if (!result) {
       logger.debug(tag, 'checkAndUploadLocalAppInfo failed');
       return;
     }
     final clipboardSource = await ref.read(clipboardSourceProvider.future);
+    if (token.isCanceled) {
+      return;
+    }
     var list = clipboardSource.appInfos.where((item) => item.devId == _selfDevId).toList();
     final existsIds = (await client.list(
       path: dirPath,
     )).map((item) => item.name).toSet();
+    if (token.isCanceled) {
+      return;
+    }
     list = list.where((item) => !existsIds.contains(item.id.toString())).toList();
     for (var appInfo in list) {
-      if (!await _uploadAppInfo(appInfo)) {
+      if (token.isCanceled) {
+        return;
+      }
+      if (!await _uploadAppInfo(appInfo, client: client)) {
         continue;
       }
     }
   }
 
-  Future<bool> _uploadAppInfo(AppInfo appInfo) async {
+  /// 上传单个应用信息；启动流程传入本轮客户端，其他调用回退到当前字段。
+  Future<bool> _uploadAppInfo(AppInfo appInfo, {StorageClient? client}) async {
     final dirPath = getAppInfoDirectoryPath(_selfDevId);
-    final client = _client;
-    if (client == null) {
+    final storageClient = client ?? _client;
+    if (storageClient == null) {
       logger.warn(tag, '_uploadAppInfo storage client is null');
       return false;
     }
-    if (!await client.createDirectory(dirPath)) {
+    if (!await storageClient.createDirectory(dirPath)) {
       logger.debug(tag, '_uploadAppInfo createDirectory $dirPath failed.');
       return false;
     }
@@ -338,7 +363,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
     final payload = await _syncPush.buildPayload(opRecord);
     final id = appInfo.id;
     final path = '$dirPath/$id';
-    final success = await client.createFile(
+    final success = await storageClient.createFile(
       path,
       m2.serialize(payload.data),
       createDir: true,
@@ -414,47 +439,79 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
       return;
     }
     _started = true;
+    // 本轮启动使用独立令牌，stop 取消后各检查点退出，避免继续写入状态。
+    final tokenSource = CancelTokenSource();
+    _startTokenSource = tokenSource;
+    final token = tokenSource.token;
     //订阅设备发现事件
     _discoverySub = _deviceNotifier.discoveryEvents.listen(_onDiscoveryEvent);
+    final StorageClient client;
     if (_forwardSettings.enableS3 && _s3Config != null) {
-      _client = _s3Config!.toClient();
+      client = _s3Config!.toClient();
     } else if (_forwardSettings.enableWebDAV && _webDAVConfig != null) {
-      _client = _webDAVConfig!.toClient();
+      client = _webDAVConfig!.toClient();
     } else {
       throw 'storage service config is null';
     }
+    _client = client;
     _updateForwardStatus(.initializing);
-    if (!await _createBaseDirectories()) {
+    if (!await _createBaseDirectories(client, token)) {
+      if (token.isCanceled) {
+        return;
+      }
       logger.warn(tag, 'create base directories failed!');
       _client = null;
       _updateForwardStatus(.disconnected);
       return;
     }
+    if (token.isCanceled) {
+      return;
+    }
     try {
-      await _initCloudDeviceIds();
-      await _updateBaseInfo();
-      await _checkAndUploadLocalAppInfo();
-      if (!await _ensureCompatibleWsVersion()) {
+      await _initCloudDeviceIds(client, token);
+      if (token.isCanceled) {
+        return;
+      }
+      await _updateBaseInfo(client, token);
+      if (token.isCanceled) {
+        return;
+      }
+      await _checkAndUploadLocalAppInfo(client, token);
+      if (token.isCanceled) {
+        return;
+      }
+      final compatible = await _ensureCompatibleWsVersion(token);
+      if (token.isCanceled) {
+        return;
+      }
+      if (!compatible) {
         await _wsService.disconnect();
         _updateForwardStatus(.disconnected);
         return;
       }
-      uploadSyncFailedData();
+      uploadSyncFailedData(token: token);
       // 缺失数据全量扫描统一由 _onWsConnected 在连接建立后触发，
       // 避免启动时此处再跑一遍导致同一连接期内重复全量扫描。
       await _wsService.connect();
     } catch (err, stack) {
+      if (token.isCanceled) {
+        return;
+      }
       logger.error(tag, err, stack);
       await _wsService.disconnect();
       _updateForwardStatus(.disconnected);
     }
   }
 
-  Future<bool> _ensureCompatibleWsVersion() async {
+  /// 检查通知服务版本兼容性；令牌取消后不再更新版本或弹出提示。
+  Future<bool> _ensureCompatibleWsVersion(CancelToken token) async {
     try {
       final versionText = await NotificationServerUtil.getVersion(
         _forwardSettings.notificationServer,
       );
+      if (token.isCanceled) {
+        return false;
+      }
       _appStateNotifier.updateTransportServerVersion(versionText);
       final version = SemanticVersion.parse(versionText);
       if (version >= _minCompatibleWsVersion) {
@@ -499,7 +556,11 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
   }
 
   Future<void> stop() async {
+    final wasStarted = _started;
     _started = false;
+    // 取消在途启动流程，避免其后续步骤继续写状态或回填已清理的缓存。
+    _startTokenSource?.cancel();
+    _startTokenSource = null;
     _heartbeatNotifier.stop(_storageOnlineHeartbeatTaskName);
     _cloudDeviceIds.clear();
     _lastDirectHandoffAt.clear();
@@ -509,16 +570,19 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
     await _discoverySub?.cancel();
     _discoverySub = null;
     await _wsService.disconnect();
+    // 初始化阶段尚未建立 ws 会话，disconnect 不会广播断开事件，这里统一收尾状态。
+    if (wasStarted) {
+      _updateForwardStatus(.disconnected);
+    }
   }
 
   /// 启动时列举一次云端设备目录（排除自身），填充心跳广播目标集。
-  /// 此处只读取设备目录 id，不读取设备信息/版本文件；失败不影响启动。
-  Future<void> _initCloudDeviceIds() async {
-    final client = _client;
-    if (client == null) {
+  /// 此处只读取设备目录 id，不读取设备信息或版本文件；失败不影响启动。
+  Future<void> _initCloudDeviceIds(StorageClient client, CancelToken token) async {
+    final list = await client.list(path: devicesInfoDir);
+    if (token.isCanceled) {
       return;
     }
-    final list = await client.list(path: devicesInfoDir);
     _cloudDeviceIds
       ..clear()
       ..addAll(
@@ -838,8 +902,12 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
   //endregion
 
   //region Upload sync failed data
-  Future<void> uploadSyncFailedData() async {
+  /// 重传存储同步失败的数据；传入令牌时随启动流程取消，停止派发剩余任务。
+  Future<void> uploadSyncFailedData({CancelToken? token}) async {
     if (_uploadingSyncFailedData) {
+      return;
+    }
+    if (token?.isCanceled ?? false) {
       return;
     }
     final client = _client;
@@ -853,6 +921,9 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
       );
       final List<FutureFunction> tasks = [];
       for (var record in list) {
+        if (token?.isCanceled ?? false) {
+          return;
+        }
         try {
           //重传前按正常发送路径重建载荷
           final syncData = await _syncPush.buildPayload(record);
@@ -910,7 +981,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
         }
       }
 
-      await ParallelTask(tasks: tasks, maxParallelCnt: maxParallelCnt).run();
+      await ParallelTask(tasks: tasks, maxParallelCnt: maxParallelCnt, token: token).run();
     } finally {
       _uploadingSyncFailedData = false;
     }

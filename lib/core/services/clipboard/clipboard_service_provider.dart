@@ -12,6 +12,7 @@ import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/history/history_recorder_provider.dart';
+import 'package:clipshare/core/services/permission/permission_info_provider.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings.dart';
@@ -62,6 +63,8 @@ class ClipboardNotifier extends _$ClipboardNotifier with ClipboardListener {
   AppPaths get _appPaths => ref.read(appPathsProvider).requireValue;
 
   AppState get _appState => ref.read(appStateProvider);
+
+  PermissionInfoNotifier get _permissionNotifier => ref.read(permissionInfoProvider.notifier);
 
   @override
   Future<void> build() async {
@@ -179,6 +182,8 @@ class ClipboardNotifier extends _$ClipboardNotifier with ClipboardListener {
     }
     if (isGranted && environment != EnvironmentType.none && environment != EnvironmentType.androidPre10) {
       await _startListeningOnAndroid(environment);
+      // 提权环境就绪后补尝试无障碍自动授权，覆盖启动时 Shizuku/root 尚未授权的时序
+      unawaited(_permissionNotifier.syncAccessibilityPermission());
     }
     if (environment == EnvironmentType.shizuku && isGranted) {
       _requestingShizukuFromBinder = false;

@@ -49,7 +49,7 @@ enum ConfigKey {
   showOnRecentTasks,
   autoCloseConnAfterScreenOff,
   cleanDataConfig,
-  showMoreItemsInRow,
+  historyGrid,
   quickBarOverlayAutoWidth,
   clipboardListeningWay,
   closeOnSameHotKey,

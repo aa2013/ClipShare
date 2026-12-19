@@ -1,4 +1,5 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
+import 'package:clipshare/core/platform/android/android_notification_listener_provider.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/permission/permission_handler_facade.dart';
 import 'package:clipshare/core/services/permission/permission_info_provider.dart';
@@ -16,7 +17,6 @@ import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:notification_listener_service/notification_listener_service.dart';
 
 import '../settings_section_view_base.dart';
 
@@ -185,8 +185,13 @@ class SettingsPermissionPage extends SettingsSectionView {
           color: Colors.orange,
         ),
         show: (v) => isAndroid && v,
-        onTap: () {
-          NotificationListenerService.requestPermission();
+        onTap: () async {
+          await permissionHandler.requestNotificationRecordPermission(context);
+          if (!context.mounted) {
+            return;
+          }
+          final notificationListener = ref.read(androidNotificationListenerProvider.notifier);
+          await notificationListener.syncListeningState();
         },
       ),
       SettingCard(

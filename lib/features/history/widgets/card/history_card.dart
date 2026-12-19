@@ -358,10 +358,7 @@ class _HistoryCardState extends ConsumerState<HistoryCard> with TickerProviderSt
         Positioned.fill(
           child: Center(
             child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: sp.sp2,
-                vertical: sp.sp1,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: sp.sp2, vertical: sp.sp1),
               decoration: BoxDecoration(
                 color: colors.panelFill,
                 borderRadius: radii.borderSm,

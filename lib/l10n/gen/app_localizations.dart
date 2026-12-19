@@ -2914,18 +2914,6 @@ abstract class AppLocalizations {
   /// **'Background copy may be delayed on some systems.'**
   String get syncSettingsAutoCopyScreenShotDesc;
 
-  /// 偏好设置项标题，在一行中显示更多项 / Preference setting title to show more items per row.
-  ///
-  /// In en, this message translates to:
-  /// **'More per Row'**
-  String get showMoreItemsInRow;
-
-  /// 列表单行多项显示开关的说明，宽度足够时历史与设备列表一行显示多项 / Description for the multi-item row switch: history and device lists show more items per row when width allows.
-  ///
-  /// In en, this message translates to:
-  /// **'Use available width to fit more history & device items per row.'**
-  String get showMoreItemsInRowDesc;
-
   /// 偏好设置项标题，快捷栏浮层宽度自适应 / Preference setting title for adaptive quick bar overlay width.
   ///
   /// In en, this message translates to:
@@ -3663,6 +3651,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Records notification history. On some devices it may keep the app from fully stopping; revoke it before stopping the app.'**
   String get permissionSettingsNotificationRecordDesc;
+
+  /// 通知记录已开启但通知历史访问权限缺失时的引导弹窗文案 / Prompt shown when notification recording is enabled but notification history access is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification History access is missing, so notification history cannot be recorded.'**
+  String get noNotificationRecordPermTips;
 
   /// 通知设置页开关标题，用于开启通知历史记录 / Title of the toggle in notification settings that records notification history.
   ///

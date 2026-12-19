@@ -43,10 +43,10 @@ import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
+import 'package:clipshare/shared/widgets/base/multi_drawer.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_expandable_fab/src/expandable_fab.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
@@ -74,7 +74,7 @@ class ClipListView extends ConsumerStatefulWidget {
     super.key,
     required this.list,
     required this.selectionController,
-    required this.onLoadMoreData,
+    this.onLoadMoreData,
     required this.onRefresh,
     this.onBackToTop,
     this.onExport,
@@ -138,7 +138,8 @@ class ClipListView extends ConsumerStatefulWidget {
   /// 过渡动画期间是否停用列表快捷键。
   final bool interactionLocked;
 
-  final Future<void> Function() onLoadMoreData;
+  /// 滚动接近底部时触发的加载更多回调；为空时不由列表滚动触发，由宿主自行处理。
+  final Future<void> Function()? onLoadMoreData;
 
   /// 导出入口，由 HistoryPage 下传；多选导出复用其确认弹窗、进度与分页逻辑。
   final Future Function(FutureOr<List<History>> Function(int lastId) loadDataFunc)? onExport;
@@ -158,6 +159,9 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
 
   /// 剪贴板写入后等待目标窗口可接收粘贴的间隔。
   static const _copyPasteDelay = Duration(milliseconds: 300);
+
+  /// 滚动到距底部不超过该像素数时触发加载更多。
+  static const double _loadMoreExtentThreshold = 80.0;
 
   ScrollController get _scrollController =>
       widget.controller ?? _ownedScrollController!;
@@ -313,6 +317,18 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     );
   }
 
+  /// 滚动接近底部时触发加载更多；重复请求与是否还有数据由上层状态守卫。
+  bool _onScrollNotification(ScrollNotification notification) {
+    final onLoadMoreData = widget.onLoadMoreData;
+    if (onLoadMoreData == null || widget.interactionLocked || notification.depth != 0) {
+      return false;
+    }
+    if (notification.metrics.extentAfter <= _loadMoreExtentThreshold) {
+      unawaited(onLoadMoreData());
+    }
+    return false;
+  }
+
   Widget _buildList(bool clickToPaste) {
     return LayoutBuilder(
       builder: (ctx, constraints) {
@@ -331,7 +347,8 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
         // 使两行正文在触控尺寸下仍能完整展示。
         final textCardMaxHeight = historyTextCardHeight(context);
         final itemCount = widget.list.length;
-        return Listener(
+        return NotificationListener<ScrollNotification>(
+          onNotification: _onScrollNotification,
           child: MasonryGridView.count(
             crossAxisCount: count,
             // 小屏单列的卡片间距比多列更紧；弹窗等宿主可显式覆盖
@@ -359,16 +376,6 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
               );
             },
           ),
-          onPointerSignal: (e) {
-            if (e is PointerScrollEvent && !widget.interactionLocked) {
-              final pos = _scrollController.position.pixels;
-              final maxExtent = _scrollController.position.maxScrollExtent;
-              if (pos == maxExtent) {
-                logger.debug(tag, 'Try loading more data at the bottom');
-                unawaited(widget.onLoadMoreData());
-              }
-            }
-          },
         );
       },
     );
@@ -482,12 +489,15 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
         showReturnToSearch: widget.showReturnToSearch,
       );
 
+  /// 当前抽屉宿主绑定的控制器，按抽屉关闭流程做动画出栈。
+  MultiDrawerController get _drawerController => ref.read(drawerProvider).controller;
+
   /// 打开历史详情抽屉；每次打开都从默认宽度开始，避免继承上一次的展开宽度。
   void _openDetailDrawer(History history, {bool modifyMode = false}) {
-    final drawer = ref.read(drawerProvider);
+    final controller = _drawerController;
     final drawerNotifier = ref.read(drawerProvider.notifier);
     drawerNotifier.resetWidth();
-    drawer.controller.push(
+    controller.push(
       ClipboardDetailDrawer(
         history: history,
         modifyMode: modifyMode,
@@ -601,10 +611,9 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
         return null;
       }
       if (context.isMainWindow && !context.isCompactScreen) {
-        final drawer = ref.read(drawerProvider);
-        final controller = drawer.controller;
+        final controller = _drawerController;
         if (!controller.isEmpty) {
-          controller.pop();
+          unawaited(controller.popWithAnimation());
         }
       }
       onCardMenuSelected(action, history);

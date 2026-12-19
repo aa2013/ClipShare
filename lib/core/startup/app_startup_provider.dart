@@ -4,6 +4,7 @@ import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/platform/android/android_external_file_receive_provider.dart';
+import 'package:clipshare/core/platform/android/android_notification_listener_provider.dart';
 import 'package:clipshare/core/platform/android/screenshot_detect_provider.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/platform/channels/clip/clip_channel_provider.dart';
@@ -210,16 +211,27 @@ void _initChannels(Ref ref) {
 Future<void> _initAndroid(Ref ref) async {
   //外部文件接收（系统分享/系统打开文件）预热，尽早激活事件生产者
   ref.read(androidExternalFileReceiveProvider);
+  // 通知记录开启且已授权时恢复监听，避免冷启动后通知监听链路缺失
+  final notificationListener = ref.read(androidNotificationListenerProvider.notifier);
+  await notificationListener.syncListeningState();
   final channel = ref.read(androidChannelProvider.notifier);
+  final preferenceSettings = await ref.read(preferenceSettingsProvider.future);
+  // 原生最近任务显示标记每次进程启动默认开启，需按已保存偏好回放
+  await channel.showOnRecentTasks(preferenceSettings.showOnRecentTasks);
   final floatSettings = await ref.read(floatWindowSettingsProvider.future);
   final logSettings = await ref.read(logSettingsProvider.future);
   await channel.setAutoReportCrashes(logSettings.enableAutoUploadCrashLogs);
   if (floatSettings.showHistoryFloat) {
-    await channel.showHistoryFloatWindow();
-    if (floatSettings.lockHistoryFloatLoc) {
-      await channel.lockHistoryFloatLoc(
-        floatSettings.lockHistoryFloatLoc,
-      );
+    // 缺少悬浮窗权限时不启动悬浮窗服务，交由首页启动引导提示授权
+    if (await channel.checkAlertWindowPermission()) {
+      await channel.showHistoryFloatWindow();
+      if (floatSettings.lockHistoryFloatLoc) {
+        await channel.lockHistoryFloatLoc(
+          floatSettings.lockHistoryFloatLoc,
+        );
+      }
+    } else {
+      logger.warn('appStartup', 'skip history float window because overlay permission is missing');
     }
   }
   if (floatSettings.enhanceBackgroundKeepAlive) {

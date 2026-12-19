@@ -57,12 +57,11 @@ class SettingsNotificationPage extends SettingsSectionView {
                   return false;
                 }
               }
-              androidNotificationListener.startListening();
-            } else {
-              androidNotificationListener.stopListening();
             }
             await configDao.addOrUpdate(.enableRecordNotification, checked.toString());
             final _ = await ref.refresh(notificationSettingsProvider.future);
+            // 配置刷新完成后再同步监听状态，确保通知处理读取到最新开关
+            await androidNotificationListener.syncListeningState();
             return true;
           },
         ),

@@ -42,7 +42,6 @@ class HistoryCardAnchorRegistry {
   HistoryAnchorInfo? measure(
     int historyId, {
     required GlobalKey boundaryKey,
-    Offset? fallbackOrigin,
   }) {
     final boundaryContext = boundaryKey.currentContext;
     final boundaryBox = boundaryContext?.findRenderObject() as RenderBox?;
@@ -53,22 +52,15 @@ class HistoryCardAnchorRegistry {
     final contentRect = originGlobal & boundaryBox.size;
     final cardGlobal = _globalRect(cardKey(historyId));
     final actionGlobal = _globalRect(actionKey(historyId));
-    final cardRect = cardGlobal == null
-        ? null
-        : _toLocalRect(cardGlobal, originGlobal);
-    Rect? actionRect = actionGlobal == null
-        ? null
-        : _toLocalRect(actionGlobal, originGlobal);
-    Offset? origin;
-    if (actionRect != null &&
-        _isVisible(actionGlobal!, contentRect)) {
+    final cardRect = cardGlobal == null ? null : _toLocalRect(cardGlobal, originGlobal);
+    final actionRect = actionGlobal == null ? null : _toLocalRect(actionGlobal, originGlobal);
+    Offset origin;
+    if (actionRect != null && _isVisible(actionGlobal!, contentRect)) {
       origin = actionRect.center;
-    } else if (cardRect != null &&
-        _isVisible(cardGlobal!, contentRect)) {
+    } else if (cardRect != null && _isVisible(cardGlobal!, contentRect)) {
       origin = cardRect.center;
     } else {
-      final fallback = fallbackOrigin ?? Offset(boundaryBox.size.width / 2, boundaryBox.size.height / 2);
-      origin = _clampToSize(fallback, boundaryBox.size);
+      origin = Offset(boundaryBox.size.width / 2, boundaryBox.size.height / 2);
     }
     return HistoryAnchorInfo(origin: origin, cardRect: cardRect);
   }
@@ -94,13 +86,5 @@ class HistoryCardAnchorRegistry {
     }
     final center = globalRect.center;
     return contentRect.contains(center);
-  }
-
-  /// 将回退圆心限制在内容区尺寸范围内。
-  Offset _clampToSize(Offset offset, Size size) {
-    return Offset(
-      offset.dx.clamp(0.0, size.width),
-      offset.dy.clamp(0.0, size.height),
-    );
   }
 }

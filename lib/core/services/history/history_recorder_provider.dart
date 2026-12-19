@@ -218,10 +218,10 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
     final ruleResult = applyResult.success ? applyResult.result : null;
     switch (type) {
       case .notification:
-        content = jsonEncode({
-          'title': ruleResult?.title ?? l10n.unknown,
-          'content': ruleResult?.content ?? l10n.unknown,
-        });
+        final notification = jsonDecode(content) as Map<String, dynamic>;
+        notification['title'] = ruleResult?.title ?? l10n.unknown;
+        notification['content'] = ruleResult?.content ?? l10n.unknown;
+        content = jsonEncode(notification);
         break;
       default:
         content = ruleResult?.content ?? content;

@@ -1,9 +1,9 @@
-import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_devices_popover.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfer.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfer_tag.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfers_popover.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare/shared/widgets/app_version_label.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +21,7 @@ class WideStatusBar extends StatelessWidget {
     required this.syncing,
     required this.syncSeq,
     required this.syncTotal,
+    required this.betaInfo,
     this.transfers = const [],
     this.version,
     this.onManageDevices,
@@ -38,6 +39,9 @@ class WideStatusBar extends StatelessWidget {
   /// 传输弹层中的任务快照，数量用于状态卡。
   final List<WideStatusTransfer> transfers;
   final String? version;
+
+  /// Beta 标记；开启时右下角改展示 Beta 名称并带徽标。
+  final BetaInfo betaInfo;
 
   /// 设备弹层底部「管理设备」入口。
   final VoidCallback? onManageDevices;

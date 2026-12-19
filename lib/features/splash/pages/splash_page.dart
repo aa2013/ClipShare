@@ -64,6 +64,18 @@ class _SplashPageState extends ConsumerState<SplashPage> {
       final appStateNotifier = ref.read(appStateProvider.notifier);
       appStateNotifier.updateInitStatus(.uiReady);
     });
+    // 启动完成回调发生在帧外，detached 生命周期需主动提交一帧执行上面的路由回调。
+    _scheduleDetachedAndroidFrame();
+  }
+
+  /// 服务无 Activity 拉起 Android 引擎时，启动收尾在预热帧之后完成。
+  /// detached 生命周期不会调度普通帧，需强制提交一帧以推进启动流程。
+  void _scheduleDetachedAndroidFrame() {
+    final lifecycleState = WidgetsBinding.instance.lifecycleState;
+    if (!isAndroid || lifecycleState != AppLifecycleState.detached) {
+      return;
+    }
+    WidgetsBinding.instance.scheduleForcedFrame();
   }
 
   @override

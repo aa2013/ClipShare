@@ -29,7 +29,7 @@ class ShizukuPermissionHandler extends AbstractPermissionHandler {
   @override
   Future<void> request(BuildContext context) async {
     final ignoreShizuku = _readAppState().ignoreShizuku;
-    showAuthorizeDialog(
+    await showAuthorizeDialog(
       context: context,
       title: l10n.shizukuPermRequestDialogTitle,
       content: l10n.shizukuPermRequestDialogContent,

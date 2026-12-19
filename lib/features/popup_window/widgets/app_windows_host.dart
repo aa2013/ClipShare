@@ -129,13 +129,15 @@ class _PopupWindowViewState extends State<_PopupWindowView> {
         scrollBehavior: const AppScrollBehavior(),
         routerConfig: _router,
         builder: (context, child) {
-          return ToastScope(
-            controller: _toastController,
-            child: CMeshBackground(
-              child: AppWindowFrame(
-                title: widget.slot.title,
-                toastController: _toastController,
-                child: child ?? const SizedBox.shrink(),
+          return CBackdropSnapshotBoundary(
+            child: ToastScope(
+              controller: _toastController,
+              child: CMeshBackground(
+                child: AppWindowFrame(
+                  title: widget.slot.title,
+                  toastController: _toastController,
+                  child: child ?? const SizedBox.shrink(),
+                ),
               ),
             ),
           );

@@ -1,15 +1,17 @@
 import 'dart:async';
 
+import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
-import 'package:clipshare/core/database/tables/app_info.dart';
-import 'package:clipshare/core/database/tables/device.dart';
-import 'package:clipshare/core/database/tables/history.dart';
+import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
+import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/features/history/providers/history_script_override_provider.dart';
+import 'package:clipshare/features/history/utils/history_filter_match.dart';
 import 'package:clipshare/shared/models/history/search_filter.dart';
+import 'package:clipshare/shared/utils/log.dart';
 import 'package:nativeapi_flutter/nativeapi_flutter.dart' show WindowId;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:synchronized/synchronized.dart';
@@ -87,6 +89,7 @@ class SearchState {
 /// 弹窗与主窗口共享同一个 ProviderScope，不隔离会在窗口间串搜索条件与结果。
 @Riverpod(keepAlive: true)
 class SearchNotifier extends _$SearchNotifier {
+  static const _tag = 'SearchNotifier';
 
   /// 搜索框实时搜索防抖。
   static const contentDebounce = Duration(milliseconds: 200);
@@ -96,25 +99,30 @@ class SearchNotifier extends _$SearchNotifier {
 
   HistoryScriptOverridesNotifier get _scriptOverrides => ref.read(historyScriptOverridesProvider.notifier);
 
+  HistoriesNotifier get _histories => ref.read(historiesProvider.notifier);
+
+  HistoryList get _realtimeHistories => ref.read(historiesProvider);
+
+  Future<AppDatabase> get _db => ref.read(appDbProvider.future);
+
   Timer? _contentDebounce;
 
-  /// 实时历史变化后重查搜索结果的防抖。
-  Timer? _refreshDebounce;
+  /// 实时历史变更事件订阅；搜索态据此增量维护结果列表。
+  StreamSubscription<HistoryDeltaEvent>? _events;
+
   var _loadingMore = false;
+
+  /// 分页游标：下一次加载更多从该 id 之前继续查询；删除列表尾部记录时不会回退。
+  int? _cursor;
   final _lock = Lock();
 
   @override
   SearchState build(WindowId? windowId) {
     ref.onDispose(() {
       _contentDebounce?.cancel();
-      _refreshDebounce?.cancel();
+      _events?.cancel();
     });
-    //搜索态下实时历史变化时，防抖重查，使符合条件的新记录即时出现
-    ref.listen(historiesProvider, (_, __) {
-      if (state.searching) {
-        _scheduleRefresh();
-      }
-    });
+    _events = _histories.events.listen(_onHistoryEvent);
     //首载筛选数据源（设备/标签/来源）
     unawaited(loadCondition());
     return SearchState(filter: SearchFilter());
@@ -142,6 +150,7 @@ class SearchNotifier extends _$SearchNotifier {
       unawaited(search());
     } else {
       _pruneClearedSearchOverrides();
+      _cursor = null;
       state = state.copyWith(list: const [], hasMore: false);
     }
   }
@@ -158,6 +167,7 @@ class SearchNotifier extends _$SearchNotifier {
   void reset() {
     _contentDebounce?.cancel();
     _pruneClearedSearchOverrides();
+    _cursor = null;
     state = state.copyWith(
       filter: SearchFilter(),
       searching: false,
@@ -166,14 +176,83 @@ class SearchNotifier extends _$SearchNotifier {
     );
   }
 
-  /// 搜索态下实时列表变化时，防抖重新查询，让匹配的新历史进入结果。
-  void _scheduleRefresh() {
-    _refreshDebounce?.cancel();
-    _refreshDebounce = Timer(contentDebounce, () {
-      if (state.searching) {
-        unawaited(_query(silent: true));
-      }
-    });
+  /// 将实时历史变更增量合并进搜索结果：匹配则插入或替换并重排，不再匹配或删除则移除。
+  Future<void> _onHistoryEvent(HistoryDeltaEvent event) async {
+    try {
+      await _lock.synchronized(() async {
+        if (!state.searching) {
+          return;
+        }
+        final filter = state.filter;
+        final history = event.history;
+        final index = state.list.indexWhere((item) => item.id == history.id);
+        if (event.isDelete) {
+          if (index >= 0) {
+            _removeSearchItemAt(index);
+          }
+          return;
+        }
+        final matches = await _matchesFilter(history, filter);
+        // 等待标签查询期间条件可能已变化，交给新的查询重建结果。
+        if (!state.searching || !identical(state.filter, filter)) {
+          return;
+        }
+        if (!matches) {
+          if (index >= 0) {
+            _removeSearchItemAt(index);
+          }
+          return;
+        }
+        if (!_isInLoadedWindow(history, index >= 0)) {
+          return;
+        }
+        final next = List<History>.of(state.list);
+        if (index >= 0) {
+          next[index] = history;
+        } else {
+          next.add(history);
+        }
+        next.sort(historyComparator);
+        state = state.copyWith(list: next);
+      });
+    } catch (err, stack) {
+      logger.error(_tag, err, stack);
+    }
+  }
+
+  /// 判断历史记录是否匹配当前搜索条件；条件包含标签时查询该记录的标签。
+  Future<bool> _matchesFilter(History history, SearchFilter filter) async {
+    var tags = const <String>{};
+    if (filter.tags.isNotEmpty) {
+      final db = await _db;
+      final tagList = await db.historyTagDao.list(history.id);
+      tags = tagList.map((item) => item.tagName).toSet();
+    }
+    return historyMatchesFilter(history, filter, tags: tags);
+  }
+
+  /// 判断记录是否属于当前已加载的搜索窗口。
+  ///
+  /// 已加载的记录恒在窗口内；窗口外只有未完全加载时的置顶项或 id 不小于游标的记录
+  /// 能进入首屏窗口，更早的未加载记录留给后续分页。
+  bool _isInLoadedWindow(History history, bool loaded) {
+    if (loaded) {
+      return true;
+    }
+    if (!state.hasMore) {
+      return true;
+    }
+    if (history.top) {
+      return true;
+    }
+    final cursor = _cursor;
+    return cursor != null && history.id >= cursor;
+  }
+
+  /// 从当前搜索结果移除指定下标的记录。
+  void _removeSearchItemAt(int index) {
+    final next = List<History>.of(state.list)..removeAt(index);
+    state = state.copyWith(list: next);
   }
 
   /// 查询搜索首页。
@@ -181,7 +260,7 @@ class SearchNotifier extends _$SearchNotifier {
 
   /// 执行查询并写入结果。
   ///
-  /// [silent] 为 true 时（后台实时重查）不展示加载动画、不补足最短时长，
+  /// [silent] 为 true 时（下拉刷新）不展示加载动画、不补足最短时长，
   /// 直接原地更新列表。
   Future<void> _query({required bool silent}) async {
     await _lock.synchronized(() async {
@@ -193,8 +272,9 @@ class SearchNotifier extends _$SearchNotifier {
       if (!silent) {
         await Future.delayed(minLoadingDuration);
       }
-      final db = await ref.read(appDbProvider.future);
+      final db = await _db;
       final list = await db.historyDao.getHistoriesPageByFilter(filter, false);
+      _cursor = list.isEmpty ? null : list.last.id;
       state = state.copyWith(
         list: list,
         loading: false,
@@ -210,7 +290,7 @@ class SearchNotifier extends _$SearchNotifier {
     if (ids.isEmpty) {
       return;
     }
-    final realtimeHistories = ref.read(historiesProvider);
+    final realtimeHistories = _realtimeHistories;
     final realtimeIds = realtimeHistories.map((item) => item.id).toSet();
     final removedIds = ids.where((id) => !realtimeIds.contains(id));
     if (removedIds.isEmpty) {
@@ -238,18 +318,26 @@ class SearchNotifier extends _$SearchNotifier {
   }
 
   Future<void> _loadMore() async {
-    if (_loadingMore || !state.searching || !state.hasMore || state.list.isEmpty) return;
+    if (_loadingMore || !state.searching || !state.hasMore || state.list.isEmpty) {
+      return;
+    }
     _loadingMore = true;
     try {
-      if (!state.searching || !state.hasMore || state.list.isEmpty) return;
+      if (!state.searching || !state.hasMore || state.list.isEmpty) {
+        return;
+      }
       final filter = state.filter;
-      final lastId = state.list.last.id;
-      final db = await ref.read(appDbProvider.future);
-      final page = await db.historyDao.getHistoriesPageByFilter(filter, false, lastId);
+      final cursor = _cursor ?? state.list.last.id;
+      final db = await _db;
+      final page = await db.historyDao.getHistoriesPageByFilter(filter, false, cursor);
+      if (page.isNotEmpty) {
+        _cursor = page.last.id;
+      }
       final merged = <int, History>{
         for (final item in state.list) item.id: item,
         for (final item in page) item.id: item,
-      }.values.toList();
+      }.values.toList()
+        ..sort(historyComparator);
       state = state.copyWith(
         list: merged,
         hasMore: page.length >= historyPageSize,
@@ -267,6 +355,7 @@ class SearchNotifier extends _$SearchNotifier {
     await _lock.synchronized(() {
       final beforeIds = state.list.map((item) => item.id).toSet();
       final list = state.list.take(historyPageSize).toList();
+      _cursor = list.isEmpty ? null : list.last.id;
       state = state.copyWith(
         list: list,
         hasMore: state.list.length >= historyPageSize,

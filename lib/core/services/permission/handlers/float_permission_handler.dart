@@ -16,7 +16,7 @@ class FloatPermissionHandler extends AbstractPermissionHandler {
 
   @override
   Future<void> request(BuildContext context) async {
-    showAuthorizeDialog(
+    await showAuthorizeDialog(
       context: context,
       title: l10n.floatPermRequestDialogTitle,
       content: l10n.floatPermRequestDialogContent,

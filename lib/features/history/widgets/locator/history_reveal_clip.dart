@@ -1,5 +1,40 @@
-import 'package:clipshare/features/history/utils/history_wave_painter.dart';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:material_ui/material_ui.dart';
+
+/// 圆心到画布最远角的距离，即圆形边界可达的最大半径。
+double historyRevealMaxRadius(Size size, Offset center) {
+  final dx = math.max(center.dx, size.width - center.dx);
+  final dy = math.max(center.dy, size.height - center.dy);
+  return math.sqrt(dx * dx + dy * dy);
+}
+
+/// 计算圆形揭示边界的当前半径；反向动画由满屏收缩到圆心。
+double historyRevealRadius({
+  required Size size,
+  required Offset origin,
+  required double progress,
+  required bool reverse,
+}) {
+  final maxRadius = historyRevealMaxRadius(size, origin);
+  final eased = reverse
+      ? Curves.easeInOutCubic.transform(progress)
+      : Curves.easeOutCubic.transform(progress);
+  return reverse ? maxRadius * (1 - eased) : maxRadius * eased;
+}
+
+/// 构建圆内区域的裁剪路径。
+Path buildCircleClipPath(Offset center, double radius) {
+  return Path()..addOval(Rect.fromCircle(center: center, radius: radius));
+}
+
+/// 构建圆形外部的裁剪路径（全区域减去圆内）。
+Path buildOutsideCircleClipPath(Size size, Offset center, double radius) {
+  final full = Path()..addRect(Offset.zero & size);
+  final circle = ui.Path()..addOval(Rect.fromCircle(center: center, radius: radius));
+  return Path.combine(ui.PathOperation.difference, full, circle);
+}
 
 /// 圆形涟漪裁剪：把子树限制在圆内或圆外；[enabled] 为 false 时保留整块内容。
 class HistoryRevealClip extends StatelessWidget {
@@ -64,7 +99,7 @@ class HistoryRevealProgressClip extends StatelessWidget {
           child: child,
           builder: (context, child) {
             final radius = enabled
-                ? historyWaveRadius(
+                ? historyRevealRadius(
                     size: size,
                     origin: center,
                     progress: animation.value,
@@ -105,7 +140,7 @@ class _HistoryRevealClipper extends CustomClipper<Path> {
       return Path()..addRect(Offset.zero & size);
     }
     if (inside) {
-      return buildCircleClipPath(size, center, radius);
+      return buildCircleClipPath(center, radius);
     }
     return buildOutsideCircleClipPath(size, center, radius);
   }

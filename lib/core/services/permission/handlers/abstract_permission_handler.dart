@@ -19,7 +19,7 @@ abstract class AbstractPermissionHandler {
 ///
 /// [onCancel] 用于补充取消授权的后果提示；[cancelText] 可覆盖取消按钮文案
 /// （例如已选择「不再提示」后改回普通取消）。
-void showAuthorizeDialog({
+Future<void> showAuthorizeDialog({
   required BuildContext context,
   required String title,
   required String content,
@@ -27,8 +27,8 @@ void showAuthorizeDialog({
   required void Function(BuildContext context) onConfirm,
   String? cancelText,
   String? confirmText,
-}) {
-  dialogManager.tips(
+}) async {
+  final dialog = await dialogManager.tips(
     context,
     title: title,
     text: content,
@@ -43,4 +43,8 @@ void showAuthorizeDialog({
       ),
     ),
   );
+  if (dialog == null) {
+    return;
+  }
+  await dialog.future;
 }
