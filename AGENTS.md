@@ -27,6 +27,10 @@
 * 修改代码时必须结合上下文分析影响范围。
 * 不允许遗漏相关配置、调用方、测试、文档、常量等配套修改。
 
+## 3.4 去重保留差异
+
+合并重复代码时，两处若存在不一致（数值、样式、文案），按可能有意的差异处理：保留各自现状，把差异上报，不擅自统一。
+
 # 4. 代码风格与规范
 
 ## 4.1 注释要求
@@ -176,6 +180,13 @@ AndroidChannelNotifier get _androidChannel => ref.read(androidChannelProvider.no
 * provider/notifier 类内：一律内部getter
 * 函数式 provider / 顶层函数：无法提类getter，用局部变量；同一方法内多处使用时合并提取到分支外层（ref.read 无副作用，提前读取等价）
 * Widget/State 回调：回调内提取局部变量，先取变量再调用
+* Widget/State 内同一个 provider 的读取样板出现多次：提成 State 内部 getter，回调里直接用 getter
+
+```dart
+HistoryLocatorState get _locatorState => ref.read(historyLocatorProvider(context.popupWindowId));
+
+HistoryLocatorNotifier get _locator => ref.read(historyLocatorProvider(context.popupWindowId).notifier);
+```
 
 允许形式（read 后单跳）：
 
@@ -202,6 +213,7 @@ Platform.isXXXX 统一替换为 core/constants/platform_constants.dart 中的get
 
 * 禁止在 `=`、`=>` 后把短表达式单独折到下一行；
 * 禁止把本可一行的条件、调用参数拆成零散多行；
+* 短条件不在 `&&`、`||` 处拆行，`as` 等收尾不单独悬到下一行；
 * 确需折行时按 4.4.1 链式对齐，或按语义分组并统一缩进，禁止续行缩进随意跳动。
 
 **不要**
@@ -214,6 +226,12 @@ final changed =
 
 _recentHistories.replaceFirst((item) => item.id == history.id,
     history);
+
+if (targetId == null ||
+    !locatorState.list.any((item) => item.id == targetId)) {
+
+final boundaryBox = _contentBoundaryKey.currentContext?.findRenderObject()
+    as RenderBox?;
 ```
 
 **必须**
@@ -223,6 +241,85 @@ HistoryScriptOverridesNotifier get _scriptOverrides => ref.read(historyScriptOve
 final changed = updated.content != base.content || updated.extracted != base.extracted;
 
 _recentHistories.replaceFirst((item) => item.id == history.id, history);
+
+if (targetId == null || !locatorState.list.any((item) => item.id == targetId)) {
+
+final boundaryBox = _contentBoundaryKey.currentContext?.findRenderObject() as RenderBox?;
+```
+
+### 4.4.9 禁止复制相似方法
+
+需要与现有方法“差不多”的方法时，给现有方法加参数复用，不复制一份再改字段；成对的镜像操作合成一个带方向参数的方法。
+
+差异只是“取哪个值”（方向、字段、回调）时合并；差异是“做什么”（流程不同）时保留两个方法，只把公共段落抽成第三个方法。
+
+**不要**
+```dart
+Widget _buildSelectionCount(BuildContext context, int loaded) {
+  return Text(l10n.historySelectedOf(_selectionController.selectedCount, loaded));
+}
+
+Widget _buildLocateSelectionCount(BuildContext context, int loaded) {
+  return Text(l10n.historySelectedOf(_locateSelectionController.selectedCount, loaded));
+}
+```
+
+**必须**
+```dart
+Widget _buildSelectionCount(BuildContext context, int loaded, HistoryMultiSelectionController controller) {
+  return Text(l10n.historySelectedOf(controller.selectedCount, loaded));
+}
+
+Future<void> loadNewer() => _loadPage(.newer);
+
+Future<void> loadOlder() => _loadPage(.older);
+```
+
+### 4.4.10 重复的组件构造提成方法或小组件
+
+同一个组件带同一组参数在多处构造时，类内提成构建方法；跨组件共用时提成更小的组件，差异用参数表达。
+
+**不要**
+```dart
+// 三处各自原样写一遍
+HistoryLocatorHeader(
+  onBack: _returnToSearchDirect,
+  selectionEnabled: _locateSelectionController.enabled,
+  onToggleSelection: _toggleLocateSelection,
+),
+```
+
+**必须**
+```dart
+/// 定位态内嵌头部：返回搜索、标题与多选入口。
+Widget _buildLocatorHeader() {
+  return HistoryLocatorHeader(
+    onBack: _returnToSearchDirect,
+    selectionEnabled: _locateSelectionController.enabled,
+    onToggleSelection: _toggleLocateSelection,
+  );
+}
+```
+
+### 4.4.11 重复的派生判断收敛到模型
+
+同一个基于模型数据的判断或计算在多个方法、多个文件里重复时，提成该模型上的 getter，不在各处重写。
+
+**不要**
+```dart
+if (targetId != null && locatorState.list.any((item) => item.id == targetId)) {
+  _highlightedHistoryId = targetId;
+}
+
+final targetIndex = list.indexWhere((item) => item.id == targetId);
+```
+
+**必须**
+```dart
+// 模型内
+bool get hasTarget => target != null;
+
+int get targetIndex => list.indexWhere((item) => item.id == targetId);
 ```
 
 ## 4.5 模型与枚举归属规范
@@ -299,3 +396,4 @@ unawaited(storageService.restart());
 # 6. 提交规范
 新增文件后自动 `git add`
 提交信息格式：新增/修复/优化 xxxxx
+提交非平凡改动前，对本次新增行自检一遍：有无 4.4.8 的折行，与同文件现有方法有无 4.4.9 的复制或镜像。
