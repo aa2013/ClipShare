@@ -196,6 +196,35 @@ ref.read(p).requireValue.a.b;
 
 Platform.isXXXX 统一替换为 core/constants/platform_constants.dart 中的getter
 
+### 4.4.8 禁止无意义折行
+
+短语句、短表达式、短 getter、短赋值必须保持一行，不要为了换行而换行。
+
+* 禁止在 `=`、`=>` 后把短表达式单独折到下一行；
+* 禁止把本可一行的条件、调用参数拆成零散多行；
+* 确需折行时按 4.4.1 链式对齐，或按语义分组并统一缩进，禁止续行缩进随意跳动。
+
+**不要**
+```dart
+HistoryScriptOverridesNotifier get _scriptOverrides =>
+    ref.read(historyScriptOverridesProvider.notifier);
+
+final changed =
+    updated.content != base.content || updated.extracted != base.extracted;
+
+_recentHistories.replaceFirst((item) => item.id == history.id,
+    history);
+```
+
+**必须**
+```dart
+HistoryScriptOverridesNotifier get _scriptOverrides => ref.read(historyScriptOverridesProvider.notifier);
+
+final changed = updated.content != base.content || updated.extracted != base.extracted;
+
+_recentHistories.replaceFirst((item) => item.id == history.id, history);
+```
+
 ## 4.5 模型与枚举归属规范
 
 **分层依赖方向**（lint 强制）：`features → core → shared`，禁止反向依赖。

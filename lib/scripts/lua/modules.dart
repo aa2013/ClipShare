@@ -1,3 +1,9 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND.
+// 修改 lib/scripts 内源文件后运行 dart run tools/scripts/generate_lua_templates.dart。
+
+/// 内置 Lua 模板，来源：custom_modules.lua。
+//language=lua
+const String luaCustomModules = r'''
 __customModules = {
   json = table_readonly({
     encode = function(...)
@@ -129,3 +135,5 @@ __customModules = {
     create = task.create,
   })
 }
+''';
+

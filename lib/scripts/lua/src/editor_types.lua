@@ -2,19 +2,9 @@
 -- 仅供 Lua 编辑器解析；宿主函数、模板参数和包含片段变量不在此执行。
 
 ---@type boolean
-__TPL_isTest__ = false
----@type number
-__TPL_versionNumber__ = 0
----@type boolean
-__TPL_platformIsAndroid__ = false
----@type boolean
-__TPL_platformIsLinux__ = false
----@type boolean
-__TPL_platformIsWindows__ = false
----@type boolean
-__TPL_platformIsMacOS__ = false
----@type boolean
-__TPL_platformIsIOS__ = false
+isTest = false
+---@type string
+funcName = ''
 
 ---@type table
 scope = {}

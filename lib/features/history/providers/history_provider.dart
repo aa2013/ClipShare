@@ -42,8 +42,7 @@ class HistoriesNotifier extends _$HistoriesNotifier {
   var _hasMore = true;
   final _lock = Lock();
 
-  HistoryScriptOverridesNotifier get _scriptOverrides =>
-      ref.read(historyScriptOverridesProvider.notifier);
+  HistoryScriptOverridesNotifier get _scriptOverrides => ref.read(historyScriptOverridesProvider.notifier);
 
   bool get searching => _searching;
 
@@ -140,8 +139,7 @@ class HistoriesNotifier extends _$HistoriesNotifier {
         if (event.isAdd) {
           _recentHistories.add(history);
         } else if (event.isUpdate) {
-          _recentHistories.replaceFirst((item) => item.id == history.id,
-              history);
+          _recentHistories.replaceFirst((item) => item.id == history.id, history);
           _scriptOverrides.removeOverride(history.id);
         } else {
           //delete

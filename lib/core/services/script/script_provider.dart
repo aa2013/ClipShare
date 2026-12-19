@@ -68,14 +68,6 @@ class ScriptsNotifier extends _$ScriptsNotifier {
     state = AsyncData(_buildState());
   }
 
-  static int _compareScripts(ScriptItem a, ScriptItem b) {
-    final order = a.order.compareTo(b.order);
-    if (order != 0) {
-      return order;
-    }
-    return a.id.compareTo(b.id);
-  }
-
   /// 将脚本正文加载到 Lua 沙箱；失败仅记录日志，执行时再返回错误。
   void _loadLuaFunc(ScriptItem item) {
     final (success, _, error) = _rulesExecutor.loadLuaUserFunc(
@@ -171,7 +163,7 @@ class ScriptsNotifier extends _$ScriptsNotifier {
       } else {
         _scripts[index] = item;
       }
-      _scripts.sort(_compareScripts);
+      _scripts.sort();
       final selected = _selectedScript;
       if (selected != null && selected.id == item.id) {
         _selectedScript = item.copy();
@@ -232,7 +224,7 @@ class ScriptsNotifier extends _$ScriptsNotifier {
   /// 加入未保存草稿并选中。
   void addDraftScript(ScriptItem item) {
     _scripts.add(item);
-    _scripts.sort(_compareScripts);
+    _scripts.sort();
     _selectedScript = item.copy();
     _activeItemChanged = false;
     _updateState();
@@ -275,7 +267,7 @@ class ScriptsNotifier extends _$ScriptsNotifier {
     } else {
       _scripts[index] = item;
     }
-    _scripts.sort(_compareScripts);
+    _scripts.sort();
     _loadLuaFunc(item);
     final selected = _selectedScript;
     if (selected != null && selected.id == item.id && !_activeItemChanged) {

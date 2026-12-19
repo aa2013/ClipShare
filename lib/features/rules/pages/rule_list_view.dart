@@ -6,7 +6,7 @@ import 'package:clipshare/core/database/tables/script_module.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/services/script/script_provider.dart';
-import 'package:clipshare/core/services/script/script_template.dart';
+import 'package:clipshare/scripts/lua/script_template.dart';
 import 'package:clipshare/features/rules/enums/rules_page_tab.dart';
 import 'package:clipshare/features/rules/providers/rules_page_tab_provider.dart';
 import 'package:clipshare/features/rules/widgets/rule_card.dart';

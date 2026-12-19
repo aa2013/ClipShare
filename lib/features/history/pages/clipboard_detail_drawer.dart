@@ -5,10 +5,8 @@ import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
-import 'package:clipshare/core/services/script/script_provider.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/providers/history_modify_provider.dart';
-import 'package:clipshare/features/history/providers/history_script_execution_provider.dart';
 import 'package:clipshare/features/history/providers/history_script_override_provider.dart';
 import 'package:clipshare/features/history/utils/history_script_ui.dart';
 import 'package:clipshare/features/history/widgets/card/history_tag_row.dart';
@@ -20,7 +18,6 @@ import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
-import 'package:clipshare/shared/models/script/script_item.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
@@ -264,44 +261,21 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
 
   /// 「更多」菜单锚定在按钮上，与卡片右键菜单共用同一份菜单项。
   void _showMoreMenu() {
-    final scripts = ref.read(scriptsProvider).value?.scripts ?? const <ScriptItem>[];
-    final running = ref.read(historyScriptExecutionProvider)[_history.id];
-    final hasOverride = ref
-        .read(historyScriptOverridesProvider)
-        .containsKey(_history.id);
-    showHistoryMenu(
+    showHistoryMenuForHistory(
       context,
-      _moreButtonKey,
+      ref,
       _history,
-      _onMenuSelected,
+      anchorKey: _moreButtonKey,
+      onSelected: _onMenuSelected,
       options: widget.menuOptions,
-      scripts: scripts,
-      runningScript: running,
-      hasTemporaryOverride: hasOverride,
-      onScriptSelected: _onScriptSelected,
+      onSaved: (updated) {
+        if (!mounted) {
+          return;
+        }
+        setState(() => _history = updated);
+      },
       onManageScripts: _onManageScripts,
-      onRevertTemporary: _onRevertTemporary,
     );
-  }
-
-  /// 在详情抽屉内执行脚本；写回成功后同步本抽屉快照，临时结果由覆盖层驱动展示。
-  Future<void> _onScriptSelected(ScriptItem script) async {
-    final execution = ref.read(historyScriptExecutionProvider.notifier);
-    final outcome = await execution.run(_history, script);
-    if (!mounted) {
-      return;
-    }
-    final updated = outcome.updatedHistory;
-    if (outcome.status == .saved && updated != null) {
-      setState(() => _history = updated);
-    }
-    showHistoryScriptRunFeedback(context, outcome);
-  }
-
-  /// 还原当前记录的临时脚本结果。
-  void _onRevertTemporary() {
-    final overrides = ref.read(historyScriptOverridesProvider.notifier);
-    overrides.removeOverride(_history.id);
   }
 
   /// 收起抽屉后进入脚本管理。

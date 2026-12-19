@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import '../../../../tools/generate_lua_templates.dart' as generator;
+import '../../../tools/scripts/generate_lua_templates.dart' as generator;
 
 void main() {
   group('Lua template generator', () {
@@ -30,12 +30,13 @@ void main() {
       );
     });
 
-    test('checked in outputs match Lua sources', () {
-      final directory = Directory(generator.luaDirectory);
-      final outputs = generator.generateTemplates(directory);
+    test('checked in outputs match declared Lua sources', () {
+      final root = Directory.current;
+      final outputs = generator.generateScriptTemplates(root);
+      expect(outputs, isNotEmpty);
       for (final output in outputs.entries) {
         expect(
-          File('${directory.path}/${output.key}').readAsStringSync().replaceAll('\r\n', '\n'),
+          File('${root.path}/${output.key}').readAsStringSync().replaceAll('\r\n', '\n'),
           output.value,
           reason: 'Regenerate ${output.key}',
         );

@@ -1,3 +1,9 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND.
+// 修改 lib/scripts 内源文件后运行 dart run tools/scripts/generate_lua_templates.dart。
+
+/// 内置 Lua 模板，来源：template_rule.lua。
+//language=lua
+const String luaTemplateRule = r'''
 -- 内容
 local content = params.content
 -- 返回结果
@@ -17,3 +23,5 @@ return {
   -- 是否最终规则
   isFinalRule = false,
 }
+''';
+

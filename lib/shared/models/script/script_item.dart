@@ -6,7 +6,7 @@ import 'package:clipshare/shared/enums/history_content_type.dart';
 /// 自定义脚本条目：对单条历史执行一次输入到输出的处理。
 ///
 /// [persist] 不在模型中保存，由脚本每次执行结果决定是否写回历史记录。
-class ScriptItem {
+class ScriptItem implements Comparable<ScriptItem> {
   final int id;
   String name;
   String description;
@@ -81,6 +81,16 @@ class ScriptItem {
       'version': version,
       'isNewData': isNewData,
     };
+  }
+
+  /// 按排序序号升序比较，序号相同时按 id 升序，保证列表顺序稳定。
+  @override
+  int compareTo(ScriptItem other) {
+    final orderCompare = order.compareTo(other.order);
+    if (orderCompare != 0) {
+      return orderCompare;
+    }
+    return id.compareTo(other.id);
   }
 
   @override

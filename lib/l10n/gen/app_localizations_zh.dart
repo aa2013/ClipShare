@@ -3249,6 +3249,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get scriptExecSuccess => '脚本执行成功';
+
+  @override
   String get scriptRevertTemporary => '还原临时结果';
 
   @override

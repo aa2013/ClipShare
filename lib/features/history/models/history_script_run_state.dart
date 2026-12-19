@@ -13,11 +13,7 @@ class HistoryScriptRunInfo {
 
 /// 历史脚本执行结果状态。
 enum HistoryScriptRunStatus {
-  saved,
-  temporary,
-  unchanged,
-  cancelled,
-  busy,
+  success,
   failed,
 }
 
@@ -26,7 +22,7 @@ class HistoryScriptRunOutcome {
   final HistoryScriptRunStatus status;
   final String? errorMessage;
 
-  /// 脚本已生成的更新后记录；仅已写回或临时应用时提供。
+  /// 脚本写回数据库后的更新记录；仅持久化成功时提供。
   final History? updatedHistory;
 
   const HistoryScriptRunOutcome(

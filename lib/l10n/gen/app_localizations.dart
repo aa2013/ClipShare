@@ -6323,6 +6323,12 @@ abstract class AppLocalizations {
   /// **'Script failed: {message}'**
   String scriptExecFailed(String message);
 
+  /// No description provided for @scriptExecSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Script executed successfully'**
+  String get scriptExecSuccess;
+
   /// No description provided for @scriptRevertTemporary.
   ///
   /// In en, this message translates to:
