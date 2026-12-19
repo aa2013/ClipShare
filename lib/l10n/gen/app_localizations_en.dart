@@ -3380,6 +3380,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get scriptExecSuccess => 'Script executed successfully';
+
+  @override
   String get scriptRevertTemporary => 'Revert Temporary Result';
 
   @override

@@ -4291,6 +4291,7 @@
       }
     }
   },
+  "scriptExecSuccess": "Script executed successfully",
   "scriptRevertTemporary": "Revert Temporary Result",
   "scriptTemporaryTag": "Temporary",
   "scriptTemporaryTooltip": "Not saved to history",

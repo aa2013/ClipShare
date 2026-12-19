@@ -94,8 +94,7 @@ class SearchNotifier extends _$SearchNotifier {
   /// 加载动画最短展示时长，避免查询过快导致列表闪烁。
   static const minLoadingDuration = Duration(milliseconds: 300);
 
-  HistoryScriptOverridesNotifier get _scriptOverrides =>
-      ref.read(historyScriptOverridesProvider.notifier);
+  HistoryScriptOverridesNotifier get _scriptOverrides => ref.read(historyScriptOverridesProvider.notifier);
 
   Timer? _contentDebounce;
 

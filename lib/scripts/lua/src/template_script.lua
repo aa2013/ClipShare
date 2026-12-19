@@ -1,5 +1,7 @@
-/// 新建脚本时使用的 Lua 模板。
-const String scriptTemplateLua = r'''-- 输入快照（只读）：params.id / params.type / params.content / params.extracted / params.source
+-- @output script_template.dart
+-- @const scriptTemplateLua
+
+-- 输入快照（只读）：params.id / params.type / params.content / params.extracted / params.source
 -- 返回 content（必填，字符串）、extracted（可选）、persist（true 写回历史记录，false/省略仅临时显示）
 -- type 为固定历史元数据，不能修改
 local content = params.content
@@ -8,4 +10,3 @@ return {
   extracted = params.extracted,
   persist = false,
 }
-''';

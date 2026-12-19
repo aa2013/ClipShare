@@ -1,3 +1,9 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND.
+// 修改 lib/scripts 内源文件后运行 dart run tools/scripts/generate_lua_templates.dart。
+
+/// 内置 Lua 模板，来源：sandbox_env.lua。
+//language=lua
+const String luaSandboxEnv = r'''
 local function to_string(...)
   local result = {}
   for _, v in ipairs({...}) do
@@ -6,10 +12,10 @@ local function to_string(...)
   return table.concat(result, ", ")
 end
 local log = {
-  debug = function(...) __log(__TPL_isTest__, 'debug', '{{funcName}}', to_string(...)) end,
-  warn = function(...) __log(__TPL_isTest__, 'warn', '{{funcName}}', to_string(...)) end,
-  info = function(...) __log(__TPL_isTest__, 'info', '{{funcName}}', to_string(...)) end,
-  error = function(...) __log(__TPL_isTest__, 'error', '{{funcName}}', to_string(...)) end,
+  debug = function(...) __log(isTest, 'debug', funcName, to_string(...)) end,
+  warn = function(...) __log(isTest, 'warn', funcName, to_string(...)) end,
+  info = function(...) __log(isTest, 'info', funcName, to_string(...)) end,
+  error = function(...) __log(isTest, 'error', funcName, to_string(...)) end,
 }
 local scope = {
   assert = assert,
@@ -43,3 +49,5 @@ local scope = {
 for name, module in pairs(__customModules) do
   scope[name] = module
 end
+''';
+

@@ -28,6 +28,8 @@ import 'package:clipshare/core/services/transport/message_sender/message_sender_
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/scripts/lua/global_function.dart';
+import 'package:clipshare/scripts/lua/template.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/enums/rule/rule_content_type.dart';
 import 'package:clipshare/shared/enums/rule/rule_script_language.dart';
@@ -56,10 +58,6 @@ import 'package:flutter_embed_lua/lua_runtime.dart';
 import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'lua/global_function.dart';
-import 'lua/modules.dart';
-import 'lua/sandbox.dart';
-import 'lua/template.dart';
 import 'models/rule_state.dart';
 import 'models/white_black_rule.dart';
 
@@ -243,20 +241,6 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
     _mainState = _lua.L;
     final luaLibPath = p.join(luaLibDirPath, '?.lua').replaceAll('\\', '/');
     logger.debug(tag, 'LuaLibPath: $luaLibPath');
-    var result = _lua.run('''
-      package.path = package.path..';'..'$luaLibPath'
-      json = require('dkjson')
-      task = require('task')
-      async = task.async
-      await = task.await
-      print('success')
-    ''');
-    if (result.containsIgnoreCase('error')) {
-      logger.error(tag, 'init global lib: $result');
-    } else {
-      logger.debug(tag, 'init global lib: $result');
-    }
-    final global = luaGlobalFun.replaceAll('{{devId}}', baseDevInfo.guid).replaceAll('{{devName}}', baseDevInfo.name).replaceAll('{{versionNumber}}', appVersion.code).replaceAll('{{versionName}}', appVersion.name).replaceAll('{{platformIsAndroid}}', '$isAndroid').replaceAll('{{platformIsLinux}}', '$isLinux').replaceAll('{{platformIsWindows}}', '$isWindows').replaceAll('{{platformIsMacOS}}', '$isMacOS').replaceAll('{{platformIsIOS}}', '$isIOS');
 
     final onLuaAsyncResult = Pointer.fromFunction<LuaFunction>(_onLuaAsyncResult, 0);
     final logFunPtr = Pointer.fromFunction<LuaFunction>(_log, 0);
@@ -294,8 +278,26 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
     _lua.registerFunction('__regexMatchGroups', regexMatchGroupsPtr);
     _lua.registerFunction('__httpRequest', httpRequestPtr);
 
-    result = _lua.run(global);
-    logger.debug(tag, 'init global lua fun: $result');
+    final globalResult = _lua.run(luaGlobalFun);
+    if (globalResult.containsIgnoreCase('error')) {
+      logger.error(tag, 'init global lua fun: $globalResult');
+    }
+    final runtimeResult = _lua.run("return __init_runtime('${_encodeLuaArg(luaLibPath)}')");
+    if (runtimeResult.containsIgnoreCase('error')) {
+      logger.error(tag, 'init global lib: $runtimeResult');
+    } else {
+      logger.debug(tag, 'init global lib: $runtimeResult');
+    }
+    final versionNumber = int.tryParse(appVersion.code) ?? 0;
+    final initResult = _lua.run(
+      "return __init_global_runtime('${_encodeLuaArg(baseDevInfo.guid)}', '${_encodeLuaArg(baseDevInfo.name)}', $versionNumber, '${_encodeLuaArg(appVersion.name)}', $isAndroid, $isLinux, $isWindows, $isMacOS, $isIOS)",
+    );
+    logger.debug(tag, 'init global lua runtime: $initResult');
+  }
+
+  /// 将字符串编码为可安全嵌入 Lua 单引号字面量的 base64 参数。
+  String _encodeLuaArg(String value) {
+    return base64Encode(utf8.encode(value));
   }
 
   Future<void> _copyLuaAssets(String luaLibDirPath) async {
@@ -322,8 +324,9 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
     bool isTest = false,
   }) {
     final funcHash = hash ?? code.toMd5();
-    final sandboxWrapper = luaSandboxWrapper.replaceAll('{{isTest}}', isTest.toString()).replaceAll('{{funcName}}', funcName).replaceAll('{{funcHash}}', funcHash).replaceAll('{{code}}', code);
-    final msg = _lua.run(sandboxWrapper);
+    final msg = _lua.run(
+      "return __load_user_sandbox_method('${_encodeLuaArg(funcName)}', '${_encodeLuaArg(funcHash)}', '${_encodeLuaArg(code)}', $isTest)",
+    );
     final result = msg == 'OK';
     return (result, funcHash, result ? null : msg);
   }
@@ -379,14 +382,26 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
     String hash,
     Map<String, dynamic> params, {
     Duration timeout = scriptExecTimeout,
+  }) {
+    return _runUserLuaFunc(
+      hash,
+      jsonEncode(params),
+      timeout: timeout,
+    );
+  }
+
+  /// 通过已注册的沙箱函数执行用户 Lua 代码，统一处理异步回调与超时。
+  Future<String> _runUserLuaFunc(
+    String hash,
+    String paramsJson, {
+    Duration timeout = scriptExecTimeout,
   }) async {
     final taskId = _idGenerator.nextIdStr();
     final completer = Completer<String>();
     _luaCallbacks[taskId] = completer;
-    final paramsJson = jsonEncode(params);
-    final encodedParams = base64Encode(utf8.encode(paramsJson));
+    final encodedParams = _encodeLuaArg(paramsJson);
     final result = _lua.run(
-      "return run_user_sandbox_method('$taskId', '$hash', __customModules.base64.decode('$encodedParams'))",
+      "return run_user_sandbox_method('$taskId', '$hash', __base64Decode('$encodedParams'))",
     );
     logger.debug(tag, 'run lua user func result: $result');
     if (result.containsIgnoreCase('error') && !completer.isCompleted) {
@@ -406,10 +421,24 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
   Future<({String? error, String result, List<String> outputs})> runLuaTestCode(
     String code,
     Map<String, dynamic> params,
-  ) async {
+  ) {
+    return _runLuaTestCode(
+      code,
+      funcName: 'script-test',
+      paramsJson: jsonEncode(params),
+    );
+  }
+
+  /// 加载测试模式的用户 Lua 代码并执行，统一收集日志与临时函数清理。
+  Future<({String? error, String result, List<String> outputs})> _runLuaTestCode(
+    String code, {
+    required String funcName,
+    required String paramsJson,
+    Duration timeout = scriptExecTimeout,
+  }) async {
     final funcHash = 'test_${_idGenerator.nextIdStr()}';
     final (success, hash, errorMsg) = loadLuaUserFunc(
-      funcHash,
+      funcName,
       '-- test\n$code',
       hash: funcHash,
       isTest: true,
@@ -423,10 +452,10 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
     }
     _testOutputs.clear();
     try {
-      final result = await invokeLuaUserFunc(
+      final result = await _runUserLuaFunc(
         hash,
-        params,
-        timeout: scriptExecTimeout,
+        paramsJson,
+        timeout: timeout,
       );
       return (
         error: null,
@@ -465,8 +494,9 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
   }
 
   String loadLuaModules(ScriptModule lib, {bool reloadAllUserFn = false}) {
-    final sandboxWrapper = luaModuleSandboxWrapper.replaceAll('{{funcName}}', 'loaLuaModule').replaceAll('{{moduleName}}', lib.moduleName).replaceAll('{{code}}', lib.source);
-    final msg = _lua.run(sandboxWrapper);
+    final msg = _lua.run(
+      "return __load_lua_module('${_encodeLuaArg(lib.moduleName)}', '${_encodeLuaArg(lib.source)}')",
+    );
     if (msg == 'OK' && reloadAllUserFn) {
       _loadAllLuaUserFn();
     }
@@ -720,51 +750,27 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
   }
 
   String compileModule(String code) {
-    final moduleCompileScript = luaModuleCompileWrapper
-        .replaceAll(
-          r'{{code}}',
-          code,
-        )
-        .replaceAll(
-          r'{{ReturnValueTypeErrorMsg}}',
-          l10n.scriptModuleCompileReturnTableRequired,
-        );
-    return _lua.run(moduleCompileScript);
+    return _lua.run(
+      "return __compile_lua_module('${_encodeLuaArg(code)}', '${_encodeLuaArg(l10n.scriptModuleCompileReturnTableRequired)}')",
+    );
   }
 
   Future<RuleExecResult> _apply(
     RuleItem rule,
-    RuleExecParams params, {
-    String? scriptHash,
-  }) async {
+    RuleExecParams params,
+  ) async {
     try {
       if (rule.isUseScript) {
         final language = rule.script.language;
         if (language != .lua) {
           return RuleExecResult.error('not support language: $language');
         }
-        final paramsJson = jsonEncode(params);
-        var hash = scriptHash ?? rule.id.toString();
-        var taskId = _idGenerator.nextIdStr();
-        final completer = Completer<String>();
-        _luaCallbacks[taskId] = completer;
-        final result = _lua.run(
-          "return run_user_sandbox_method('$taskId', '$hash','$paramsJson')",
+        final result = await _runUserLuaFunc(
+          rule.id.toString(),
+          jsonEncode(params),
         );
-        logger.debug(tag, 'run log result: $result');
-        if (result.containsIgnoreCase('error') && !completer.isCompleted) {
-          _luaCallbacks.remove(taskId);
-          completer.complete(result);
-        }
-        final scriptResult = await completer.future.timeout(
-          const Duration(seconds: 60),
-          onTimeout: () {
-            _luaCallbacks.remove(taskId);
-            return 'Lua script execution timed out';
-          },
-        );
-        logger.debug(tag, 'run result: $scriptResult');
-        final map = jsonDecode(scriptResult);
+        logger.debug(tag, 'run result: $result');
+        final map = jsonDecode(result);
         return RuleExecResult.success(RuleApplyResult.fromJson(map));
       } else {
         final regexRule = rule.regex;
@@ -865,22 +871,23 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
 
   Future<RuleExecResult> test(RuleItem rule, RuleExecParams params) async {
     if (rule.isUseScript) {
-      var content = '-- test\n${rule.script.content}';
-      final (compileSuccess, hash, errorMsg) = loadLuaUserFunc(
-        '${rule.name}-test',
-        content,
-        isTest: true,
+      final runResult = await _runLuaTestCode(
+        rule.script.content,
+        funcName: '${rule.name}-test',
+        paramsJson: jsonEncode(params),
       );
-      if (compileSuccess) {
-        _testOutputs.clear();
-        final result = await _apply(rule, params, scriptHash: hash);
-        removeLuaUserFun(hash);
-        result.outputs = List.from(_testOutputs);
-        _testOutputs.clear();
-        return result;
-      } else {
-        final msg = 'compile failed: $errorMsg';
+      if (runResult.error != null) {
+        final msg = 'compile failed: ${runResult.error}';
         logger.error(tag, msg);
+        return RuleExecResult.error(msg);
+      }
+      try {
+        final map = jsonDecode(runResult.result);
+        final result = RuleExecResult.success(RuleApplyResult.fromJson(map));
+        result.outputs = runResult.outputs;
+        return result;
+      } catch (err, stack) {
+        final msg = '$err\n$stack';
         return RuleExecResult.error(msg);
       }
     } else {

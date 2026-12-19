@@ -23,11 +23,9 @@ import 'package:clipshare/features/history/pages/clipboard_detail_drawer.dart';
 import 'package:clipshare/features/history/pages/modify_content_page.dart';
 import 'package:clipshare/features/history/providers/history_delete_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
-import 'package:clipshare/features/history/providers/history_script_execution_provider.dart';
 import 'package:clipshare/features/history/providers/history_script_override_provider.dart';
 import 'package:clipshare/features/history/utils/history_card_anchor_registry.dart';
 import 'package:clipshare/features/history/utils/history_card_layout.dart';
-import 'package:clipshare/features/history/utils/history_script_ui.dart';
 import 'package:clipshare/features/history/widgets/history_detail_sheet.dart';
 import 'package:clipshare/features/history/widgets/history_menu.dart';
 import 'package:clipshare/features/history/widgets/history_multi_selection_controller.dart';
@@ -40,7 +38,6 @@ import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/models/keyboard_shortcut.dart';
-import 'package:clipshare/shared/models/script/script_item.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
@@ -181,8 +178,6 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   SyncPushNotifier get _syncPushNotifier => ref.read(syncPushProvider.notifier);
 
   HistoryDeleteNotifier get _deleteNotifier => ref.read(historyDeleteProvider.notifier);
-
-  HistoryScriptOverridesNotifier get _scriptOverrides => ref.read(historyScriptOverridesProvider.notifier);
 
   bool get selectMode => _selectionController.enabled;
 
@@ -395,9 +390,6 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       onLongPress: () => onCardLongPress(history),
       onToggleSelected: () => onCardToggleSelected(history),
       onMenuSelected: (action) => onCardMenuSelected(action, history),
-      onScriptSelected: (script) => onScriptMenuSelected(history, script),
-      onManageScripts: onManageScripts,
-      onRevertTemporary: () => _scriptOverrides.removeOverride(history.id),
       onLocatePressed: widget.showLocateAction
           ? () => widget.onLocateRequested?.call(history)
           : null,
@@ -440,21 +432,6 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   History _resolveScriptDisplay(History history) {
     final override = ref.read(historyScriptOverridesProvider)[history.id];
     return applyHistoryScriptOverride(history, override);
-  }
-
-  /// 历史脚本子菜单选择脚本后执行，并按结果提示用户。
-  Future<void> onScriptMenuSelected(History history, ScriptItem script) async {
-    final execution = ref.read(historyScriptExecutionProvider.notifier);
-    final outcome = await execution.run(history, script);
-    if (!mounted) {
-      return;
-    }
-    showHistoryScriptRunFeedback(context, outcome);
-  }
-
-  /// 打开脚本管理页。
-  void onManageScripts() {
-    openScriptsManagement(context, ref);
   }
 
   /// 复制并粘贴到上一个窗口。

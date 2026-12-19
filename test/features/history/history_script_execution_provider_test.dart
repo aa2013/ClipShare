@@ -139,8 +139,9 @@ void main() {
         .read(historyScriptExecutionProvider.notifier)
         .run(_history(), script);
 
-    expect(outcome.status, HistoryScriptRunStatus.temporary);
-    expect(outcome.updatedHistory?.content, 'hello');
+    expect(outcome, isNotNull);
+    expect(outcome!.status, HistoryScriptRunStatus.success);
+    expect(outcome.updatedHistory, isNull);
     expect(
       container.read(historyScriptOverridesProvider)[10]?.content,
       'hello',
@@ -160,7 +161,8 @@ void main() {
         .read(historyScriptExecutionProvider.notifier)
         .run(_history(), script);
 
-    expect(outcome.status, HistoryScriptRunStatus.saved);
+    expect(outcome, isNotNull);
+    expect(outcome!.status, HistoryScriptRunStatus.success);
     expect(fakeModify.lastUpdated?.content, 'hello');
     expect(fakeModify.lastUpdated?.size, 5);
     expect(container.read(historyScriptOverridesProvider), isEmpty);
@@ -175,7 +177,8 @@ void main() {
         .read(historyScriptExecutionProvider.notifier)
         .run(_history(), script);
 
-    expect(outcome.status, HistoryScriptRunStatus.unchanged);
+    expect(outcome, isNotNull);
+    expect(outcome!.status, HistoryScriptRunStatus.success);
     expect(fakeModify.lastUpdated, isNull);
     expect(container.read(historyScriptOverridesProvider), isEmpty);
   });
@@ -187,7 +190,8 @@ void main() {
         .read(historyScriptExecutionProvider.notifier)
         .run(_history(), script);
 
-    expect(outcome.status, HistoryScriptRunStatus.failed);
+    expect(outcome, isNotNull);
+    expect(outcome!.status, HistoryScriptRunStatus.failed);
     expect(outcome.errorMessage, 'boom');
     expect(container.read(historyScriptExecutionProvider), isEmpty);
   });
@@ -204,13 +208,14 @@ void main() {
       'trim',
     );
     final busy = await notifier.run(_history(), script);
-    expect(busy.status, HistoryScriptRunStatus.busy);
+    expect(busy, isNull);
 
     gate.complete(
       ScriptExecResult.success(const ScriptOutput(content: 'x')),
     );
     final outcome = await future;
-    expect(outcome.status, HistoryScriptRunStatus.temporary);
+    expect(outcome, isNotNull);
+    expect(outcome!.status, HistoryScriptRunStatus.success);
     expect(container.read(historyScriptExecutionProvider), isEmpty);
   });
 
@@ -227,7 +232,7 @@ void main() {
       ScriptExecResult.success(const ScriptOutput(content: 'done')),
     );
     final outcome = await future;
-    expect(outcome.status, HistoryScriptRunStatus.cancelled);
+    expect(outcome, isNull);
     expect(container.read(historyScriptOverridesProvider), isEmpty);
     expect(fakeModify.lastUpdated, isNull);
   });

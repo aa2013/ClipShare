@@ -1,7 +1,7 @@
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
-import 'package:clipshare/core/services/rules/lua/template.dart';
+import 'package:clipshare/scripts/lua/template.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/features/app_selection/source_picker_entry.dart';
 import 'package:clipshare/features/rules/widgets/lua_code_edit_view.dart';

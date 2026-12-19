@@ -1036,6 +1036,7 @@
   "scriptAppliedTemp": "已临时应用（未写回历史记录）",
   "scriptNoChanges": "内容未变化",
   "scriptExecFailed": "脚本执行失败：{message}",
+  "scriptExecSuccess": "脚本执行成功",
   "scriptRevertTemporary": "还原临时结果",
   "scriptTemporaryTag": "临时",
   "scriptTemporaryTooltip": "未写回历史记录",

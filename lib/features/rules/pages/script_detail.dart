@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:clipshare/core/services/script/script_provider.dart';
-import 'package:clipshare/core/services/script/script_template.dart';
+import 'package:clipshare/scripts/lua/script_template.dart';
 import 'package:clipshare/features/rules/widgets/lua_code_edit_view.dart';
 import 'package:clipshare/features/rules/widgets/script_test_panel.dart';
 import 'package:clipshare/l10n/l10n.dart';

@@ -25,20 +25,18 @@ class HistoryScriptExecutionNotifier extends _$HistoryScriptExecutionNotifier {
 
   ScriptsNotifier get _scripts => ref.read(scriptsProvider.notifier);
 
-  HistoryScriptOverridesNotifier get _scriptOverrides =>
-      ref.read(historyScriptOverridesProvider.notifier);
+  HistoryScriptOverridesNotifier get _scriptOverrides => ref.read(historyScriptOverridesProvider.notifier);
 
-  HistoryModifyNotifier get _historyModify =>
-      ref.read(historyModifyProvider.notifier);
+  HistoryModifyNotifier get _historyModify => ref.read(historyModifyProvider.notifier);
 
   @override
   Map<int, HistoryScriptRunInfo> build() => const <int, HistoryScriptRunInfo>{};
 
-  /// 在指定历史上执行脚本。
-  Future<HistoryScriptRunOutcome> run(History history, ScriptItem script) async {
+  /// 在指定历史上执行脚本；同记录执行中或记录已删除时返回 null 表示跳过。
+  Future<HistoryScriptRunOutcome?> run(History history, ScriptItem script) async {
     final historyId = history.id;
     if (state.containsKey(historyId)) {
-      return const HistoryScriptRunOutcome(HistoryScriptRunStatus.busy);
+      return null;
     }
     final type = HistoryContentType.parse(history.type);
     if (!script.supportsType(type)) {
@@ -65,7 +63,7 @@ class HistoryScriptExecutionNotifier extends _$HistoryScriptExecutionNotifier {
       );
       final exists = await db.historyDao.getById(historyId);
       if (exists == null) {
-        return const HistoryScriptRunOutcome(HistoryScriptRunStatus.cancelled);
+        return null;
       }
       if (!result.success) {
         return HistoryScriptRunOutcome(
@@ -81,25 +79,21 @@ class HistoryScriptExecutionNotifier extends _$HistoryScriptExecutionNotifier {
       if (output.hasExtracted) {
         updated = updated.copyWith(extracted: Value(output.extracted));
       }
-      final changed =
-          updated.content != base.content || updated.extracted != base.extracted;
+      final changed = updated.content != base.content || updated.extracted != base.extracted;
       if (!changed) {
-        return const HistoryScriptRunOutcome(HistoryScriptRunStatus.unchanged);
+        return const HistoryScriptRunOutcome(HistoryScriptRunStatus.success);
       }
       if (!output.persist) {
         _scriptOverrides.setOverride(updated);
-        return HistoryScriptRunOutcome(
-          HistoryScriptRunStatus.temporary,
-          updatedHistory: updated,
-        );
+        return const HistoryScriptRunOutcome(HistoryScriptRunStatus.success);
       }
       final saved = await _historyModify.applyScriptUpdate(updated);
       if (saved == null) {
-        return const HistoryScriptRunOutcome(HistoryScriptRunStatus.cancelled);
+        return null;
       }
       _scriptOverrides.removeOverride(historyId);
       return HistoryScriptRunOutcome(
-        HistoryScriptRunStatus.saved,
+        HistoryScriptRunStatus.success,
         updatedHistory: saved,
       );
     } catch (err, stack) {

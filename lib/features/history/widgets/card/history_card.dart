@@ -1,21 +1,19 @@
 import 'dart:io';
 
-import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/extensions/history_data_extension.dart';
-import 'package:clipshare/core/services/script/script_provider.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/models/history_script_run_state.dart';
 import 'package:clipshare/features/history/pages/preview_page.dart';
 import 'package:clipshare/features/history/providers/history_script_execution_provider.dart';
 import 'package:clipshare/features/history/providers/history_script_override_provider.dart';
+import 'package:clipshare/features/history/utils/history_script_ui.dart';
 import 'package:clipshare/features/history/widgets/history_menu.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
-import 'package:clipshare/shared/models/script/script_item.dart';
 import 'package:clipshare/shared/utils/double_tap_wrapper.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,15 +52,6 @@ class HistoryCard extends ConsumerStatefulWidget {
   /// 当前卡片菜单的定位/返回模式。
   final HistoryMenuOptions menuOptions;
 
-  /// 自定义脚本子菜单中选择脚本回调。
-  final ValueChanged<ScriptItem>? onScriptSelected;
-
-  /// 管理脚本入口。
-  final VoidCallback? onManageScripts;
-
-  /// 还原当前记录临时脚本结果入口。
-  final VoidCallback? onRevertTemporary;
-
   const HistoryCard({
     super.key,
     required this.history,
@@ -79,9 +68,6 @@ class HistoryCard extends ConsumerStatefulWidget {
     this.actionAnchorKey,
     this.highlighted = false,
     this.menuOptions = const HistoryMenuOptions(),
-    this.onScriptSelected,
-    this.onManageScripts,
-    this.onRevertTemporary,
   });
 
   @override
@@ -246,7 +232,7 @@ class _HistoryCardState extends ConsumerState<HistoryCard> with TickerProviderSt
           onReturnPressed: widget.onReturnPressed,
           actionAnchorKey: widget.actionAnchorKey,
         ),
-        buildContent(context, history, running),
+        buildContent(context, history),
         HistoryCardFooter(history: history, temporary: temporary),
       ],
     );
@@ -268,7 +254,7 @@ class _HistoryCardState extends ConsumerState<HistoryCard> with TickerProviderSt
       },
       child: content,
     );
-    return AnimatedBuilder(
+    final highlightedCard = AnimatedBuilder(
       animation: _highlightOpacity,
       builder: (context, child) {
         final highlightColor = context.colorScheme.primary.withValues(
@@ -285,6 +271,7 @@ class _HistoryCardState extends ConsumerState<HistoryCard> with TickerProviderSt
       },
       child: card,
     );
+    return _wrapRunningOverlay(context, running, highlightedCard);
   }
 
   /// 移动端常驻的滑动容器：向终点方向滑动触发多选。
@@ -310,13 +297,10 @@ class _HistoryCardState extends ConsumerState<HistoryCard> with TickerProviderSt
     );
   }
 
-  Widget buildContent(
-    BuildContext context,
-    History history,
-    HistoryScriptRunInfo? running,
-  ) {
+  /// 构建卡片内容区，按图片或文本类型渲染。
+  Widget buildContent(BuildContext context, History history) {
     if (widget.imageMode) {
-      final image = IntrinsicHeight(
+      return IntrinsicHeight(
         child: GestureDetector(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(4),
@@ -334,24 +318,19 @@ class _HistoryCardState extends ConsumerState<HistoryCard> with TickerProviderSt
           },
         ),
       );
-      return _wrapRunningOverlay(context, running, image);
     }
     return Expanded(
-      child: _wrapRunningOverlay(
-        context,
-        running,
-        Container(
-          alignment: Alignment.centerLeft,
-          child: HistoryCardContent(
-            history: history,
-            showOriginData: showOriginData,
-          ),
+      child: Container(
+        alignment: Alignment.centerLeft,
+        child: HistoryCardContent(
+          history: history,
+          showOriginData: showOriginData,
         ),
       ),
     );
   }
 
-  /// 为正在执行脚本的卡片内容叠加遮罩与进度提示。
+  /// 为正在执行脚本的整张卡片叠加遮罩与进度提示。
   Widget _wrapRunningOverlay(
     BuildContext context,
     HistoryScriptRunInfo? running,
@@ -371,46 +350,48 @@ class _HistoryCardState extends ConsumerState<HistoryCard> with TickerProviderSt
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: colors.cardGlassBg.withValues(alpha: 0.45),
-                borderRadius: radii.borderSm,
+                borderRadius: radii.borderMd,
               ),
             ),
           ),
         ),
-        Center(
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: sp.sp2,
-              vertical: sp.sp1,
-            ),
-            decoration: BoxDecoration(
-              color: colors.panelFill,
-              borderRadius: radii.borderSm,
-              border: Border.all(color: colors.line),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: sp.iconSm,
-                  height: sp.iconSm,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: colors.brand,
+        Positioned.fill(
+          child: Center(
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: sp.sp2,
+                vertical: sp.sp1,
+              ),
+              decoration: BoxDecoration(
+                color: colors.panelFill,
+                borderRadius: radii.borderSm,
+                border: Border.all(color: colors.line),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: sp.iconSm,
+                    height: sp.iconSm,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: colors.brand,
+                    ),
                   ),
-                ),
-                SizedBox(width: sp.sp1),
-                Flexible(
-                  child: Text(
-                    l10n.scriptRunningIndicator(running.scriptName),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: colors.ink2),
+                  SizedBox(width: sp.sp1),
+                  Flexible(
+                    child: Text(
+                      l10n.scriptRunningIndicator(running.scriptName),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(color: colors.ink2),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -427,26 +408,13 @@ class _HistoryCardState extends ConsumerState<HistoryCard> with TickerProviderSt
 
   ///右键菜单
   void showMenu(Offset position) {
-    final scripts = ref.read(scriptsProvider).value?.scripts ?? const <ScriptItem>[];
-    final running = ref.read(historyScriptExecutionProvider)[widget.history.id];
-    final hasOverride = ref
-        .read(historyScriptOverridesProvider)
-        .containsKey(widget.history.id);
-    CContextMenuPanel.show(
+    showHistoryMenuForHistory(
       context,
+      ref,
+      widget.history,
       globalPosition: position,
-      entries: buildHistoryMenuEntries(
-        context,
-        widget.history,
-        widget.onMenuSelected,
-        options: widget.menuOptions,
-        scripts: scripts,
-        runningScript: running,
-        hasTemporaryOverride: hasOverride,
-        onScriptSelected: widget.onScriptSelected,
-        onManageScripts: widget.onManageScripts,
-        onRevertTemporary: widget.onRevertTemporary,
-      ),
+      onSelected: widget.onMenuSelected,
+      options: widget.menuOptions,
     );
   }
 }
