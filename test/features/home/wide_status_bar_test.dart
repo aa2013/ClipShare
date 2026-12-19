@@ -5,9 +5,16 @@ import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfer_
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// 关闭 Beta 的标记：底栏按传入的 version 展示。
+const _noBeta = BetaInfo(false, '', 0);
+
+/// 开启 Beta 的标记：底栏改展示 Beta 名称并带徽标。
+const _beta = BetaInfo(true, '2.0.0', 2026121701);
 
 /// 用主题与 Scaffold 承载底栏，模拟宽屏主页的宿主环境。
 Widget _wrap(Widget child) {
@@ -39,6 +46,7 @@ void main() {
           syncing: false,
           syncSeq: 0,
           syncTotal: 0,
+          betaInfo: _noBeta,
           version: 'v1.5.5',
         ),
       ),
@@ -57,12 +65,14 @@ void main() {
           syncing: false,
           syncSeq: 0,
           syncTotal: 0,
+          betaInfo: _beta,
           version: 'v1.5.5',
         ),
       ),
     );
 
     expect(find.text('Beta'), findsOneWidget);
+    expect(find.text(_beta.name), findsOneWidget);
   });
 
   testWidgets('非 Beta 版本不展示 Beta 标识', (tester) async {
@@ -73,6 +83,7 @@ void main() {
           syncing: false,
           syncSeq: 0,
           syncTotal: 0,
+          betaInfo: _noBeta,
           version: 'v1.5.5',
         ),
       ),
@@ -89,6 +100,7 @@ void main() {
           syncing: true,
           syncSeq: 2,
           syncTotal: 5,
+          betaInfo: _noBeta,
         ),
       ),
     );
@@ -105,6 +117,7 @@ void main() {
           syncing: false,
           syncSeq: 0,
           syncTotal: 0,
+          betaInfo: _noBeta,
           transfers: [
             WideStatusTransfer(
               id: '1',
@@ -131,6 +144,7 @@ void main() {
           syncing: false,
           syncSeq: 0,
           syncTotal: 0,
+          betaInfo: _noBeta,
           transfers: [
             WideStatusTransfer(
               id: '1',

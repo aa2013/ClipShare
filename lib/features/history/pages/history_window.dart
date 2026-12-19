@@ -8,9 +8,9 @@ import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/history/widgets/filter/history_filter.dart';
 import 'package:clipshare/features/history/widgets/history_multi_selection_controller.dart';
+import 'package:clipshare/features/history/widgets/history_selection_count.dart';
 import 'package:clipshare/features/home/utils/quick_bar_filter.dart';
 import 'package:clipshare/features/home/utils/quick_bar_visuals.dart';
-import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/popup_window/popup_kind.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
@@ -157,9 +157,9 @@ class HistoryPopupSearchContent extends ConsumerWidget {
             if (selectionController.enabled)
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: sp.sp4, vertical: sp.sp1),
-                child: Text(
-                  l10n.historySelectedOf(selectionController.selectedCount, list.length),
-                  style: TextStyle(fontSize: 12, color: context.appColors.muted),
+                child: HistorySelectionCount(
+                  count: selectionController.selectedCount,
+                  total: list.length,
                 ),
               ),
             // 弹窗内类别快捷栏按原型内联在内容流中，横向滚动与渐隐由 CChipRow 处理。

@@ -23,6 +23,7 @@ import 'package:clipshare/features/history/utils/history_locator_layout.dart';
 import 'package:clipshare/features/history/widgets/filter/history_filter.dart';
 import 'package:clipshare/features/history/widgets/history_list_view.dart';
 import 'package:clipshare/features/history/widgets/history_multi_selection_controller.dart';
+import 'package:clipshare/features/history/widgets/history_selection_count.dart';
 import 'package:clipshare/features/history/widgets/locator/history_locator_header.dart';
 import 'package:clipshare/features/history/widgets/locator/history_locator_list_view.dart';
 import 'package:clipshare/features/history/widgets/locator/history_locator_stage.dart';
@@ -394,7 +395,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildHeader(context, search, searchNotifier),
-          if (_selectionController.enabled) _buildSelectionCount(context, length, _selectionController),
+          if (_selectionController.enabled) _buildSelectionCount(length, _selectionController),
           Expanded(child: listView),
         ],
       ),
@@ -581,7 +582,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
         final compact = context.isCompactScreen;
         final sp = context.cSpacings;
         final selectionCount = _locateSelectionController.enabled
-            ? _buildSelectionCount(context, state.list.length, _locateSelectionController)
+            ? _buildSelectionCount(state.list.length, _locateSelectionController)
             : null;
 
         /// 列表区域：真实定位态挂载定位列表，揭示阶段按视口偏移换算目标矩形展示舞台。
@@ -1276,12 +1277,8 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
   }
 
   /// 多选数量条：已选数量 / 已加载数量，[controller] 为当前列表所在层的多选状态。
-  Widget _buildSelectionCount(BuildContext context, int loaded, HistoryMultiSelectionController controller) {
-    final colors = context.appColors;
-    return Text(
-      l10n.historySelectedOf(controller.selectedCount, loaded),
-      style: TextStyle(fontSize: 13, color: colors.muted),
-    );
+  Widget _buildSelectionCount(int loaded, HistoryMultiSelectionController controller) {
+    return HistorySelectionCount(count: controller.selectedCount, total: loaded);
   }
 
   /// 小屏列表顶部为快捷浮层预留的高度：浮层上下间距、面板高度，多选时再加数量条胶囊。
@@ -1312,7 +1309,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
             widthFactor: 1,
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: sp.sp3),
-              child: _buildSelectionCount(context, loaded, _selectionController),
+              child: _buildSelectionCount(loaded, _selectionController),
             ),
           ),
         ),
