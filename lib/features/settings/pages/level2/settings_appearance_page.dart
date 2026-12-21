@@ -1,8 +1,10 @@
+import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
+import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
@@ -12,6 +14,7 @@ import 'package:clipshare/features/settings/widgets/section/settings_icon_tile.d
 import 'package:clipshare/features/settings/widgets/theme_mode_selector.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
+import 'package:clipshare/shared/enums/tray/tray_menu_style.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -39,6 +42,7 @@ class SettingsAppearancePage extends SettingsSectionView {
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) {
     final quickSettings = ref.watch(quickSettingsProvider).requireValue;
     final materialEffects = ref.watch(materialEffectsSettingsProvider).requireValue;
+    final preference = ref.watch(preferenceSettingsProvider).requireValue;
     return [
       SettingCard<ThemeMode>(
         icon: const SettingsIconTile(icon: Icons.dark_mode_outlined),
@@ -76,6 +80,26 @@ class SettingsAppearancePage extends SettingsSectionView {
           onChanged: (checked) => _setMaterialEffect(ref, .useBlurEffect, checked),
         ),
       ),
+      // 托盘仅桌面端存在，托盘菜单样式行只在桌面端展示。
+      if (isDesktop)
+        SettingCard<TrayMenuStyle>(
+          icon: const SettingsIconTile(icon: Icons.format_list_bulleted_rounded),
+          searchKeys: const [.commonSettingsTrayMenuStyle],
+          title: Text(l10n.commonSettingsTrayMenuStyle),
+          value: preference.trayMenuStyle,
+          tappable: false,
+          action: (v) => CSelect<TrayMenuStyle>(
+            value: v,
+            options: [
+              for (final style in TrayMenuStyle.values)
+                CSelectOption(
+                  value: style,
+                  label: style.label,
+                ),
+            ],
+            onChanged: (style) => _setTrayMenuStyle(context, ref, style),
+          ),
+        ),
     ];
   }
 
@@ -119,5 +143,12 @@ class SettingsAppearancePage extends SettingsSectionView {
     // 等待配置重建完成，保证根主题拿到的开关状态已更新。
     final _ = await ref.refresh(materialEffectsSettingsProvider.future);
     return saved;
+  }
+
+  /// 持久化托盘菜单样式并等待配置重建；托盘服务监听偏好变化热切换菜单挂载。
+  Future<void> _setTrayMenuStyle(BuildContext context, WidgetRef ref, TrayMenuStyle style) async {
+    final configDao = ref.configDao;
+    await configDao.addOrUpdate(.trayMenuStyle, style.name);
+    final _ = await ref.refresh(preferenceSettingsProvider.future);
   }
 }

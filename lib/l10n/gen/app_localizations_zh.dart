@@ -480,6 +480,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonSettingsGlassEffect => '毛玻璃效果';
 
   @override
+  String get commonSettingsTrayMenuStyle => '托盘菜单样式';
+
+  @override
+  String get trayMenuStyleFollowSystem => '跟随系统';
+
+  @override
+  String get trayMenuStyleAppTheme => '应用主题';
+
+  @override
   String get appearance => '外观';
 
   @override

@@ -49,4 +49,4 @@ final class PreferenceSettingsProvider
 }
 
 String _$preferenceSettingsHash() =>
-    r'5ec9d567d9b83249969ec5d574fc6d638952bd18';
+    r'11a2401ae5a65e3dd2acca8c87079ffd2bf89b6e';

@@ -32,6 +32,11 @@ class PopupWindowSlot {
   /// 弹窗当前是否可见。
   bool visible = true;
 
-  /// 最近一次显示时间；用于抑制显示瞬间的意外失焦，避免窗口闪一下就消失。
-  DateTime? shownAt;
+  /// 本次显示周期内是否收到过原生焦点事件。
+  bool focusedSinceShown = false;
+
+  /// 托盘菜单首次获得焦点前忽略原生初始失焦。
+  static bool shouldIgnoreBlur(PopupKind kind, bool focusedSinceShown) {
+    return kind == .trayMenu && !focusedSinceShown;
+  }
 }

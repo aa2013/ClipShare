@@ -1,6 +1,4 @@
 import 'package:clipshare/l10n/l10n_global.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// 桌面独立弹窗的类型。
 enum PopupKind {
@@ -8,7 +6,21 @@ enum PopupKind {
   history,
 
   /// 文件发送弹窗，内容为待发文件与接收设备选择。
-  send;
+  send,
+
+  /// 托盘右键菜单弹窗，内容为应用主题样式的托盘菜单。
+  trayMenu;
+
+  /// 是否使用自绘标题栏的常规弹窗外壳；托盘菜单无标题栏。
+  bool get usesTitleBar {
+    switch (this) {
+      case history:
+      case send:
+        return true;
+      case trayMenu:
+        return false;
+    }
+  }
 
   String get title {
     switch (this) {
@@ -16,6 +28,8 @@ enum PopupKind {
         return l10n.historyPageTitle;
       case send:
         return l10n.sendFiles;
+      case trayMenu:
+        return 'ClipShare';
     }
   }
 }

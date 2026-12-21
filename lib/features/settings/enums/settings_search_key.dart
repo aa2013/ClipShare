@@ -67,6 +67,7 @@ enum SettingsSearchKey {
   commonSettingsTheme,
   commonSettingsGradientEffect,
   commonSettingsGlassEffect,
+  commonSettingsTrayMenuStyle,
   commonSettingsShowHistoriesFloatWindow,
   commonSettingsShowHistoriesFloatWindowTips,
   commonSettingsHistoriesFloatWindowHandleWidthValue,
@@ -241,6 +242,7 @@ enum SettingsSearchKey {
     .commonSettingsTheme => l10n.commonSettingsTheme,
     .commonSettingsGradientEffect => l10n.commonSettingsGradientEffect,
     .commonSettingsGlassEffect => l10n.commonSettingsGlassEffect,
+    .commonSettingsTrayMenuStyle => l10n.commonSettingsTrayMenuStyle,
     .commonSettingsShowHistoriesFloatWindow => l10n.commonSettingsShowHistoriesFloatWindow,
     .commonSettingsShowHistoriesFloatWindowTips => l10n.commonSettingsShowHistoriesFloatWindowTips,
     .commonSettingsHistoriesFloatWindowHandleWidthValue =>

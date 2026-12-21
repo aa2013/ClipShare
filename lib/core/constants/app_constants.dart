@@ -10,7 +10,7 @@ const appIconSize = 17.0;
 const minVersion = AppVersion('1.5.0', '27');
 
 // Beta 标记
-const betaInfo = BetaInfo(true, '2.0.0', 2026122101);
+const betaInfo = BetaInfo(true, '2.0.0', 2026122201);
 
 // 历史记录分页大小
 const historyPageSize = 100;
@@ -56,6 +56,9 @@ const androidReadFileEventChannel = '$appPkg/read_file';
 
 const mainWindowMinimumWidth = 840.0;
 const defaultPopupWindowSize = Size(370, 630);
+
+/// 托盘菜单弹窗的初始占位尺寸；内容测量后按实际尺寸调整
+const defaultTrayMenuWindowSize = Size(200, 85);
 
 final logoImg = Image.asset(
   logoPngPath,

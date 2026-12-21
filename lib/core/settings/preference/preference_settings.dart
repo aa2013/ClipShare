@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:clipshare/core/constants/default_settings_constants.dart';
+import 'package:clipshare/shared/enums/tray/tray_menu_style.dart';
 
 class PreferenceSettings {
   ///记住窗口大小
@@ -45,6 +46,9 @@ class PreferenceSettings {
   ///桌面端历史弹窗粘贴触发行为，默认双击
   final bool clickToPaste;
 
+  ///桌面端托盘菜单样式
+  final TrayMenuStyle trayMenuStyle;
+
   ///上次 Sql 编辑内容
   final String lastSqlEditContent;
 
@@ -63,6 +67,7 @@ class PreferenceSettings {
     this.autoClosePopupOnBlur = false,
     this.closeOnSameHotKey = false,
     this.clickToPaste = false,
+    this.trayMenuStyle = TrayMenuStyle.appTheme,
     this.lastSqlEditContent = '',
   });
 }

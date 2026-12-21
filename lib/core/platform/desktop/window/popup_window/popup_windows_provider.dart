@@ -27,9 +27,6 @@ part 'popup_windows_provider.g.dart';
 /// 点击原生关闭按钮同样收敛为隐藏，只有应用退出才销毁窗口。
 @Riverpod(keepAlive: true)
 class PopupWindows extends _$PopupWindows {
-  /// 显示后抑制意外失焦的时长，避免窗口刚显示就被兜底关闭。
-  static const _blurSuppressDuration = Duration(milliseconds: 500);
-
   /// 槽位表同时是状态的来源；[state] 只负责通知宿主重建。
   final Map<PopupKind, PopupWindowSlot> _slots = {};
 
@@ -95,6 +92,32 @@ class PopupWindows extends _$PopupWindows {
     }
   }
 
+  /// 托盘菜单弹窗在光标处显示或重新定位；不参与尺寸/位置记忆。
+  Future<void> toggleTrayMenu() async {
+    final slot = _slots[PopupKind.trayMenu];
+    if (slot == null) {
+      _create(PopupKind.trayMenu);
+    }
+    final current = _slots[PopupKind.trayMenu]!;
+    _applyPosition(current, _preference ?? const PreferenceSettings());
+    _show(current);
+  }
+
+  /// 按菜单内容尺寸调整托盘窗口客户区，并按新外框尺寸重新定位；
+  /// 内容尺寸与原生外框尺寸分开处理，避免 Windows 非客户区挤压菜单视口。
+  void applyTrayMenuSize(Size size) {
+    final slot = _slots[PopupKind.trayMenu];
+    final window = slot?.window;
+    if (slot == null || window == null) {
+      return;
+    }
+    if (window.contentSize.toSize() == size) {
+      return;
+    }
+    window.contentSize = size.toNative();
+    _applyPosition(slot, _preference ?? const PreferenceSettings());
+  }
+
   /// 创建弹窗并挂载视图，首帧渲染后由引擎自动显示。
   /// [restoredSize] 为记忆的弹窗尺寸，未记忆时使用默认尺寸。
   void _create(PopupKind kind, {Size? restoredSize}) {
@@ -107,14 +130,18 @@ class PopupWindows extends _$PopupWindows {
       delegate: _PopupWindowDelegate(() => _handleCloseRequested(kind)),
     );
     final window = controller.nativeWindow;
-    // 弹窗自绘标题栏，隐藏原生标题栏并保留缩放边框与阴影。
-    window?.titleBarStyle = TitleBarStyle.hidden;
+    // 弹窗默认隐藏系统标题栏；托盘菜单进一步移除原生非客户区边框。
+    window?.titleBarStyle = .hidden;
     // 浮层只需要关闭，不提供最小化与最大化。
     window?.isMinimizable = false;
     window?.isMaximizable = false;
     // 弹窗压在主窗口之上，且不占任务栏与 Alt+Tab 位置。
     window?.isAlwaysOnTop = true;
     window?.isVisibleInTaskbar = false;
+    // 托盘菜单不参与缩放，固定为内容尺寸。
+    if (kind == .trayMenu) {
+      window?.isResizable = false;
+    }
     _slots[kind] = PopupWindowSlot(
       kind: kind,
       title: kind.title,
@@ -136,7 +163,7 @@ class PopupWindows extends _$PopupWindows {
   /// 显示并置前弹窗。
   void _show(PopupWindowSlot slot) {
     slot.visible = true;
-    slot.shownAt = DateTime.now();
+    slot.focusedSinceShown = false;
     // 每次重开都回到未固定状态，失焦关闭重新生效。
     final windowId = slot.window?.id;
     if (windowId != null) {
@@ -148,7 +175,8 @@ class PopupWindows extends _$PopupWindows {
     _publish();
   }
 
-  /// 按偏好隐藏指定弹窗：开启失焦自动关闭且未固定时才隐藏。
+  /// 按偏好隐藏指定弹窗：开启失焦自动关闭且未固定时才隐藏；
+  /// 托盘菜单始终失焦即关，不读偏好。
   ///
   /// 供失焦事件与弹窗内粘贴成功后复用。
   void hideIfAutoClose(WindowId windowId) {
@@ -160,9 +188,13 @@ class PopupWindows extends _$PopupWindows {
     }
   }
 
-  /// 隐藏弹窗但保留槽位与页面状态。
+  /// 隐藏弹窗但保留槽位与页面状态；托盘菜单不受偏好与 pin 影响。
   void _hideIfAutoClose(PopupWindowSlot slot) {
     if (!slot.visible) {
+      return;
+    }
+    if (slot.kind == .trayMenu) {
+      _hide(slot);
       return;
     }
     if (_preference?.autoClosePopupOnBlur != true) {
@@ -191,6 +223,15 @@ class PopupWindows extends _$PopupWindows {
         return;
       }
     }
+  }
+
+  /// 按类型隐藏弹窗；槽位不存在或已隐藏时为无操作。
+  void hideByKind(PopupKind kind) {
+    final slot = _slots[kind];
+    if (slot == null || !slot.visible) {
+      return;
+    }
+    _hide(slot);
   }
 
   /// 弹窗被最小化后同步隐藏状态，使下一次切换直接恢复显示。
@@ -258,6 +299,16 @@ class PopupWindows extends _$PopupWindows {
         min(maxY, max(workArea.top, posCfg.dy)),
       );
     }
+    // 托盘菜单贴着托盘图标（光标）侧下方弹出，与系统菜单视觉习惯一致；
+    // 预创建窗口尺寸为默认值时跳过上下回退判定，待内容测量后重定位。
+    if (kind == .trayMenu) {
+      final x = min(maxX, max(workArea.left, cursor.dx));
+      final belowY = cursor.dy + gapBelow;
+      if (belowY + size.height <= workArea.bottom) {
+        return Offset(x, belowY);
+      }
+      return Offset(x, min(maxY, max(workArea.top, cursor.dy - size.height - gapAbove)));
+    }
     // 跟随光标：优先弹在光标/输入框下方，
     // 下方空间不足（光标靠近屏幕底部或弹窗较高）才弹到上方
     final x = min(maxX, max(workArea.left, cursor.dx));
@@ -310,6 +361,11 @@ class PopupWindows extends _$PopupWindows {
       switch (event) {
         case WindowResizedEvent():
           unawaited(_saveSize(kind, event.newSize.toSize()));
+        case WindowFocusedEvent():
+          final slot = _slots[kind];
+          if (slot != null && slot.visible) {
+            slot.focusedSinceShown = true;
+          }
         case WindowBlurredEvent():
           _handleBlurred(kind);
         default:
@@ -318,20 +374,19 @@ class PopupWindows extends _$PopupWindows {
     _slots[kind]?.listenerId = listenerId;
   }
 
-  /// 失焦兜底：显示后的短暂失焦与 pin 固定的弹窗不关闭。
+  /// 失焦前等待托盘菜单首次获得焦点；其他弹窗按偏好处理失焦。
   void _handleBlurred(PopupKind kind) {
     final slot = _slots[kind];
     if (slot == null || !slot.visible) {
       return;
     }
-    final shownAt = slot.shownAt;
-    if (shownAt != null && DateTime.now().difference(shownAt) < _blurSuppressDuration) {
+    if (PopupWindowSlot.shouldIgnoreBlur(kind, slot.focusedSinceShown)) {
       return;
     }
     _hideIfAutoClose(slot);
   }
 
-  /// 按偏好保存弹窗尺寸并刷新偏好缓存。
+  /// 按偏好保存弹窗尺寸并刷新偏好缓存；托盘菜单尺寸固定不记忆。
   Future<void> _saveSize(PopupKind kind, Size size) async {
     if (_preference?.rememberPopupWindowSize != true) {
       return;
@@ -339,7 +394,11 @@ class PopupWindows extends _$PopupWindows {
     final key = switch (kind) {
       .history => ConfigKey.historyWindowSize,
       .send => ConfigKey.fileSenderWindowSize,
+      _ => null,
     };
+    if (key == null) {
+      return;
+    }
     await ref.configDao.addOrUpdate(key, size.str);
     final _ = await ref.refresh(preferenceSettingsProvider.future);
   }
@@ -374,14 +433,17 @@ class PopupWindows extends _$PopupWindows {
     return switch (kind) {
       .history => defaultPopupWindowSize,
       .send => defaultPopupWindowSize,
+      // 托盘菜单初始尺寸；内容测量后按实际尺寸调整。
+      .trayMenu => defaultTrayMenuWindowSize,
     };
   }
 
-  /// 各弹窗记忆的尺寸配置。
+  /// 各弹窗记忆的尺寸配置；托盘菜单无尺寸记忆。
   Size? _rememberedSizeOf(PopupKind kind, PreferenceSettings preference) {
     return switch (kind) {
       .history => preference.historyWindowSize,
       .send => preference.fileSenderWindowSize,
+      _ => null,
     };
   }
 }

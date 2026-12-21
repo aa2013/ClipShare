@@ -631,6 +631,18 @@
   "@commonSettingsGlassEffect": {
     "description": "外观设置中毛玻璃效果开关的标题 / Title of the frosted-glass-effects switch in appearance settings."
   },
+  "commonSettingsTrayMenuStyle": "Tray Menu Style",
+  "@commonSettingsTrayMenuStyle": {
+    "description": "外观设置中托盘菜单样式选项的标题 / Title of the tray-menu-style option in appearance settings."
+  },
+  "trayMenuStyleFollowSystem": "Follow System",
+  "@trayMenuStyleFollowSystem": {
+    "description": "托盘菜单样式选项的系统原生菜单取值 / Value of the tray-menu-style option for the native system menu."
+  },
+  "trayMenuStyleAppTheme": "App Theme",
+  "@trayMenuStyleAppTheme": {
+    "description": "托盘菜单样式选项的应用主题菜单取值 / Value of the tray-menu-style option for the in-app themed menu."
+  },
   "appearance": "Appearance",
   "@appearance": {
     "description": "设置页分区列表中外观分区的标题，包含主题与视觉效果 / Title of the appearance section in the settings section list, covering the theme and visual effects."

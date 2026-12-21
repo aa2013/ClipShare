@@ -497,6 +497,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSettingsGlassEffect => 'Frosted Glass Effects';
 
   @override
+  String get commonSettingsTrayMenuStyle => 'Tray Menu Style';
+
+  @override
+  String get trayMenuStyleFollowSystem => 'Follow System';
+
+  @override
+  String get trayMenuStyleAppTheme => 'App Theme';
+
+  @override
   String get appearance => 'Appearance';
 
   @override

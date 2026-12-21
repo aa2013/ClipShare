@@ -83,6 +83,7 @@ enum ConfigKey {
   historyWindowSize,
   fileSenderWindowSize,
   useTrayFlashingForConnection,
+  trayMenuStyle,
   recordMaxLength,
   takeOverWinV,
   restoreWinVOnExit,

@@ -1,6 +1,8 @@
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
+import 'package:clipshare/core/settings/preference/preference_settings.dart';
+import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/core/settings/quick/quick_settings.dart';
 import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
@@ -27,9 +29,12 @@ void main() {
         appDbProvider.overrideWith((ref) async => database),
         appLocalizationsProvider.overrideWithValue(AppLocalizationsEn()),
         quickSettingsProvider.overrideWith((ref) => const QuickSettings()),
+        preferenceSettingsProvider.overrideWith((ref) async => const PreferenceSettings()),
       ],
     );
     await container.read(appDbProvider.future);
+    // 外观页 build 内 requireValue 读取偏好，须等 override 的 Future 完成再 pumpWidget。
+    await container.read(preferenceSettingsProvider.future);
   });
 
   tearDown(() async {
@@ -115,7 +120,7 @@ void main() {
     expect(items.map((item) => item.section), everyElement(SettingsSection.appearance));
     expect(
       items.map((item) => item.title),
-      ['Theme', 'Gradient Effects', 'Frosted Glass Effects'],
+      ['Theme', 'Gradient Effects', 'Frosted Glass Effects', 'Tray Menu Style'],
     );
   });
 

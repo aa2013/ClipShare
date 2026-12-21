@@ -36,7 +36,7 @@ final class TrayNotifierProvider
   TrayNotifier create() => TrayNotifier();
 }
 
-String _$trayNotifierHash() => r'0b41799f11f4708f1c0dc3e31174550c5e849682';
+String _$trayNotifierHash() => r'4233ade88eca3a6f19b550c3cecdbef027129029';
 
 /// 桌面端系统托盘服务。
 

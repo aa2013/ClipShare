@@ -1,6 +1,7 @@
 import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/settings/preference/preference_settings.dart';
+import 'package:clipshare/shared/enums/tray/tray_menu_style.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -76,6 +77,11 @@ Future<PreferenceSettings> preferenceSettings(Ref ref) async {
   final autoClosePopupOnBlur = await cfg.getConfigByKey(.autoClosePopupOnBlur, false);
   final closeOnSameHotKey = await cfg.getConfigByKey(.closeOnSameHotKey, false);
   final clickToPaste = await cfg.getConfigByKey(.clickToPaste, false);
+  final trayMenuStyle = await cfg.getConfigByKey<TrayMenuStyle>(
+    .trayMenuStyle,
+    .appTheme,
+    convert: TrayMenuStyle.parse,
+  );
   final lastSqlEditContent = await cfg.getConfigByKey(.lastSqlEditContent, '');
 
   return PreferenceSettings(
@@ -93,6 +99,7 @@ Future<PreferenceSettings> preferenceSettings(Ref ref) async {
     autoClosePopupOnBlur: autoClosePopupOnBlur,
     closeOnSameHotKey: closeOnSameHotKey,
     clickToPaste: clickToPaste,
+    trayMenuStyle: trayMenuStyle,
     lastSqlEditContent: lastSqlEditContent,
   );
 }

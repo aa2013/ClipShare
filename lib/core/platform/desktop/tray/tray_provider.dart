@@ -3,14 +3,17 @@ import 'dart:async';
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/platform/desktop/hotkey/hot_key_provider.dart';
+import 'package:clipshare/core/platform/desktop/window/popup_window/popup_windows_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/window_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/events/device_lifecycle_event.dart';
 import 'package:clipshare/core/settings/hotkey/hotkey_settings.dart';
 import 'package:clipshare/core/settings/hotkey/hotkey_settings_provider.dart';
+import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/shared/constants/assets.dart';
+import 'package:clipshare/shared/enums/tray/tray_menu_style.dart';
 import 'package:clipshare/shared/extensions/keyboard_key_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/hotkey_util.dart';
@@ -45,6 +48,11 @@ class TrayNotifier extends _$TrayNotifier {
 
   HotKeyNotifier get _hotKeyService => ref.read(hotKeyProvider.notifier);
 
+  PopupWindows get _popupWindows => ref.read(popupWindowsProvider.notifier);
+
+  /// 托盘菜单样式；偏好未加载完成时回退系统菜单。
+  TrayMenuStyle get _style => _menuStyle ?? TrayMenuStyle.system;
+
   bool _initialized = false;
   bool _flashing = false;
   Timer? _tooltipTimer;
@@ -57,6 +65,9 @@ class TrayNotifier extends _$TrayNotifier {
   MenuItem? _exitAppItem;
   ListenerId? _showWindowItemListenerId;
   ListenerId? _exitAppItemListenerId;
+
+  /// 当前托盘菜单样式；应用主题样式下不挂系统菜单，右键走弹窗菜单。
+  TrayMenuStyle? _menuStyle;
 
   native.Image? _normalIcon;
   native.Image? _warningIcon;
@@ -102,8 +113,44 @@ class TrayNotifier extends _$TrayNotifier {
     }
     _initTrayIcon();
     _deviceLifecycleSubscription = _deviceNotifier.lifecycleEvents.listen(_watchDevAlive);
+    // 菜单样式决定右键触发走系统菜单还是弹窗菜单，需在挂菜单前确定。
+    _menuStyle = await _readMenuStyle();
     await updateTrayMenus();
+    _watchMenuStyle();
     _initialized = true;
+  }
+
+  /// 读取托盘菜单样式偏好；读取失败时回退系统菜单。
+  Future<TrayMenuStyle> _readMenuStyle() async {
+    try {
+      final preference = await ref.read(preferenceSettingsProvider.future);
+      return preference.trayMenuStyle;
+    } catch (err, stack) {
+      logger.error(tag, err, stack);
+      return TrayMenuStyle.system;
+    }
+  }
+
+  /// 监听菜单样式偏好变化，热切换系统菜单与弹窗菜单。
+  void _watchMenuStyle() {
+    ref.listen(preferenceSettingsProvider, (previous, next) {
+      if (next.isLoading || next.hasError) {
+        return;
+      }
+      final style = next.requireValue.trayMenuStyle;
+      if (style == _menuStyle) {
+        return;
+      }
+      _menuStyle = style;
+      // 切回系统样式时隐藏可能还开着的弹窗菜单并补挂系统菜单；
+      // 切到应用主题样式时摘掉系统菜单，右键时按需创建弹窗。
+      if (style == .system) {
+        _popupWindows.hideByKind(.trayMenu);
+        _applyTrayMenu();
+      } else {
+        _trayIcon?.setContextMenu(null);
+      }
+    });
   }
 
   /// 创建托盘图标并加载全部图标资源；创建失败时仅记录日志，热键注册不受影响
@@ -176,10 +223,15 @@ class TrayNotifier extends _$TrayNotifier {
     }
   }
 
-  /// 双击托盘图标显示主窗口；Linux 的单击已被托盘宿主菜单占用，保持仅菜单行为
+  /// 双击托盘图标显示主窗口；Linux 的单击已被托盘宿主菜单占用，保持仅菜单行为。
+  /// 应用主题菜单样式下，右键托盘改为弹出应用菜单窗口。
   void _onTrayIconEvent(TrayIconEvent event) {
     if (event is TrayIconDoubleClickedEvent && !isLinux) {
       showWindow();
+      return;
+    }
+    if (event is TrayIconRightClickedEvent && _style == TrayMenuStyle.appTheme) {
+      unawaited(_popupWindows.toggleTrayMenu());
     }
   }
 
@@ -247,6 +299,7 @@ class TrayNotifier extends _$TrayNotifier {
     _normalIcon = null;
     _warningIcon = null;
     _blankIcon = null;
+    _menuStyle = null;
   }
 
   /// 设置托盘 tooltip。
@@ -272,7 +325,12 @@ class TrayNotifier extends _$TrayNotifier {
     final exitAppLabel = _menuLabel(l10n.exitApp, _hotKeyDesc(exitHotKeys));
     _showWindowItem?.label = showWindowLabel;
     _exitAppItem?.label = exitAppLabel;
-    _applyTrayMenu();
+    // 应用主题菜单样式下右键走弹窗菜单，系统菜单不挂载。
+    if (_style == TrayMenuStyle.appTheme) {
+      _trayIcon?.setContextMenu(null);
+    } else {
+      _applyTrayMenu();
+    }
     if (registerKey) {
       try {
         if (showHotKeys.isNotEmpty) {

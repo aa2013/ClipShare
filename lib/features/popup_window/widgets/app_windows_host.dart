@@ -5,6 +5,7 @@ import 'package:clipshare/core/platform/desktop/window/popup_window/popup_window
 import 'package:clipshare/core/platform/desktop/window/popup_window/popup_windows_provider.dart';
 import 'package:clipshare/features/file_transfer/pages/send_window.dart';
 import 'package:clipshare/features/history/pages/history_page.dart';
+import 'package:clipshare/features/popup_window/widgets/tray_menu_window.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/router.dart';
 import 'package:clipshare/shared/enums/popup_window/popup_kind.dart';
@@ -129,16 +130,19 @@ class _PopupWindowViewState extends State<_PopupWindowView> {
         scrollBehavior: const AppScrollBehavior(),
         routerConfig: _router,
         builder: (context, child) {
-          return CBackdropSnapshotBoundary(
-            child: ToastScope(
-              controller: _toastController,
-              child: CMeshBackground(
-                child: AppWindowFrame(
+          // 托盘菜单无标题栏，mesh 背景铺满窗口，菜单面板作为内容铺在背景上；
+          // 常规弹窗保留自绘标题栏外壳。
+          final content = widget.slot.kind.usesTitleBar
+              ? AppWindowFrame(
                   title: widget.slot.title,
                   toastController: _toastController,
                   child: child ?? const SizedBox.shrink(),
-                ),
-              ),
+                )
+              : child ?? const SizedBox.shrink();
+          return CBackdropSnapshotBoundary(
+            child: ToastScope(
+              controller: _toastController,
+              child: CMeshBackground(child: content),
             ),
           );
         },
@@ -151,6 +155,7 @@ class _PopupWindowViewState extends State<_PopupWindowView> {
     return switch (kind) {
       .history => const HistoryPage(),
       .send => const SendWindow(),
+      .trayMenu => const TrayMenuWindow(),
     };
   }
 }

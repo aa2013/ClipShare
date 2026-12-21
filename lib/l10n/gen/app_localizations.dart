@@ -989,6 +989,24 @@ abstract class AppLocalizations {
   /// **'Frosted Glass Effects'**
   String get commonSettingsGlassEffect;
 
+  /// 外观设置中托盘菜单样式选项的标题 / Title of the tray-menu-style option in appearance settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Tray Menu Style'**
+  String get commonSettingsTrayMenuStyle;
+
+  /// 托盘菜单样式选项的系统原生菜单取值 / Value of the tray-menu-style option for the native system menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow System'**
+  String get trayMenuStyleFollowSystem;
+
+  /// 托盘菜单样式选项的应用主题菜单取值 / Value of the tray-menu-style option for the in-app themed menu.
+  ///
+  /// In en, this message translates to:
+  /// **'App Theme'**
+  String get trayMenuStyleAppTheme;
+
   /// 设置页分区列表中外观分区的标题，包含主题与视觉效果 / Title of the appearance section in the settings section list, covering the theme and visual effects.
   ///
   /// In en, this message translates to:
