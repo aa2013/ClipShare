@@ -1,3 +1,4 @@
+import 'package:clipshare/core/constants/network_constants.dart' as net;
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -15,5 +16,9 @@ Future<SyncSettings> syncSettings(Ref ref) async {
     autoCopyImageAfterSync: await cfg.getConfigByKey(.autoCopyImageAfterSync, false),
     autoCopyImageAfterScreenShot: await cfg.getConfigByKey(.autoCopyImageAfterScreenShot, true),
     syncOutdateLimitTime: await cfg.getConfigByKey(.syncOutdateLimitTime, 0),
+    heartbeatInterval: await cfg.getConfigByKey(.heartbeatInterval, net.heartbeatInterval),
+    autoCloseConnAfterScreenOff: await cfg.getConfigByKey(.autoCloseConnAfterScreenOff, false),
+    enableAutoSyncOnScreenOpened: await cfg.getConfigByKey(.enableAutoSyncOnScreenOpened, true),
+    keepConnectionsOnNetworkSwitch: await cfg.getConfigByKey(.keepConnectionsOnNetworkSwitch, true),
   );
 }

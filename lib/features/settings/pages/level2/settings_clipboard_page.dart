@@ -17,6 +17,7 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
+import 'package:clipshare/shared/widgets/info_tip_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
@@ -32,7 +33,7 @@ class SettingsClipboardPage extends SettingsSectionView {
       SettingCardGroup(
         showHeader: showGroupHeader,
         groupName: l10n.clipboardSettingsGroupName,
-        icon: const Icon(MdiIcons.clipboardOutline),
+        icon: MdiIcons.clipboardOutline,
         cardList: buildSettingEntries(context, ref),
       ),
     ];
@@ -56,22 +57,13 @@ class SettingsClipboardPage extends SettingsSectionView {
               l10n.clipboardSettingsSourceRecordTitle,
               maxLines: 1,
             ),
-            if (isAndroid)
-              Padding(
-                padding: const EdgeInsets.only(left: 5),
-                child: CIconButton(
-                  size: .xs,
-                  color: Colors.blueGrey,
-                  tooltip: l10n.clipboardSettingsSourceRecordTitleTooltip,
-                  icon: const Icon(Icons.info_outline),
-                  onPressed: () {
-                    dialogManager.tips(
-                      context,
-                      text: l10n.clipboardSettingsSourceRecordDialogContent,
-                    );
-                  },
-                ),
+            if (isAndroid) ...[
+              const SizedBox(width: 5),
+              InfoTipButton(
+                text: l10n.clipboardSettingsSourceRecordDialogContent,
+                tooltip: l10n.clipboardSettingsSourceRecordTitleTooltip,
               ),
+            ],
           ],
         ),
         description: isAndroid ? Text(l10n.clipboardSettingsSourceRecordAndroidDesc) : null,
@@ -151,20 +143,11 @@ class SettingsClipboardPage extends SettingsSectionView {
               maxLines: 1,
             ),
             const SizedBox(width: 5),
-            CIconButton(
-              size: .xs,
-              color: Colors.blueGrey,
-              tooltip: l10n.explain,
-              icon: const Icon(Icons.info_outline),
-              onPressed: () {
-                dialogManager.tips(
-                  context,
-                  selectable: true,
-                  text: l10n.sendBroadcastOnAddDataTips(
-                    kOnHistoryChangedBroadcastAction,
-                  ),
-                );
-              },
+            InfoTipButton(
+              text: l10n.sendBroadcastOnAddDataTips(
+                kOnHistoryChangedBroadcastAction,
+              ),
+              selectable: true,
             ),
           ],
         ),
@@ -198,17 +181,9 @@ class SettingsClipboardPage extends SettingsSectionView {
               maxLines: 1,
             ),
             const SizedBox(width: 5),
-            CIconButton(
-              size: .xs,
-              color: Colors.blueGrey,
-              icon: const Icon(Icons.info_outline),
-              onPressed: () {
-                dialogManager.tips(
-                  context,
-                  selectable: true,
-                  text: l10n.excludePrivateFormatTips,
-                );
-              },
+            InfoTipButton(
+              text: l10n.excludePrivateFormatTips,
+              selectable: true,
             ),
           ],
         ),

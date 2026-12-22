@@ -17,14 +17,9 @@ final _themeConfig = CThemeConfig.standard.copyWith(
   fontFamily: isWindows ? _windowsFontFamily : null,
 );
 
-/// 主窗口页面过渡：新页自右侧滑入并淡入，旧页反向滑出并淡出。
-///
-/// 位移按固定逻辑像素计算，避免按屏宽百分比位移导致大/小屏观感不一致。
+/// 主窗口页面过渡：新页自右侧整页线性滑入，返回时整页线性滑出，被覆盖页保持不动。
 class AppPageTransitionsBuilder extends PageTransitionsBuilder {
   const AppPageTransitionsBuilder();
-
-  /// 进入/退出时的水平位移距离（逻辑像素）。
-  static const double _slideOffset = 40;
 
   /// 页面过渡时长，取主题动效 token。
   @override
@@ -33,7 +28,10 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
   @override
   Duration get reverseTransitionDuration => CMotion.standard.page;
 
-  /// 进入动画与次动画（被新页覆盖）组合成对称的横移 + 淡入淡出。
+  /// 页面进入/退出均按自身动画线性整屏位移，位移距离取当前页宽度。
+  ///
+  /// 页面外层自带 mesh 铺底并开启预模糊背景采样：过渡期间滑动的新页完全不透明，
+  /// 完整遮住下层旧页，页内玻璃卡片直接采样预烘焙背景。
   @override
   Widget buildTransitions<T>(
     PageRoute<T> route,
@@ -42,20 +40,18 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final curve = context.cMotion.ease;
-    final enter = animation.drive(CurveTween(curve: curve));
-    final exit = secondaryAnimation.drive(CurveTween(curve: curve));
+    final enter = animation.drive(CurveTween(curve: Curves.linear));
     return AnimatedBuilder(
-      animation: Listenable.merge([enter, exit]),
+      animation: enter,
       child: child,
       builder: (context, child) {
-        final enterValue = enter.value;
-        final exitValue = exit.value;
-        final opacity = (enterValue * (1 - exitValue)).clamp(0.0, 1.0);
-        final dx = (1 - enterValue - exitValue) * _slideOffset;
-        return Opacity(
-          opacity: opacity,
-          child: Transform.translate(offset: Offset(dx, 0), child: child),
+        final width = MediaQuery.sizeOf(context).width;
+        final dx = (1 - enter.value) * width;
+        return Transform.translate(
+          offset: Offset(dx, 0),
+          child: CMeshBackground(
+            child: CGlassMeshBackdrop(child: child ?? const SizedBox.shrink()),
+          ),
         );
       },
     );

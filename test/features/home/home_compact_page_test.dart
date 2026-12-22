@@ -1,3 +1,6 @@
+import 'package:clipshare/core/database/tables/device.dart';
+import 'package:clipshare/core/services/device/device_provider.dart';
+import 'package:clipshare/core/services/device/device_registry.dart';
 import 'package:clipshare/core/services/history/missing_data_sync_progress_provider.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
@@ -9,11 +12,14 @@ import 'package:clipshare/features/history/widgets/search/history_search_bar.dar
 import 'package:clipshare/features/home/pages/home_compact_page.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/features/home/providers/navigation_provider.dart';
+import 'package:clipshare/features/home/widgets/compact/compact_sync_chip.dart';
+import 'package:clipshare/features/home/widgets/compact/compact_sync_sheet.dart';
 import 'package:clipshare/features/home/widgets/sidebar/quick_bar_manage_dialog.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/models/history/search_filter.dart';
+import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,6 +65,43 @@ class _SyncingFakeSyncProgress extends MissingDataSyncProgress {
       'device-a': MissingDataSyncProgressEntry(seq: 1, total: 3),
     },
   );
+}
+
+/// 全部设备已完成、处于完成态保持期的固定进度。
+class _CompletedFakeSyncProgress extends MissingDataSyncProgress {
+  @override
+  MissingDataSyncProgressState build() => const MissingDataSyncProgressState(
+    entries: {
+      'device-a': MissingDataSyncProgressEntry(seq: 3, total: 3),
+    },
+    completed: true,
+  );
+}
+
+/// 固定包含一台已配对设备的设备状态源，供同步进度面板关联设备信息。
+class _SyncDeviceNotifier extends DeviceNotifier {
+  @override
+  Future<DeviceState> build() async {
+    return DeviceState(
+      storedDevices: {
+        'device-a': emptyDevice(
+          guid: 'device-a',
+          devName: 'Phone',
+          type: 'Android',
+          isPaired: true,
+        ),
+      },
+      discoveryDevices: const {},
+      registry: DeviceRegistry(),
+      self: emptyDevice(
+        guid: 'self',
+        devName: 'Self',
+        type: 'Windows',
+        isPaired: true,
+      ),
+      selfId: 'self',
+    );
+  }
 }
 
 const _navItems = [
@@ -166,6 +209,66 @@ void main() {
     expect(find.descendant(of: bar, matching: find.text('1/3')), findsOneWidget);
     // 节名不被进度替换
     expect(find.descendant(of: bar, matching: find.text('History')), findsOneWidget);
+  });
+
+  testWidgets('其他节同样在节栏展示补数进度', (tester) async {
+    final container = ProviderContainer(overrides: [
+      searchProvider(null).overrideWith(FakeSearchNotifier.new),
+      missingDataSyncProgressProvider.overrideWith(_SyncingFakeSyncProgress.new),
+      quickBarConfigProvider.overrideWith((ref) async => QuickBarConfig.defaults),
+    ]);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(buildApp(container));
+
+    final nav = find.byType(CBottomNav);
+    await tester.tap(find.descendant(of: nav, matching: find.text('Devices')));
+    await tester.pumpAndSettle();
+
+    final bar = find.byType(CAppBar);
+    expect(find.descendant(of: bar, matching: find.byType(CSyncChip)), findsOneWidget);
+    expect(find.descendant(of: bar, matching: find.text('1/3')), findsOneWidget);
+    expect(find.descendant(of: bar, matching: find.byIcon(Icons.search_rounded)), findsNothing);
+  });
+
+  testWidgets('点击同步进度 pill 打开各设备同步进度面板', (tester) async {
+    final container = ProviderContainer(overrides: [
+      searchProvider(null).overrideWith(FakeSearchNotifier.new),
+      missingDataSyncProgressProvider.overrideWith(_SyncingFakeSyncProgress.new),
+      quickBarConfigProvider.overrideWith((ref) async => QuickBarConfig.defaults),
+      deviceProvider.overrideWith(_SyncDeviceNotifier.new),
+    ]);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(buildApp(container));
+    try {
+      await tester.tap(find.byType(CSyncChip));
+      await tester.pumpAndSettle();
+
+      final sheet = find.byType(CompactSyncProgressSheet);
+      expect(sheet, findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text(l10n.syncDeviceProgress)), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('Phone')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('1/3')), findsOneWidget);
+    } finally {
+      await dialogManager.closeAll();
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('补数完成态停留片刻后隐藏同步 pill', (tester) async {
+    final container = ProviderContainer(overrides: [
+      searchProvider(null).overrideWith(FakeSearchNotifier.new),
+      missingDataSyncProgressProvider.overrideWith(_CompletedFakeSyncProgress.new),
+      quickBarConfigProvider.overrideWith((ref) async => QuickBarConfig.defaults),
+    ]);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(buildApp(container));
+
+    expect(find.byType(CSyncChip), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
+
+    await tester.pump(CompactSyncChip.doneHoldDuration);
+    await tester.pumpAndSettle();
+    expect(find.byType(CSyncChip), findsNothing);
   });
 
   testWidgets('搜索入口压入独立搜索页，返回后回到历史节', (tester) async {

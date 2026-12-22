@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
+import 'package:clipshare/shared/utils/in_app_drag_tracker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:super_drag_and_drop/super_drag_and_drop.dart';
@@ -80,7 +81,13 @@ class HistoryNativeDragItemWrapper extends StatelessWidget {
         }
         return item;
       },
-      child: DraggableWidget(child: child),
+      child: DraggableWidget(
+        onDragConfiguration: (configuration, session) {
+          InAppDragTracker.begin(session);
+          return configuration;
+        },
+        child: child,
+      ),
     );
   }
 

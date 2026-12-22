@@ -18,6 +18,8 @@ import 'package:clipshare/core/settings/discovery/discovery_settings.dart';
 import 'package:clipshare/core/settings/discovery/discovery_settings_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_settings.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
+import 'package:clipshare/core/settings/sync/sync_settings.dart';
+import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
@@ -55,6 +57,8 @@ class DiscoveryNotifier extends _$DiscoveryNotifier {
 
   DiscoverySettings get _discoverySettings => ref.read(discoverySettingsProvider).requireValue;
 
+  SyncSettings get _syncSettings => ref.read(syncSettingsProvider).requireValue;
+
   ForwardSettings get _forwardSettings => ref.read(forwardSettingsProvider).requireValue;
 
   DeviceDao get _deviceDao => ref.deviceDao;
@@ -87,7 +91,7 @@ class DiscoveryNotifier extends _$DiscoveryNotifier {
     if (event is! ScreenOpenedEvent) {
       return;
     }
-    final scan = _discoverySettings.enableAutoSyncOnScreenOpened;
+    final scan = _syncSettings.enableAutoSyncOnScreenOpened;
     unawaited(startDiscoveryDevices(scan: scan));
   }
 

@@ -9,7 +9,7 @@ import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/history/history_recorder_provider.dart';
 import 'package:clipshare/core/services/notify/notify_provider.dart';
 import 'package:clipshare/core/settings/float/float_window_settings_provider.dart';
-import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
+import 'package:clipshare/core/settings/preference/appearance_settings_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
@@ -65,14 +65,14 @@ class AndroidChannelNotifier extends _$AndroidChannelNotifier {
   Future<void> showHistoryFloatWindow() async {
     if (!isAndroid) return;
     final floatWindowSettings = ref.read(floatWindowSettingsProvider).requireValue;
-    final quickSettings = ref.read(quickSettingsProvider).requireValue;
+    final appTheme = ref.read(appThemeProvider).requireValue;
     await _channel.invokeMethod(
       AndroidChannelMethod.showHistoryFloatWindow.name,
       {
         'width': floatWindowSettings.historyFloatHandleWidth,
         'color': floatWindowSettings.historyFloatHandleColor,
         'applyAlphaToWholeHandle': floatWindowSettings.historyFloatHandleApplyAlphaToWholeHandle,
-        'themeMode': quickSettings.appTheme.name,
+        'themeMode': appTheme.name,
         'i18n': {
           'title': l10n.historyFloatTitle,
           'countTemplate': l10n.historyFloatCountTemplate,

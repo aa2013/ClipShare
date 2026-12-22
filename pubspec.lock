@@ -174,18 +174,18 @@ packages:
     dependency: "direct main"
     description:
       name: clipshare_clipboard_listener
-      sha256: "70d22c2f2734831059fc745125f3936685321ad37125e7b619b3726d7f238669"
+      sha256: faf15ed91c3b5ad77c7fcee3b6e88a9b6a987946095b4f2a95a03713b3ce19bf
       url: "https://pub.flutter-io.cn"
     source: hosted
-    version: "1.4.2"
+    version: "1.4.3"
   clipshare_ui:
     dependency: "direct main"
     description:
       name: clipshare_ui
-      sha256: "9d455884b929d800fd06c292918124d1cfe2fb70184fb69d329e81016071eff8"
+      sha256: "6cb037016e183c131781a468ae89771089200b49a1754ab886d5ad0c85a9fdd4"
       url: "https://pub.flutter-io.cn"
     source: hosted
-    version: "1.3.1"
+    version: "1.3.2"
   clock:
     dependency: transitive
     description:

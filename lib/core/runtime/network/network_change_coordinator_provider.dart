@@ -4,7 +4,7 @@ import 'package:clipshare/core/services/transport/socket/discovery/discovery_pro
 import 'package:clipshare/core/services/transport/socket/forward/forward_server_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
 import 'package:clipshare/core/services/transport/storage/storage_provider.dart';
-import 'package:clipshare/core/settings/discovery/discovery_settings_provider.dart';
+import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:clipshare/shared/utils/network_util.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -31,9 +31,9 @@ class NetworkChangeCoordinator extends _$NetworkChangeCoordinator {
 
   /// 处理网络类型发生变化后的运行时协调逻辑。
   void _onNetworkChanged(ConnectivityResult lastNetwork, ConnectivityResult current) {
-    final discoverySettings = ref.read(discoverySettingsProvider).requireValue;
+    final syncSettings = ref.read(syncSettingsProvider).requireValue;
     final keepConnections = NetworkUtil.shouldKeepConnections(
-      keepConnectionsOnNetworkSwitch: discoverySettings.keepConnectionsOnNetworkSwitch,
+      keepConnectionsOnNetworkSwitch: syncSettings.keepConnectionsOnNetworkSwitch,
       previous: lastNetwork,
       current: current,
     );

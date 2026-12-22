@@ -1,65 +1,60 @@
-import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/services/transport/file/models/pending_transfer_file.dart';
-import 'package:clipshare/features/file_transfer/widgets/device_selector.dart';
+import 'package:clipshare/core/constants/platform_constants.dart';
+import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
 import 'package:clipshare/features/file_transfer/widgets/pending_file_list.dart';
-import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare/features/file_transfer/widgets/send_compose_widgets.dart';
+import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare_ui/clipshare_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 新建发送遮罩层：桌面端左右布局（设备多选 | 待发文件），
-/// 移动端上下布局（设备在上、文件在下）。
-/// 待发文件与选中设备状态由 sendComposeProvider 持有，本组件仅做展示与回调。
-class SendFilesOverlay extends StatelessWidget {
-  final List<Device> devices;
-  final Set<String> selectedDevIds;
-  final ValueChanged<Device> onToggleDevice;
-  final List<PendingTransferFile> files;
-  final ValueChanged<PendingTransferFile> onRemoveFile;
-  final VoidCallback onAddFiles;
-  final VoidCallback onClearAll;
+/// 小屏发送遮罩层：标题 + 设备 chip + 待发文件清单 + 动作行。
+///
+/// 沿用小屏弹窗窗口的纵向结构（对齐 SendWindow），状态由全局 [sendComposeProvider] 持有。
+class SendFilesOverlay extends ConsumerWidget {
+  final VoidCallback onPickFiles;
+  final VoidCallback onSubmit;
 
   const SendFilesOverlay({
     super.key,
-    required this.devices,
-    required this.selectedDevIds,
-    required this.onToggleDevice,
-    required this.files,
-    required this.onRemoveFile,
-    required this.onAddFiles,
-    required this.onClearAll,
+    required this.onPickFiles,
+    required this.onSubmit,
   });
 
   @override
-  Widget build(BuildContext context) {
-    final selector = DeviceSelector(
-      devices: devices,
-      selectedIds: selectedDevIds,
-      onToggle: onToggleDevice,
-    );
-    final pendingList = PendingFileList(
-      files: files,
-      onRemove: onRemoveFile,
-      onAddFiles: onAddFiles,
-      onClearAll: onClearAll,
-    );
-    if (context.isCompactScreen) {
-      return Padding(
-        padding: const EdgeInsets.only(left: 10, right: 10, bottom: 10),
-        child: SafeArea(
-          child: Column(
-            children: [
-              SizedBox(height: 155, child: selector),
-              Expanded(child: pendingList),
-            ],
-          ),
-        ),
-      );
-    }
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sp = context.cSpacings;
+    final compose = ref.watch(sendComposeProvider);
+    final composeNotifier = ref.read(sendComposeProvider.notifier);
+    final canSubmit = compose.files.isNotEmpty && compose.selectedDevIds.isNotEmpty;
     return Padding(
-      padding: const EdgeInsets.only(left: 30, right: 30, bottom: 30),
-      child: Row(
+      padding: EdgeInsets.only(left: sp.sp4, right: sp.sp4, bottom: sp.sp3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(width: 280, child: selector),
-          Expanded(child: pendingList),
+          SizedBox(height: sp.sp3),
+          SendSectionHead(text: l10n.sendTo),
+          SizedBox(height: sp.sp1),
+          const SendDeviceChips(),
+          SizedBox(height: sp.sp3),
+          PendingFilesHeader(
+            fileCount: compose.files.length,
+            onClear: composeNotifier.clearFiles,
+          ),
+          SizedBox(height: sp.sp1),
+          Expanded(
+            child: PendingFileList(
+              files: compose.files,
+              onRemove: composeNotifier.removeFile,
+              dragSupported: isDesktop,
+            ),
+          ),
+          SizedBox(height: sp.sp2),
+          SendComposeActions(
+            canSubmit: canSubmit,
+            showSubmit: false,
+            onChoose: onPickFiles,
+            onSubmit: onSubmit,
+          ),
         ],
       ),
     );

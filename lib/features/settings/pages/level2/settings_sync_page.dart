@@ -20,9 +20,12 @@ import 'package:clipshare/features/settings/widgets/dialog/outdate_time_input_di
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
+import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
+import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
+import 'package:clipshare/shared/widgets/info_tip_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
@@ -31,29 +34,177 @@ import 'package:material_ui/material_ui.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 
 class SettingsSyncPage extends SettingsSectionView {
+
+  @override
+  bool get showGroupHeader => true;
+
   const SettingsSyncPage({super.key, super.embedded}) : super(section: .sync);
 
   @override
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
+
     return [
       SettingCardGroup(
         showHeader: showGroupHeader,
+        groupName: l10n.syncSettingsConnectionGroupName,
+        icon: Icons.lan_outlined,
+        cardList: _buildConnectionEntries(context, ref),
+      ),
+      SettingCardGroup(
+        showHeader: showGroupHeader,
         groupName: l10n.syncSettingsGroupName,
-        icon: const Icon(Icons.sync_rounded),
-        cardList: buildSettingEntries(context, ref),
+        icon: Icons.sync_rounded,
+        cardList: _buildSyncEntries(context, ref),
+      ),
+      SettingCardGroup(
+        showHeader: showGroupHeader,
+        groupName: l10n.syncSettingsStoreGroupName,
+        icon: Icons.folder_outlined,
+        cardList: _buildStoreEntries(context, ref),
       ),
     ];
   }
 
   @override
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) {
-    final syncSettings = ref.watch(syncSettingsProvider).requireValue;
-    final appPaths = ref.watch(appPathsProvider).requireValue;
-    final localDeviceInfo = ref.read(localDeviceInfoProvider).requireValue;
-    final configDao = ref.configDao;
-    final rootStorePath = appPaths.rootStorePath;
-    final androidOsVersion = localDeviceInfo.androidOsVersion;
     return [
+      ..._buildConnectionEntries(context, ref),
+      ..._buildSyncEntries(context, ref),
+      ..._buildStoreEntries(context, ref),
+    ];
+  }
+
+  /// 连接组：切网保持连接、息屏断连与心跳间隔。
+  List<SettingEntry> _buildConnectionEntries(BuildContext context, WidgetRef ref) {
+    final syncSettings = ref.watch(syncSettingsProvider).requireValue;
+    final configDao = ref.configDao;
+    return [
+      SettingCard(
+        searchKeys: const [
+          .keepConnectionsOnNetworkSwitchTitle,
+          .keepConnectionsOnNetworkSwitchDesc,
+        ],
+        title: Text(
+          l10n.keepConnectionsOnNetworkSwitchTitle,
+          maxLines: 1,
+        ),
+        description: Text(l10n.keepConnectionsOnNetworkSwitchDesc),
+        value: syncSettings.keepConnectionsOnNetworkSwitch,
+        action: (v) {
+          return CSwitch(
+            value: v,
+            onChanged: (checked) async {
+              await HapticFeedback.mediumImpact();
+              await configDao.addOrUpdate(.keepConnectionsOnNetworkSwitch, checked.toString());
+              final _ = await ref.refresh(syncSettingsProvider.future);
+              return true;
+            },
+          );
+        },
+      ),
+      SettingCard(
+        searchKeys: const [
+          .syncAutoCloseSettingTitle,
+          .syncAutoCloseSettingDesc,
+        ],
+        title: Text(
+          l10n.syncAutoCloseSettingTitle,
+          maxLines: 1,
+        ),
+        description: Text(l10n.syncAutoCloseSettingDesc),
+        value: syncSettings.autoCloseConnAfterScreenOff,
+        show: (v) => isAndroid,
+        action: (v) {
+          return CSwitch(
+            value: v,
+            onChanged: (checked) async {
+              await HapticFeedback.mediumImpact();
+              await configDao.addOrUpdate(
+                .autoCloseConnAfterScreenOff,
+                checked.toString(),
+              );
+              final _ = await ref.refresh(syncSettingsProvider.future);
+              return true;
+            },
+          );
+        },
+      ),
+      SettingCard(
+        searchKeys: const [
+          .discoveringSettingsHeartbeatIntervalTitle,
+          .discoveringSettingsHeartbeatIntervalDesc,
+          .discoveringSettingsHeartbeatIntervalTooltip,
+        ],
+        title: Row(
+          children: [
+            Text(
+              l10n.discoveringSettingsHeartbeatIntervalTitle,
+              maxLines: 1,
+            ),
+            const SizedBox(width: 5),
+            InfoTipButton(
+              text: l10n.discoveringSettingsHeartbeatIntervalDialogContent,
+              tooltip: l10n.discoveringSettingsHeartbeatIntervalTooltip,
+            ),
+          ],
+        ),
+        description: Text(l10n.discoveringSettingsHeartbeatIntervalDesc),
+        value: syncSettings.heartbeatInterval,
+        action: (v) => Text(v <= 0 ? l10n.dontDetect : '${v}s'),
+        onTap: () {
+          dialogManager.open(
+            context,
+            TextEditDialog(
+              title: l10n.discoveringSettingsModifyHeartbeatDialogTitle,
+              labelText: l10n.discoveringSettingsModifyHeartbeatDialogInputLabel,
+              initStr: "${syncSettings.heartbeatInterval <= 0 ? '' : syncSettings.heartbeatInterval}",
+              verify: (str) {
+                final value = int.tryParse(str);
+                return value != null;
+              },
+              errorText: l10n.discoveringSettingsModifyHeartbeatDialogInputErrorText,
+              onOk: (str) async {
+                final interval = str.toInt();
+                await configDao.addOrUpdate(.heartbeatInterval, interval.toString());
+                // 配置变更由心跳服务统一监听并重建定时器
+                final _ = await ref.refresh(syncSettingsProvider.future);
+              },
+            ),
+          );
+        },
+      ),
+    ];
+  }
+
+  /// 同步组：亮屏发现、缺失数据同步、自动复制与同步过期时间。
+  List<SettingEntry> _buildSyncEntries(BuildContext context, WidgetRef ref) {
+    final syncSettings = ref.watch(syncSettingsProvider).requireValue;
+    final configDao = ref.configDao;
+    return [
+      SettingCard(
+        searchKeys: const [
+          .enableAutoSyncOnScreenOpenedTitle,
+          .enableAutoSyncOnScreenOpenedDesc,
+        ],
+        title: Text(
+          l10n.enableAutoSyncOnScreenOpenedTitle,
+          maxLines: 1,
+        ),
+        description: Text(l10n.enableAutoSyncOnScreenOpenedDesc),
+        value: syncSettings.enableAutoSyncOnScreenOpened,
+        show: (v) => isAndroid,
+        action: (v) {
+          return CSwitch(
+            value: v,
+            onChanged: (checked) async {
+              await HapticFeedback.mediumImpact();
+              await configDao.addOrUpdate(.enableAutoSyncOnScreenOpened, checked.toString());
+              final _ = await ref.refresh(syncSettingsProvider.future);
+              return true;
+            },
+          );
+        },
+      ),
       SettingCard(
         searchKeys: const [
           .syncSettingsAutoSyncMissingDataTitle,
@@ -102,6 +253,98 @@ class SettingsSyncPage extends SettingsSectionView {
           );
         },
       ),
+      SettingCard(
+        searchKeys: const [
+          .syncSettingsAutoCopyImgTitle,
+          .syncSettingsAutoCopyImgDesc,
+        ],
+        title: Text(
+          l10n.syncSettingsAutoCopyImgTitle,
+          maxLines: 1,
+        ),
+        description: Text(l10n.syncSettingsAutoCopyImgDesc),
+        show: (v) => true,
+        value: syncSettings.autoCopyImageAfterSync,
+        action: (v) {
+          return CSwitch(
+            value: v,
+            onChanged: (checked) async {
+              await configDao.addOrUpdate(
+                .autoCopyImageAfterSync,
+                checked.toString(),
+              );
+              final _ = await ref.refresh(syncSettingsProvider.future);
+              return true;
+            },
+          );
+        },
+      ),
+      SettingCard(
+        searchKeys: const [
+          .syncSettingsAutoCopyScreenShotTitle,
+          .syncSettingsAutoCopyScreenShotDesc,
+        ],
+        title: Text(
+          l10n.syncSettingsAutoCopyScreenShotTitle,
+          maxLines: 1,
+        ),
+        description: Text(l10n.syncSettingsAutoCopyScreenShotDesc),
+        show: (v) => isAndroid,
+        value: syncSettings.autoCopyImageAfterScreenShot,
+        action: (v) {
+          return CSwitch(
+            value: v,
+            onChanged: (checked) async {
+              await configDao.addOrUpdate(
+                .autoCopyImageAfterScreenShot,
+                checked.toString(),
+              );
+              final _ = await ref.refresh(syncSettingsProvider.future);
+              final screenshotDetector = ref.read(screenshotDetectProvider.notifier);
+              if (checked) {
+                screenshotDetector.startListenScreenshot();
+              } else {
+                screenshotDetector.stopListenScreenshot();
+              }
+              return true;
+            },
+          );
+        },
+      ),
+      SettingCard<int>(
+        searchKeys: const [
+          .syncOutDateSettingTitle,
+          .syncOutDateSettingDesc,
+        ],
+        title: Text(l10n.syncOutDateSettingTitle),
+        description: Text(l10n.syncOutDateSettingDesc),
+        value: syncSettings.syncOutdateLimitTime,
+        action: (v) => Text(v == 0 ? l10n.noLimits : v.timeSpanStr),
+        onTap: () {
+          dialogManager.open(
+            context,
+            OutdateTimeInputDialog(
+              initValue: syncSettings.syncOutdateLimitTime,
+              onConfirm: (value) async {
+                await configDao.addOrUpdate(.syncOutdateLimitTime, value.toString());
+                final _ = await ref.refresh(syncSettingsProvider.future);
+              },
+            ),
+          );
+        },
+      ),
+    ];
+  }
+
+  /// 文件保存组：相册保存与图片、文件存储路径。
+  List<SettingEntry> _buildStoreEntries(BuildContext context, WidgetRef ref) {
+    final syncSettings = ref.watch(syncSettingsProvider).requireValue;
+    final appPaths = ref.watch(appPathsProvider).requireValue;
+    final localDeviceInfo = ref.read(localDeviceInfoProvider).requireValue;
+    final configDao = ref.configDao;
+    final rootStorePath = appPaths.rootStorePath;
+    final androidOsVersion = localDeviceInfo.androidOsVersion;
+    return [
       SettingCard(
         searchKeys: const [
           .syncSettingsStoreImg2PicturesTitle,
@@ -248,86 +491,6 @@ class SettingsSyncPage extends SettingsSectionView {
             await dir.create(recursive: true);
           }
           await OpenFile.open(appPaths.fileStorePath);
-        },
-      ),
-      SettingCard(
-        searchKeys: const [
-          .syncSettingsAutoCopyImgTitle,
-          .syncSettingsAutoCopyImgDesc,
-        ],
-        title: Text(
-          l10n.syncSettingsAutoCopyImgTitle,
-          maxLines: 1,
-        ),
-        description: Text(l10n.syncSettingsAutoCopyImgDesc),
-        show: (v) => true,
-        value: syncSettings.autoCopyImageAfterSync,
-        action: (v) {
-          return CSwitch(
-            value: v,
-            onChanged: (checked) async {
-              await configDao.addOrUpdate(
-                .autoCopyImageAfterSync,
-                checked.toString(),
-              );
-              final _ = await ref.refresh(syncSettingsProvider.future);
-              return true;
-            },
-          );
-        },
-      ),
-      SettingCard(
-        searchKeys: const [
-          .syncSettingsAutoCopyScreenShotTitle,
-          .syncSettingsAutoCopyScreenShotDesc,
-        ],
-        title: Text(
-          l10n.syncSettingsAutoCopyScreenShotTitle,
-          maxLines: 1,
-        ),
-        description: Text(l10n.syncSettingsAutoCopyScreenShotDesc),
-        show: (v) => isAndroid,
-        value: syncSettings.autoCopyImageAfterScreenShot,
-        action: (v) {
-          return CSwitch(
-            value: v,
-            onChanged: (checked) async {
-              await configDao.addOrUpdate(
-                .autoCopyImageAfterScreenShot,
-                checked.toString(),
-              );
-              final _ = await ref.refresh(syncSettingsProvider.future);
-              final screenshotDetector = ref.read(screenshotDetectProvider.notifier);
-              if (checked) {
-                screenshotDetector.startListenScreenshot();
-              } else {
-                screenshotDetector.stopListenScreenshot();
-              }
-              return true;
-            },
-          );
-        },
-      ),
-      SettingCard<int>(
-        searchKeys: const [
-          .syncOutDateSettingTitle,
-          .syncOutDateSettingDesc,
-        ],
-        title: Text(l10n.syncOutDateSettingTitle),
-        description: Text(l10n.syncOutDateSettingDesc),
-        value: syncSettings.syncOutdateLimitTime,
-        action: (v) => Text(v == 0 ? l10n.noLimits : v.timeSpanStr),
-        onTap: () {
-          dialogManager.open(
-            context,
-            OutdateTimeInputDialog(
-              initValue: syncSettings.syncOutdateLimitTime,
-              onConfirm: (value) async {
-                await configDao.addOrUpdate(.syncOutdateLimitTime, value.toString());
-                final _ = await ref.refresh(syncSettingsProvider.future);
-              },
-            ),
-          );
         },
       ),
     ];

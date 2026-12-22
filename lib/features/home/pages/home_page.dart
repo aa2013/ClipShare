@@ -14,8 +14,8 @@ import 'package:clipshare/features/file_transfer/pages/file_transfer_page.dart';
 import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
 import 'package:clipshare/features/file_transfer/utils/pending_file_picker.dart';
 import 'package:clipshare/features/file_transfer/utils/pending_file_resolver.dart';
+import 'package:clipshare/features/file_transfer/widgets/send_compose_dialog.dart';
 import 'package:clipshare/features/file_transfer/widgets/send_files_overlay.dart';
-import 'package:clipshare/features/file_transfer/widgets/transfer_queue_dialog.dart';
 import 'package:clipshare/features/history/pages/history_page.dart';
 import 'package:clipshare/features/home/pages/home_compact_page.dart';
 import 'package:clipshare/features/home/pages/home_wide_page.dart';
@@ -32,11 +32,11 @@ import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare/shared/widgets/drop_veil.dart';
+import 'package:clipshare/shared/widgets/external_drop_region.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nativeapi_flutter/nativeapi_flutter.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -58,6 +58,16 @@ class _HomeState extends ConsumerState<HomePage> {
 
   /// 是否有文件正悬停在窗口上，决定拖入提示层。
   var _dragActive = false;
+
+  /// 宽屏发送弹窗控制器；弹窗关闭后置空。
+  DialogController? _sendDialog;
+
+  @override
+  void dispose() {
+    // 宿主销毁（路由替换、窗口关闭）时同步撤掉弹窗路由，避免残留。
+    _closeSendDialog();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -103,8 +113,6 @@ class _HomeState extends ConsumerState<HomePage> {
     final navItems = ref.watch(homeNavigationItemsProvider);
     final compose = ref.watch(sendComposeProvider);
     final composeNotifier = ref.read(sendComposeProvider.notifier);
-    final deviceState = ref.watch(deviceProvider).value;
-    final onlineDevices = deviceState?.onlineAndPairedList ?? const [];
     final isCompact = context.isCompactScreen;
     List<Widget> showPages;
     Widget content;
@@ -123,32 +131,38 @@ class _HomeState extends ConsumerState<HomePage> {
     final floatButtonBottom = isCompact
         ? context.compactNavContentInset
         : wideFloatButtonBottom;
+    // 宽屏发送态以居中弹窗承载，遮罩标记变化时同步弹窗开关。
+    ref.listen(sendComposeProvider.select((state) => state.overlayVisible), (previous, next) {
+      if (next && !isCompact) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) {
+            return;
+          }
+          _openSendDialog();
+        });
+      } else if (!next) {
+        _closeSendDialog();
+      }
+    });
     // 整窗拖入面：桌面主窗口按窗口注册原生拖放目标；其他平台不提供拖入。
     final mainWindow = ref.watch(mainWindowProvider);
     final dropArea = Stack(
       children: [
         content,
-        if (compose.overlayVisible)
+        if (isCompact && compose.overlayVisible)
           Positioned.fill(
             child: CGlassSurface(
               borderRadius: BorderRadius.circular(12),
               child: SafeArea(
                 child: SendFilesOverlay(
-                  devices: onlineDevices,
-                  selectedDevIds: compose.selectedDevIds,
-                  onToggleDevice: (dev) => composeNotifier.toggleDevice(dev.guid),
-                  files: compose.files,
-                  onRemoveFile: (file) => composeNotifier.removeFile(file),
-                  onAddFiles: _pickFilesForCompose,
-                  onClearAll: () => composeNotifier.clearFiles(),
+                  onPickFiles: _pickFilesForCompose,
+                  onSubmit: _sendPendingFiles,
                 ),
               ),
             ),
           ),
-        Visibility(
-          // 宽屏仅遮罩打开时展示关闭钮；小屏额外承接「查看待发文件」入口。
-          visible: compose.overlayVisible || (isCompact && compose.files.isNotEmpty),
-          child: Positioned(
+        if (isCompact)
+          Positioned(
             right: 30,
             bottom: floatButtonBottom,
             child: Row(
@@ -171,26 +185,26 @@ class _HomeState extends ConsumerState<HomePage> {
                     ),
                   ),
                 ),
-                CTooltip(
-                  message: compose.overlayVisible
-                      ? '${l10n.close}${context.isCompactScreen ? '' : '(ESC)'}'
-                      : l10n.viewPendingFiles,
-                  child: FloatingActionButton(
-                    heroTag: null,
-                    onPressed: () {
-                      if (compose.overlayVisible) {
-                        composeNotifier.closeOverlay();
-                      } else {
-                        composeNotifier.openOverlay();
-                      }
-                    },
-                    child: Icon(compose.overlayVisible ? Icons.close : Icons.file_open_rounded),
+                Visibility(
+                  visible: compose.overlayVisible || compose.files.isNotEmpty,
+                  child: CTooltip(
+                    message: compose.overlayVisible ? l10n.close : l10n.viewPendingFiles,
+                    child: FloatingActionButton(
+                      heroTag: null,
+                      onPressed: () {
+                        if (compose.overlayVisible) {
+                          composeNotifier.closeOverlay();
+                        } else {
+                          composeNotifier.openOverlay();
+                        }
+                      },
+                      child: Icon(compose.overlayVisible ? Icons.close : Icons.file_open_rounded),
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-        ),
         if (_dragActive) const Positioned.fill(child: DropVeil()),
       ],
     );
@@ -202,34 +216,33 @@ class _HomeState extends ConsumerState<HomePage> {
         ),
       ],
       child: PopScope(
-        canPop: !compose.overlayVisible,
+        canPop: !(compose.overlayVisible && isCompact),
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) {
             return;
           }
-          // 发送遮罩盖在最上层，优先关闭。
-          if (compose.overlayVisible) {
+          // 小屏发送遮罩盖在最上层，优先关闭；宽屏由弹窗路由自行处理返回键。
+          if (isCompact && compose.overlayVisible) {
             composeNotifier.closeOverlay();
             return;
           }
         },
         child: mainWindow == null
             ? dropArea
-            : DropRegion(
+            : ExternalDropRegion(
                 window: mainWindow,
-                onDragEntered: (_) => _setDragActive(true),
-                onDragExited: () => _setDragActive(false),
-                onDropped: (details) => _handleHomeDrop(details.filePaths),
+                onDragActiveChanged: _setDragActive,
+                onDropped: _handleHomeDrop,
                 child: dropArea,
               ),
       ),
     );
   }
 
-  /// 处理页面级 Esc 快捷键：优先关闭发送遮罩，其次关闭抽屉。
+  /// 处理页面级 Esc 快捷键：小屏优先关闭发送遮罩，其次关闭抽屉。
   void handleEscapeShortcut() {
     final composeNotifier = ref.read(sendComposeProvider.notifier);
-    if (ref.read(sendComposeProvider).overlayVisible) {
+    if (context.isCompactScreen && ref.read(sendComposeProvider).overlayVisible) {
       composeNotifier.closeOverlay();
       return;
     }
@@ -243,6 +256,50 @@ class _HomeState extends ConsumerState<HomePage> {
     //   appConfig.disableMultiSelectionMode(true);
     //   notifyMultiSelectionPopScopeDisable();
     // }
+  }
+
+  /// 打开宽屏发送弹窗；已打开或仍处于非小屏时不重复打开。
+  void _openSendDialog() {
+    if (_sendDialog != null || context.isCompactScreen) {
+      return;
+    }
+    late final DialogController dialog;
+    dialog = dialogManager.open(
+      context,
+      SendComposeDialog(
+        onPickFiles: _pickFilesForCompose,
+        onSubmit: _sendPendingFiles,
+        onCancel: () => dialogManager.closeById(dialog.id),
+      ),
+      // 遮罩关闭即弹窗关闭，标记状态由弹窗 future 回调同步。
+      barrierLabel: l10n.sendFiles,
+    );
+    _sendDialog = dialog;
+    unawaited(
+      dialog.future.then((_) {
+        if (identical(_sendDialog, dialog)) {
+          _sendDialog = null;
+        }
+        if (!mounted) {
+          return;
+        }
+        // 通过遮罩或返回键关闭时同步关闭标记，保留草稿。
+        final composeNotifier = ref.read(sendComposeProvider.notifier);
+        if (ref.read(sendComposeProvider).overlayVisible) {
+          composeNotifier.closeOverlay();
+        }
+      }),
+    );
+  }
+
+  /// 关闭宽屏发送弹窗；弹窗已关闭时无操作。
+  void _closeSendDialog() {
+    final dialog = _sendDialog;
+    if (dialog == null) {
+      return;
+    }
+    _sendDialog = null;
+    unawaited(dialog.close());
   }
 
   /// 切换拖入提示层；状态未变化时不重建。
@@ -327,8 +384,6 @@ class _HomeState extends ConsumerState<HomePage> {
     if (context.isCompactScreen) {
       final indexNotifier = ref.read(homePageIndexProvider.notifier);
       indexNotifier.set(fileTransferPageIndex);
-    } else {
-      showTransferQueueDialog(context);
     }
   }
 }

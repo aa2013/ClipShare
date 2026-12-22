@@ -92,6 +92,29 @@ class PopupWindows extends _$PopupWindows {
     }
   }
 
+  /// 托盘菜单首次显示前停放的屏幕外坐标，避免以默认占位尺寸在光标处闪现。
+  static const _offscreenPosition = Offset(-32000, -32000);
+
+  /// 预创建托盘菜单窗口并保持隐藏，让首次右键只做显示而不触发新建窗口。
+  ///
+  /// 新建 Flutter 窗口会连带激活窗口与首帧默认尺寸显示；提前把窗口建好并
+  /// 隐藏，首次右键时尺寸已完成首帧测量，不会闪占位尺寸，也不会带起主窗口。
+  void prepareTrayMenu() {
+    const kind = PopupKind.trayMenu;
+    if (_slots[kind] != null) {
+      return;
+    }
+    _create(kind);
+    final slot = _slots[kind]!;
+    slot.visible = false;
+    final window = slot.window;
+    if (window == null) {
+      return;
+    }
+    window.position = _offscreenPosition.toNative();
+    window.hide();
+  }
+
   /// 托盘菜单弹窗在光标处显示或重新定位；不参与尺寸/位置记忆。
   Future<void> toggleTrayMenu() async {
     final slot = _slots[PopupKind.trayMenu];
@@ -99,6 +122,13 @@ class PopupWindows extends _$PopupWindows {
       _create(PopupKind.trayMenu);
     }
     final current = _slots[PopupKind.trayMenu]!;
+    // 首次打开时内容还没布局，先停在屏幕外；待首帧测量回传尺寸后再定位显示。
+    if (!current.sizeMeasured) {
+      current.visible = true;
+      current.window?.position = _offscreenPosition.toNative();
+      _publish();
+      return;
+    }
     _applyPosition(current, _preference ?? const PreferenceSettings());
     _show(current);
   }
@@ -106,15 +136,29 @@ class PopupWindows extends _$PopupWindows {
   /// 按菜单内容尺寸调整托盘窗口客户区，并按新外框尺寸重新定位；
   /// 内容尺寸与原生外框尺寸分开处理，避免 Windows 非客户区挤压菜单视口。
   void applyTrayMenuSize(Size size) {
+    // 改客户区尺寸会同步驱动新帧，帧内调用会让调度器重入并触发框架断言。
+    assert(SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle);
     final slot = _slots[PopupKind.trayMenu];
     final window = slot?.window;
     if (slot == null || window == null) {
       return;
     }
-    if (window.contentSize.toSize() == size) {
+    final firstMeasure = !slot.sizeMeasured;
+    slot.sizeMeasured = true;
+    if (window.contentSize.toSize() != size) {
+      window.contentSize = size.toNative();
+    }
+    if (!slot.visible) {
+      // 预创建阶段引擎首帧会自动显示窗口，这里重新隐藏，保持屏幕外不可见。
+      window.hide();
       return;
     }
-    window.contentSize = size.toNative();
+    if (firstMeasure) {
+      // 尺寸就绪后才真正显示到光标处，避免先露默认尺寸窗口再缩放。
+      _applyPosition(slot, _preference ?? const PreferenceSettings());
+      _show(slot);
+      return;
+    }
     _applyPosition(slot, _preference ?? const PreferenceSettings());
   }
 
@@ -155,7 +199,13 @@ class PopupWindows extends _$PopupWindows {
   /// 隐藏弹窗并停掉其动画；窗口与页面状态保留，按偏好记忆位置。
   void _hide(PopupWindowSlot slot) {
     slot.visible = false;
-    slot.window?.hide();
+    final window = slot.window;
+    // 托盘菜单在焦点状态直接隐藏时，系统会把前台交给同进程下一个窗口（主窗口）；
+    // 先失焦把前台还给弹出前的窗口，再隐藏。
+    if (slot.kind == .trayMenu && (window?.isFocused ?? false)) {
+      window?.blur();
+    }
+    window?.hide();
     unawaited(_saveHistoryPosition(slot));
     _publish();
   }

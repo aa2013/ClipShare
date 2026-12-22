@@ -6,7 +6,7 @@ class LogSettings {
   final bool enableAutoUploadCrashLogs;
 
   const LogSettings({
-    this.enableLogsRecord = false,
+    this.enableLogsRecord = true,
     this.enableAutoUploadCrashLogs = false,
   });
 }

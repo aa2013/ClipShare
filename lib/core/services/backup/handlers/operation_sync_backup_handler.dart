@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/dao/operation_sync_dao.dart';
-import 'package:clipshare/core/extensions/database_extension.dart';
 import 'package:clipshare/core/services/backup/backup_type.dart';
 import 'package:clipshare/core/services/backup/backup_version_info.dart';
 import 'package:clipshare/core/services/backup/base_backup_handler.dart';
@@ -44,12 +43,7 @@ class OperationSyncBackupHandler with BaseBackupHandler {
       time: map['time'] ?? DateTime.now().toString(),
     );
     final rid = _snowflake.nextId();
-    _db.execSequentially(() {
-      if (cancelToken.isCanceled) {
-        return Future.value();
-      }
-      return _opSyncDao.add(opSync).whenComplete(() => onDone(rid));
-    });
+    scheduleRestoreWrite(() => _opSyncDao.add(opSync), cancelToken, rid, onDone);
     return rid;
   }
 }

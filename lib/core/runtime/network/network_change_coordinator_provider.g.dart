@@ -42,7 +42,7 @@ final class NetworkChangeCoordinatorProvider
 }
 
 String _$networkChangeCoordinatorHash() =>
-    r'8aca09c0c2dabe00a6896519b78b53d15fc9eace';
+    r'f868a88faaf73068533bd4317880fc2577a53db8';
 
 abstract class _$NetworkChangeCoordinator extends $Notifier<void> {
   void build();

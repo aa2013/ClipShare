@@ -14,9 +14,9 @@ import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
-import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare/shared/widgets/info_tip_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,7 +62,7 @@ class SettingsLogPage extends SettingsSectionView {
     return SettingCardGroup(
       showHeader: showGroupHeader,
       groupName: l10n.logSettingsGroupName,
-      icon: const Icon(Icons.bug_report_outlined),
+      icon: Icons.bug_report_outlined,
       cardList: buildSettingEntries(context, ref),
     );
   }
@@ -86,8 +86,7 @@ class SettingsLogPage extends SettingsSectionView {
             ),
             const SizedBox(width: 5),
             CIconButton(
-              size: .sm,
-              iconSize: 17,
+              size: .xs,
               color: Colors.blueGrey,
               tooltip: l10n.openFolder,
               icon: const Icon(Icons.open_in_new_outlined),
@@ -134,17 +133,7 @@ class SettingsLogPage extends SettingsSectionView {
               maxLines: 1,
             ),
             const SizedBox(width: 5),
-            CIconButton(
-              size: .xs,
-              color: Colors.blueGrey,
-              icon: const Icon(Icons.info_outline),
-              onPressed: () {
-                dialogManager.tips(
-                  context,
-                  text: l10n.logSettingsAutoUploadCrashLogTips,
-                );
-              },
-            ),
+            InfoTipButton(text: l10n.logSettingsAutoUploadCrashLogTips),
           ],
         ),
         description: Text(l10n.logSettingsAutoUploadCrashLogDesc),

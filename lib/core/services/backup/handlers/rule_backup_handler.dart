@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/dao/rule_dao.dart';
 import 'package:clipshare/core/database/tables/rule.dart';
-import 'package:clipshare/core/extensions/database_extension.dart';
 import 'package:clipshare/core/services/backup/backup_type.dart';
 import 'package:clipshare/core/services/backup/backup_version_info.dart';
 import 'package:clipshare/core/services/backup/base_backup_handler.dart';
@@ -37,12 +36,7 @@ class RuleBackupHandler with BaseBackupHandler {
     final map = m2.deserialize(bytes) as Map<dynamic, dynamic>;
     final rule = ruleFromSyncJson(map.cast<String, dynamic>());
     final rid = _snowflake.nextId();
-    _db.execSequentially(() {
-      if (cancelToken.isCanceled) {
-        return Future.value();
-      }
-      return _ruleDao.addRule(rule).whenComplete(() => onDone(rid));
-    });
+    scheduleRestoreWrite(() => _ruleDao.addRule(rule), cancelToken, rid, onDone);
     return rid;
   }
 }

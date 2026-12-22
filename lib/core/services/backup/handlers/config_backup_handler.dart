@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/dao/config_dao.dart';
-import 'package:clipshare/core/extensions/database_extension.dart';
 import 'package:clipshare/core/services/backup/backup_type.dart';
 import 'package:clipshare/core/services/backup/backup_version_info.dart';
 import 'package:clipshare/core/services/backup/base_backup_handler.dart';
@@ -42,12 +41,7 @@ class ConfigBackupHandler with BaseBackupHandler {
     try {
       final rid = _snowflake.nextId();
       final key = ConfigKey.values.byName(config.key);
-      _db.execSequentially(() {
-        if (cancelToken.isCanceled) {
-          return Future.value();
-        }
-        return _configDao.addOrUpdate(key, config.value).whenComplete(() => onDone(rid));
-      });
+      scheduleRestoreWrite(() => _configDao.addOrUpdate(key, config.value), cancelToken, rid, onDone);
       return rid;
     } catch (err, stack) {
       logger.error(tag, err, stack);

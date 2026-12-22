@@ -1,21 +1,23 @@
 import 'package:clipshare/core/constants/app_constants.dart';
-import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/constants/url_constants.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/features/licenses/pages/licenses_page.dart';
+import 'package:clipshare/features/settings/enums/settings_search_key.dart';
+import 'package:clipshare/features/settings/pages/level2/settings_help_page.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card_group.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
 import 'package:clipshare/features/settings/widgets/check_update_button.dart';
-import 'package:clipshare/features/update_log/pages/update_log_page.dart';
+import 'package:clipshare/features/settings/widgets/section/settings_icon_tile.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/widgets/app_version_label.dart';
+import 'package:clipshare/shared/widgets/base/sub_page_scope.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,306 +25,201 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:simple_icons/simple_icons.dart';
 
-const aboutPageInstructionsSearchId = 'about_page_instructions';
-const aboutPageFaqSearchId = 'about_page_faq';
-
 class SettingsAboutPage extends SettingsSectionView {
   const SettingsAboutPage({super.key, super.embedded}) : super(section: .aboutLog);
 
   @override
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
-    final appVersion = ref.watch(localDeviceInfoProvider).requireValue.appVersion;
-    final dbVersion = ref.appDb.schemaVersion;
     return [
-      // Keep external resources separate from diagnostics/version details.
       SettingCardGroup(
         showHeader: false,
-        cardList: buildSettingsAboutSupportEntries(
-          onOpenInstructions: () {
-            if (isDesktop) {
-              usageWeb.openUrl();
-            } else {
-              usageWeb.askOpenUrl(context);
-            }
-          },
-          onOpenFaq: () {
-            if (isDesktop) {
-              faqUrl.openUrl();
-            } else {
-              faqUrl.askOpenUrl(context);
-            }
-          },
-          onOpenLicenses: () {
-            _openLicensesPage(context, ref);
-          },
-          onOpenGithub: () {
-            if (isDesktop) {
-              githubRepo.openUrl();
-            } else {
-              githubRepo.askOpenUrl(context);
-            }
-          },
-          onOpenQqGroup: () {
-            qqGroup.openUrl();
-          },
-          onOpenWebsite: () {
-            if (isDesktop) {
-              clipshareSite.openUrl();
-            } else {
-              clipshareSite.askOpenUrl(context);
-            }
-          },
-        ),
+        cardList: _buildAboutEntries(context, ref),
       ),
       const SizedBox(height: 12),
-      SettingCardGroup(
-        showHeader: false,
-        cardList: buildSettingsAboutDetailEntries(
-          appVersionText: betaInfo.enabled ? betaInfo.toString() : appVersion.toString(),
-          dbVersionText: dbVersion.toString(),
-          onOpenUpdateLog: () {
-            _openUpdateLogPage(context, ref);
-          },
-          onOpenDbEditor: () {
-            context.pushNamed(AppRoutes.dbEditor.name);
-          },
-          versionAction: const CheckUpdateButton(),
-        ),
-      ),
+      _buildSocialLinks(context),
     ];
   }
 
   @override
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) {
+    return [
+      ..._buildAboutEntries(context, ref),
+      // 底部社交图标行无独立设置行，单独提供搜索索引。
+      const _AboutSocialLinkEntry(searchKeys: [.aboutPageJoinQQGroupItemName]),
+      const _AboutSocialLinkEntry(searchKeys: [.aboutPageWebsiteItemName]),
+      const _AboutSocialLinkEntry(searchAliases: ['GitHub', 'Github']),
+    ];
+  }
+
+  /// 关于页设置行：软件版本、数据库版本、开源许可与帮助入口。
+  List<SettingEntry> _buildAboutEntries(BuildContext context, WidgetRef ref) {
     final appVersion = ref.watch(localDeviceInfoProvider).requireValue.appVersion;
     final dbVersion = ref.appDb.schemaVersion;
+    final appVersionText = betaInfo.enabled ? betaInfo.toString() : appVersion.toString();
     return [
-      ...buildSettingsAboutSupportEntries(
-        onOpenInstructions: () {},
-        onOpenFaq: () {},
-        onOpenLicenses: () {},
-        onOpenGithub: () {},
-        onOpenQqGroup: () {},
-        onOpenWebsite: () {},
+      SettingCard(
+        icon: const SettingsIconTile(icon: Icons.info_outline),
+        searchKeys: const [.aboutPageVersionItemName],
+        title: Row(
+          children: [
+            Text(l10n.aboutPageVersionItemName),
+            if (betaInfo.enabled) ...[
+              const SizedBox(width: 4),
+              const AppBetaBadge(),
+            ],
+          ],
+        ),
+        description: Text(appVersionText),
+        value: null,
+        action: (_) => const CheckUpdateButton(),
       ),
-      ...buildSettingsAboutDetailEntries(
-        appVersionText: appVersion.toString(),
-        dbVersionText: dbVersion.toString(),
-        onOpenUpdateLog: () {},
-        onOpenDbEditor: () {},
-        versionAction: const SizedBox.shrink(),
+      SettingCard(
+        icon: const SettingsIconTile(icon: MdiIcons.databaseOutline),
+        searchKeys: const [
+          .aboutPageDatabaseVersionItemName,
+          .editDb,
+        ],
+        title: Text(l10n.aboutPageDatabaseVersionItemName),
+        description: Text(dbVersion.toString()),
+        value: null,
+        action: (_) {
+          return CIconButton(
+            tooltip: l10n.editDb,
+            onPressed: () => context.pushNamed(AppRoutes.dbEditor.name),
+            icon: const Icon(
+              Icons.search_outlined,
+              color: Colors.blueGrey,
+            ),
+          );
+        },
+      ),
+      SettingCard(
+        icon: const SettingsIconTile(icon: Icons.event_note_outlined),
+        searchKeys: const [.aboutPageLicensesItemName],
+        searchAliases: const ['Licenses', 'License'],
+        title: Text(l10n.aboutPageLicensesItemName),
+        value: null,
+        action: (_) => _buildSecondaryPageAction(() => _openLicensesPage(context, ref)),
+        onTap: () => _openLicensesPage(context, ref),
+      ),
+      SettingCard(
+        icon: const SettingsIconTile(icon: Icons.help_outline_outlined),
+        searchKeys: const [
+          .aboutPageHelpItemName,
+          .aboutPageInstructionsItemName,
+          .faq,
+          .aboutPageLogsItemName,
+        ],
+        searchAliases: const [appName],
+        title: Text(l10n.aboutPageHelpItemName),
+        value: null,
+        action: (_) => _buildSecondaryPageAction(() => _openHelpPage(context, ref)),
+        onTap: () => _openHelpPage(context, ref),
       ),
     ];
   }
 
-  /// 打开许可证页
-  void _openLicensesPage(BuildContext context, WidgetRef ref) {
-    if (context.isCompactScreen) {
-      context.pushNamed(AppRoutes.licenses.name);
-      return;
-    }
-    final drawer = ref.read(drawerProvider);
-    drawer.controller.push(const LicensesPage(), null);
+  /// 二级页入口行尾箭头按钮：与整行点击复用同一跳转回调。
+  Widget _buildSecondaryPageAction(VoidCallback onPressed) {
+    return CIconButton(
+      icon: const Icon(
+        Icons.chevron_right_rounded,
+        color: Colors.blueGrey,
+      ),
+      onPressed: onPressed,
+    );
   }
 
-  /// 打开更新日志页
-  void _openUpdateLogPage(BuildContext context, WidgetRef ref) {
-    if (context.isCompactScreen) {
-      context.pushNamed(AppRoutes.updateLog.name);
-      return;
-    }
-    final drawer = ref.read(drawerProvider);
-    drawer.controller.push(const UpdateLogPage(), null);
-  }
-}
-
-List<SettingEntry> buildSettingsAboutSupportEntries({
-  required VoidCallback onOpenInstructions,
-  required VoidCallback onOpenFaq,
-  required VoidCallback onOpenLicenses,
-  required VoidCallback onOpenGithub,
-  required VoidCallback onOpenQqGroup,
-  required VoidCallback onOpenWebsite,
-}) {
-  return [
-    SettingCard(
-      padding: const EdgeInsets.all(16),
-      // Use the item label as the primary search title and let the section
-      // subtitle cover broader "about" matches.
-      searchKeys: const [.aboutPageInstructionsItemName],
-      searchAliases: const [appName],
-      searchId: aboutPageInstructionsSearchId,
-      title: _buildAboutItemTitle(
-        icon: Icons.help_outline_outlined,
-        text: l10n.aboutPageInstructionsItemName,
-      ),
-      value: null,
-      onTap: onOpenInstructions,
-    ),
-    SettingCard(
-      padding: const EdgeInsets.all(16),
-      searchKeys: const [.faq],
-      searchAliases: const ['FAQ'],
-      searchId: aboutPageFaqSearchId,
-      title: _buildAboutItemTitle(
-        icon: Icons.quiz_outlined,
-        text: l10n.faq,
-      ),
-      value: null,
-      onTap: onOpenFaq,
-    ),
-    SettingCard(
-      padding: const EdgeInsets.all(16),
-      searchAliases: const ['Licenses', 'License'],
-      title: _buildAboutItemTitle(
-        icon: Icons.event_note_outlined,
-        text: 'Licenses',
-      ),
-      value: null,
-      onTap: onOpenLicenses,
-    ),
-    SettingCard(
-      padding: const EdgeInsets.all(16),
-      searchAliases: const ['GitHub', 'Github'],
-      title: _buildAboutItemTitle(
-        icon: SimpleIcons.github,
-        text: 'GitHub',
-      ),
-      value: null,
-      onTap: onOpenGithub,
-    ),
-    SettingCard(
-      padding: const EdgeInsets.all(16),
-      searchKeys: const [.aboutPageJoinQQGroupItemName],
-      title: _buildAboutItemTitle(
-        icon: SimpleIcons.qq,
-        text: l10n.aboutPageJoinQQGroupItemName,
-      ),
-      value: null,
-      onTap: onOpenQqGroup,
-    ),
-    SettingCard(
-      padding: const EdgeInsets.all(16),
-      searchKeys: const [.aboutPageWebsiteItemName],
-      title: _buildAboutItemTitle(
-        icon: MdiIcons.web,
-        text: l10n.aboutPageWebsiteItemName,
-      ),
-      value: null,
-      onTap: onOpenWebsite,
-    ),
-  ];
-}
-
-List<SettingEntry> buildSettingsAboutDetailEntries({
-  required String appVersionText,
-  required String dbVersionText,
-  required VoidCallback onOpenUpdateLog,
-  required VoidCallback onOpenDbEditor,
-  required Widget versionAction,
-}) {
-  return [
-    SettingCard(
-      padding: const EdgeInsets.all(16),
-      searchKeys: const [.aboutPageLogsItemName],
-      title: _buildAboutItemTitle(
-        icon: MdiIcons.update,
-        text: l10n.aboutPageLogsItemName,
-      ),
-      value: null,
-      onTap: onOpenUpdateLog,
-    ),
-    SettingCard(
-      padding: const EdgeInsets.all(16),
-      searchKeys: const [.aboutPageVersionItemName],
-      title: _buildAboutDetailTitle(
-        icon: Icons.info_outline,
-        title: l10n.aboutPageVersionItemName,
-        subtitle: appVersionText,
-        isAppVersion: true,
-      ),
-      value: null,
-      action: (_) => versionAction,
-    ),
-    SettingCard(
-      padding: const EdgeInsets.all(16),
-      searchKeys: const [
-        .aboutPageDatabaseVersionItemName,
-        .editDb,
+  /// 底部社交链接：GitHub、QQ 群与官网图标居中排列。
+  Widget _buildSocialLinks(BuildContext context) {
+    final sp = context.cSpacings;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        CIconButton(
+          tooltip: 'GitHub',
+          icon: const Icon(SimpleIcons.github),
+          onPressed: () => githubRepo.askOpenUrl(context),
+        ),
+        SizedBox(width: sp.sp4),
+        CIconButton(
+          tooltip: l10n.aboutPageJoinQQGroupItemName,
+          icon: const Icon(SimpleIcons.qq),
+          onPressed: () => qqGroup.askOpenUrl(context),
+        ),
+        SizedBox(width: sp.sp4),
+        CIconButton(
+          tooltip: l10n.aboutPageWebsiteItemName,
+          icon: const Icon(MdiIcons.web),
+          onPressed: () => clipshareSite.askOpenUrl(context),
+        ),
       ],
-      title: _buildAboutDetailTitle(
-        icon: MdiIcons.databaseOutline,
-        title: l10n.aboutPageDatabaseVersionItemName,
-        subtitle: dbVersionText,
-      ),
-      value: null,
-      action: (_) {
-        return CIconButton(
-          tooltip: l10n.editDb,
-          onPressed: onOpenDbEditor,
-          icon: const Icon(
-            Icons.search_outlined,
-            color: Colors.blueGrey,
-          ),
-        );
-      },
-    ),
-  ];
+    );
+  }
+
+  /// 打开开源许可页。
+  void _openLicensesPage(BuildContext context, WidgetRef ref) {
+    _openSecondaryPage(
+      context,
+      ref,
+      route: AppRoutes.licenses,
+      embeddedPage: const LicensesPage(embedded: true),
+      standalonePage: const LicensesPage(),
+    );
+  }
+
+  /// 打开帮助页。
+  void _openHelpPage(BuildContext context, WidgetRef ref) {
+    _openSecondaryPage(
+      context,
+      ref,
+      route: AppRoutes.help,
+      embeddedPage: const SettingsHelpPage(embedded: true),
+      standalonePage: const SettingsHelpPage(),
+    );
+  }
+
+  /// 打开关于页二级页：小屏走独立路由，宽屏在设置弹窗右侧内容栈打开。
+  void _openSecondaryPage(
+    BuildContext context,
+    WidgetRef ref, {
+    required AppRoutes route,
+    required Widget embeddedPage,
+    required Widget standalonePage,
+  }) {
+    if (context.isCompactScreen) {
+      context.pushNamed(route.name);
+      return;
+    }
+    final subPageScope = SubPageScope.maybeOf(context);
+    if (subPageScope != null) {
+      subPageScope.controller.open(embeddedPage);
+      return;
+    }
+    final drawer = ref.read(drawerProvider);
+    drawer.controller.push(standalonePage, null);
+  }
 }
 
-Widget _buildAboutItemTitle({
-  required IconData icon,
-  required String text,
-}) {
-  return Row(
-    children: [
-      Icon(
-        icon,
-        color: Colors.blueGrey,
-        size: 28,
-      ),
-      const SizedBox(width: 16),
-      Text(
-        text,
-        style: const TextStyle(fontSize: 16),
-      ),
-    ],
-  );
-}
+/// 社交图标行的搜索索引项：命中后仅跳转关于分区，不对应可见设置行。
+class _AboutSocialLinkEntry implements SettingEntry {
+  const _AboutSocialLinkEntry({
+    this.searchKeys = const [],
+    this.searchAliases = const [],
+  });
 
-Widget _buildAboutDetailTitle({
-  required IconData icon,
-  required String title,
-  required String subtitle,
-  bool isAppVersion = false,
-}) {
-  return Row(
-    children: [
-      Icon(
-        icon,
-        color: Colors.blueGrey,
-        size: 28,
-      ),
-      const SizedBox(width: 16),
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                title,
-                style: const TextStyle(fontSize: 16),
-              ),
-              if(betaInfo.enabled && isAppVersion)
-                const AppBetaBadge()
-            ],
-          ),
-          Text(
-            subtitle,
-            style: const TextStyle(fontSize: 13),
-          ),
-        ],
-      ),
-    ],
-  );
+  @override
+  final List<SettingsSearchKey> searchKeys;
+
+  @override
+  final List<String> searchAliases;
+
+  @override
+  bool get visible => true;
+
+  @override
+  String get searchId => '';
+
+  @override
+  Widget buildEntry() => const SizedBox.shrink();
 }

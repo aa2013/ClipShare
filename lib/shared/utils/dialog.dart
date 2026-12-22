@@ -53,7 +53,7 @@ class DialogManager {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child, {
-    ui.Image? snapshot,
+    CBackdropSnapshotData? snapshot,
     Color? barrierColor,
   }) {
     final material = context.cMaterial;
@@ -91,7 +91,7 @@ class DialogManager {
           AnimatedBuilder(
             animation: curved,
             builder: (context, _) => _DialogBackdropSnapshot(
-              image: snapshot,
+              snapshot: snapshot,
               tint: tint,
               opacity: curved.value,
             ),
@@ -555,14 +555,14 @@ class DialogManager {
 /// is disposed.
 class _DialogBackdropSnapshot extends StatefulWidget {
   const _DialogBackdropSnapshot({
-    required this.image,
+    required this.snapshot,
     required this.tint,
     required this.opacity,
   });
 
-  /// 已烘焙模糊的背景图，由本组件释放。
-  /// Pre-blurred backdrop image, disposed by this widget.
-  final ui.Image image;
+  /// 已烘焙模糊的背景快照，由本组件释放。
+  /// Pre-blurred backdrop snapshot, disposed by this widget.
+  final CBackdropSnapshotData snapshot;
 
   /// 叠加在模糊画面之上的遮罩色。
   /// Barrier tint drawn over the blurred frame.
@@ -579,19 +579,27 @@ class _DialogBackdropSnapshot extends StatefulWidget {
 class _DialogBackdropSnapshotState extends State<_DialogBackdropSnapshot> {
   @override
   void dispose() {
-    widget.image.dispose();
+    widget.snapshot.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final opacity = widget.opacity.clamp(0.0, 1.0);
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        CBackdropSnapshot(image: widget.image, opacity: opacity),
-        ColoredBox(color: widget.tint.withValues(alpha: widget.tint.a * opacity)),
-      ],
+    final snapshot = widget.snapshot;
+    // 快照与遮罩色层仅负责绘制；不拦截指针，点击才能落到下层 ModalBarrier 触发遮罩关闭。
+    return IgnorePointer(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          CBackdropSnapshot(
+            image: snapshot.image,
+            pixelRatio: snapshot.pixelRatio,
+            opacity: opacity,
+          ),
+          ColoredBox(color: widget.tint.withValues(alpha: widget.tint.a * opacity)),
+        ],
+      ),
     );
   }
 }

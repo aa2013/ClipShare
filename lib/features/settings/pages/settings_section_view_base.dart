@@ -13,11 +13,6 @@ abstract class SettingsSectionView extends ConsumerWidget {
     this.embedded = false,
   });
 
-  final arrowForwardIcon = const Icon(
-    Icons.arrow_forward_rounded,
-    color: Colors.blueGrey,
-  );
-
   bool get showGroupHeader => false;
 
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) => const [];

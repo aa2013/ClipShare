@@ -48,4 +48,4 @@ final class DiscoverySettingsProvider
   }
 }
 
-String _$discoverySettingsHash() => r'5cbe11f67c8c38ae7d2d1bc4c16f67fdac058299';
+String _$discoverySettingsHash() => r'd13422689b41f797b532e34c136580caf9db139a';

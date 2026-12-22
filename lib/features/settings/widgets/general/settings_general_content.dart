@@ -13,7 +13,7 @@ import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 设置「通用」内容：Android 工作环境 + 状态区与快捷设置。
+/// 设置「通用」内容：Android 工作环境与状态区。
 ///
 /// 小屏概览页与宽屏「通用」导航页共用同一份内容。
 class SettingsGeneralContent extends ConsumerWidget {
@@ -39,8 +39,7 @@ class SettingsGeneralContent extends ConsumerWidget {
       onSectionTap: onSectionTap,
       showForwardStatus: showForwardStatus,
     );
-    final hasStatus = entries.status.any((entry) => entry.visible);
-    final hasQuick = entries.quick.any((entry) => entry.visible);
+    final hasStatus = entries.any((entry) => entry.visible);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -51,13 +50,8 @@ class SettingsGeneralContent extends ConsumerWidget {
         if (hasStatus)
           SettingCardGroup(
             showHeader: false,
-            cardList: entries.status,
-          ),
-        if (hasStatus && hasQuick) const SizedBox(height: 12),
-        if (hasQuick)
-          SettingCardGroup(
-            showHeader: false,
-            cardList: entries.quick,
+            cardPadding: EdgeInsets.zero,
+            cardList: entries,
           ),
       ],
     );

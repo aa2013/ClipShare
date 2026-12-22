@@ -4,6 +4,7 @@ import 'package:clipshare/core/services/transport/file/file_transfer_provider.da
 import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_queue_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -171,5 +172,42 @@ void main() {
       FileTransferDirection.send,
       FileTransferDirection.receive,
     ]);
+  });
+
+  testWidgets('弹窗底部动作是选择文件按钮并带图标', (tester) async {
+    final notifier = _FakeFileTransferNotifier(const []);
+    late BuildContext hostContext;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [fileTransferProvider.overrideWith(() => notifier)],
+        child: MaterialApp(
+          theme: CTheme.light(material: const CMaterialConfig(useBlur: false)),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) {
+                hostContext = context;
+                return const SizedBox.expand();
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    try {
+      showTransferQueueDialog(hostContext);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.transferQueue), findsOneWidget);
+      final chooseButton = find.widgetWithText(CButton, l10n.chooseFromLocal);
+      expect(chooseButton, findsOneWidget);
+      expect(
+        find.descendant(of: chooseButton, matching: find.byIcon(Icons.folder_open)),
+        findsOneWidget,
+      );
+      // 默认“确定”按钮不再出现。
+      expect(find.text(l10n.dialogConfirmText), findsNothing);
+    } finally {
+      await dialogManager.closeAll();
+      await tester.pumpAndSettle();
+    }
   });
 }

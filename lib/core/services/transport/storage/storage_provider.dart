@@ -8,7 +8,6 @@ import 'package:clipshare/core/constants/network_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/tables/operation_record.dart';
 import 'package:clipshare/core/database/tables/operation_sync.dart';
-import 'package:clipshare/core/extensions/database_extension.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/platform/channels/android/events/screen_opened_event.dart';
@@ -941,28 +940,21 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
               return;
             }
             //重传成功后落库与界面刷新顺序执行，避免状态错乱
-            _appDb.execSequentially(
-              () => _appDb.operationRecordDao.updateStorageSyncStatus(
-                id,
-                true,
-              ),
-            );
+            await _appDb.operationRecordDao.updateStorageSyncStatus(id, true);
             final historyId = _historyIdForSync(record);
             if (historyId != null) {
               //仅历史记录在重传成功后更新本地 sync 状态
-              _appDb.execSequentially(() async {
-                await _appDb.historyDao.setSync(historyId, true);
-                final history = await _appDb.historyDao.getById(historyId);
-                if (history == null) {
-                  return;
-                }
-                _historyRecorder.emitDelta(
-                  HistoryDeltaEvent(
-                    history: history.copyWith(sync: true),
-                    operation: .update,
-                  ),
-                );
-              });
+              await _appDb.historyDao.setSync(historyId, true);
+              final history = await _appDb.historyDao.getById(historyId);
+              if (history == null) {
+                return;
+              }
+              _historyRecorder.emitDelta(
+                HistoryDeltaEvent(
+                  history: history.copyWith(sync: true),
+                  operation: .update,
+                ),
+              );
             }
             // Notify storage peers after retry success so they can load the recovered record.
             final devIds = _deviceState.registry.getDevIdsByStorage();

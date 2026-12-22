@@ -1,1050 +1,4231 @@
 {
   "@@locale": "zh",
   "unitWord": "字",
+  "@unitWord": {
+    "description": "字数单位，拼接在数字后表示字或词"
+  },
   "dialogCancelText": "取消",
+  "@dialogCancelText": {
+    "description": "通用对话框的取消按钮文案"
+  },
   "dialogAuthorizationButtonText": "去授权",
+  "@dialogAuthorizationButtonText": {
+    "description": "权限申请弹窗中前往系统授权页的按钮"
+  },
   "floatPermRequestDialogTitle": "请求悬浮窗权限",
+  "@floatPermRequestDialogTitle": {
+    "description": "Android 上请求悬浮窗权限的弹窗标题"
+  },
   "floatPermRequestDialogContent": "由于 Android 10 及以上版本的系统不允许后台读取剪贴板，当剪贴板发生变化时应用需要通过读取系统日志以及悬浮窗权限间接进行剪贴板读取。\n\n点击确定跳转页面授权悬浮窗权限",
+  "@floatPermRequestDialogContent": {
+    "description": "悬浮窗权限弹窗正文，说明 Android 10 起需借悬浮窗后台读取剪贴板"
+  },
   "requiredPermDialogTitle": "必要权限缺失",
+  "@requiredPermDialogTitle": {
+    "description": "必要权限缺失时权限提示弹窗的标题"
+  },
   "floatPermMissingDialogContent": "请授予悬浮窗权限，否则无法后台读取剪贴板",
+  "@floatPermMissingDialogContent": {
+    "description": "必要权限缺失弹窗正文，提醒未授予悬浮窗将无法后台读取剪贴板"
+  },
   "shizukuPermRequestDialogTitle": "Shizuku权限请求",
+  "@shizukuPermRequestDialogTitle": {
+    "description": "Shizuku 权限请求弹窗的标题"
+  },
   "shizukuPermRequestDialogContent": "由于 Android 10 及以上版本的系统不允许后台读取剪贴板，需要依赖 Shizuku，否则只能被动接收剪贴板数据而不能自动同步",
+  "@shizukuPermRequestDialogContent": {
+    "description": "Shizuku 权限弹窗正文，说明高版本 Android 需借助其后台读取剪贴板"
+  },
   "shizukuDontShowAgain": "不再提示",
+  "@shizukuDontShowAgain": {
+    "description": "Shizuku 权限弹窗的取消选项，选择后不再提示"
+  },
   "shizukuDontShowAgainConfirm": "确认不再提示？",
+  "@shizukuDontShowAgainConfirm": {
+    "description": "确认不再提示对话框的提示文案"
+  },
   "notificationPermRequestDialogTitle": "请求通知权限",
+  "@notificationPermRequestDialogTitle": {
+    "description": "通知权限请求弹窗的标题"
+  },
   "notificationPermRequestDialogContent": "用于发送系统通知",
+  "@notificationPermRequestDialogContent": {
+    "description": "通知权限请求弹窗正文，说明用于发送系统通知"
+  },
   "batteryOptimization": "电池优化",
+  "@batteryOptimization": {
+    "description": "引导步骤与权限弹窗中电池优化项的标题"
+  },
   "batteryOptimizationPermRequestDialogContent": "取消电池优化以提高后台留存率\n若点击[去授权]后无反应，请自行在手机设置中查找相关设置项",
+  "@batteryOptimizationPermRequestDialogContent": {
+    "description": "电池优化权限弹窗正文，建议关闭优化并手动设置自启动"
+  },
   "selectWorkMode": "选择工作模式",
+  "@selectWorkMode": {
+    "description": "引导步骤与工作模式选择页的标题"
+  },
   "completed": "已完成",
+  "@completed": {
+    "description": "权限引导最后完成步骤的标题"
+  },
   "completedGuideDesc": "已完成全部设置",
+  "@completedGuideDesc": {
+    "description": "引导流程结束页的说明，表示全部设置已完成"
+  },
   "floatPermGuideTitle": "悬浮窗权限",
+  "@floatPermGuideTitle": {
+    "description": "引导流程中悬浮窗权限步骤的标题"
+  },
   "floatPermGuideDesc": "由于高版本Android系统限制，{appName}需要通过悬浮窗获取剪贴板焦点，开启悬浮窗后还可以随时从屏幕边缘查看剪贴板历史并进行拖拽选择",
+  "@floatPermGuideDesc": {
+    "description": "引导流程悬浮窗步骤说明，{appName} 为应用名称"
+  },
   "notificationPermGuideTitle": "通知权限",
+  "@notificationPermGuideTitle": {
+    "description": "引导流程中通知权限步骤的标题"
+  },
   "notificationPermGuideDesc": "开启通知，以启动前台服务",
+  "@notificationPermGuideDesc": {
+    "description": "引导流程通知权限步骤说明，开启通知以启动前台服务"
+  },
   "storagePermGuideTitle": "存储权限",
+  "@storagePermGuideTitle": {
+    "description": "引导流程中存储权限步骤的标题"
+  },
   "storagePermGuideDesc": "同步图片与文件时需要存储权限，否则无法保存文件。",
+  "@storagePermGuideDesc": {
+    "description": "引导流程存储权限步骤说明，同步图片和文件需要该权限"
+  },
   "batteryOptimizationPermGuideDesc": "为了保证后台存活需要将其从电池优化中移除\n此外，请在后台任务卡片中加锁并手机管家中设置允许自启！\n若点击[去授权]后无反应，请自行在手机设置中查找相关设置项",
+  "@batteryOptimizationPermGuideDesc": {
+    "description": "引导流程电池优化步骤说明，建议关闭优化并加锁、允许自启"
+  },
   "aboutPageInstructionsItemName": "使用说明",
+  "@aboutPageInstructionsItemName": {
+    "description": "关于页帮助二级页中打开使用说明网页的入口名称"
+  },
   "aboutPageJoinQQGroupItemName": "加入QQ群",
+  "@aboutPageJoinQQGroupItemName": {
+    "description": "关于页底部 QQ 群图标的提示文案与对应搜索项名称"
+  },
   "aboutPageWebsiteItemName": "查看官网",
+  "@aboutPageWebsiteItemName": {
+    "description": "关于页底部官网图标的提示文案与对应搜索项名称"
+  },
   "aboutPageLogsItemName": "更新日志",
+  "@aboutPageLogsItemName": {
+    "description": "关于页帮助二级页中打开更新日志的入口名称"
+  },
   "aboutPageVersionItemName": "软件版本",
+  "@aboutPageVersionItemName": {
+    "description": "关于页中展示软件版本的条目名称"
+  },
+  "aboutPageHelpItemName": "帮助",
+  "@aboutPageHelpItemName": {
+    "description": "关于页中打开帮助二级页的入口名称，也用作帮助二级页标题"
+  },
+  "aboutPageLicensesItemName": "开源许可",
+  "@aboutPageLicensesItemName": {
+    "description": "关于页中打开开源许可页的入口名称"
+  },
   "authenticationPageTitle": "身份验证",
+  "@authenticationPageTitle": {
+    "description": "解锁验证页与系统生物识别弹窗的标题"
+  },
   "authenticationPageBackendTimeoutVerificationTitle": "超时验证",
+  "@authenticationPageBackendTimeoutVerificationTitle": {
+    "description": "超时或亮屏后重新验证时系统生物识别弹窗的提示文案"
+  },
   "authenticationPageUsePassword": "使用密码",
+  "@authenticationPageUsePassword": {
+    "description": "验证页底部面板中切换到密码验证的按钮"
+  },
   "authenticationPageStartVerification": "开始验证",
+  "@authenticationPageStartVerification": {
+    "description": "验证页中开始系统生物识别验证的按钮"
+  },
   "authenticationPageRequireAuthentication": "需要身份验证",
+  "@authenticationPageRequireAuthentication": {
+    "description": "Android 生物识别弹窗中的标题，表示需要验证"
+  },
   "rename": "重命名",
+  "@rename": {
+    "description": "设备卡片右键菜单与详情抽屉中的重命名操作"
+  },
   "devicePageDisconnect": "断开连接",
+  "@devicePageDisconnect": {
+    "description": "设备已连接时右键菜单与详情抽屉中的断开连接操作"
+  },
   "devicePageReconnect": "重新连接",
+  "@devicePageReconnect": {
+    "description": "设备未连接时右键菜单与详情抽屉中的重新连接操作"
+  },
   "devicePageReconnecting": "重连中",
+  "@devicePageReconnecting": {
+    "description": "设备卡片与详情抽屉连接徽标显示的重新连接状态"
+  },
   "deviceReconnectSuccess": "已成功重连 {devName}",
+  "@deviceReconnectSuccess": {
+    "description": "设备页手动重连成功提示，{devName} 为设备名称"
+  },
   "deviceReconnectFailed": "{devName} 重连失败",
+  "@deviceReconnectFailed": {
+    "description": "设备重连失败提示，{devName} 为设备名称"
+  },
   "devicePageUnpairedDialogContent": "是否要取消配对？",
+  "@devicePageUnpairedDialogContent": {
+    "description": "取消配对确认弹窗的正文"
+  },
   "devicePageUnpairedButtonText": "取消配对",
+  "@devicePageUnpairedButtonText": {
+    "description": "设备右键菜单与详情抽屉中的取消配对操作"
+  },
   "devicePagePairingDialogTitle": "请输入配对码",
+  "@devicePagePairingDialogTitle": {
+    "description": "输入配对码弹窗的标题"
+  },
   "devicePagePairingTimeoutText": "配对超时！",
+  "@devicePagePairingTimeoutText": {
+    "description": "配对超时提示，出现在配对弹窗内与错误提示中"
+  },
   "devicePagePairingErrorText": "配对码错误！",
+  "@devicePagePairingErrorText": {
+    "description": "配对码错误时的错误提示"
+  },
   "devicePagePairingDialogConfirmText": "配对！",
+  "@devicePagePairingDialogConfirmText": {
+    "description": "配对码弹窗中提交配对的按钮"
+  },
   "devicePageMyDevicesTitle": "我的设备",
+  "@devicePageMyDevicesTitle": {
+    "description": "设备页「我的设备」分区标题，列出已配对设备"
+  },
   "devicePageForwardServerText": "中转连接",
+  "@devicePageForwardServerText": {
+    "description": "设备页发现分区中转状态提示中表示中转连接的标签"
+  },
   "devicePageDiscoverDevicesTitle": "发现设备",
+  "@devicePageDiscoverDevicesTitle": {
+    "description": "设备页发现设备分区的标题，附已发现数量"
+  },
   "devicePageRediscoverTooltip": "重新发现设备",
+  "@devicePageRediscoverTooltip": {
+    "description": "发现设备分区中重新发现按钮的提示"
+  },
   "devicePageManuallyTooltip": "手动添加设备",
+  "@devicePageManuallyTooltip": {
+    "description": "发现设备分区中手动添加设备按钮的提示"
+  },
   "devicePageStopDiscoveringTooltip": "停止发现",
+  "@devicePageStopDiscoveringTooltip": {
+    "description": "发现设备过程中停止发现按钮的提示"
+  },
   "deviceDetailTitle": "设备详情",
+  "@deviceDetailTitle": {
+    "description": "设备详情抽屉面板的标题"
+  },
   "confirmRenameText": "是否保存设备名称修改？",
+  "@confirmRenameText": {
+    "description": "设备名称编辑框失焦后询问是否保存的弹窗正文"
+  },
   "deviceStatusLabel": "状态",
+  "@deviceStatusLabel": {
+    "description": "设备详情抽屉中在线状态字段的标签"
+  },
   "deviceProtocolLabel": "协议",
+  "@deviceProtocolLabel": {
+    "description": "设备详情抽屉中协议字段的标签"
+  },
   "deviceCurrentAddressLabel": "当前地址",
+  "@deviceCurrentAddressLabel": {
+    "description": "设备详情抽屉中当前连接地址字段的标签"
+  },
   "deviceInternalAddressLabel": "内网地址",
+  "@deviceInternalAddressLabel": {
+    "description": "设备详情抽屉中内网地址字段的标签"
+  },
   "sms": "短信",
+  "@sms": {
+    "description": "短信类历史记录自动添加的标签名"
+  },
   "homeAppBarSyncingProgressText": "同步中",
+  "@homeAppBarSyncingProgressText": {
+    "description": "首页顶栏同步进度标签，后接已同步数与总数"
+  },
+  "syncComplete": "同步完成",
+  "@syncComplete": {
+    "description": "补数全部完成后的完成态文案，用于宽屏底栏同步状态、同步设备弹层与小屏同步面板"
+  },
+  "syncDeviceProgress": "各设备同步进度",
+  "@syncDeviceProgress": {
+    "description": "宽屏底栏同步弹层与小屏同步进度面板的标题"
+  },
+  "fileTransferring": "文件传输中",
+  "@fileTransferring": {
+    "description": "宽屏底栏文件传输进度行的进行中标签"
+  },
+  "transferComplete": "传输完成",
+  "@transferComplete": {
+    "description": "宽屏底栏传输完成态及传输弹层中单条已完成任务的完成文案"
+  },
   "search": "搜索",
+  "@search": {
+    "description": "应用选择与标签编辑等页面搜索框的占位提示"
+  },
   "back": "返回",
+  "@back": {
+    "description": "返回上一级或关闭子页面的图标按钮提示"
+  },
   "debugToggleScreenSize": "切换大小屏",
+  "@debugToggleScreenSize": {
+    "description": "调试专用：标题栏切换小屏/宽屏窗口的按钮提示"
+  },
   "logPageAppBarTitle": "日志记录",
+  "@logPageAppBarTitle": {
+    "description": "日志记录页面顶部的标题"
+  },
   "all": "全部",
+  "@all": {
+    "description": "筛选项，表示不过滤并包含全部分类"
+  },
   "text": "文本",
+  "@text": {
+    "description": "Android 历史悬浮窗中文本类型条目的标签"
+  },
   "image": "图片",
+  "@image": {
+    "description": "Android 历史悬浮窗中图片类型条目的标签"
+  },
   "file": "文件",
+  "@file": {
+    "description": "Android 历史悬浮窗中文件类型条目的标签"
+  },
   "moreFilter": "更多筛选项",
+  "@moreFilter": {
+    "description": "打开更多筛选条件弹窗的入口与弹窗标题"
+  },
   "startDate": "开始日期",
+  "@startDate": {
+    "description": "日期筛选与数据清理中的开始日期占位或标签"
+  },
   "endDate": "结束日期",
+  "@endDate": {
+    "description": "日期筛选与数据清理中的结束日期占位或标签"
+  },
   "filterByDate": "筛选日期",
+  "@filterByDate": {
+    "description": "数据清理与日期范围选择弹窗中的日期筛选分区标题"
+  },
   "confirm": "确定",
+  "@confirm": {
+    "description": "通用对话框的确认按钮文案"
+  },
   "clear": "清除",
+  "@clear": {
+    "description": "快捷键编辑弹窗底部的清除按钮及其提示，用于清空当前快捷键"
+  },
   "settingsSearchHint": "搜索设置...",
+  "@settingsSearchHint": {
+    "description": "设置页搜索框的占位提示"
+  },
   "filterByDevice": "筛选设备",
+  "@filterByDevice": {
+    "description": "数据清理筛选卡中设备筛选分组的标题"
+  },
   "filterByTag": "筛选标签",
+  "@filterByTag": {
+    "description": "数据清理筛选卡中标签筛选分组的标题"
+  },
   "filterBySource": "筛选来源",
+  "@filterBySource": {
+    "description": "规则详情与数据清理过滤器中的来源筛选分区标题"
+  },
   "envStatusLoadingText": "正在加载环境状态",
+  "@envStatusLoadingText": {
+    "description": "Android 环境状态卡片加载中的占位文字"
+  },
   "shizukuModeStatusTitle": "Shizuku 模式",
+  "@shizukuModeStatusTitle": {
+    "description": "Android 环境状态卡片中 Shizuku 工作模式的名称"
+  },
   "shizukuModeRunningDesc": "服务已运行，API {version}",
+  "@shizukuModeRunningDesc": {
+    "description": "Shizuku 模式运行状态的说明，{version} 为 API 版本号"
+  },
   "rootModeStatusTitle": "Root 模式",
+  "@rootModeStatusTitle": {
+    "description": "Android 环境状态卡片中 Root 工作模式的名称"
+  },
   "rootModeRunningDesc": "已授权，服务已运行",
+  "@rootModeRunningDesc": {
+    "description": "Root 模式已授权且服务运行中的状态说明"
+  },
   "serverNotRunningDesc": "服务未运行，部分功能不可用",
+  "@serverNotRunningDesc": {
+    "description": "环境状态卡片中的警告，服务未运行导致部分功能不可用"
+  },
   "envPermissionIgnored": "已忽略权限",
+  "@envPermissionIgnored": {
+    "description": "Android 环境状态卡片中表示已忽略权限的状态标题"
+  },
   "envPermissionIgnoredDesc": "部分功能可能不可用",
+  "@envPermissionIgnoredDesc": {
+    "description": "权限被忽略时说明部分功能可能不可用"
+  },
   "noSpecialPermissionRequired": "无需特殊权限",
+  "@noSpecialPermissionRequired": {
+    "description": "Android 10 以下设备的环境状态说明，无需特殊权限"
+  },
   "switchWorkingMode": "切换工作模式",
+  "@switchWorkingMode": {
+    "description": "Android 环境状态卡片上切换工作模式按钮的提示"
+  },
   "commonSettingsRunAtStartup": "开机启动",
+  "@commonSettingsRunAtStartup": {
+    "description": "外观与偏好设置页启动组中的开机启动开关标题"
+  },
   "commonSettingsRunMinimize": "启动时最小化窗口",
+  "@commonSettingsRunMinimize": {
+    "description": "外观与偏好设置页启动组中的启动时最小化窗口开关标题"
+  },
   "floatWindow": "悬浮窗",
+  "@floatWindow": {
+    "description": "设置分组中的悬浮窗入口名称"
+  },
   "commonSettingsShowHistoriesFloatWindow": "显示历史记录悬浮窗",
+  "@commonSettingsShowHistoriesFloatWindow": {
+    "description": "悬浮窗设置中显示历史记录悬浮窗的开关标题"
+  },
   "commonSettingsShowHistoriesFloatWindowTips": "双击或者向左拖拉把手调出历史记录悬浮面板",
+  "@commonSettingsShowHistoriesFloatWindowTips": {
+    "description": "该开关旁的说明，提示双击或向左拖把手打开历史面板"
+  },
   "historyFloatTitle": "剪贴历史",
+  "@historyFloatTitle": {
+    "description": "传给 Android 历史记录悬浮窗的窗口标题"
+  },
   "historyFloatCountTemplate": "'{count}' 条记录",
+  "@historyFloatCountTemplate": {
+    "description": "传给 Android 悬浮窗的记录数模板，{count} 为记录条数"
+  },
   "historyFloatImageUnavailable": "图片已不可用",
+  "@historyFloatImageUnavailable": {
+    "description": "Android 悬浮窗中图片无法加载时显示的占位文字"
+  },
   "commonSettingsHistoriesFloatWindowHandleWidthValue": "悬浮窗把手宽度：{width}",
+  "@commonSettingsHistoriesFloatWindowHandleWidthValue": {
+    "description": "悬浮窗把手宽度滑块的标签，{width} 为宽度值"
+  },
   "commonSettingsHistoriesFloatWindowHandleColor": "悬浮窗把手颜色",
+  "@commonSettingsHistoriesFloatWindowHandleColor": {
+    "description": "悬浮窗设置中把手颜色选项的标题"
+  },
   "commonSettingsHistoriesFloatWindowHandleColorTips": "选择悬浮窗颜色，修改后会实时同步。",
+  "@commonSettingsHistoriesFloatWindowHandleColorTips": {
+    "description": "把手颜色选项下方的说明，颜色修改会实时同步到悬浮窗"
+  },
   "commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandle": "透明度应用到整个把手",
+  "@commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandle": {
+    "description": "悬浮窗把手设置中的开关标题，让所选颜色的透明度作用于整个把手"
+  },
   "commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandleTips": "开启后，把手边框、竖条和内部装饰层会一起跟随所选颜色的透明度。",
+  "@commonSettingsHistoriesFloatWindowHandleAlphaToWholeHandleTips": {
+    "description": "悬浮窗把手透明度开关的说明，开启后边框、竖条和内部装饰层一起跟随颜色透明度"
+  },
   "commonSettingsEnhanceBackgroundKeepAliveTitle": "增强后台保活",
+  "@commonSettingsEnhanceBackgroundKeepAliveTitle": {
+    "description": "悬浮窗设置中增强后台保活开关的标题"
+  },
   "commonSettingsEnhanceBackgroundKeepAliveDesc": "显示一个1像素的悬浮窗，以在某些设备中尝试增强后台保活能力",
+  "@commonSettingsEnhanceBackgroundKeepAliveDesc": {
+    "description": "后台保活增强开关的说明，显示 1 像素悬浮窗以增强部分机型的后台保活"
+  },
   "commonSettingsLockHistoriesFloatWindowPosition": "锁定悬浮窗位置",
+  "@commonSettingsLockHistoriesFloatWindowPosition": {
+    "description": "悬浮窗设置中锁定悬浮窗位置的开关标题"
+  },
   "preferenceSettingsRememberWindowSize": "记住上次窗口大小",
+  "@preferenceSettingsRememberWindowSize": {
+    "description": "外观与偏好设置页外观组中记住上次窗口大小开关的标题"
+  },
   "preferenceSettingsWindowSizeRecordValue": "记录值",
+  "@preferenceSettingsWindowSizeRecordValue": {
+    "description": "外观与偏好设置页外观组说明中的已记录窗口大小标签前缀"
+  },
   "preferenceSettingsWindowSizeDefaultValue": "默认值",
+  "@preferenceSettingsWindowSizeDefaultValue": {
+    "description": "外观与偏好设置页外观组说明中的默认窗口大小标签前缀"
+  },
   "commonSettingsTheme": "主题",
+  "@commonSettingsTheme": {
+    "description": "外观与偏好设置页外观组中主题选项的标题"
+  },
   "commonSettingsGradientEffect": "渐变效果",
+  "@commonSettingsGradientEffect": {
+    "description": "外观与偏好设置页外观组中渐变效果开关的标题"
+  },
   "commonSettingsGlassEffect": "毛玻璃效果",
+  "@commonSettingsGlassEffect": {
+    "description": "外观与偏好设置页外观组中毛玻璃效果开关的标题"
+  },
   "commonSettingsTrayMenuStyle": "托盘菜单样式",
+  "@commonSettingsTrayMenuStyle": {
+    "description": "外观与偏好设置页外观组中托盘菜单样式选项的标题"
+  },
   "trayMenuStyleFollowSystem": "跟随系统",
+  "@trayMenuStyleFollowSystem": {
+    "description": "托盘菜单样式选项的系统原生菜单取值"
+  },
   "trayMenuStyleAppTheme": "应用主题",
-  "appearance": "外观",
+  "@trayMenuStyleAppTheme": {
+    "description": "托盘菜单样式选项的应用主题菜单取值"
+  },
   "language": "语言",
+  "@language": {
+    "description": "外观与偏好设置页外观组中语言选项的标题"
+  },
   "selectLanguage": "选择语言",
+  "@selectLanguage": {
+    "description": "设置搜索中语言选择项的显示名，用于打开语言选择"
+  },
   "themeAuto": "跟随系统",
+  "@themeAuto": {
+    "description": "主题模式选项，表示跟随系统设置"
+  },
   "themeLight": "亮色模式",
+  "@themeLight": {
+    "description": "主题模式选项，表示亮色外观"
+  },
   "themeDark": "暗色模式",
+  "@themeDark": {
+    "description": "主题模式选项，表示暗色外观"
+  },
   "permissionSettingsGroupName": "权限",
+  "@permissionSettingsGroupName": {
+    "description": "设置中的权限分组名称"
+  },
   "permissionSettingsNotificationTitle": "通知权限",
+  "@permissionSettingsNotificationTitle": {
+    "description": "权限设置中通知权限项的标题"
+  },
   "permissionSettingsNotificationDesc": "用于启动前台服务",
+  "@permissionSettingsNotificationDesc": {
+    "description": "通知权限项的说明，用于启动前台服务，仅 Android 显示"
+  },
   "permissionSettingsFloatTitle": "悬浮窗权限",
+  "@permissionSettingsFloatTitle": {
+    "description": "权限设置中悬浮窗权限项的标题"
+  },
   "permissionSettingsFloatDesc": "高版本系统中通过悬浮窗获取剪贴板焦点",
+  "@permissionSettingsFloatDesc": {
+    "description": "悬浮窗权限项的说明，高版本 Android 通过悬浮窗获取剪贴板焦点"
+  },
   "permissionSettingsIOSPhotosTitle": "相册权限",
+  "@permissionSettingsIOSPhotosTitle": {
+    "description": "iOS 权限设置页的相册权限项标题"
+  },
   "permissionSettingsIOSPhotosDesc": "无相册权限将无法保存图片到相册",
+  "@permissionSettingsIOSPhotosDesc": {
+    "description": "iOS 相册权限项的说明，缺少权限将无法保存图片"
+  },
   "permissionSettingsBatteryOptimiseTitle": "电池优化",
+  "@permissionSettingsBatteryOptimiseTitle": {
+    "description": "权限设置中电池优化项的标题"
+  },
   "permissionSettingsBatteryOptimiseDesc": "添加电池优化防止被后台系统杀死",
+  "@permissionSettingsBatteryOptimiseDesc": {
+    "description": "电池优化项的说明，加入白名单避免被后台系统杀死"
+  },
   "permissionSettingsSmsTitle": "短信读取",
+  "@permissionSettingsSmsTitle": {
+    "description": "权限设置中短信读取权限项的标题"
+  },
   "permissionSettingsSmsDesc": "已开启短信同步功能，请授予短信读取权限",
+  "@permissionSettingsSmsDesc": {
+    "description": "短信读取权限项的说明，开启短信同步后需要授予该权限"
+  },
   "discoveringSettingsGroupName": "发现",
+  "@discoveringSettingsGroupName": {
+    "description": "发现设置页的分组名称"
+  },
   "discoveringSettingsLocalDeviceName": "设备名称",
+  "@discoveringSettingsLocalDeviceName": {
+    "description": "发现设置中本机设备名称项的标题"
+  },
   "discoveringSettingsDeviceNameCopyTip": "已复制设备id",
+  "@discoveringSettingsDeviceNameCopyTip": {
+    "description": "复制设备 ID 后的提示"
+  },
   "copyDeviceId": "复制设备id",
+  "@copyDeviceId": {
+    "description": "发现设置中复制设备 ID 按钮的提示文字"
+  },
   "modifyDeviceName": "修改设备名称",
+  "@modifyDeviceName": {
+    "description": "修改设备名称弹窗的标题"
+  },
   "deviceName": "设备名称",
+  "@deviceName": {
+    "description": "修改设备名称弹窗中输入框的标签"
+  },
   "deviceId": "设备 ID",
+  "@deviceId": {
+    "description": "添加设备弹窗与设备详情中的设备 ID 字段标签"
+  },
   "modifyDeviceNameCompletedTooltip": "修改后重启软件生效",
+  "@modifyDeviceNameCompletedTooltip": {
+    "description": "修改设备名称后的提示，需重启软件才能生效"
+  },
   "port": "端口",
+  "@port": {
+    "description": "端口字段的标签，用于发现设置与中转服务器配置"
+  },
   "discoveringSettingsPortDesc": "默认值 {port}。修改后可能无法被自动发现",
+  "@discoveringSettingsPortDesc": {
+    "description": "发现设置中端口项的说明，{port} 为默认端口，修改后可能无法自动发现"
+  },
   "modifyPort": "修改端口",
+  "@modifyPort": {
+    "description": "修改端口弹窗的标题"
+  },
   "modifyPortErrorText": "端口号范围0-65535",
+  "@modifyPortErrorText": {
+    "description": "修改端口弹窗中输入框的校验提示，要求端口在 0-65535 之间"
+  },
   "discoveringSettingsModifyPortCompletedTooltip": "修改后重启软件生效",
+  "@discoveringSettingsModifyPortCompletedTooltip": {
+    "description": "修改端口后的提示，需重启软件才能生效"
+  },
   "allowDiscovering": "可被发现",
+  "@allowDiscovering": {
+    "description": "发现设置中可被发现开关的标题"
+  },
   "discoveringSettingsAllowDiscoveringDesc": "可以被其它设备自动发现",
+  "@discoveringSettingsAllowDiscoveringDesc": {
+    "description": "可被发现开关的说明，允许其它设备自动发现本机"
+  },
   "discoveringSettingsOnlyForwardDiscoveringTitle": "仅中转发现（调试用）",
+  "@discoveringSettingsOnlyForwardDiscoveringTitle": {
+    "description": "发现设置中的调试开关标题，仅通过中转发现设备"
+  },
   "discoveringSettingsOnlyForwardDiscoveringDesc": "仅在开发环境中显示该功能",
+  "@discoveringSettingsOnlyForwardDiscoveringDesc": {
+    "description": "开发环境专用发现开关的说明，仅在开发构建中可见"
+  },
   "discoveringSettingsHeartbeatIntervalTitle": "心跳检测间隔",
+  "@discoveringSettingsHeartbeatIntervalTitle": {
+    "description": "同步与连接设置页连接组中心跳检测间隔设置项的标题，用于设定设备存活检查周期"
+  },
   "discoveringSettingsHeartbeatIntervalDesc": "检测设备存活。默认30s，0不检测",
+  "@discoveringSettingsHeartbeatIntervalDesc": {
+    "description": "连接组中心跳检测间隔设置项的说明，提示默认 30 秒且 0 表示不检测"
+  },
   "discoveringSettingsHeartbeatIntervalTooltip": "说明",
+  "@discoveringSettingsHeartbeatIntervalTooltip": {
+    "description": "心跳检测间隔说明图标的悬停提示标题"
+  },
   "enable": "启用",
+  "@enable": {
+    "description": "通用启用开关的标签，例如规则详情中的数据提取开关"
+  },
   "dontDetect": "不检测",
+  "@dontDetect": {
+    "description": "心跳间隔为 0 时显示的选项文本，表示不做存活检测"
+  },
   "discoveringSettingsHeartbeatIntervalDialogContent": "当设备切换网络时无法自动检测到设备是否掉线\n启用心跳检测将会定时检查设备存活情况。",
+  "@discoveringSettingsHeartbeatIntervalDialogContent": {
+    "description": "启用心跳检测时弹出的说明正文，解释换网后无法检测掉线"
+  },
   "discoveringSettingsModifyHeartbeatDialogTitle": "心跳间隔",
+  "@discoveringSettingsModifyHeartbeatDialogTitle": {
+    "description": "修改心跳间隔对话框的标题"
+  },
   "discoveringSettingsModifyHeartbeatDialogInputLabel": "心跳间隔",
+  "@discoveringSettingsModifyHeartbeatDialogInputLabel": {
+    "description": "修改心跳间隔对话框中输入框的标签"
+  },
   "discoveringSettingsModifyHeartbeatDialogInputErrorText": "单位秒，0为禁用检测",
+  "@discoveringSettingsModifyHeartbeatDialogInputErrorText": {
+    "description": "心跳间隔输入框的辅助说明，提示单位为秒且 0 表示禁用检测"
+  },
   "forwardSettingsGroupName": "中转",
+  "@forwardSettingsGroupName": {
+    "description": "设置页中转设置分组的分组名称"
+  },
   "forwardSettingsForwardTitle": "使用中转服务",
+  "@forwardSettingsForwardTitle": {
+    "description": "中转设置页启用中转服务的开关标题"
+  },
   "forwardSettingsForwardDownloadTooltip": "下载中转程序",
+  "@forwardSettingsForwardDownloadTooltip": {
+    "description": "中转服务开关旁下载按钮的提示，引导下载中转程序"
+  },
   "forwardSettingsForwardDesc": "通过中转服务可在公网环境下进行数据同步",
+  "@forwardSettingsForwardDesc": {
+    "description": "中转服务开关下方的说明，说明可通过中转服务器在公网同步数据"
+  },
   "forwardSettingsForwardEnableRequiredText": "请先设置中转服务器地址",
+  "@forwardSettingsForwardEnableRequiredText": {
+    "description": "未设置中转服务器地址就启用中转服务时出现的提示"
+  },
   "forwardSettingsForwardEnableRequiredWebDAVText": "请先配置 WebDAV 服务",
+  "@forwardSettingsForwardEnableRequiredWebDAVText": {
+    "description": "备份或恢复时未配置 WebDAV 的提示，要求先完成配置"
+  },
   "forwardSettingsForwardEnableRequiredS3Text": "请先配置 对象存储 服务",
+  "@forwardSettingsForwardEnableRequiredS3Text": {
+    "description": "备份或恢复时未配置对象存储的提示，要求先完成配置"
+  },
   "forwardSettingsForwardAddressTitle": "中转服务器地址",
+  "@forwardSettingsForwardAddressTitle": {
+    "description": "中转服务器地址设置项的标题"
+  },
   "forwardSettingsForwardAddressDesc": "请使用可信地址或自行搭建",
+  "@forwardSettingsForwardAddressDesc": {
+    "description": "中转服务器地址设置项的说明，提醒使用可信地址"
+  },
   "configure": "配置",
+  "@configure": {
+    "description": "设置页中打开某项配置的按钮文本，如发现与中转设置"
+  },
   "change": "更改",
+  "@change": {
+    "description": "设置项旁修改按钮的文本，如更改中转服务器地址"
+  },
   "securitySettingsGroupName": "安全",
+  "@securitySettingsGroupName": {
+    "description": "设置页安全分组的分组名称"
+  },
   "securitySettingsEnableSecurityTitle": "启用安全认证",
+  "@securitySettingsEnableSecurityTitle": {
+    "description": "安全设置页启用安全认证的开关标题"
+  },
   "securitySettingsEnableSecurityDesc": "启用密码或生物识别认证请先创建应用密码",
+  "@securitySettingsEnableSecurityDesc": {
+    "description": "安全认证开关下方的说明，提示使用密码或生物识别且需先创建应用密码"
+  },
   "securitySettingsEnableSecurityAppPwdRequiredDialogContent": "请先创建应用密码",
+  "@securitySettingsEnableSecurityAppPwdRequiredDialogContent": {
+    "description": "尚未创建应用密码就启用安全认证时弹出的提示内容"
+  },
   "securitySettingsEnableSecurityAppPwdRequiredDialogOkText": "去创建",
+  "@securitySettingsEnableSecurityAppPwdRequiredDialogOkText": {
+    "description": "应用密码创建提示对话框的确认按钮，引导前往创建应用密码"
+  },
   "securitySettingsEnableSecurityAppPwdModifyTitle": "更改密码",
+  "@securitySettingsEnableSecurityAppPwdModifyTitle": {
+    "description": "安全设置页中应用密码设置项的分组标题"
+  },
   "createAppPwd": "新建应用密码",
+  "@createAppPwd": {
+    "description": "应用密码设置项的说明，当前尚未创建密码时显示"
+  },
   "changeAppPwd": "更改应用密码",
+  "@changeAppPwd": {
+    "description": "应用密码设置项的说明，已有密码时显示"
+  },
   "create": "新建",
+  "@create": {
+    "description": "文件浏览器新建文件夹按钮及新建文件夹弹窗的确认按钮"
+  },
   "securitySettingsReverificationTitle": "密码重新验证",
+  "@securitySettingsReverificationTitle": {
+    "description": "安全设置页密码重新验证设置项的标题"
+  },
   "securitySettingsReverificationDesc": "在后台指定时长后重新验证密码",
+  "@securitySettingsReverificationDesc": {
+    "description": "密码重新验证设置项说明，应用退到后台一段时间后需再次验证密码"
+  },
   "securitySettingsReverificationValue": "{value} 分钟",
+  "@securitySettingsReverificationValue": {
+    "description": "安全设置中重新验证间隔的当前值，{value} 为分钟数"
+  },
   "hotKeySettingsGroupName": "快捷键",
+  "@hotKeySettingsGroupName": {
+    "description": "快捷键设置分组的分组名称，也用于修改快捷键弹窗标题"
+  },
   "hotKeySettingsHistoryTitle": "历史弹窗",
+  "@hotKeySettingsHistoryTitle": {
+    "description": "快捷键设置中历史弹窗快捷键卡片的标题"
+  },
   "hotKeySettingsHistoryDesc": "在屏幕任意位置唤起历史记录弹窗",
+  "@hotKeySettingsHistoryDesc": {
+    "description": "历史记录快捷键设置项的说明，可在屏幕任意位置唤起历史弹窗"
+  },
   "hotKeySettingsHistoryTakeOverWinVTooltip": "已接管 Win+V",
+  "@hotKeySettingsHistoryTakeOverWinVTooltip": {
+    "description": "历史记录快捷键旁的信息提示，表示已接管系统 Win+V"
+  },
   "hotKeySettingsCombinationInvalidText": "快捷键必须是控制键和非控制键的组合！",
+  "@hotKeySettingsCombinationInvalidText": {
+    "description": "快捷键编辑弹窗的校验错误提示，要求一个控制键加一个普通键"
+  },
   "hotKeySettingsSaveKeysDialogText": "是否保存快捷键（{keys}）设置？",
+  "@hotKeySettingsSaveKeysDialogText": {
+    "description": "保存快捷键前的确认对话框文本，{keys} 为待保存的快捷键组合"
+  },
   "hotKeySettingsSaveKeysFailedText": "设置失败 {err}",
+  "@hotKeySettingsSaveKeysFailedText": {
+    "description": "快捷键保存失败提示，{err} 为错误信息"
+  },
   "sendFile": "文件发送",
+  "@sendFile": {
+    "description": "快捷键设置页文件发送功能的分组标题"
+  },
   "hotKeySettingsFileDesc": "将选定的文件同步到其他设备",
+  "@hotKeySettingsFileDesc": {
+    "description": "文件发送快捷键设置项的说明，表示将所选文件发送到其他设备"
+  },
   "syncSettingsGroupName": "同步",
+  "@syncSettingsGroupName": {
+    "description": "同步与连接设置页中同步设置组的组名"
+  },
   "syncSettingsSmsPermissionRequired": "请先授予短信读取权限",
+  "@syncSettingsSmsPermissionRequired": {
+    "description": "规则触发方式切换为短信时的授权提示，需先授予短信读取权限"
+  },
   "syncSettingsStoreImg2PicturesTitle": "图片存储至相册中",
+  "@syncSettingsStoreImg2PicturesTitle": {
+    "description": "同步与连接设置页文件保存组中将图片保存到系统相册的开关标题"
+  },
   "syncSettingsStoreImg2PicturesDesc": "将保存至 Pictures/{appName} 中",
+  "@syncSettingsStoreImg2PicturesDesc": {
+    "description": "文件保存组中保存图片开关下方的说明，{appName} 为应用名称，图片存入 Pictures/{appName}"
+  },
   "syncSettingsStoreImg2PicturesNoPermText": "无读写权限，需要进行授权",
+  "@syncSettingsStoreImg2PicturesNoPermText": {
+    "description": "保存图片到相册缺少存储读写权限时的提示"
+  },
   "syncSettingsStoreImg2PicturesCancelPerm": "用户取消授权！",
+  "@syncSettingsStoreImg2PicturesCancelPerm": {
+    "description": "用户取消存储权限授权后的提示"
+  },
   "syncSettingsStoreImagePathTitle": "图片存储路径",
+  "@syncSettingsStoreImagePathTitle": {
+    "description": "同步与连接设置页文件保存组中图片存储路径设置项的标题"
+  },
   "syncSettingsStoreFilePathTitle": "文件存储路径",
+  "@syncSettingsStoreFilePathTitle": {
+    "description": "同步与连接设置页文件保存组中文件存储路径设置项的标题"
+  },
   "selection": "选择",
+  "@selection": {
+    "description": "通用「选择」按钮，用于打开目录或项目选择器"
+  },
   "syncSettingsAutoCopyImgTitle": "自动复制图片",
+  "@syncSettingsAutoCopyImgTitle": {
+    "description": "同步与连接设置页同步组中自动复制图片开关的标题"
+  },
   "syncSettingsAutoCopyImgDesc": "启用后若其他设备复制了图片本机也会自动复制",
+  "@syncSettingsAutoCopyImgDesc": {
+    "description": "同步组中自动复制图片开关的说明，其他设备复制的图片本机也会自动复制"
+  },
   "logSettingsGroupName": "日志",
+  "@logSettingsGroupName": {
+    "description": "设置页日志分组的分组名称"
+  },
   "logSettingsEnableTitle": "启用日志记录",
+  "@logSettingsEnableTitle": {
+    "description": "日志设置页启用日志记录的开关标题"
+  },
   "logSettingsEnableDesc": "将会占据额外空间，已产生 {size} 日志",
+  "@logSettingsEnableDesc": {
+    "description": "日志记录开关的说明，{size} 为当前日志占用大小"
+  },
   "openFolder": "打开文件夹",
+  "@openFolder": {
+    "description": "日志页打开日志文件夹按钮的提示文本"
+  },
   "openFilePos": "打开文件位置",
+  "@openFilePos": {
+    "description": "历史预览页打开文件所在位置的菜单项"
+  },
   "tips": "提示",
+  "@tips": {
+    "description": "通用提示对话框的默认标题与无障碍标签"
+  },
   "logSettingsDeleteLogFilesDialogContent": "是否删除日志文件？",
+  "@logSettingsDeleteLogFilesDialogContent": {
+    "description": "日志列表页删除日志文件确认对话框的正文"
+  },
   "statisticsSettingsGroupName": "统计",
+  "@statisticsSettingsGroupName": {
+    "description": "设置页统计分组的分组名称"
+  },
   "about": "关于",
+  "@about": {
+    "description": "设置页关于分组的名称，也用于开源许可页标题"
+  },
   "errorDialogTitle": "错误",
+  "@errorDialogTitle": {
+    "description": "快捷键等操作失败时错误对话框的标题"
+  },
   "selfDeviceName": "本机",
+  "@selfDeviceName": {
+    "description": "本机设备的默认显示名，在设备列表与数据库中标识当前设备"
+  },
   "save": "保存",
+  "@save": {
+    "description": "通用保存按钮文本，用于标签、存储配置等表单"
+  },
   "saved": "已保存",
+  "@saved": {
+    "description": "脚本编辑页保存按钮切换为已保存状态后的提示文本"
+  },
   "saveFileNotSupportDialogText": "不支持的类型",
+  "@saveFileNotSupportDialogText": {
+    "description": "Android 接收外部文件时类型不支持、无法保存的提示"
+  },
   "pieDataStatisticsLocalItemLabel": "本地",
+  "@pieDataStatisticsLocalItemLabel": {
+    "description": "统计页同步比例饼图中本地记录的图例名称"
+  },
   "pieDataStatisticsSyncItemLabel": "同步",
+  "@pieDataStatisticsSyncItemLabel": {
+    "description": "统计页同步比例饼图中已同步记录的图例名称"
+  },
   "statisticsPageFilterRangeText": "统计范围",
+  "@statisticsPageFilterRangeText": {
+    "description": "统计页统计范围筛选区的标题，也用作日期范围选择器的默认标题"
+  },
   "refresh": "刷新",
+  "@refresh": {
+    "description": "统计页刷新按钮的悬停提示"
+  },
   "statisticsPageHistoryTypeCntTitle": "各类别记录数量",
+  "@statisticsPageHistoryTypeCntTitle": {
+    "description": "统计页按记录类型统计图表的标题"
+  },
   "statisticsPageSyncRatePie": "同步比例",
+  "@statisticsPageSyncRatePie": {
+    "description": "统计页同步比例饼图的标题"
+  },
   "statisticsPageHistoryCntForDevice": "各设备记录数量",
+  "@statisticsPageHistoryCntForDevice": {
+    "description": "统计页按设备统计记录数量的图表标题"
+  },
   "statisticsPageHistoryTagCnt": "各标签记录数量",
+  "@statisticsPageHistoryTagCnt": {
+    "description": "统计页按标签统计记录数量的图表标题"
+  },
   "transferQueue": "传输队列",
+  "@transferQueue": {
+    "description": "传输队列弹窗的标题，也用作状态栏入口标签，展示进行中的收发任务"
+  },
   "transferQueueSendTab": "发送（{count}）",
+  "@transferQueueSendTab": {
+    "description": "文件传输队列弹窗的发送页签，{count} 为发送任务数"
+  },
   "transferQueueReceiveTab": "接收（{count}）",
+  "@transferQueueReceiveTab": {
+    "description": "传输队列弹窗的接收标签页，{count} 为接收任务数量"
+  },
   "transferQueueEmptySend": "暂无进行中的发送",
+  "@transferQueueEmptySend": {
+    "description": "传输队列发送标签页为空时显示的占位文本"
+  },
   "transferQueueEmptyReceive": "暂无正在接收的文件",
+  "@transferQueueEmptyReceive": {
+    "description": "传输队列接收标签页为空时显示的占位文本"
+  },
   "transferQueueTo": "发送给 {name}",
+  "@transferQueueTo": {
+    "description": "传输队列中发送任务的目标设备说明，{name} 为设备名称"
+  },
   "transferQueueFrom": "来自 {name}",
+  "@transferQueueFrom": {
+    "description": "传输队列中接收任务的来源设备说明，{name} 为设备名称"
+  },
   "noActiveTransfers": "暂无传输任务",
+  "@noActiveTransfers": {
+    "description": "状态栏传输浮层在没有进行中任务时显示的提示"
+  },
   "dragFileToSend": "拖拽文件以发送",
+  "@dragFileToSend": {
+    "description": "待发送文件列表为空时的占位提示，引导拖拽文件"
+  },
   "deleting": "删除中...",
+  "@deleting": {
+    "description": "删除操作进行时的加载弹窗文案"
+  },
   "deletionFailed": "删除失败",
+  "@deletionFailed": {
+    "description": "规则或历史记录删除失败时的错误提示"
+  },
   "deselect": "取消选择",
+  "@deselect": {
+    "description": "历史记录多选状态的取消选择操作标签"
+  },
   "delete": "删除",
+  "@delete": {
+    "description": "通用删除操作标签，用于规则、脚本卡片与多选工具栏"
+  },
   "deleteWithFiles": "连带文件删除",
+  "@deleteWithFiles": {
+    "description": "删除确认弹窗中的第三个操作，删除记录并同时删除本地文件"
+  },
   "failedToReadUpdateLog": "读取更新日志失败！",
+  "@failedToReadUpdateLog": {
+    "description": "更新日志页加载失败时显示的提示"
+  },
   "skipGuide": "跳过此项",
+  "@skipGuide": {
+    "description": "新手引导页跳过当前步骤的按钮文案"
+  },
   "previousGuide": "上一步",
+  "@previousGuide": {
+    "description": "新手引导页返回上一步的按钮文案"
+  },
   "nextGuide": "下一步",
+  "@nextGuide": {
+    "description": "新手引导页进入下一步的按钮文案"
+  },
   "finishGuide": "完成",
+  "@finishGuide": {
+    "description": "新手引导最后一步的完成按钮文案"
+  },
   "previewPageNoSuchFile": "图片不存在或已被删除",
+  "@previewPageNoSuchFile": {
+    "description": "图片预览页图片缺失或已删除时的空状态提示"
+  },
   "copyPath": "复制路径",
+  "@copyPath": {
+    "description": "预览页操作菜单中复制文件路径的选项"
+  },
   "copyPathSuccess": "复制路径成功",
+  "@copyPathSuccess": {
+    "description": "复制文件路径成功后的提示"
+  },
   "tagEditPageCrateTagItem": "创建 \"{tag}\" 标签",
+  "@tagEditPageCrateTagItem": {
+    "description": "标签搜索无结果时创建新标签的选项，{tag} 为输入的标签名"
+  },
   "updateLogPageAppBarTitle": "更新日志",
+  "@updateLogPageAppBarTitle": {
+    "description": "更新日志页面顶部标题，展示各版本变更"
+  },
   "deleteSuccess": "删除成功",
+  "@deleteSuccess": {
+    "description": "规则删除成功后的提示"
+  },
   "failedToLoad": "加载失败",
+  "@failedToLoad": {
+    "description": "标签数据加载失败时的错误提示"
+  },
   "add": "添加",
+  "@add": {
+    "description": "规则页与待发送文件列表中的添加按钮文案"
+  },
   "modify": "修改",
+  "@modify": {
+    "description": "通用修改操作标签，用于编辑备份配置或快捷键"
+  },
   "output": "导出",
+  "@output": {
+    "description": "历史页导出记录的操作入口提示"
+  },
   "outputSuccess": "导出成功！",
+  "@outputSuccess": {
+    "description": "历史记录导出成功后的提示"
+  },
   "outputFailed": "导出失败",
+  "@outputFailed": {
+    "description": "历史记录导出失败时的警告与弹窗标题"
+  },
   "selectAll": "全选",
+  "@selectAll": {
+    "description": "列表多选工具栏的全选操作"
+  },
   "cancelSelectAll": "取消全选",
+  "@cancelSelectAll": {
+    "description": "列表多选工具栏的取消全选操作"
+  },
   "forwardServerNotAllowedSendFile": "连接的中转服务器不允许文件同步",
+  "@forwardServerNotAllowedSendFile": {
+    "description": "中转服务器拒绝文件同步时的弹窗正文"
+  },
   "sendFailed": "发送失败",
+  "@sendFailed": {
+    "description": "文件发送失败时弹窗的标题"
+  },
   "forwardServerUnknownResult": "未知的返回结果",
+  "@forwardServerUnknownResult": {
+    "description": "中转服务器返回无法识别的结果时的提示标题"
+  },
   "forwardServerConnectFailed": "中转服务器连接失败",
+  "@forwardServerConnectFailed": {
+    "description": "中转服务器连接或校验失败时的弹窗标题"
+  },
   "devicePairingRequestNotificationContent": "新配对请求",
+  "@devicePairingRequestNotificationContent": {
+    "description": "设备配对请求的系统通知内容，后接配对码"
+  },
   "devicePairingRequestDialogTitle": "配对请求",
+  "@devicePairingRequestDialogTitle": {
+    "description": "设备配对请求弹窗的标题"
+  },
   "pairingCodeDialogContent": "来自 {devName} 的配对请求\n配对码:",
+  "@pairingCodeDialogContent": {
+    "description": "配对弹窗中提示请求来源与验证码，{devName} 为设备名称"
+  },
   "cancelCurrentPairing": "取消该次配对",
+  "@cancelCurrentPairing": {
+    "description": "配对请求弹窗中拒绝本次配对的按钮"
+  },
   "deviceDiscoveryStatusViaBroadcast": "广播发现",
+  "@deviceDiscoveryStatusViaBroadcast": {
+    "description": "设备发现过程中显示的状态，表示正在通过广播搜索设备"
+  },
   "deviceDiscoveryStatusViaScan": "扫描网络",
+  "@deviceDiscoveryStatusViaScan": {
+    "description": "设备发现过程中显示的状态，表示正在扫描局域网"
+  },
   "deviceDiscoveryStatusViaForward": "中转发现",
+  "@deviceDiscoveryStatusViaForward": {
+    "description": "设备发现过程中显示的状态，表示正在通过中转服务搜索"
+  },
   "newVersionDialogTitle": "新版本",
+  "@newVersionDialogTitle": {
+    "description": "发现新版本时的更新弹窗标题"
+  },
   "newVersionDialogSkipText": "忽略该次更新",
+  "@newVersionDialogSkipText": {
+    "description": "更新弹窗中忽略该版本的按钮"
+  },
   "newVersionDialogOkText": "下载更新",
+  "@newVersionDialogOkText": {
+    "description": "更新弹窗中开始下载新版本的按钮"
+  },
   "defaultLinkTagName": "链接",
+  "@defaultLinkTagName": {
+    "description": "链接类规则使用的默认标签名称"
+  },
   "unknownHistoryContentType": "未知",
+  "@unknownHistoryContentType": {
+    "description": "历史记录筛选或标记中的未知内容类型"
+  },
   "allHistoryContentType": "全部",
+  "@allHistoryContentType": {
+    "description": "历史记录筛选中的全部类型选项"
+  },
   "sidebarQuickAccess": "快捷栏",
+  "@sidebarQuickAccess": {
+    "description": "首页侧边栏快捷栏区域的标题"
+  },
   "sidebarQuickAccessManage": "管理快捷栏",
+  "@sidebarQuickAccessManage": {
+    "description": "快捷栏管理弹窗的标题与管理入口提示"
+  },
   "sidebarQuickAccessAddTitle": "添加条目",
+  "@sidebarQuickAccessAddTitle": {
+    "description": "快捷栏添加条目弹窗的标题"
+  },
   "sidebarQuickAccessAdd": "添加",
+  "@sidebarQuickAccessAdd": {
+    "description": "快捷栏管理中的添加按钮与确认按钮文案"
+  },
   "sidebarQuickAccessTypeGroup": "内容类型",
+  "@sidebarQuickAccessTypeGroup": {
+    "description": "快捷栏添加弹窗中内容类型分组的标题"
+  },
   "sidebarQuickAccessManageEmpty": "暂无可管理条目",
+  "@sidebarQuickAccessManageEmpty": {
+    "description": "快捷栏没有可管理条目时的空状态提示"
+  },
   "sidebarQuickAccessNoMatch": "没有匹配项",
+  "@sidebarQuickAccessNoMatch": {
+    "description": "快捷栏添加弹窗搜索无匹配项时的提示"
+  },
   "sidebarQuickAccessRemove": "移出快捷栏",
+  "@sidebarQuickAccessRemove": {
+    "description": "快捷栏条目上移出快捷栏的按钮提示"
+  },
   "sidebarQuickAccessToneDefault": "默认",
+  "@sidebarQuickAccessToneDefault": {
+    "description": "快捷栏条目配色选项中的默认配色"
+  },
   "sidebarQuickAccessToneCustom": "自定义",
+  "@sidebarQuickAccessToneCustom": {
+    "description": "快捷栏条目配色选项中打开自定义颜色的入口"
+  },
   "sidebarQuickAccessToneBrand": "品牌色",
+  "@sidebarQuickAccessToneBrand": {
+    "description": "快捷栏条目配色选项中的品牌色"
+  },
   "sidebarQuickAccessToneInfo": "蓝色",
+  "@sidebarQuickAccessToneInfo": {
+    "description": "快捷栏条目配色选项中的蓝色"
+  },
   "sidebarQuickAccessToneSuccess": "绿色",
+  "@sidebarQuickAccessToneSuccess": {
+    "description": "快捷栏条目配色选项中的绿色"
+  },
   "sidebarQuickAccessToneWarning": "黄色",
+  "@sidebarQuickAccessToneWarning": {
+    "description": "快捷栏条目配色选项中的黄色"
+  },
   "sidebarQuickAccessToneDanger": "红色",
+  "@sidebarQuickAccessToneDanger": {
+    "description": "快捷栏条目配色选项中的红色"
+  },
   "sidebarQuickAccessColorPickerTitle": "选择颜色",
+  "@sidebarQuickAccessColorPickerTitle": {
+    "description": "快捷栏自定义配色弹窗的标题"
+  },
   "sidebarQrConnect": "本机IP信息",
+  "@sidebarQrConnect": {
+    "description": "首页侧边栏二维码按钮的提示，展示本机 IP 供其他设备连接"
+  },
   "textHistoryContentType": "文本",
+  "@textHistoryContentType": {
+    "description": "历史记录内容类型中的文本"
+  },
   "imageHistoryContentType": "图片",
+  "@imageHistoryContentType": {
+    "description": "历史记录内容类型中的图片"
+  },
   "richTextHistoryContentType": "富文本",
+  "@richTextHistoryContentType": {
+    "description": "历史记录内容类型中的富文本"
+  },
   "smsHistoryContentType": "短信",
+  "@smsHistoryContentType": {
+    "description": "历史记录内容类型中的短信"
+  },
   "fileHistoryContentType": "文件",
+  "@fileHistoryContentType": {
+    "description": "历史记录内容类型中的文件"
+  },
   "dialogConfirmText": "确定",
+  "@dialogConfirmText": {
+    "description": "通用对话框的确认按钮文案"
+  },
   "dialogNeutralText": "中立按钮",
+  "@dialogNeutralText": {
+    "description": "通用对话框第三个中立操作按钮的文案"
+  },
   "dialogRestoreDefaultText": "恢复默认值",
+  "@dialogRestoreDefaultText": {
+    "description": "设置项恢复默认值的按钮与提示"
+  },
   "open": "打开",
+  "@open": {
+    "description": "链接预览浮层中直接打开链接的按钮"
+  },
   "openLink": "打开链接",
+  "@openLink": {
+    "description": "长按文本弹出的链接预览浮层标题"
+  },
   "moment": "刚刚",
+  "@moment": {
+    "description": "相对时间显示，不足一分钟的时间显示为刚刚"
+  },
   "minutesAgo": "分钟前",
+  "@minutesAgo": {
+    "description": "历史记录卡片的相对时间后缀，显示为“N 分钟前”"
+  },
   "hoursAgo": "小时前",
+  "@hoursAgo": {
+    "description": "历史记录卡片的相对时间后缀，显示为“N 小时前”"
+  },
   "connectFailed": "连接失败",
+  "@connectFailed": {
+    "description": "中转服务器连接检测失败时提示弹窗的标题"
+  },
   "connectSuccess": "连接成功",
+  "@connectSuccess": {
+    "description": "中转或通知服务器连接检测成功时提示弹窗的标题"
+  },
   "connect": "连接",
+  "@connect": {
+    "description": "添加设备对话框中连接按钮的文案"
+  },
   "addDeviceDialogTitle": "添加设备",
+  "@addDeviceDialogTitle": {
+    "description": "添加设备对话框的标题"
+  },
   "errorFormatIp": "请输入正确的IPv4/v6地址",
+  "@errorFormatIp": {
+    "description": "添加设备时 IP 地址格式错误的校验提示"
+  },
   "inputPassword": "输入密码",
+  "@inputPassword": {
+    "description": "设置应用密码界面密码输入框的提示文案"
+  },
   "inputAgain": "再次输入",
+  "@inputAgain": {
+    "description": "设置应用密码时再次输入密码框的提示文案"
+  },
   "inputErrorAndAgain": "输入错误，请重新输入",
+  "@inputErrorAndAgain": {
+    "description": "两次密码输入不一致时显示的校验错误提示"
+  },
   "immediately": "立即",
+  "@immediately": {
+    "description": "重新验证时长选项中的“立即”，表示切后台后马上重验"
+  },
   "minute": "分钟",
+  "@minute": {
+    "description": "时间单位“分钟”，用于时长数值与时间单位选择器"
+  },
   "alreadyNewestAppVersion": "已是最新版本",
+  "@alreadyNewestAppVersion": {
+    "description": "手动检查更新后无新版本时的成功提示"
+  },
   "checkUpdate": "检查更新",
+  "@checkUpdate": {
+    "description": "设置页中检查更新按钮的文案"
+  },
   "topUp": "置顶",
+  "@topUp": {
+    "description": "历史卡片菜单中的置顶操作"
+  },
   "backToTop": "回到顶部",
+  "@backToTop": {
+    "description": "历史列表回到顶部按钮的提示"
+  },
   "cancelTopUp": "取消置顶",
+  "@cancelTopUp": {
+    "description": "历史卡片菜单中取消置顶的操作"
+  },
   "copyContent": "复制内容",
+  "@copyContent": {
+    "description": "编辑器右键菜单与分词页中复制内容的操作名称"
+  },
   "copyMergedContent": "合并复制",
+  "@copyMergedContent": {
+    "description": "历史列表多选时合并复制所选记录的按钮提示"
+  },
   "syncRecord": "同步记录",
+  "@syncRecord": {
+    "description": "历史卡片菜单中的同步该记录操作"
+  },
   "resyncRecord": "重新同步",
+  "@resyncRecord": {
+    "description": "已同步记录的菜单项文案，用于再次同步"
+  },
   "openFile": "打开文件",
+  "@openFile": {
+    "description": "历史卡片菜单中打开文件的操作"
+  },
   "openFileFolder": "打开所在文件夹",
+  "@openFileFolder": {
+    "description": "历史卡片菜单中打开文件所在文件夹的操作"
+  },
   "openFailed": "打开失败",
+  "@openFailed": {
+    "description": "打开文件或链接失败时显示的警告提示"
+  },
   "tagsManagement": "标签管理",
+  "@tagsManagement": {
+    "description": "历史卡片菜单中进入标签管理的入口"
+  },
   "copySuccess": "复制成功",
+  "@copySuccess": {
+    "description": "复制内容成功后的提示"
+  },
   "copyFailed": "复制失败",
+  "@copyFailed": {
+    "description": "复制内容失败后的错误提示"
+  },
   "clipboardContent": "剪贴板详情",
+  "@clipboardContent": {
+    "description": "剪贴板详情抽屉的标题"
+  },
   "multiDeleteAsk": "是否删除选中的 {length} 项？",
+  "@multiDeleteAsk": {
+    "description": "批量删除确认文案，{length} 为选中的条数"
+  },
   "deleteCompleted": "删除完成",
+  "@deleteCompleted": {
+    "description": "删除历史记录或文件记录完成后的提示"
+  },
   "shareFile": "分享文件",
+  "@shareFile": {
+    "description": "分享文件操作与分享文本，用于预览页菜单和日志详情"
+  },
   "deleteTips": "删除提示",
+  "@deleteTips": {
+    "description": "删除确认对话框的通用标题"
+  },
   "clipListDeleteRecordDialogContent": "确定删除该记录？",
+  "@clipListDeleteRecordDialogContent": {
+    "description": "历史列表中删除单条记录的确认文案"
+  },
   "fold": "收起",
+  "@fold": {
+    "description": "宽屏首页与详情抽屉中收起面板的按钮提示"
+  },
   "unfold": "展开",
+  "@unfold": {
+    "description": "宽屏首页与详情抽屉中展开面板的提示"
+  },
   "close": "关闭",
+  "@close": {
+    "description": "关闭对话框或编辑表单的按钮提示"
+  },
   "addTag": "添加标签",
+  "@addTag": {
+    "description": "历史记录与规则中添加标签的入口文案"
+  },
   "pleaseInput": "请输入",
+  "@pleaseInput": {
+    "description": "通用输入框占位提示，表示此处需要输入内容"
+  },
   "forward": "中转",
+  "@forward": {
+    "description": "设备列表中表示中转传输协议的标签"
+  },
   "notCompatible": "版本不兼容",
+  "@notCompatible": {
+    "description": "设备卡片上提示版本不兼容的状态标签"
+  },
   "notCompatibleDialogText": "与该设备的软件版本不兼容，设备连接和数据同步功能可能异常。\n最低版本要求为 {minName}({minCode})\n当前软件版本为 {selfName}({selfCode})",
+  "@notCompatibleDialogText": {
+    "description": "设备版本不兼容弹窗，最低版本 {minName}/{minCode}，当前版本 {selfName}/{selfCode}"
+  },
   "emptyData": "无数据",
+  "@emptyData": {
+    "description": "文件浏览器与发现页无内容时的空状态文案"
+  },
   "shizukuMode": "Shizuku 模式",
+  "@shizukuMode": {
+    "description": "环境选择页中 Shizuku 运行模式的选项标题"
+  },
   "shizukuModeDesc": "无需 Root，需要安装 Shizuku，重启手机后需要重新激活",
+  "@shizukuModeDesc": {
+    "description": "Shizuku 模式选项下的说明，提示无需 Root 但重启后需重新激活"
+  },
   "shizukuModeBatteryOptimiseTips": "为保证正常授权，请确保将 Shizuku 添加到电池优化白名单并允许后台运行",
+  "@shizukuModeBatteryOptimiseTips": {
+    "description": "Shizuku 模式旁信息图标弹出的电池优化提示"
+  },
   "shizukuRequestFailedDialogText": "Shizuku 权限请求失败，请确保已启动Shizuku并重试",
+  "@shizukuRequestFailedDialogText": {
+    "description": "Shizuku 权限请求失败弹窗的内容说明"
+  },
   "requestFailed": "请求失败",
+  "@requestFailed": {
+    "description": "权限请求失败弹窗的通用标题"
+  },
   "requestSuccess": "请求成功",
+  "@requestSuccess": {
+    "description": "权限请求成功后的提示"
+  },
   "clipboardPermissionRequestFailed": "剪贴板权限请求需要 Shizuku 或 Root 权限",
+  "@clipboardPermissionRequestFailed": {
+    "description": "未配置 Shizuku 或 Root 时尝试请求剪贴板权限的提示"
+  },
   "selectInstallerType": "选择安装包格式",
+  "@selectInstallerType": {
+    "description": "应用更新安装包格式选择区域的标题"
+  },
   "openPathAfterDownload": "下载后打开文件夹",
+  "@openPathAfterDownload": {
+    "description": "更新下载对话框中下载完成后打开文件夹的选项"
+  },
   "updateFromZipTips": "zip便携版本下载后也可自动进行更新操作",
+  "@updateFromZipTips": {
+    "description": "安装包格式选择下方关于 zip 便携版可自动更新的说明"
+  },
   "rootMode": "Root模式",
+  "@rootMode": {
+    "description": "环境选择页中 Root 运行模式的选项标题"
+  },
   "rootModeDesc": "以 Root 权限启动，重启手机无需重新激活",
+  "@rootModeDesc": {
+    "description": "Root 模式选项下的说明，提示重启后无需重新激活"
+  },
   "waitingRequestResult": "等待请求结果",
+  "@waitingRequestResult": {
+    "description": "请求权限期间加载弹窗显示的等待文案"
+  },
   "applyingSettings": "正在应用设置...",
+  "@applyingSettings": {
+    "description": "应用快捷键设置时加载弹窗显示的文案"
+  },
   "rootRequestFailedDialogText": "似乎没有 Root 权限，可选择 Shizuku 模式启动",
+  "@rootRequestFailedDialogText": {
+    "description": "未获取到 Root 权限弹窗的内容，建议改用 Shizuku"
+  },
   "ignoreMode": "忽略",
+  "@ignoreMode": {
+    "description": "环境选择页中忽略剪贴板权限的选项标题"
+  },
   "ignoreModeDesc": "剪贴板将无法后台监听，只能被动同步",
+  "@ignoreModeDesc": {
+    "description": "忽略模式选项下的说明，提示只能被动同步"
+  },
   "goAuthorize": "去授权",
+  "@goAuthorize": {
+    "description": "权限设置与引导页中去申请权限的按钮"
+  },
   "cannotEmpty": "不能为空",
+  "@cannotEmpty": {
+    "description": "添加标签等必填输入框为空时的校验错误"
+  },
   "stop": "停止",
+  "@stop": {
+    "description": "文件传输列表中停止任务的按钮提示"
+  },
   "failed": "失败",
+  "@failed": {
+    "description": "通用失败状态文案，用于规则执行结果与日志错误提示"
+  },
   "pleaseInputKey": "请输入密钥",
+  "@pleaseInputKey": {
+    "description": "中转服务器密钥为空时的校验提示"
+  },
   "forwardServerUnlimitedDevices": "白名单设备无任何限制",
+  "@forwardServerUnlimitedDevices": {
+    "description": "中转服务器检测结果中表示白名单设备无限制的一行"
+  },
   "publicForwardServer": "公开服务器",
+  "@publicForwardServer": {
+    "description": "中转服务器检测结果中标识该服务器为公开服务器的文案"
+  },
   "forwardServerSyncFileRateLimit": "文件同步限速",
+  "@forwardServerSyncFileRateLimit": {
+    "description": "中转服务器检测结果中文件同步速率限制的字段名"
+  },
   "forwardServerCannotSyncFile": "该中转服务器不可进行文件同步",
+  "@forwardServerCannotSyncFile": {
+    "description": "中转服务器检测结果中提示不支持文件同步的一行"
+  },
   "forwardServerNoLimits": "无任何限制",
+  "@forwardServerNoLimits": {
+    "description": "公开中转服务器检测结果中表示无限制的一行"
+  },
   "noLimits": "无限制",
+  "@noLimits": {
+    "description": "通用「无限制」选项，用于设备数、有效期、频率与记录长度等设置"
+  },
   "deviceUnit": "台",
+  "@deviceUnit": {
+    "description": "设备连接数后面的量词“台”"
+  },
   "day": "天",
+  "@day": {
+    "description": "时间单位“天”，用于有效期与时长显示"
+  },
   "hour": "小时",
+  "@hour": {
+    "description": "时间单位“小时”，用于时长数值显示"
+  },
   "second": "秒",
+  "@second": {
+    "description": "时间单位“秒”，用于时长数值显示"
+  },
   "forwardServerKeyNotStarted": "未开始计时",
+  "@forwardServerKeyNotStarted": {
+    "description": "中转服务器检测结果中剩余时间的“未开始计时”状态"
+  },
   "exhausted": "已耗尽",
+  "@exhausted": {
+    "description": "中转服务器检测结果中剩余时间的“已耗尽”状态"
+  },
   "forwardServerDeviceConnectionLimit": "设备同时连接限制",
+  "@forwardServerDeviceConnectionLimit": {
+    "description": "中转服务器检测结果中的设备同时连接限制字段名"
+  },
   "forwardServerLifeSpan": "有效期",
+  "@forwardServerLifeSpan": {
+    "description": "中转服务器检测结果中的有效期字段名"
+  },
   "forwardServerRemainingTime": "剩余时间",
+  "@forwardServerRemainingTime": {
+    "description": "中转服务器检测结果中的剩余时间字段名"
+  },
   "forwardServerRateLimit": "速率限制",
+  "@forwardServerRateLimit": {
+    "description": "中转服务器检测结果中的速率限制字段名"
+  },
   "forwardServerRemark": "备注",
+  "@forwardServerRemark": {
+    "description": "中转服务器检测结果中显示服务器备注的分节标题"
+  },
   "configureForwardServerDialogTitle": "配置中转服务器",
+  "@configureForwardServerDialogTitle": {
+    "description": "添加或编辑中转服务器对话框的标题"
+  },
   "domainAndIp": "域名/ip",
+  "@domainAndIp": {
+    "description": "中转服务器编辑弹窗的地址输入框提示，可填域名或 IP"
+  },
   "host": "主机",
+  "@host": {
+    "description": "中转服务器编辑弹窗的主机字段标签"
+  },
   "useKey": "使用密钥",
+  "@useKey": {
+    "description": "中转服务器编辑弹窗的开关标签，启用访问密钥鉴权"
+  },
   "accessKey": "访问密钥",
+  "@accessKey": {
+    "description": "中转服务器编辑弹窗中访问密钥输入框的提示"
+  },
   "pleaseInputAccessKey": "请输入访问密钥",
+  "@pleaseInputAccessKey": {
+    "description": "访问密钥输入框的标签，提示输入密钥"
+  },
   "checkConnection": "连接检测",
+  "@checkConnection": {
+    "description": "中转与通知服务器编辑弹窗中的测试连接按钮"
+  },
   "pleaseInputValidPort": "请输入合法的端口",
+  "@pleaseInputValidPort": {
+    "description": "中转服务器编辑弹窗的端口校验错误提示"
+  },
   "pleaseInputValidDomainOrIpv4_6": "请输入合法的域名或IPv4/v6地址",
+  "@pleaseInputValidDomainOrIpv4_6": {
+    "description": "主机地址格式校验错误，要求合法域名或 IPv4/v6"
+  },
   "historyRecord": "历史记录",
+  "@historyRecord": {
+    "description": "首页侧边导航中的历史记录入口标签"
+  },
   "historyPageTitle": "历史",
+  "@historyPageTitle": {
+    "description": "历史页顶部的页面标题"
+  },
   "historyPageDesc": "剪贴板历史：搜索、筛选、列表与详情",
+  "@historyPageDesc": {
+    "description": "历史页标题下的摘要，说明可搜索、筛选、查看列表与详情"
+  },
   "historySearchPlaceholder": "搜索剪贴板内容",
+  "@historySearchPlaceholder": {
+    "description": "历史页搜索框的占位提示，用于搜索剪贴板内容"
+  },
   "multiSelect": "多选",
+  "@multiSelect": {
+    "description": "历史页工具栏多选按钮的提示"
+  },
   "historySelectedOf": "已选 {selected} / 已加载 {loaded}",
+  "@historySelectedOf": {
+    "description": "历史页多选状态条，{selected} 为已选数，{loaded} 为已加载数"
+  },
   "historySwitchToGrid": "切换多列",
+  "@historySwitchToGrid": {
+    "description": "历史页工具栏提示，切换到多列网格视图"
+  },
   "historySwitchToList": "切换单列",
+  "@historySwitchToList": {
+    "description": "历史页工具栏提示，切换到单列列表视图"
+  },
   "historyLocateAction": "在完整历史中定位",
+  "@historyLocateAction": {
+    "description": "历史卡片按钮与菜单中的定位操作文案"
+  },
   "historyLocateTitle": "历史定位",
+  "@historyLocateTitle": {
+    "description": "历史定位态的页面标题"
+  },
   "historyReturnToSearch": "返回搜索结果",
+  "@historyReturnToSearch": {
+    "description": "定位态菜单中返回原搜索结果的文案"
+  },
   "historyRecordNotFound": "记录不存在",
+  "@historyRecordNotFound": {
+    "description": "定位目标记录已不存在时的提示"
+  },
   "myDevice": "我的设备",
+  "@myDevice": {
+    "description": "首页侧边导航中的设备入口标签"
+  },
   "fileTransfer": "文件传输",
+  "@fileTransfer": {
+    "description": "首页侧边导航的文件传输入口，也用作传输状态弹层标题"
+  },
   "appSettings": "应用设置",
-  "preference": "偏好",
+  "@appSettings": {
+    "description": "首页侧边导航与设置页的应用设置入口标签"
+  },
   "preferenceSettingsRecordsDialogLocation": "历史记录弹窗显示位置",
+  "@preferenceSettingsRecordsDialogLocation": {
+    "description": "外观与偏好设置页弹窗组中的设置项标题，选择历史记录弹窗的显示位置"
+  },
   "preferenceSettingsRecordsDialogSize": "记住上次弹窗尺寸",
+  "@preferenceSettingsRecordsDialogSize": {
+    "description": "外观与偏好设置页弹窗组中的设置项标题，开启后记住上次历史弹窗尺寸"
+  },
   "preferenceSettingsAutoClosePopupOnBlurTitle": "自动关闭弹窗",
+  "@preferenceSettingsAutoClosePopupOnBlurTitle": {
+    "description": "外观与偏好设置页弹窗组中的设置项标题，控制弹窗失去焦点时自动关闭"
+  },
   "preferenceSettingsAutoClosePopupOnBlurDesc": "当弹窗失去焦点时自动关闭",
+  "@preferenceSettingsAutoClosePopupOnBlurDesc": {
+    "description": "外观与偏好设置页弹窗组中自动关闭弹窗项的说明文字"
+  },
   "current": "当前",
+  "@current": {
+    "description": "文件浏览器当前路径的前缀，也用于弹窗位置设置项的当前值前缀"
+  },
   "followMousePos": "跟随鼠标位置",
+  "@followMousePos": {
+    "description": "历史弹窗位置选项，表示跟随鼠标位置显示"
+  },
   "rememberLastPos": "记住上次位置",
+  "@rememberLastPos": {
+    "description": "历史弹窗位置选项，表示记住上次弹窗位置"
+  },
   "showOnRecentTasks": "在最近任务中显示",
+  "@showOnRecentTasks": {
+    "description": "Android 外观与偏好设置页外观组中的设置项标题，控制应用是否显示在最近任务中"
+  },
   "showOnRecentTasksDesc": "强迫症选项，若关闭则会在后台卡片中隐藏",
+  "@showOnRecentTasksDesc": {
+    "description": "最近任务显示开关的说明，关闭后从最近任务中隐藏应用"
+  },
   "showLocalIpAddress": "查看本机IP",
+  "@showLocalIpAddress": {
+    "description": "设备页小屏上的入口按钮，打开本机 IP 信息弹窗"
+  },
   "localIpAddress": "本机IP信息",
+  "@localIpAddress": {
+    "description": "本机 IP 信息弹窗的标题，展示网卡地址与连接二维码"
+  },
   "syncAutoCloseSettingTitle": "息屏自动断连",
+  "@syncAutoCloseSettingTitle": {
+    "description": "Android 同步与连接设置页连接组中设置项标题，息屏一段时间后自动断开同步连接"
+  },
   "syncAutoCloseSettingDesc": "息屏一段时间后断开同步连接（约2~10分钟）。如需后台保持连接，请勿启用此功能。",
+  "@syncAutoCloseSettingDesc": {
+    "description": "连接组中息屏自动断开同步开关的说明，关闭后可保持后台连接"
+  },
   "scan": "扫描二维码",
+  "@scan": {
+    "description": "服务器配置弹窗中的扫码按钮提示，扫描二维码导入配置"
+  },
   "noCameraPermission": "请授予相机权限",
+  "@noCameraPermission": {
+    "description": "服务器配置弹窗扫码时相机权限缺失的提示"
+  },
   "noPhotoPermission": "请授予相册权限",
+  "@noPhotoPermission": {
+    "description": "同步设置与预览页中相册权限缺失的提示"
+  },
   "noNotificationPermission": "请授予通知权限",
+  "@noNotificationPermission": {
+    "description": "通知权限缺失时提示用户授权"
+  },
   "qrCodeScannerPageTitle": "扫描二维码连接设备",
+  "@qrCodeScannerPageTitle": {
+    "description": "扫码连接设备的页面标题，引导扫描连接二维码"
+  },
   "qrCodeScanError": "扫描出错，请检查",
+  "@qrCodeScanError": {
+    "description": "扫描结果不是有效连接二维码时的错误提示"
+  },
   "attemptingToConnect": "尝试连接中",
+  "@attemptingToConnect": {
+    "description": "添加设备弹窗中连接过程的加载与按钮文案"
+  },
   "forwardServerStatus": "中转服务状态",
+  "@forwardServerStatus": {
+    "description": "设置中转页中展示中转服务状态卡片的标题"
+  },
   "connected": "已连接",
+  "@connected": {
+    "description": "中转服务器状态为已连接时的显示文案"
+  },
   "disconnected": "已断开",
+  "@disconnected": {
+    "description": "设备卡片与详情抽屉中的已断开状态文案"
+  },
   "initializing": "初始化中",
+  "@initializing": {
+    "description": "中转服务器启动时的初始化状态文案"
+  },
   "connecting": "连接中",
+  "@connecting": {
+    "description": "设备卡片与详情抽屉中的连接中状态文案"
+  },
   "forwardMode": "中转模式",
+  "@forwardMode": {
+    "description": "添加设备弹窗中的中转模式开关标签"
+  },
   "forwardServerNotConnected": "未连接中转服务器",
+  "@forwardServerNotConnected": {
+    "description": "添加设备时因未连接中转服务器而弹出的提示"
+  },
   "dataCleanup": "数据清理",
-  "syncSettingsAutoCopyScreenShotTitle": "自动复制截图",
+  "@dataCleanup": {
+    "description": "设置分区名称，进入数据清理功能"
+  },
+  "syncSettingsAutoCopyScreenShotTitle": "截图后自动同步图片",
+  "@syncSettingsAutoCopyScreenShotTitle": {
+    "description": "Android 同步与连接设置页同步组中设置项标题，截图后自动同步图片"
+  },
   "syncSettingsAutoCopyScreenShotDesc": "部分系统可能在后台会有延迟",
+  "@syncSettingsAutoCopyScreenShotDesc": {
+    "description": "同步组中截图后自动同步图片开关的说明，提示部分系统在后台同步可能有延迟"
+  },
   "quickBarOverlayAutoWidth": "快捷栏浮层宽度自适应",
+  "@quickBarOverlayAutoWidth": {
+    "description": "外观与偏好设置页外观组中的设置项标题，快捷栏浮层宽度自适应"
+  },
   "quickBarOverlayAutoWidthDesc": "小屏快捷栏浮层放不下时按宽度自适应收缩，避免出现半截",
+  "@quickBarOverlayAutoWidthDesc": {
+    "description": "快捷栏浮层宽度自适应开关的说明，放不下时收缩避免出现半截"
+  },
   "filter": "过滤器",
+  "@filter": {
+    "description": "数据清理页过滤器卡片的标题"
+  },
   "filterByContentType": "筛选类型",
+  "@filterByContentType": {
+    "description": "数据清理过滤器中的内容类型筛选分区标题"
+  },
   "saveTopData": "保留置顶数据",
+  "@saveTopData": {
+    "description": "数据清理过滤器中保留置顶数据开关的标签"
+  },
   "removeLocalFiles": "同时移除本地文件",
+  "@removeLocalFiles": {
+    "description": "数据清理过滤器中同时移除本地文件开关的标签"
+  },
   "saveFilterConfig": "保存配置",
+  "@saveFilterConfig": {
+    "description": "数据清理页保存当前过滤器配置的按钮"
+  },
   "saveAutoCleanConfig": "保存配置",
+  "@saveAutoCleanConfig": {
+    "description": "数据清理页保存自动清理配置的按钮"
+  },
   "startClean": "开始清理",
+  "@startClean": {
+    "description": "数据清理页手动清理卡片的开始清理按钮"
+  },
   "noDataFromFilter": "过滤器未查询到数据",
+  "@noDataFromFilter": {
+    "description": "过滤器未查询到数据时的提示"
+  },
   "filterCleaningConfirmation": "查询到有 {cnt} 条数据，此操作不可恢复，是否继续？",
+  "@filterCleaningConfirmation": {
+    "description": "手动清理的确认弹窗正文，{cnt} 为命中条数"
+  },
   "syncRecordsCleaningConfirmation": "清理设备同步记录将会导致数据在下次连接后重新同步",
+  "@syncRecordsCleaningConfirmation": {
+    "description": "清理设备同步记录前的警告弹窗正文"
+  },
   "syncRecordsCleanBtn": "清理所选设备同步记录",
+  "@syncRecordsCleanBtn": {
+    "description": "数据清理页清理所选设备同步记录的按钮"
+  },
   "optionRecordsCleaningConfirmation": "清理设备操作记录将会导致未同步的数据不会再次自动同步",
+  "@optionRecordsCleaningConfirmation": {
+    "description": "清理设备操作记录前的警告弹窗正文"
+  },
   "optionRecordsCleanBtn": "清理所选设备操作记录",
+  "@optionRecordsCleanBtn": {
+    "description": "数据清理页清理所选设备操作记录的按钮"
+  },
   "autoCleanConfigTitle": "自动清理",
+  "@autoCleanConfigTitle": {
+    "description": "数据清理页自动清理配置卡片的标题"
+  },
   "autoCleanFrequency": "清理频率",
+  "@autoCleanFrequency": {
+    "description": "自动清理配置中的清理频率分区标题"
+  },
   "execTime": "执行时间",
+  "@execTime": {
+    "description": "自动清理配置中的执行时间分区标题"
+  },
   "nextExecTime": "预计下次清理时间：",
+  "@nextExecTime": {
+    "description": "自动清理配置中下次清理时间的提示前缀"
+  },
   "errorCronTips": "请输入正确的 UnixCron 表达式",
+  "@errorCronTips": {
+    "description": "Cron 表达式非法时的错误提示"
+  },
   "upcomingExecTimes": "未来 5 次",
+  "@upcomingExecTimes": {
+    "description": "自动清理 Cron 模式下打开未来执行时间浮层的按钮文案"
+  },
   "upcomingExecTimesTitle": "未来 5 次执行时间",
+  "@upcomingExecTimesTitle": {
+    "description": "未来执行时间浮层的标题"
+  },
   "filterTips": "若对应过滤器不选择则表示全选\n日期范围不会作为过滤配置保存",
+  "@filterTips": {
+    "description": "数据清理筛选卡的说明弹窗，提示留空即全选，日期范围不会随配置保存"
+  },
   "daily": "每天",
+  "@daily": {
+    "description": "自动清理周期选项，表示每天执行一次清理"
+  },
   "weekly": "每周",
+  "@weekly": {
+    "description": "自动清理周期选项，表示每周执行一次清理"
+  },
   "deleteItemsUnit": "条",
+  "@deleteItemsUnit": {
+    "description": "删除成功提示中的数量单位，表示删除的条数"
+  },
   "pleaseSelectDevices": "请先选择设备",
+  "@pleaseSelectDevices": {
+    "description": "执行需要目标的操作但未勾选设备时的提示"
+  },
   "saveSuccess": "保存成功！",
+  "@saveSuccess": {
+    "description": "保存设置或规则完成后的成功提示"
+  },
   "saveFailed": "保存失败！",
+  "@saveFailed": {
+    "description": "保存规则、脚本模块等配置失败时的错误提示"
+  },
   "updateSuccess": "更新成功！",
+  "@updateSuccess": {
+    "description": "修改剪贴记录来源后的成功提示"
+  },
   "updateFailed": "更新失败！",
+  "@updateFailed": {
+    "description": "修改剪贴记录来源失败时的警告提示"
+  },
   "pleaseSaveFilterConfig": "请先保存过滤器配置",
+  "@pleaseSaveFilterConfig": {
+    "description": "数据清理应用过滤器预设前的提示，要求先保存配置"
+  },
   "manualClean": "手动清理",
+  "@manualClean": {
+    "description": "数据清理页「手动清理」分类名，指按过滤器条件清理历史"
+  },
   "deviceRecordsClean": "设备记录清理",
+  "@deviceRecordsClean": {
+    "description": "数据清理页「设备记录清理」分类名"
+  },
   "cleanUp": "清理",
+  "@cleanUp": {
+    "description": "设备记录清理行右侧的清理按钮"
+  },
   "saveTopDataDesc": "置顶条目不参与本次清理",
+  "@saveTopDataDesc": {
+    "description": "「保留置顶数据」开关下方的说明"
+  },
   "removeLocalFilesDesc": "删除图片/文件对应的本地文件",
+  "@removeLocalFilesDesc": {
+    "description": "「同时移除本地文件」开关下方的说明"
+  },
   "cleanDataBeforeDaysHint": "清理 {n} 天前的数据",
+  "@cleanDataBeforeDaysHint": {
+    "description": "保留最近 N 天模式下的说明，{n} 为填写的天数"
+  },
   "enableAutoClean": "启用自动清理",
+  "@enableAutoClean": {
+    "description": "「启用自动清理」开关的标题"
+  },
   "enableAutoCleanDesc": "按计划定时批量清理本地历史",
+  "@enableAutoCleanDesc": {
+    "description": "「启用自动清理」开关下方的说明"
+  },
   "weekday": "星期",
+  "@weekday": {
+    "description": "自动清理按每周执行时，星期选择行的标签"
+  },
   "monday": "周一",
+  "@monday": {
+    "description": "数据清理自动清理配置中星期选择器的周一选项"
+  },
   "tuesday": "周二",
+  "@tuesday": {
+    "description": "数据清理自动清理配置中星期选择器的周二选项"
+  },
   "wednesday": "周三",
+  "@wednesday": {
+    "description": "数据清理自动清理配置中星期选择器的周三选项"
+  },
   "thursday": "周四",
+  "@thursday": {
+    "description": "数据清理自动清理配置中星期选择器的周四选项"
+  },
   "friday": "周五",
+  "@friday": {
+    "description": "数据清理自动清理配置中星期选择器的周五选项"
+  },
   "saturday": "周六",
+  "@saturday": {
+    "description": "数据清理自动清理配置中星期选择器的周六选项"
+  },
   "sunday": "周日",
+  "@sunday": {
+    "description": "数据清理自动清理配置中星期选择器的周日选项"
+  },
   "defaultClipboardServerNotificationCfgErrorTitle": "错误",
+  "@defaultClipboardServerNotificationCfgErrorTitle": {
+    "description": "Android 通知栏中剪贴板监听服务异常通知的标题"
+  },
   "defaultClipboardServerNotificationCfgErrorTextPrefix": "",
+  "@defaultClipboardServerNotificationCfgErrorTextPrefix": {
+    "description": "Android 剪贴板服务错误通知正文的前缀，为空表示不加前缀"
+  },
   "defaultClipboardServerNotificationCfgStopListeningTitle": "警告",
+  "@defaultClipboardServerNotificationCfgStopListeningTitle": {
+    "description": "Android 通知栏中剪贴板监听停止通知的标题，显示为警告"
+  },
   "defaultClipboardServerNotificationCfgStopListeningText": "剪贴板监听已停止",
+  "@defaultClipboardServerNotificationCfgStopListeningText": {
+    "description": "剪贴板监听已停止时通知的正文"
+  },
   "defaultClipboardServerNotificationCfgRunningTitle": "服务运行中",
+  "@defaultClipboardServerNotificationCfgRunningTitle": {
+    "description": "Android 通知栏中剪贴板服务运行通知的标题"
+  },
   "defaultClipboardServerNotificationCfgShizukuRunningText": "Shizuku 模式",
+  "@defaultClipboardServerNotificationCfgShizukuRunningText": {
+    "description": "剪贴板服务运行通知的正文，标明当前为 Shizuku 模式"
+  },
   "defaultClipboardServerNotificationCfgRootRunningText": "Root 模式",
+  "@defaultClipboardServerNotificationCfgRootRunningText": {
+    "description": "剪贴板服务运行通知的正文，标明当前为 Root 模式"
+  },
   "defaultClipboardServerNotificationCfgShizukuDisconnectedTitle": "错误",
+  "@defaultClipboardServerNotificationCfgShizukuDisconnectedTitle": {
+    "description": "Shizuku 断开时 Android 通知栏通知的标题"
+  },
   "defaultClipboardServerNotificationCfgShizukuDisconnectedText": "Shizuku服务已断开，请检查Shizuku运行状态",
+  "@defaultClipboardServerNotificationCfgShizukuDisconnectedText": {
+    "description": "Shizuku 断开时通知的正文，提示检查运行状态"
+  },
   "defaultClipboardServerNotificationCfgWaitingRunningTitle": "等待服务运行",
+  "@defaultClipboardServerNotificationCfgWaitingRunningTitle": {
+    "description": "等待剪贴板服务启动时 Android 通知栏通知的标题"
+  },
   "defaultClipboardServerNotificationCfgWaitingRunningText": "等待服务运行",
+  "@defaultClipboardServerNotificationCfgWaitingRunningText": {
+    "description": "等待剪贴板服务启动时通知的正文"
+  },
   "startSendFileToast": "文件已开始发送，请查看发送进度",
+  "@startSendFileToast": {
+    "description": "主页开始发送文件后的成功提示，引导查看进度"
+  },
   "folder": "文件夹",
+  "@folder": {
+    "description": "文件浏览器中文件夹名称标签，也用于发送列表的文件夹类型"
+  },
   "removeFromPendingList": "从发送列表中移除",
+  "@removeFromPendingList": {
+    "description": "文件传输发送列表中移除文件的按钮提示"
+  },
   "onlineDevices": "在线设备",
+  "@onlineDevices": {
+    "description": "状态栏在线设备弹层与文件传输设备选择列表的分组标题"
+  },
   "deviceProtocolRelay": "中转同步",
+  "@deviceProtocolRelay": {
+    "description": "宽屏状态栏设备行中的协议标识，表示该设备通过中转同步"
+  },
   "deviceProtocolWebdav": "WebDAV",
+  "@deviceProtocolWebdav": {
+    "description": "宽屏状态栏设备行中的协议标识，表示该设备使用 WebDAV 存储"
+  },
   "deviceProtocolS3": "S3 存储",
+  "@deviceProtocolS3": {
+    "description": "宽屏状态栏设备行中的协议标识，表示该设备使用 S3 存储"
+  },
   "manageDevices": "管理设备",
+  "@manageDevices": {
+    "description": "宽屏状态栏设备弹出层底部的入口按钮，用于打开设备管理"
+  },
   "noOnlineDevices": "无在线设备",
+  "@noOnlineDevices": {
+    "description": "无在线设备时的空状态提示，出现在设备弹层与设备选择器"
+  },
   "pendingFiles": "待发送文件",
+  "@pendingFiles": {
+    "description": "待发送文件列表的标题"
+  },
   "clearPendingFiles": "清除待发送列表",
+  "@clearPendingFiles": {
+    "description": "清除待发送文件列表按钮的悬浮提示"
+  },
   "pendingFileLen": "共 {len} 个文件",
+  "@pendingFileLen": {
+    "description": "待发送文件列表的计数说明，{len} 为文件总数"
+  },
   "addFilesFromSystem": "从系统添加文件",
+  "@addFilesFromSystem": {
+    "description": "从系统文件选择器添加文件的入口标签，用于空状态与提示"
+  },
   "viewPendingFiles": "查看待发送文件",
+  "@viewPendingFiles": {
+    "description": "首页悬浮按钮的悬浮提示，用于打开待发送文件面板"
+  },
   "sendFiles": "发送文件",
+  "@sendFiles": {
+    "description": "发送待发送文件的操作标签，出现在首页发送按钮与传输弹层"
+  },
   "sendTo": "发送到",
+  "@sendTo": {
+    "description": "发送文件窗口中接收设备选择区的区头"
+  },
   "sendPendingCount": "待发送文件（{count}）",
+  "@sendPendingCount": {
+    "description": "发送文件窗口中待发送文件区的区头，{count} 为文件数"
+  },
   "joinSendQueue": "加入发送队列",
+  "@joinSendQueue": {
+    "description": "发送文件窗口中把待发文件加入发送队列的主操作按钮"
+  },
   "chooseFromLocal": "从本地选择",
+  "@chooseFromLocal": {
+    "description": "发送文件窗口中打开系统文件选择器的按钮"
+  },
+  "chooseFileToSend": "请选择文件",
+  "@chooseFileToSend": {
+    "description": "移动端待发送文件列表为空时的占位提示，引导点击选择文件（移动端无拖拽实现）"
+  },
   "dropToSend": "松开发送到设备",
+  "@dropToSend": {
+    "description": "发送文件窗口中拖入文件时提示层的标题"
+  },
   "dropMultipleHint": "可一次拖入多个文件",
+  "@dropMultipleHint": {
+    "description": "发送文件窗口拖入提示层的副标题"
+  },
   "unWriteablePathTips": "选择的位置无法写入，请重新选择",
+  "@unWriteablePathTips": {
+    "description": "备份或同步设置中所选目录不可写时的提示弹窗"
+  },
   "clipboardListeningWay": "剪贴板监听方式",
+  "@clipboardListeningWay": {
+    "description": "剪贴板监听方式设置项的标题"
+  },
   "clipboardListeningWithSystemHiddenApi": "系统隐藏API",
+  "@clipboardListeningWithSystemHiddenApi": {
+    "description": "剪贴板监听方式选项，表示使用系统隐藏 API 检测"
+  },
   "clipboardListeningWithSystemLogs": "系统日志",
+  "@clipboardListeningWithSystemLogs": {
+    "description": "剪贴板监听方式选项，表示通过系统日志检测"
+  },
   "clipboardListeningWayTips": "说明",
+  "@clipboardListeningWayTips": {
+    "description": "剪贴板监听方式设置项旁的说明提示入口"
+  },
   "clipboardListeningWayTipsDetail": "提供两种监听模式，但可能不是都适用与您的设备，默认使用系统日志监听，但并不都适用，在某些设备上面发现可能无效。\n\n如：系统日志监听在 OriginOS 上无效，请根据实际情况启用",
+  "@clipboardListeningWayTipsDetail": {
+    "description": "剪贴板监听方式说明弹窗正文，解释两种模式的适用性与限制"
+  },
   "clipboardListeningWayToggleConfirmContent": "你确认切换监听模式吗？\n\n将切换到 {way}",
+  "@clipboardListeningWayToggleConfirmContent": {
+    "description": "切换剪贴板监听模式前的确认弹窗，{way} 为目标模式名称"
+  },
   "closeOnSameHotKeyTitle": "使用相同快捷键关闭弹窗",
+  "@closeOnSameHotKeyTitle": {
+    "description": "外观与偏好设置页弹窗组中“相同快捷键关闭弹窗”开关的标题"
+  },
   "closeOnSameHotKeyDesc": "默认鼠标点击窗体关闭按钮，启用后可以使用相同的快捷键打开和关闭弹窗",
+  "@closeOnSameHotKeyDesc": {
+    "description": "快捷键开关的说明，启用后同一快捷键可打开和关闭弹窗"
+  },
   "clickToPasteTitle": "历史弹窗粘贴触发行为",
+  "@clickToPasteTitle": {
+    "description": "历史弹窗粘贴触发行为的设置项标题"
+  },
   "clickToPasteDescSingle": "当前:单击粘贴",
+  "@clickToPasteDescSingle": {
+    "description": "该设置项的当前状态说明，表示单击即粘贴"
+  },
   "clickToPasteDescDouble": "当前:双击粘贴",
+  "@clickToPasteDescDouble": {
+    "description": "该设置项的当前状态说明，表示双击才粘贴"
+  },
   "saveToLocal": "保存到本机",
+  "@saveToLocal": {
+    "description": "历史预览页的按钮，将内容保存到本机"
+  },
   "openWithOtherApplications": "使用其它应用打开",
+  "@openWithOtherApplications": {
+    "description": "历史预览页的按钮，用其它应用打开内容"
+  },
   "enableAutoSyncOnScreenOpenedTitle": "屏幕亮起时发现设备",
+  "@enableAutoSyncOnScreenOpenedTitle": {
+    "description": "同步与连接设置页同步组中“屏幕亮起时发现设备”开关的标题"
+  },
   "enableAutoSyncOnScreenOpenedDesc": "当屏幕亮起将会扫描网络以发现设备，若启用了息屏后断开网络连接选项，当息屏时切换网络后可能不会自动连接设备",
+  "@enableAutoSyncOnScreenOpenedDesc": {
+    "description": "同步组中亮屏自动同步开关的说明，提示息屏时切换网络可能无法自动重连"
+  },
   "deviceDiscoveryStatusViaPaired": "连接已配对设备",
+  "@deviceDiscoveryStatusViaPaired": {
+    "description": "状态栏中的设备发现状态文字，表示正在连接已配对设备"
+  },
   "export2Excel": "导出为Excel",
+  "@export2Excel": {
+    "description": "历史页导出为 Excel 的按钮悬浮提示与操作名"
+  },
   "historyOutputTips": "确认按当前筛选条件导出吗？\n不会导出文件同步记录",
+  "@historyOutputTips": {
+    "description": "导出历史记录前的确认弹窗正文，说明按当前筛选导出"
+  },
   "exporting": "导出中...",
+  "@exporting": {
+    "description": "备份或历史导出进行中的加载提示"
+  },
   "export2ExcelFileName": "历史记录导出.xlsx",
+  "@export2ExcelFileName": {
+    "description": "历史记录导出 Excel 的默认文件名"
+  },
   "modifyContent": "修改内容",
+  "@modifyContent": {
+    "description": "历史卡片与详情抽屉中修改记录内容的操作标签"
+  },
   "confirmModifyContent": "确认更新内容？",
+  "@confirmModifyContent": {
+    "description": "保存修改内容前的确认弹窗正文"
+  },
   "unsavedTips": "内容未提交，是否确认退出该页面？",
+  "@unsavedTips": {
+    "description": "离开规则详情或脚本模块详情页时的未保存确认"
+  },
   "done": "完成",
+  "@done": {
+    "description": "完成状态与操作成功的通用文案，用于权限引导按钮和日志生成成功提示"
+  },
   "download": "下载",
+  "@download": {
+    "description": "下载弹窗的标题与下载按钮文案"
+  },
   "downloading": "下载中",
+  "@downloading": {
+    "description": "下载进行中的弹窗标题与加载遮罩文案"
+  },
   "devDisconnectNotifyContent": "设备 {devName} 连接断开",
+  "@devDisconnectNotifyContent": {
+    "description": "设备断开连接时的系统通知正文，{devName} 为设备名称"
+  },
   "devConnectedNotifyContent": "设备 {devName} 已连接",
+  "@devConnectedNotifyContent": {
+    "description": "设备连接成功时的系统通知正文，{devName} 为设备名称"
+  },
   "clipboardSettingsGroupName": "剪贴板",
+  "@clipboardSettingsGroupName": {
+    "description": "设置页中剪贴板设置分组的名称"
+  },
   "clipboardSettingsTakeOverWinVTitle": "接管 Win+V",
+  "@clipboardSettingsTakeOverWinVTitle": {
+    "description": "热键设置中“接管 Win+V”开关的标题"
+  },
   "clipboardSettingsTakeOverWinVDesc": "使用 Win+V 唤起历史弹窗",
+  "@clipboardSettingsTakeOverWinVDesc": {
+    "description": "接管 Win+V 开关的说明，启用后用 Win+V 唤起历史弹窗"
+  },
   "clipboardSettingsTakeOverWinVDialogContent": "接管 Win+V 会修改当前用户的系统热键配置，并重启资源管理器以立即生效。是否继续？",
+  "@clipboardSettingsTakeOverWinVDialogContent": {
+    "description": "开启接管 Win+V 前的确认弹窗正文，说明会修改系统热键并重启资源管理器"
+  },
   "clipboardSettingsRestoreWinVOnExitTitle": "程序退出自动恢复",
+  "@clipboardSettingsRestoreWinVOnExitTitle": {
+    "description": "热键设置中“程序退出自动恢复”开关的标题"
+  },
   "clipboardSettingsRestoreWinVOnExitDesc": "程序退出/卸载时自动恢复 Win+V",
+  "@clipboardSettingsRestoreWinVOnExitDesc": {
+    "description": "退出时恢复 Win+V 开关的说明，程序退出或卸载时自动恢复系统快捷键"
+  },
   "clipboardSettingsSourceRecordTitle": "记录剪贴板内容来源",
+  "@clipboardSettingsSourceRecordTitle": {
+    "description": "剪贴板设置中“记录剪贴板内容来源”开关的标题"
+  },
   "clipboardSettingsSourceRecordAndroidDesc": "需要开启无障碍服务辅助记录",
+  "@clipboardSettingsSourceRecordAndroidDesc": {
+    "description": "来源记录开关的 Android 专属说明，表示需要无障碍服务"
+  },
   "permissionSettingsAccessibilityTitle": "无障碍权限",
+  "@permissionSettingsAccessibilityTitle": {
+    "description": "权限设置页中无障碍权限项的标题"
+  },
   "permissionSettingsAccessibilityDesc": "启用无障碍权限以辅助记录剪贴板来源",
+  "@permissionSettingsAccessibilityDesc": {
+    "description": "无障碍权限项的说明，用于辅助识别剪贴板来源"
+  },
   "permissionSettingsClipboardTitle": "剪贴板权限",
+  "@permissionSettingsClipboardTitle": {
+    "description": "权限设置页中剪贴板权限项的标题"
+  },
   "permissionSettingsClipboardDesc": "Android 上部分系统默认设置为使用时允许，此时应用无法在后台操作剪贴板，请求该权限可解决",
+  "@permissionSettingsClipboardDesc": {
+    "description": "剪贴板权限项的说明，Android 需授权以支持后台访问"
+  },
   "noAccessibilityPermTips": "无障碍服务未启动，无法检测到用户主动复制的来源，是否授权无障碍服务权限？",
+  "@noAccessibilityPermTips": {
+    "description": "未授权无障碍却开启来源记录时的提示弹窗，询问是否授权"
+  },
   "appIconLoadError": "App图标加载失败({appName})",
+  "@appIconLoadError": {
+    "description": "记录来源应用图标加载失败时的提示，{appName} 为应用名称"
+  },
   "clipboardSettingsSourceRecordTitleTooltip": "说明",
+  "@clipboardSettingsSourceRecordTitleTooltip": {
+    "description": "来源记录开关旁的说明提示入口"
+  },
   "clipboardSettingsSourceRecordDialogContent": "来源检测需要借助无障碍权限识别当前应用。\n\n来源检测不能保证完全准确，后台复制等场景可能会误标记到其他应用上面。",
+  "@clipboardSettingsSourceRecordDialogContent": {
+    "description": "来源记录说明弹窗正文，解释依赖无障碍且可能误判"
+  },
   "source": "来源",
+  "@source": {
+    "description": "记录来源的通用标签，用于导出表头与应用图标说明"
+  },
   "clearSource": "清除来源",
+  "@clearSource": {
+    "description": "历史记录来源栏清除来源按钮的悬浮提示"
+  },
   "clearSourceConfirmText": "确认清除该记录的来源信息吗？",
+  "@clearSourceConfirmText": {
+    "description": "清除单条记录来源信息前的确认弹窗正文"
+  },
   "clearSuccess": "清除成功",
+  "@clearSuccess": {
+    "description": "清除操作成功后的通用提示"
+  },
   "clearFailed": "清除失败",
+  "@clearFailed": {
+    "description": "清除记录来源失败时的警告提示"
+  },
   "preferenceSettingsDevDisconnNotification": "设备连接断开时发起系统通知",
+  "@preferenceSettingsDevDisconnNotification": {
+    "description": "通知设置中“设备断开时通知”开关的标题"
+  },
   "preferenceSettingsDevConnNotification": "设备连接后发起系统通知",
+  "@preferenceSettingsDevConnNotification": {
+    "description": "通知设置中“设备连接时通知”开关的标题"
+  },
   "preferenceSettingsNotifyOnReceivedFile": "接收文件后发起通知",
+  "@preferenceSettingsNotifyOnReceivedFile": {
+    "description": "通知设置中“接收文件后通知”开关的标题"
+  },
   "preferenceSettingsNotifyOnReceivedFileDesc": "点击通知后自动打开文件",
+  "@preferenceSettingsNotifyOnReceivedFileDesc": {
+    "description": "接收文件通知开关的说明，点击通知可打开文件"
+  },
   "receivedFileNotifyContent": "收到新文件",
+  "@receivedFileNotifyContent": {
+    "description": "收到文件时系统通知的正文"
+  },
   "waitingTransfer": "等待中",
+  "@waitingTransfer": {
+    "description": "文件传输任务的等待中状态文字"
+  },
   "transferCanceled": "已取消",
+  "@transferCanceled": {
+    "description": "文件传输任务的已取消状态文字"
+  },
   "clearFailedTransfers": "清除失败与已取消",
+  "@clearFailedTransfers": {
+    "description": "清除失败与已取消传输记录的按钮标签"
+  },
   "notification": "通知",
+  "@notification": {
+    "description": "通知类型的历史记录标签与设置分区名，也用于自动生成的规则名称"
+  },
   "aboutPageDatabaseVersionItemName": "数据库版本",
+  "@aboutPageDatabaseVersionItemName": {
+    "description": "关于页中“数据库版本”信息项的标题"
+  },
   "newVersionAvailable": "发现新版本",
+  "@newVersionAvailable": {
+    "description": "应用更新弹窗中的新版本提示，后接版本号"
+  },
   "showMainWindow": "显示主窗口",
+  "@showMainWindow": {
+    "description": "热键设置中“显示主窗口”动作的标题"
+  },
   "exitApp": "退出程序",
+  "@exitApp": {
+    "description": "热键设置中“退出程序”动作的标题"
+  },
   "exitAppViaHotKey": "正在通过快捷键退出 {appName}",
+  "@exitAppViaHotKey": {
+    "description": "通过快捷键退出程序时的提示，{appName} 为应用名称"
+  },
   "clearHotKeyConfirm": "确认要清除该快捷键吗？",
+  "@clearHotKeyConfirm": {
+    "description": "清除某个快捷键前的确认弹窗正文"
+  },
   "pleaseEnterHotKey": "请按下快捷键",
+  "@pleaseEnterHotKey": {
+    "description": "快捷键编辑器的输入提示，表示需按下组合键"
+  },
   "syncData": "同步数据",
+  "@syncData": {
+    "description": "设备菜单中与该设备同步数据的操作标签"
+  },
   "syncSettingsAutoSyncMissingDataTitle": "自动同步数据",
+  "@syncSettingsAutoSyncMissingDataTitle": {
+    "description": "同步与连接设置页同步组中“自动同步缺失数据”开关的标题"
+  },
   "syncSettingsAutoSyncMissingDataDesc": "在设备连接后自动同步断连期间缺失的数据",
+  "@syncSettingsAutoSyncMissingDataDesc": {
+    "description": "同步组中自动同步开关的说明，解释设备重连后补齐离线期间的数据"
+  },
   "syncingData": "同步数据中",
+  "@syncingData": {
+    "description": "设备页触发同步后的成功提示，表示正在同步数据"
+  },
   "content": "内容",
+  "@content": {
+    "description": "规则匹配结果与导出表格中表示剪贴板内容的标签"
+  },
   "time": "时间",
+  "@time": {
+    "description": "历史详情抽屉与导出表格中表示记录时间的标签"
+  },
   "wordCount": "字数",
+  "@wordCount": {
+    "description": "记录详情中按字数统计时显示的字数标签"
+  },
   "contentSize": "大小",
+  "@contentSize": {
+    "description": "历史详情抽屉中非文本记录的大小标签，与字数标签互斥显示"
+  },
   "type": "类型",
+  "@type": {
+    "description": "历史记录导出表格的表头，表示记录类型"
+  },
   "device": "设备",
+  "@device": {
+    "description": "历史详情抽屉与导出表格中表示来源设备的标签"
+  },
   "isPinned": "是否置顶",
+  "@isPinned": {
+    "description": "历史记录导出表格的表头，表示记录是否置顶"
+  },
   "contentLength": "内容长度",
+  "@contentLength": {
+    "description": "历史记录导出表格的表头，表示内容长度"
+  },
   "title": "标题",
+  "@title": {
+    "description": "规则匹配成功结果中表示匹配标题的标签"
+  },
   "preferenceSettingsShowMobileNotificationTitle": "接收移动端设备通知",
+  "@preferenceSettingsShowMobileNotificationTitle": {
+    "description": "通知设置页开关标题，控制是否显示已连接移动端设备的通知"
+  },
   "preferenceSettingsShowMobileNotificationDesc": "已连接的移动端设备的通知将显示在本设备（需在源设备开启通知记录功能）",
+  "@preferenceSettingsShowMobileNotificationDesc": {
+    "description": "移动端通知开关的说明，提示需在源设备先开启通知记录"
+  },
   "permissionSettingsNotificationRecordTitle": "通知历史访问权限",
+  "@permissionSettingsNotificationRecordTitle": {
+    "description": "权限设置页通知历史权限项的标题"
+  },
   "permissionSettingsNotificationRecordDesc": "该权限用于记录通知历史。在某些设备上，授予此权限可能导致应用进程无法完全终止。如需停止应用，可点击此处取消授权后再进行操作。",
+  "@permissionSettingsNotificationRecordDesc": {
+    "description": "通知历史权限的说明，提示该权限可能阻止应用进程完全退出"
+  },
   "noNotificationRecordPermTips": "无通知历史访问权限，无法记录通知历史",
+  "@noNotificationRecordPermTips": {
+    "description": "通知记录已开启但通知历史访问权限缺失时的引导弹窗文案"
+  },
   "recordNotification": "记录通知历史",
+  "@recordNotification": {
+    "description": "通知设置页开关标题，用于开启通知历史记录"
+  },
   "logSettingsAutoUploadCrashLogTitle": "崩溃日志自动上传",
+  "@logSettingsAutoUploadCrashLogTitle": {
+    "description": "日志设置页崩溃日志自动上传开关的标题"
+  },
   "logSettingsAutoUploadCrashLogDesc": "当 app 因崩溃闪退时上传崩溃错误日志供开发者分析问题",
+  "@logSettingsAutoUploadCrashLogDesc": {
+    "description": "崩溃日志自动上传开关的说明，说明其用于分析崩溃问题"
+  },
   "logSettingsAutoUploadCrashLogTips": "此日志依赖于 ACRA 崩溃日志工具，仅上传必要的信息和崩溃堆栈供分析，崩溃日志可能会在再次启动应用时才会上传",
+  "@logSettingsAutoUploadCrashLogTips": {
+    "description": "崩溃日志上传开关的帮助提示，说明使用 ACRA 且仅上传分析所需数据"
+  },
   "backupRestore": "备份和恢复",
+  "@backupRestore": {
+    "description": "设置页备份与恢复分组的名称"
+  },
   "backup": "备份",
+  "@backup": {
+    "description": "备份设置卡片的标题与备份类型选项"
+  },
   "restore": "恢复",
+  "@restore": {
+    "description": "恢复设置卡片的标题与恢复类型选项"
+  },
   "backupSettingDesc": "导出备份为单独文件以供后续恢复数据库内容",
+  "@backupSettingDesc": {
+    "description": "备份设置卡片的说明，说明导出备份文件供后续恢复"
+  },
   "restoreSettingDesc": "从备份文件中恢复数据",
+  "@restoreSettingDesc": {
+    "description": "恢复设置卡片的说明，说明从备份文件恢复数据"
+  },
   "startUp": "开始",
+  "@startUp": {
+    "description": "备份卡片上的按钮文字，点击开始执行备份"
+  },
   "userCancelled": "用户已取消",
+  "@userCancelled": {
+    "description": "备份或恢复操作被用户取消后的提示"
+  },
   "cancelled": "已取消",
+  "@cancelled": {
+    "description": "备份过程被取消时显示的警示提示"
+  },
   "exportFailedAndViewLogs": "导出失败，详情查看日志",
+  "@exportFailedAndViewLogs": {
+    "description": "备份导出或上传失败时的提示，引导查看日志"
+  },
   "exportSuccess": "导出成功",
+  "@exportSuccess": {
+    "description": "备份导出成功后的提示"
+  },
   "importing": "导入中",
+  "@importing": {
+    "description": "恢复导入进度弹窗中显示的加载文字"
+  },
   "importFailed": "导入失败",
+  "@importFailed": {
+    "description": "恢复导入失败时弹窗的标题"
+  },
   "importSuccess": "导入成功",
+  "@importSuccess": {
+    "description": "恢复导入成功时弹窗的标题"
+  },
   "restoreRestartPrompt": "请手动重启应用以加载最新的数据和配置信息",
+  "@restoreRestartPrompt": {
+    "description": "导入成功后弹窗的正文，提示手动重启应用以加载新数据"
+  },
   "loading": "加载中",
+  "@loading": {
+    "description": "通用加载弹窗的加载文字与无障碍标签"
+  },
   "segmenting": "分词中",
+  "@segmenting": {
+    "description": "分词页面处理中的加载提示文字"
+  },
   "auto": "自动",
+  "@auto": {
+    "description": "语言选择项，表示跟随系统自动选择语言"
+  },
   "doubleClick2OpenPath": "双击打开路径",
+  "@doubleClick2OpenPath": {
+    "description": "同步设置页存储路径项的提示，说明双击可打开路径"
+  },
   "editDb": "编辑数据库",
+  "@editDb": {
+    "description": "关于页开发者工具按钮与设置搜索项的文案，打开数据库编辑器并作为其页面标题"
+  },
   "enterSQLHere": "在此输入SQL...",
+  "@enterSQLHere": {
+    "description": "数据库编辑器 SQL 输入框的占位提示"
+  },
   "optionalTables": "可选表名：",
+  "@optionalTables": {
+    "description": "数据库编辑器表名快捷输入行的说明文字"
+  },
   "execSQL": "执行SQL",
+  "@execSQL": {
+    "description": "数据库编辑器执行按钮的文字与悬停提示"
+  },
   "execSQLNoLimitTips": "似乎是select语句但是未使用limit限制，如果数据过多可能会导致卡死，是否继续？",
+  "@execSQLNoLimitTips": {
+    "description": "执行无 LIMIT 的 SELECT 语句前的确认提示，提醒结果过多可能卡顿"
+  },
   "toggleSQLLimitCheck": "启用/禁用查询limit检测",
+  "@toggleSQLLimitCheck": {
+    "description": "数据库编辑器 limit 检测开关按钮的提示"
+  },
   "result": "结果",
+  "@result": {
+    "description": "规则匹配结果与数据库编辑器结果区的标签"
+  },
   "execFailed": "执行失败",
+  "@execFailed": {
+    "description": "数据库编辑器执行 SQL 失败时弹窗的标题"
+  },
   "notificationServerStatus": "通知服务状态",
+  "@notificationServerStatus": {
+    "description": "中转设置页的状态标签，表示通知服务状态"
+  },
   "notificationServerTips": "使用存储服务作为中转时无法自动得知需要同步数据，需要依赖通知服务进行通知。\n可自建也可使用公共通知服务，通知内容不含任何敏感信息。",
+  "@notificationServerTips": {
+    "description": "通知服务说明，解释存储中转时需依赖通知服务且不含敏感信息"
+  },
   "forwardSettingsWebDAVTitle": "WebDAV配置信息",
+  "@forwardSettingsWebDAVTitle": {
+    "description": "中转设置页 WebDAV 配置入口的标题"
+  },
   "forwardSettingsS3Title": "对象存储配置信息",
+  "@forwardSettingsS3Title": {
+    "description": "中转设置页对象存储配置入口的标题"
+  },
   "configureWebDAVServer": "配置 WebDAV",
+  "@configureWebDAVServer": {
+    "description": "WebDAV 配置编辑弹窗的标题"
+  },
   "nameRequired": "请输入配置名称",
+  "@nameRequired": {
+    "description": "WebDAV 与 S3 配置弹窗中配置名称为空时的校验提示"
+  },
   "configName": "配置名称",
+  "@configName": {
+    "description": "WebDAV 与 S3 配置弹窗中配置名称输入框的标签"
+  },
   "webdavServerUrlRequired": "请输入 WebDAV 服务器 URL",
+  "@webdavServerUrlRequired": {
+    "description": "WebDAV 配置弹窗中服务器地址为空时的校验提示"
+  },
   "webdavUrlMustStartWithHttp": "URL 必须以 http:// 或 https:// 开头",
+  "@webdavUrlMustStartWithHttp": {
+    "description": "WebDAV 服务器地址缺少 http 或 https 前缀时的校验提示"
+  },
   "usernameRequired": "请输入用户名",
+  "@usernameRequired": {
+    "description": "WebDAV 配置弹窗中用户名为空时的校验提示"
+  },
   "passwordRequired": "请输入密码",
+  "@passwordRequired": {
+    "description": "WebDAV 配置弹窗中密码为空时的校验提示"
+  },
   "baseDirectoryRequired": "请选择存储目录",
+  "@baseDirectoryRequired": {
+    "description": "WebDAV 与 S3 配置弹窗中存储目录为空时的校验提示"
+  },
   "baseDirectoryMustStartWithSlash": "基础目录必须以 / 开头",
+  "@baseDirectoryMustStartWithSlash": {
+    "description": "存储目录未以斜杠开头时的校验提示"
+  },
   "serverUrl": "服务器 URL",
+  "@serverUrl": {
+    "description": "WebDAV 配置弹窗中服务器地址输入框的标签"
+  },
   "username": "用户名",
+  "@username": {
+    "description": "WebDAV 配置弹窗中用户名输入框的标签"
+  },
   "password": "密码",
+  "@password": {
+    "description": "WebDAV 配置弹窗中密码输入框的标签"
+  },
   "storagePath": "存储路径",
+  "@storagePath": {
+    "description": "WebDAV 与 S3 配置弹窗中存储路径输入框的标签"
+  },
   "storagePathHint": "选择基路径",
+  "@storagePathHint": {
+    "description": "存储路径选择框的提示文字，引导选择基路径"
+  },
   "pleaseInputCorrectURL": "请输入正确的URL",
+  "@pleaseInputCorrectURL": {
+    "description": "服务器地址格式不合法时的校验提示"
+  },
   "noConfig": "无配置",
+  "@noConfig": {
+    "description": "中转设置中尚未选择 WebDAV 或 S3 配置时的占位文字"
+  },
   "s3EndpointRequired": "S3端点地址为必填项",
+  "@s3EndpointRequired": {
+    "description": "S3 配置弹窗中端点地址为空时的校验提示"
+  },
   "accessKeyRequired": "Access Key为必填项",
+  "@accessKeyRequired": {
+    "description": "S3 配置弹窗中 Access Key 为空时的校验提示"
+  },
   "secretKeyRequired": "Secret Key为必填项",
+  "@secretKeyRequired": {
+    "description": "S3 配置弹窗中 Secret Key 为空时的校验提示"
+  },
   "bucketNameRequired": "存储桶名称为必填项",
+  "@bucketNameRequired": {
+    "description": "S3 配置弹窗中存储桶名称为空时的校验提示"
+  },
   "configureS3Storage": "配置S3存储",
+  "@configureS3Storage": {
+    "description": "S3 存储配置编辑弹窗的标题"
+  },
   "endpoint": "EndPoint",
+  "@endpoint": {
+    "description": "S3 配置弹窗中端点地址输入框的标签"
+  },
   "s3AccessKey": "AccessKey",
+  "@s3AccessKey": {
+    "description": "S3 配置弹窗中 Access Key 输入框的标签"
+  },
   "s3SecretKey": "SecretKey",
+  "@s3SecretKey": {
+    "description": "S3 配置弹窗中 Secret Key 输入框的标签"
+  },
   "bucketName": "存储桶名称",
+  "@bucketName": {
+    "description": "S3 配置弹窗中存储桶名称输入框的标签"
+  },
   "region": "区域",
+  "@region": {
+    "description": "S3 配置弹窗中区域输入框的标签，阿里云 OSS 外标注为可选"
+  },
   "optional": "可选",
+  "@optional": {
+    "description": "配置项标签后缀，表示该项为可选"
+  },
   "objectStorageType": "对象存储类型",
+  "@objectStorageType": {
+    "description": "S3 配置弹窗中对象存储类型选择项的标签"
+  },
   "standardS3Protocol": "标准S3协议",
+  "@standardS3Protocol": {
+    "description": "对象存储类型枚举的显示名称，表示标准 S3 协议"
+  },
   "aliyunOss": "阿里云OSS",
+  "@aliyunOss": {
+    "description": "对象存储类型选项，表示阿里云 OSS"
+  },
   "pleaseInputCorrectDomain": "请输入正确的域名",
+  "@pleaseInputCorrectDomain": {
+    "description": "S3 配置中端点域名格式错误的输入校验提示"
+  },
   "notificationServerConfigure": "通知服务配置",
+  "@notificationServerConfigure": {
+    "description": "中转设置页中通知服务配置项的标题，也是通知服务地址弹窗的标题"
+  },
   "notificationServerAddress": "通知服务地址",
+  "@notificationServerAddress": {
+    "description": "通知服务地址编辑弹窗中的输入框标签"
+  },
   "regionRequired": "区域为必填项",
+  "@regionRequired": {
+    "description": "S3 配置中区域未填写时的输入校验提示"
+  },
   "pleaseInputCorrectWsURL": "请输入正确的地址 (ws:// 或 wss://) ",
+  "@pleaseInputCorrectWsURL": {
+    "description": "通知服务地址格式错误时的输入校验提示，要求 ws:// 或 wss://"
+  },
   "selectStoragePath": "选择存储路径",
+  "@selectStoragePath": {
+    "description": "选择存储路径时目录选择弹窗的标题"
+  },
   "readonly": "只读",
+  "@readonly": {
+    "description": "存储路径输入框的悬浮提示，说明该字段为只读"
+  },
   "version": "版本",
+  "@version": {
+    "description": "版本信息标签，用于中转/通知服务器版本行与备份类型名称"
+  },
   "changeForwardWayConfirm": "是否确认切换中转方式？将会断开当前的中转相关的连接",
+  "@changeForwardWayConfirm": {
+    "description": "切换中转方式前的确认提示，说明将断开当前中转连接"
+  },
   "s3": "对象存储",
+  "@s3": {
+    "description": "对象存储类型的名称，用于存储类型、中转方式与二维码弹窗标题"
+  },
   "none": "无",
+  "@none": {
+    "description": "通用无选项，用于未设置中转方式或权限摘要无内容时显示"
+  },
   "forwardServer": "中转服务器",
+  "@forwardServer": {
+    "description": "中转方式中的服务器选项名称，也是中转服务器设置分组标题"
+  },
   "createFolder": "新建文件夹",
+  "@createFolder": {
+    "description": "文件浏览器新建文件夹弹窗的标题，也用作备份目录创建失败的提示"
+  },
   "invalidFolderName": "无效的名称，不能包含特殊字符且长度小于255",
+  "@invalidFolderName": {
+    "description": "新建文件夹名称不合法的校验提示，要求无特殊字符且不超过 255 字符"
+  },
   "createFailed": "创建失败",
+  "@createFailed": {
+    "description": "新建文件夹失败时的提示"
+  },
   "rootPathCannotEnableForward": "存储路径不能为根路径",
+  "@rootPathCannotEnableForward": {
+    "description": "存储路径为根路径时的警告，根路径不能作为中转工作目录"
+  },
   "s3TypeTips": "标准S3协议的对象存储产品均可直接填写配置使用\n\n已测试腾讯云、七牛云均正常\n\n阿里云OSS需要单独填写",
+  "@s3TypeTips": {
+    "description": "S3 配置页帮助说明，介绍兼容的对象存储服务与厂商支持"
+  },
   "forwardWay": "中转方式",
+  "@forwardWay": {
+    "description": "中转设置页中中转方式选择项的标题"
+  },
   "backupTypeConfig": "配置信息",
+  "@backupTypeConfig": {
+    "description": "备份恢复项名称，表示应用配置信息"
+  },
   "backupTypeAppInfo": "剪贴板来源",
+  "@backupTypeAppInfo": {
+    "description": "备份恢复项名称，表示剪贴板来源信息"
+  },
   "backupTypeDevice": "已配对设备信息",
+  "@backupTypeDevice": {
+    "description": "备份恢复项名称，表示已配对设备信息"
+  },
   "backupTypeHistory": "历史记录",
+  "@backupTypeHistory": {
+    "description": "备份恢复项名称，表示剪贴板历史记录"
+  },
   "backupTypeHistoryTag": "历史记录标签",
+  "@backupTypeHistoryTag": {
+    "description": "备份恢复项名称，表示历史记录标签"
+  },
   "backupTypeOperationRecord": "操作记录",
+  "@backupTypeOperationRecord": {
+    "description": "备份恢复项名称，表示操作记录"
+  },
   "backupTypeOperationSync": "同步记录",
+  "@backupTypeOperationSync": {
+    "description": "备份恢复项名称，表示同步记录"
+  },
   "selectBackupItems": "选择备份恢复项",
+  "@selectBackupItems": {
+    "description": "导出或恢复备份前选择备份项弹窗的标题"
+  },
   "online": "在线",
+  "@online": {
+    "description": "设备在线状态标签，用于设备详情与在线筛选"
+  },
   "offline": "离线",
+  "@offline": {
+    "description": "设备离线状态标签，用于设备详情与离线筛选"
+  },
   "enterSoftware": "进入软件",
+  "@enterSoftware": {
+    "description": "引导流程完成页的进入软件按钮"
+  },
   "segmentWords": "分词",
+  "@segmentWords": {
+    "description": "历史记录卡片右键菜单中的分词操作项"
+  },
   "downloadFromGithub": "从Github下载",
+  "@downloadFromGithub": {
+    "description": "分词词典缺失弹窗中前往 Github 手动下载的按钮"
+  },
   "notFoundJiebaFiles": "未发现分词文件\n请下载分词文件后将其复制到 \n {dirPath} \n文件夹下\n提示：仅需 dict.txt 和 prob_emit.txt 即可",
+  "@notFoundJiebaFiles": {
+    "description": "分词词典缺失弹窗的说明，{dirPath} 为词典应放置的目录"
+  },
   "installJiebaDictFile": "安装",
+  "@installJiebaDictFile": {
+    "description": "分词词典缺失弹窗中一键下载并安装词典的按钮"
+  },
   "downloadFailed": "下载失败",
+  "@downloadFailed": {
+    "description": "下载失败的错误提示，用于备份文件与分词词典下载"
+  },
   "jiebaFileInstallSuccess": "分词文件安装成功！",
+  "@jiebaFileInstallSuccess": {
+    "description": "分词词典安装完成后的成功提示"
+  },
   "encryptKey": "密钥",
+  "@encryptKey": {
+    "description": "安全设置中的密钥设置项名称，也是密钥编辑弹窗标题"
+  },
   "encryptKeyErrorTip": "长度不能小于8，且不能包含空白字符",
+  "@encryptKeyErrorTip": {
+    "description": "密钥输入框的校验提示，要求至少 8 个字符且不含空白"
+  },
   "confirmClearEncryptKey": "确认清除密钥吗？",
+  "@confirmClearEncryptKey": {
+    "description": "密钥编辑框中清空密钥时的确认提示"
+  },
   "authFailed": "验证失败",
+  "@authFailed": {
+    "description": "修改密钥前身份验证失败时的警告提示"
+  },
   "dhKeySettingName": "对加密参数进行加密",
+  "@dhKeySettingName": {
+    "description": "安全设置中对密钥交换参数加密的开关名称"
+  },
   "dhKeySettingDesc": "启用后，所有连接的设备都必须启用且密码相同，否则无法连接",
+  "@dhKeySettingDesc": {
+    "description": "密钥交换加密开关的说明，要求所有连接设备启用且密码一致"
+  },
   "dhKeySettingTips": "对设备连接过程中使用的 Diffie–Hellman 密钥加密算法的参数进行加密。\n启用后，所有连接的设备都必须启用且密码相同，否则无法连接。\n\n当然，其实这个不使用也没什么问题。",
+  "@dhKeySettingTips": {
+    "description": "密钥交换加密的详细说明弹窗，介绍启用条件与可选项"
+  },
   "syncOutDateSettingTitle": "同步数据范围",
+  "@syncOutDateSettingTitle": {
+    "description": "同步与连接设置页同步组中同步数据范围项的标题与选择弹窗标题"
+  },
   "syncOutDateSettingDesc": "仅同步指定时间内的数据而不是全部同步",
+  "@syncOutDateSettingDesc": {
+    "description": "同步组中同步数据范围设置项的说明，仅同步所选时间内的数据"
+  },
   "pleaseWait": "请稍等...",
+  "@pleaseWait": {
+    "description": "生成日志等耗时操作时加载弹窗的提示文字"
+  },
   "generateTodayAndroidLog": "生成 Android 原生日志（当天）",
+  "@generateTodayAndroidLog": {
+    "description": "日志页生成当天 Android 原生日志的按钮"
+  },
   "noDiscoveryIfsSettingTitle": "设备发现排除网卡",
+  "@noDiscoveryIfsSettingTitle": {
+    "description": "设备发现设置中排除网卡项的标题"
+  },
   "noDiscoveryIfsSettingDesc": "在设备发现流程中的子网扫描时跳过指定网卡",
+  "@noDiscoveryIfsSettingDesc": {
+    "description": "排除网卡设置项的说明，子网扫描时跳过所选网卡"
+  },
   "onlyManualDiscoverySubNetSettingTitle": "仅手动子网扫描发现设备",
+  "@onlyManualDiscoverySubNetSettingTitle": {
+    "description": "设备发现设置中仅手动子网扫描项的标题"
+  },
   "onlyManualDiscoverySubNetSettingDesc": "在网络切换/屏幕亮起后不进行子网扫描，仅在设备页面手动点击发现时才进行子网扫描",
+  "@onlyManualDiscoverySubNetSettingDesc": {
+    "description": "仅手动子网扫描的说明，网络切换或亮屏后不自动扫描"
+  },
   "keepConnectionsOnNetworkSwitchTitle": "切网时保持连接",
+  "@keepConnectionsOnNetworkSwitchTitle": {
+    "description": "同步与连接设置页连接组中切网时保持连接项的标题"
+  },
   "keepConnectionsOnNetworkSwitchDesc": "开启后，仅在 WiFi 与移动网络互切或无网络与有网络切换时主动断开重连，其余网络变化保持现有连接",
+  "@keepConnectionsOnNetworkSwitchDesc": {
+    "description": "连接组中切网时保持连接的说明，仅在特定网络变化时重连"
+  },
   "notNow": "本次忽略",
+  "@notNow": {
+    "description": "权限或提示弹窗中的本次忽略按钮，暂不处理"
+  },
   "faq": "常见问题",
+  "@faq": {
+    "description": "关于页帮助二级页中打开常见问题网页的入口名称"
+  },
   "sendBroadcastOnAddData": "新增数据时发送广播",
+  "@sendBroadcastOnAddData": {
+    "description": "Android 剪贴板设置中新增数据时发送广播的开关名称"
+  },
   "sendBroadcastOnAddDataDesc": "当剪贴板改变/同步新数据时发送一个系统广播以通知其他app如Tasker进行额外处理",
+  "@sendBroadcastOnAddDataDesc": {
+    "description": "新增数据时发送广播开关的说明，供 Tasker 等应用处理"
+  },
   "explain": "说明",
+  "@explain": {
+    "description": "信息图标的悬浮提示文字，表示可查看说明"
+  },
   "sendBroadcastOnAddDataTips": "广播Action为：{kOnHistoryChangedBroadcastAction}\n\n当前广播中含有以下变量：\n1.type: 内容类型，有效值为：text, image, sms, file, notification\n2.content: 内容，当为图片和文件时是本机路径，当为通知时是json\n3.from_dev_id：来源设备id\n4.from_dev_name: 来源设备名称",
+  "@sendBroadcastOnAddDataTips": {
+    "description": "广播功能说明弹窗，{kOnHistoryChangedBroadcastAction} 为广播 Action 值"
+  },
   "recopyOnScreenUnlockedTitle": "解锁后重新复制最新数据",
+  "@recopyOnScreenUnlockedTitle": {
+    "description": "同步与连接设置页同步组中解锁后重新复制最新数据开关的名称"
+  },
   "recopyOnScreenUnlockedTitleDesc": "部分系统在锁屏状态下无法自动复制，启用该功能后会在屏幕解锁后再去重试复制最新同步的数据",
+  "@recopyOnScreenUnlockedTitleDesc": {
+    "description": "同步组中解锁后重新复制的说明，解决锁屏时自动复制失败"
+  },
   "excludePrivateFormat": "不记录排除格式",
+  "@excludePrivateFormat": {
+    "description": "剪贴板设置中不记录排除格式开关的名称"
+  },
   "excludePrivateFormatDesc": "不记录带有排除标记的剪贴板内容",
+  "@excludePrivateFormatDesc": {
+    "description": "不记录排除格式开关的说明，带排除标记的内容不记录"
+  },
   "excludePrivateFormatTips": "当检测到剪贴板内容含有 ExcludeClipboardContentFromMonitorProcessing 标记时，将不会记录该内容。",
+  "@excludePrivateFormatTips": {
+    "description": "排除格式功能说明弹窗，介绍检测标记后不记录"
+  },
   "retainDays": "保留最近",
+  "@retainDays": {
+    "description": "数据清理页保留最近筛选标签与天数输入框标签"
+  },
   "onlyLocal": "仅本地",
+  "@onlyLocal": {
+    "description": "历史删除确认框中的仅本地勾选项，只删除本机记录"
+  },
   "enablePIP": "开启画中画悬浮窗",
+  "@enablePIP": {
+    "description": "悬浮窗设置中开启画中画开关的标题"
+  },
   "enablePIPTip": "开启后接收到的视频文件可直接使用画中画打开，也可增强剪贴板获取",
+  "@enablePIPTip": {
+    "description": "开启画中画开关的说明，介绍视频画中画与剪贴板增强"
+  },
   "local": "本地",
+  "@local": {
+    "description": "备份来源选项，表示备份文件存储在本机"
+  },
   "directConnect": "直连",
+  "@directConnect": {
+    "description": "设备连接方式标签，表示与设备直连而非中转"
+  },
   "selectBackupSource": "备份文件存储位置",
+  "@selectBackupSource": {
+    "description": "备份页选择备份来源对话框的标题，可选本地、S3 或 WebDAV"
+  },
   "notConfigured": "未配置",
+  "@notConfigured": {
+    "description": "备份来源列表中未配置 S3 或 WebDAV 时显示的占位文案"
+  },
   "storagePathTips": "注意：备份文件和中转文件存储于同一目录下的不同文件夹中\n如若存储路径选择为 /ClipShare\n则中转文件则存储于 /ClipShare/history 中\n备份文件存储于 /ClipShare/backup 中",
+  "@storagePathTips": {
+    "description": "S3 与 WebDAV 配置对话框的存储路径说明，提示备份与中转文件分目录存放"
+  },
   "uploading": "上传中",
+  "@uploading": {
+    "description": "备份文件上传到 S3 或 WebDAV 时进度弹窗的提示文字"
+  },
   "useTrayFlashingForConnectionTitle": "设备连接或断开后使用托盘闪烁",
+  "@useTrayFlashingForConnectionTitle": {
+    "description": "通知设置页开关标题，表示设备连接或断开时闪烁托盘图标"
+  },
   "useTrayFlashingForConnectionDesc": "若启用则表示使用托盘闪烁的方式否则为默认的系统通知",
+  "@useTrayFlashingForConnectionDesc": {
+    "description": "托盘闪烁开关的说明，关闭时改为发送系统通知"
+  },
   "trayDevAliveTooltip": "{first}\n已连接 {pairedCnt} 个配对设备\n已连接 {unpairedCnt} 个未配对设备",
+  "@trayDevAliveTooltip": {
+    "description": "托盘提示，{first} 为首行，{pairedCnt}/{unpairedCnt} 为已连接配对/未配对设备数"
+  },
   "rulesManagement": "规则管理",
+  "@rulesManagement": {
+    "description": "设置分组与规则管理页面的标题"
+  },
   "displayExtractedContent": "显示提取内容",
+  "@displayExtractedContent": {
+    "description": "历史卡片头部按钮提示，当前显示原始内容时可切换到提取内容"
+  },
   "displayOriginContent": "显示原始内容",
+  "@displayOriginContent": {
+    "description": "历史卡片头部按钮提示，当前显示提取内容时可切回原始内容"
+  },
   "codePromptParamsContentIsSyncDisabled": "是否阻止同步",
+  "@codePromptParamsContentIsSyncDisabled": {
+    "description": "脚本补全中 params.isSyncDisabled 字段的说明，表示是否禁止同步"
+  },
   "codePromptParamsContentTags": "标签",
+  "@codePromptParamsContentTags": {
+    "description": "脚本补全中 params.tags 字段的说明，表示内容标签表"
+  },
   "codePromptParamsContentExtracted": "提取的内容",
+  "@codePromptParamsContentExtracted": {
+    "description": "脚本补全中 params.extractedContent 字段的说明，表示提取后的内容"
+  },
   "codePromptParamsContentDetail": "内容",
+  "@codePromptParamsContentDetail": {
+    "description": "脚本补全中 params.content 字段的说明，表示内容正文"
+  },
   "codePromptParamsContentNotificationTitle": "通知标题，仅在类型为通知时可用",
+  "@codePromptParamsContentNotificationTitle": {
+    "description": "脚本补全中 params.title 字段的说明，仅通知类型可用"
+  },
   "codePromptParamsContentSource": "内容来源，可能是本机路径或者是App包名",
+  "@codePromptParamsContentSource": {
+    "description": "脚本补全中 params.source 字段的说明，为本机路径或应用包名"
+  },
   "codePromptParamsContentType": "内容类型",
+  "@codePromptParamsContentType": {
+    "description": "脚本补全中 params.type 字段的说明，表示内容类型"
+  },
   "codePromptNotificationType": "通知",
+  "@codePromptNotificationType": {
+    "description": "脚本 ContentType.notification 取值的说明，表示通知内容"
+  },
   "codePromptImageType": "图片",
+  "@codePromptImageType": {
+    "description": "脚本 ContentType.image 取值的说明，表示图片内容"
+  },
   "codePromptTextType": "文本",
+  "@codePromptTextType": {
+    "description": "脚本 ContentType.text 取值的说明，表示文本内容"
+  },
   "codePromptSmsType": "短信",
+  "@codePromptSmsType": {
+    "description": "脚本 ContentType.sms 取值的说明，表示短信内容"
+  },
   "codePromptJsonEncode": "JSON 编码",
+  "@codePromptJsonEncode": {
+    "description": "脚本 json 模块 json.encode 的说明，把 Lua 表编码为 JSON 字符串"
+  },
   "codePromptJsonDecode": "JSON 解码",
+  "@codePromptJsonDecode": {
+    "description": "脚本 json 模块 json.decode 的说明，把 JSON 字符串解析为 Lua 表"
+  },
   "codePromptLogError": "输出错误级别的日志信息",
+  "@codePromptLogError": {
+    "description": "脚本 log.error 函数的说明，表示输出错误级日志"
+  },
   "codePromptLogWarn": "输出警告级别的日志信息",
+  "@codePromptLogWarn": {
+    "description": "脚本 log.warn 函数的说明，表示输出警告级日志"
+  },
   "codePromptLogDebug": "输出调试级别的日志信息",
+  "@codePromptLogDebug": {
+    "description": "脚本 log.debug 函数的说明，表示输出调试级日志"
+  },
   "codePromptLogInfo": "输出信息级别的日志信息",
+  "@codePromptLogInfo": {
+    "description": "脚本 log.info 函数的说明，表示输出信息级日志"
+  },
   "codePromptContentType": "内容类型",
+  "@codePromptContentType": {
+    "description": "脚本补全中 ContentType 表的说明，列出可用的内容类型"
+  },
   "codePromptJson": "Json库",
+  "@codePromptJson": {
+    "description": "脚本补全中 json 表的说明，提供 JSON 编解码能力"
+  },
   "codePromptLog": "日志库",
+  "@codePromptLog": {
+    "description": "脚本补全中 log 表的说明，用于输出各级别日志"
+  },
   "codePromptPrint": "打印输出，等同于 logger.debug() ",
+  "@codePromptPrint": {
+    "description": "脚本 print 函数的说明，打印输出并等同于 logger.debug"
+  },
   "codePromptMath": "数学库",
+  "@codePromptMath": {
+    "description": "脚本补全中 math 表的说明，提供数学函数"
+  },
   "codePromptString": "字符串库",
+  "@codePromptString": {
+    "description": "脚本补全中 string 表的说明，提供字符串处理函数"
+  },
   "codePromptTable": "表操作库",
+  "@codePromptTable": {
+    "description": "脚本补全中 table 表的说明，提供表操作函数"
+  },
   "codePromptUtf8": "UTF8 编码库",
+  "@codePromptUtf8": {
+    "description": "脚本补全中 utf8 表的说明，提供 UTF-8 编码处理函数"
+  },
   "codePromptOs": "系统库（安全子集）",
+  "@codePromptOs": {
+    "description": "脚本补全中 os 表的说明，仅暴露安全的系统函数子集"
+  },
   "codePromptType": "获取变量类型",
+  "@codePromptType": {
+    "description": "Lua 内置 type 函数的说明，用于获取变量类型"
+  },
   "codePromptToString": "转换为字符串",
+  "@codePromptToString": {
+    "description": "Lua 内置 tostring 函数的说明，将值转换为字符串"
+  },
   "codePromptToNumber": "转换为数字",
+  "@codePromptToNumber": {
+    "description": "Lua 内置 tonumber 函数的说明，将值转换为数字"
+  },
   "codePromptPairs": "遍历 table（键值对）",
+  "@codePromptPairs": {
+    "description": "Lua 内置 pairs 函数的说明，按键值对遍历 table"
+  },
   "codePromptIpairs": "遍历数组",
+  "@codePromptIpairs": {
+    "description": "Lua 内置 ipairs 函数的说明，按下标遍历数组"
+  },
   "codePromptNext": "获取下一个元素",
+  "@codePromptNext": {
+    "description": "Lua 内置 next 函数的说明，用于获取 table 的下一个元素"
+  },
   "codePromptPcall": "安全调用函数",
+  "@codePromptPcall": {
+    "description": "Lua 内置 pcall 函数的说明，受保护地调用函数"
+  },
   "codePromptXpcall": "带错误处理的调用",
+  "@codePromptXpcall": {
+    "description": "Lua 内置 xpcall 函数的说明，可带错误处理的保护调用"
+  },
   "codePromptSelect": "获取可变参数",
+  "@codePromptSelect": {
+    "description": "Lua 内置 select 函数的说明，用于访问可变参数"
+  },
   "codePromptAssert": "断言检查",
+  "@codePromptAssert": {
+    "description": "Lua 内置 assert 函数的说明，用于断言检查"
+  },
   "codePromptError": "抛出错误",
+  "@codePromptError": {
+    "description": "Lua 内置 error 函数的说明，用于抛出错误"
+  },
   "codePromptMathAbs": "绝对值",
+  "@codePromptMathAbs": {
+    "description": "脚本 math.abs 的说明，返回绝对值"
+  },
   "codePromptMathAcos": "反余弦",
+  "@codePromptMathAcos": {
+    "description": "脚本 math.acos 的说明，返回反余弦"
+  },
   "codePromptMathAsin": "反正弦",
+  "@codePromptMathAsin": {
+    "description": "脚本 math.asin 的说明，返回反正弦"
+  },
   "codePromptMathAtan": "反正切",
+  "@codePromptMathAtan": {
+    "description": "脚本 math.atan 的说明，返回反正切"
+  },
   "codePromptMathCeil": "向上取整",
+  "@codePromptMathCeil": {
+    "description": "脚本 math.ceil 的说明，对数值向上取整"
+  },
   "codePromptMathCos": "余弦",
+  "@codePromptMathCos": {
+    "description": "脚本 math.cos 的说明，返回余弦值"
+  },
   "codePromptMathDeg": "弧度转角度",
+  "@codePromptMathDeg": {
+    "description": "脚本 math.deg 的说明，将弧度转换为角度"
+  },
   "codePromptMathExp": "指数运算",
+  "@codePromptMathExp": {
+    "description": "脚本 math.exp 的说明，返回 e 的指数值"
+  },
   "codePromptMathFloor": "向下取整",
+  "@codePromptMathFloor": {
+    "description": "脚本 math.floor 的说明，对数值向下取整"
+  },
   "codePromptMathFmod": "取模余数",
+  "@codePromptMathFmod": {
+    "description": "脚本 math.fmod 的说明，返回取模余数"
+  },
   "codePromptMathHuge": "最大浮点值",
+  "@codePromptMathHuge": {
+    "description": "脚本 math.huge 的说明，表示最大浮点值"
+  },
   "codePromptMathLog": "对数",
+  "@codePromptMathLog": {
+    "description": "脚本 math.log 的说明，返回对数"
+  },
   "codePromptMathMax": "最大值",
+  "@codePromptMathMax": {
+    "description": "脚本 math.max 的说明，返回最大值"
+  },
   "codePromptMathMaxInteger": "最大整数",
+  "@codePromptMathMaxInteger": {
+    "description": "脚本 math.maxinteger 的说明，表示最大整数"
+  },
   "codePromptMathMin": "最小值",
+  "@codePromptMathMin": {
+    "description": "脚本 math.min 的说明，返回最小值"
+  },
   "codePromptMathMinInteger": "最小整数",
+  "@codePromptMathMinInteger": {
+    "description": "脚本 math.mininteger 的说明，表示最小整数"
+  },
   "codePromptMathModf": "拆分整数和小数部分",
+  "@codePromptMathModf": {
+    "description": "脚本 math.modf 的说明，拆分整数与小数部分"
+  },
   "codePromptMathPi": "圆周率常量",
+  "@codePromptMathPi": {
+    "description": "脚本 math.pi 的说明，表示圆周率常量"
+  },
   "codePromptMathRad": "角度转弧度",
+  "@codePromptMathRad": {
+    "description": "脚本 math.rad 的说明，将角度转换为弧度"
+  },
   "codePromptMathRandom": "随机数",
+  "@codePromptMathRandom": {
+    "description": "脚本 math.random 的说明，生成随机数"
+  },
   "codePromptMathRandomSeed": "设置随机种子",
+  "@codePromptMathRandomSeed": {
+    "description": "脚本 math.randomseed 的说明，设置随机数种子"
+  },
   "codePromptMathSin": "正弦",
+  "@codePromptMathSin": {
+    "description": "脚本 math.sin 的说明，返回正弦值"
+  },
   "codePromptMathSqrt": "平方根",
+  "@codePromptMathSqrt": {
+    "description": "脚本 math.sqrt 的说明，返回平方根"
+  },
   "codePromptMathTan": "正切",
+  "@codePromptMathTan": {
+    "description": "脚本 math.tan 的说明，返回正切值"
+  },
   "codePromptMathToInteger": "转换为整数",
+  "@codePromptMathToInteger": {
+    "description": "脚本 math.tointeger 的说明，将值转换为整数"
+  },
   "codePromptMathType": "数字子类型",
+  "@codePromptMathType": {
+    "description": "脚本 math.type 的说明，返回数字子类型"
+  },
   "codePromptMathUlt": "无符号整数比较",
+  "@codePromptMathUlt": {
+    "description": "脚本 math.ult 的说明，执行无符号整数比较"
+  },
   "codePromptStringByte": "获取字符编码",
+  "@codePromptStringByte": {
+    "description": "脚本 string.byte 的说明，获取字符编码"
+  },
   "codePromptStringChar": "根据字符编码生成字符串",
+  "@codePromptStringChar": {
+    "description": "脚本 string.char 的说明，按字符编码生成字符串"
+  },
   "codePromptStringDump": "导出函数字节码",
+  "@codePromptStringDump": {
+    "description": "脚本 string.dump 的说明，导出函数字节码"
+  },
   "codePromptStringLen": "字符串长度",
+  "@codePromptStringLen": {
+    "description": "脚本 string.len 的说明，返回字符串长度"
+  },
   "codePromptStringSub": "截取字符串",
+  "@codePromptStringSub": {
+    "description": "脚本 string.sub 的说明，截取字符串片段"
+  },
   "codePromptStringFind": "查找子串",
+  "@codePromptStringFind": {
+    "description": "规则脚本补全中 string.find 的说明，用于查找子串"
+  },
   "codePromptStringFormat": "格式化字符串",
+  "@codePromptStringFormat": {
+    "description": "规则脚本补全中 string.format 的说明，用于格式化字符串"
+  },
   "codePromptStringGMatch": "迭代匹配结果",
+  "@codePromptStringGMatch": {
+    "description": "规则脚本补全中 string.gmatch 的说明，用于迭代所有匹配"
+  },
   "codePromptStringGSub": "替换匹配内容",
+  "@codePromptStringGSub": {
+    "description": "规则脚本补全中 string.gsub 的说明，用于替换匹配内容"
+  },
   "codePromptStringLower": "转小写",
+  "@codePromptStringLower": {
+    "description": "规则脚本补全中 string.lower 的说明，用于转为小写"
+  },
   "codePromptStringMatch": "模式匹配",
+  "@codePromptStringMatch": {
+    "description": "规则脚本补全中 string.match 的说明，用于模式匹配"
+  },
   "codePromptStringPack": "打包为二进制字符串",
+  "@codePromptStringPack": {
+    "description": "规则脚本补全中 string.pack 的说明，用于打包为二进制字符串"
+  },
   "codePromptStringPackSize": "获取打包后的大小",
+  "@codePromptStringPackSize": {
+    "description": "规则脚本补全中 string.packsize 的说明，用于获取打包后大小"
+  },
   "codePromptStringRep": "重复字符串",
+  "@codePromptStringRep": {
+    "description": "规则脚本补全中 string.rep 的说明，用于重复字符串"
+  },
   "codePromptStringReverse": "反转字符串",
+  "@codePromptStringReverse": {
+    "description": "规则脚本补全中 string.reverse 的说明，用于反转字符串"
+  },
   "codePromptStringUnpack": "解包二进制字符串",
+  "@codePromptStringUnpack": {
+    "description": "规则脚本补全中 string.unpack 的说明，用于解包二进制字符串"
+  },
   "codePromptStringUpper": "转大写",
+  "@codePromptStringUpper": {
+    "description": "规则脚本补全中 string.upper 的说明，用于转为大写"
+  },
   "codePromptTableInsert": "插入元素",
+  "@codePromptTableInsert": {
+    "description": "规则脚本补全中 table.insert 的说明，用于插入元素"
+  },
   "codePromptTableMove": "在表之间移动元素",
+  "@codePromptTableMove": {
+    "description": "规则脚本补全中 table.move 的说明，用于在表之间移动元素"
+  },
   "codePromptTableRemove": "删除元素",
+  "@codePromptTableRemove": {
+    "description": "规则脚本补全中 table.remove 的说明，用于删除元素"
+  },
   "codePromptTableSort": "排序",
+  "@codePromptTableSort": {
+    "description": "规则脚本补全中 table.sort 的说明，用于排序"
+  },
   "codePromptTableConcat": "拼接字符串",
+  "@codePromptTableConcat": {
+    "description": "规则脚本补全中 table.concat 的说明，用于拼接字符串"
+  },
   "codePromptUtf8Len": "UTF8 字符串长度",
+  "@codePromptUtf8Len": {
+    "description": "规则脚本补全中 utf8.len 的说明，用于获取 UTF-8 字符串长度"
+  },
   "codePromptUtf8Char": "生成 UTF8 字符",
+  "@codePromptUtf8Char": {
+    "description": "规则脚本补全中 utf8.char 的说明，用于生成 UTF-8 字符"
+  },
   "codePromptUtf8CharPattern": "UTF8 字符匹配模式",
+  "@codePromptUtf8CharPattern": {
+    "description": "规则脚本补全中 utf8.charpattern 的说明，表示 UTF-8 字符匹配模式"
+  },
   "codePromptUtf8Codes": "迭代 UTF8 码点",
+  "@codePromptUtf8Codes": {
+    "description": "规则脚本补全中 utf8.codes 的说明，用于迭代 UTF-8 码点"
+  },
   "codePromptUtf8CodePoint": "获取 UTF8 码点",
+  "@codePromptUtf8CodePoint": {
+    "description": "规则脚本补全中 utf8.codepoint 的说明，用于获取 UTF-8 码点"
+  },
   "codePromptUtf8Offset": "获取 UTF8 偏移位置",
+  "@codePromptUtf8Offset": {
+    "description": "规则脚本补全中 utf8.offset 的说明，用于获取 UTF-8 字节偏移"
+  },
   "codePromptOsClock": "CPU 时间",
+  "@codePromptOsClock": {
+    "description": "规则脚本补全中 os.clock 的说明，用于获取 CPU 时间"
+  },
   "codePromptOsDate": "获取日期",
+  "@codePromptOsDate": {
+    "description": "规则脚本补全中 os.date 的说明，用于获取当前日期"
+  },
   "codePromptOsTime": "获取时间戳",
+  "@codePromptOsTime": {
+    "description": "规则脚本补全中 os.time 的说明，用于获取时间戳"
+  },
   "codePromptOsDiffTime": "时间差",
+  "@codePromptOsDiffTime": {
+    "description": "规则脚本补全中 os.difftime 的说明，用于计算时间差"
+  },
   "codePromptLuaVersion": "当前 Lua 版本",
+  "@codePromptLuaVersion": {
+    "description": "规则脚本补全中全局变量 _VERSION 的说明，表示当前 Lua 版本"
+  },
   "codePromptTablePack": "打包参数为表",
+  "@codePromptTablePack": {
+    "description": "规则脚本补全中 table.pack 的说明，用于打包参数为表"
+  },
   "codePromptTableUnpack": "展开表为多个返回值",
+  "@codePromptTableUnpack": {
+    "description": "规则脚本补全中 table.unpack 的说明，用于展开表为多个返回值"
+  },
   "codePromptScriptParams": "脚本参数，包含内容，类型，来源等信息",
+  "@codePromptScriptParams": {
+    "description": "规则脚本补全中 params 的说明，表示脚本参数（内容、类型、来源等）"
+  },
   "codePromptIfSnippet": "if 条件判断代码片段",
+  "@codePromptIfSnippet": {
+    "description": "规则脚本补全中的 if 条件判断代码片段"
+  },
   "codePromptElseSnippet": "else 分支代码片段",
+  "@codePromptElseSnippet": {
+    "description": "规则脚本补全中的 else 分支代码片段"
+  },
   "codePromptElseIfSnippet": "elseif 分支代码片段",
+  "@codePromptElseIfSnippet": {
+    "description": "规则脚本补全中的 elseif 分支代码片段"
+  },
   "codePromptWhileSnippet": "while 循环代码片段",
+  "@codePromptWhileSnippet": {
+    "description": "规则脚本补全中的 while 循环代码片段"
+  },
   "codePromptRepeatSnippet": "repeat 循环代码片段",
+  "@codePromptRepeatSnippet": {
+    "description": "规则脚本补全中的 repeat 循环代码片段"
+  },
   "codePromptForSnippet": "for 数值循环代码片段",
+  "@codePromptForSnippet": {
+    "description": "规则脚本补全中的 for 数值循环代码片段"
+  },
   "codePromptForStepSnippet": "for 步长循环代码片段",
+  "@codePromptForStepSnippet": {
+    "description": "规则脚本补全中的 for 步长循环代码片段"
+  },
   "codePromptIPairsSnippet": "ipairs 数组遍历代码片段",
+  "@codePromptIPairsSnippet": {
+    "description": "规则脚本补全中的 ipairs 数组遍历代码片段"
+  },
   "codePromptPairsSnippet": "pairs 表遍历代码片段",
+  "@codePromptPairsSnippet": {
+    "description": "规则脚本补全中的 pairs 表遍历代码片段"
+  },
   "codePromptFunctionSnippet": "函数定义代码片段",
+  "@codePromptFunctionSnippet": {
+    "description": "规则脚本补全中的函数定义代码片段"
+  },
   "codePromptLocalFunctionSnippet": "本地函数定义代码片段",
+  "@codePromptLocalFunctionSnippet": {
+    "description": "规则脚本补全中的本地函数定义代码片段"
+  },
   "codePromptPlatformAndroid": "Android 平台",
+  "@codePromptPlatformAndroid": {
+    "description": "规则脚本补全中 android 表的说明，用于调用 Android 平台能力"
+  },
   "codePromptNotify": "通知",
+  "@codePromptNotify": {
+    "description": "规则脚本补全中 notify 函数的说明，用于发送通知"
+  },
   "codePromptAndroidToast": "Android Toast 提示",
+  "@codePromptAndroidToast": {
+    "description": "规则脚本补全中 android.toast 的说明，用于显示 Android Toast 提示"
+  },
   "codePromptAndroidSendHistoryChangedBroadcast": "Android 发送历史变更广播",
+  "@codePromptAndroidSendHistoryChangedBroadcast": {
+    "description": "规则脚本补全中 android.sendHistoryChangedBroadcast 用于在 Android 发送历史变更广播"
+  },
   "codePromptPlatform": "平台",
+  "@codePromptPlatform": {
+    "description": "规则脚本补全中 Platform 表的说明，用于判断当前运行平台"
+  },
   "codePromptPlatformIsAndroid": "判断是否为 Android 平台",
+  "@codePromptPlatformIsAndroid": {
+    "description": "规则脚本补全中 Platform.isAndroid 的说明，判断是否为 Android 平台"
+  },
   "codePromptPlatformIsIOS": "判断是否为 iOS 平台",
+  "@codePromptPlatformIsIOS": {
+    "description": "规则脚本补全中 Platform.isIOS 的说明，判断是否为 iOS 平台"
+  },
   "codePromptPlatformIsWindows": "判断是否为 Windows 平台",
+  "@codePromptPlatformIsWindows": {
+    "description": "规则脚本补全中 Platform.isWindows 的说明，判断是否为 Windows 平台"
+  },
   "codePromptPlatformIsMacOS": "判断是否为 macOS 平台",
+  "@codePromptPlatformIsMacOS": {
+    "description": "规则脚本补全中 Platform.isMacOS 的说明，判断是否为 macOS 平台"
+  },
   "codePromptPlatformIsLinux": "判断是否为 Linux 平台",
+  "@codePromptPlatformIsLinux": {
+    "description": "规则脚本补全中 Platform.isLinux 的说明，判断是否为 Linux 平台"
+  },
   "codePromptApp": "App",
+  "@codePromptApp": {
+    "description": "规则脚本编辑器中全局对象 app 的补全说明"
+  },
   "codePromptAppVersionName": "App 版本名称",
+  "@codePromptAppVersionName": {
+    "description": "规则脚本补全中 app.versionName 的说明，表示 App 版本名称"
+  },
   "codePromptAppVersionNumber": "App 版本号",
+  "@codePromptAppVersionNumber": {
+    "description": "规则脚本补全中 app.versionNumber 的说明，表示 App 版本号"
+  },
   "codePromptDeviceSelf": "当前设备",
+  "@codePromptDeviceSelf": {
+    "description": "规则脚本补全中 self 表的说明，表示当前设备信息"
+  },
   "codePromptDeviceSelfName": "当前设备名称",
+  "@codePromptDeviceSelfName": {
+    "description": "规则脚本补全中 self.devName 的说明，表示当前设备名称"
+  },
   "codePromptDeviceSelfId": "当前设备 ID",
+  "@codePromptDeviceSelfId": {
+    "description": "规则脚本补全中 self.devId 的说明，表示当前设备 ID"
+  },
   "codePromptCrypto": "加密校验",
+  "@codePromptCrypto": {
+    "description": "规则脚本补全中 crypto 表的说明，提供哈希计算能力"
+  },
   "codePromptCryptoMD5": "计算 MD5 哈希",
+  "@codePromptCryptoMD5": {
+    "description": "规则脚本补全中 crypto.calcMD5 的说明，用于计算 MD5 哈希"
+  },
   "codePromptCryptoSHA256": "计算 SHA-256 哈希",
+  "@codePromptCryptoSHA256": {
+    "description": "规则脚本补全中 crypto.calcSHA256 的说明，用于计算 SHA-256 哈希"
+  },
   "codePromptCryptoSHA1": "计算 SHA-1 哈希",
+  "@codePromptCryptoSHA1": {
+    "description": "规则脚本补全中 crypto.calcSHA1 的说明，用于计算 SHA-1 哈希"
+  },
   "codePromptBase64": "Base64 计算",
+  "@codePromptBase64": {
+    "description": "规则脚本补全中 base64 表的说明，用于 Base64 编解码"
+  },
   "codePromptBase64Encode": "编码为 Base64 ",
+  "@codePromptBase64Encode": {
+    "description": "规则脚本补全中 base64.encode 的说明，用于编码为 Base64"
+  },
   "codePromptBase64Decode": "解码 Base64",
+  "@codePromptBase64Decode": {
+    "description": "规则脚本补全中 base64.decode 的说明，用于解码 Base64"
+  },
   "codePromptRegex": "正则表达式",
+  "@codePromptRegex": {
+    "description": "规则脚本补全中 regex 表的说明，用于正则匹配"
+  },
   "codePromptRegexMatch": "匹配所有完整结果并返回列表",
+  "@codePromptRegexMatch": {
+    "description": "规则脚本补全中 regex.match 的说明，匹配所有完整结果并返回列表"
+  },
   "codePromptRegexMatchGroups": "匹配所有捕获组并返回嵌套列表",
+  "@codePromptRegexMatchGroups": {
+    "description": "规则脚本补全中 regex.matchGroups 的说明，匹配所有捕获组并返回嵌套列表"
+  },
   "codePromptHttp": "Http请求库",
+  "@codePromptHttp": {
+    "description": "规则脚本补全中 http 表的说明，提供 HTTP 请求能力"
+  },
   "codePromptTask": "异步任务库",
+  "@codePromptTask": {
+    "description": "规则脚本补全中 task 表的说明，提供异步任务能力"
+  },
   "codePromptAsync": "将某个方法包装为异步方法，使其内部可使用 await",
+  "@codePromptAsync": {
+    "description": "规则脚本补全中 async 函数的说明，将方法包装为异步并允许内部 await"
+  },
   "codePromptAwait": "等待一个 awaiter 完成并返回其结果；只能在被 async 包装的函数内使用",
+  "@codePromptAwait": {
+    "description": "规则脚本补全中 await 函数的说明，等待异步任务完成并返回结果"
+  },
   "codePromptHttpGet": "Get请求方法(异步)",
+  "@codePromptHttpGet": {
+    "description": "规则脚本补全中 http.getAsync 的说明，用于发起异步 GET 请求"
+  },
   "codePromptHttpPost": "Post请求方法(异步)",
+  "@codePromptHttpPost": {
+    "description": "规则脚本补全中 http.postAsync 的说明，用于发起异步 POST 请求"
+  },
   "codePromptPut": "Put请求方法(异步)",
+  "@codePromptPut": {
+    "description": "规则脚本补全中 http.putAsync 的说明，用于发起异步 PUT 请求"
+  },
   "codePromptDelete": "Delete请求方法(异步)",
+  "@codePromptDelete": {
+    "description": "规则脚本补全中 http.deleteAsync 的说明，用于发起异步 DELETE 请求"
+  },
   "codePromptTaskCreate": "创建一个任务(awaiter)",
+  "@codePromptTaskCreate": {
+    "description": "规则脚本补全中 task.create 的说明，用于创建异步任务"
+  },
   "rulesPageUnsavedChangesConfirm": "尚有未保存的修改，确认继续操作？",
+  "@rulesPageUnsavedChangesConfirm": {
+    "description": "离开规则页时存在未保存修改的确认弹窗正文"
+  },
   "ruleItemContentRequired": "规则内容不可为空",
+  "@ruleItemContentRequired": {
+    "description": "规则校验提示，正则识别规则内容为空时显示"
+  },
   "ruleItemExtractRuleRequired": "内容提取规则不可为空",
+  "@ruleItemExtractRuleRequired": {
+    "description": "规则校验提示，已启用提取但提取规则为空时显示"
+  },
   "ruleItemPlatformRequired": "请至少选择一个平台",
+  "@ruleItemPlatformRequired": {
+    "description": "规则校验提示，规则未选择任何适用平台时显示"
+  },
   "ruleItemScriptContentRequired": "脚本内容不可为空",
+  "@ruleItemScriptContentRequired": {
+    "description": "规则校验提示，脚本类型规则的脚本内容为空时显示"
+  },
   "ruleItemUnsupportedOperation": "不支持的操作",
+  "@ruleItemUnsupportedOperation": {
+    "description": "规则校验提示，规则类型无法识别时显示"
+  },
   "ruleTriggerOnCopyText": "复制后",
+  "@ruleTriggerOnCopyText": {
+    "description": "规则触发时机选项，表示复制文本后触发规则"
+  },
   "ruleTriggerOnNotificationText": "新通知",
+  "@ruleTriggerOnNotificationText": {
+    "description": "规则触发时机选项，表示收到新通知时触发规则"
+  },
   "ruleTriggerOnSmsText": "新短信",
+  "@ruleTriggerOnSmsText": {
+    "description": "规则触发时机选项，表示收到新短信时触发规则"
+  },
   "ruleDetailRegexHint": "请输入正则表达式",
+  "@ruleDetailRegexHint": {
+    "description": "规则详情页正则表达式输入框的占位提示"
+  },
   "ruleDetailNameLabel": "规则名称: ",
+  "@ruleDetailNameLabel": {
+    "description": "规则详情页与脚本测试视图中规则名称栏的标签"
+  },
   "ruleDetailNameHint": "请输入规则名称",
+  "@ruleDetailNameHint": {
+    "description": "规则详情页规则名称输入框的占位提示"
+  },
   "ruleDetailPlatformLabel": "平台",
+  "@ruleDetailPlatformLabel": {
+    "description": "规则详情页平台选择区域的标题"
+  },
   "ruleDetailTriggerLabel": "触发时机",
+  "@ruleDetailTriggerLabel": {
+    "description": "规则详情页触发时机选择区域的标题"
+  },
   "ruleDetailRuleLabel": "规则",
+  "@ruleDetailRuleLabel": {
+    "description": "规则详情页规则类型选择区域的标题"
+  },
   "ruleDetailRegexTab": "正则表达式",
+  "@ruleDetailRegexTab": {
+    "description": "规则详情页规则类型分段的“正则表达式”选项"
+  },
   "ruleDetailScriptTab": "脚本",
+  "@ruleDetailScriptTab": {
+    "description": "规则详情页规则类型分段的“脚本”选项"
+  },
   "ruleDetailAutoWrapTooltip": "自动换行",
+  "@ruleDetailAutoWrapTooltip": {
+    "description": "规则编辑器自动换行按钮的提示"
+  },
   "ruleDetailFullScreenTooltip": "进入全屏编辑模式",
+  "@ruleDetailFullScreenTooltip": {
+    "description": "规则编辑器进入全屏编辑按钮的提示"
+  },
   "ruleDetailModeDefault": "默认",
+  "@ruleDetailModeDefault": {
+    "description": "规则模式选项“默认”，按常规方式匹配内容"
+  },
   "ruleDetailModeBlacklist": "黑名单",
+  "@ruleDetailModeBlacklist": {
+    "description": "规则模式选项“黑名单”，命中的内容不执行后续动作"
+  },
   "ruleDetailModeWhitelist": "白名单",
+  "@ruleDetailModeWhitelist": {
+    "description": "规则模式选项“白名单”，仅对命中的内容执行动作"
+  },
   "ruleDetailRegexLabel": "识别规则：",
+  "@ruleDetailRegexLabel": {
+    "description": "规则详情页正则输入区域上方的“识别规则”标题"
+  },
   "ruleDetailRegexTip": "正则默认忽略大小写，提取规则只提取匹配到的第一个内容",
+  "@ruleDetailRegexTip": {
+    "description": "正则编辑区下方的提示，说明默认忽略大小写且只提取首个匹配"
+  },
   "ruleDetailExtractContent": "提取规则：",
+  "@ruleDetailExtractContent": {
+    "description": "规则详情页提取规则输入区域的标题，右侧带启用开关"
+  },
   "ruleDetailModeLabel": "规则模式",
+  "@ruleDetailModeLabel": {
+    "description": "规则详情页规则模式选择区域的标题"
+  },
   "ruleDetailActionLabel": "动作",
+  "@ruleDetailActionLabel": {
+    "description": "规则详情页动作设置区域的标题"
+  },
   "ruleDetailAddTagDialogTitle": "添加标签",
+  "@ruleDetailAddTagDialogTitle": {
+    "description": "规则详情页添加动作标签弹窗的标题"
+  },
   "ruleDetailFinalRule": "终止后续规则",
+  "@ruleDetailFinalRule": {
+    "description": "规则动作复选框“终止后续规则”，命中后停止后续规则"
+  },
   "ruleDetailRunTestTooltip": "运行测试",
+  "@ruleDetailRunTestTooltip": {
+    "description": "规则详情页运行测试按钮的提示"
+  },
   "ruleDetailPageTitle": "规则详情",
+  "@ruleDetailPageTitle": {
+    "description": "规则详情页的页面标题"
+  },
   "ruleModulesDetailSyntaxError": "包含语法错误，请修正",
+  "@ruleModulesDetailSyntaxError": {
+    "description": "脚本模块保存校验提示，代码存在语法错误"
+  },
   "scriptModulesDetailDisplayNameRequired": "显示名称不能为空",
+  "@scriptModulesDetailDisplayNameRequired": {
+    "description": "脚本模块校验提示，显示名称为空时显示"
+  },
   "scriptModulesDetailModuleNameRequired": "模块名称不能为空",
+  "@scriptModulesDetailModuleNameRequired": {
+    "description": "脚本模块校验提示，模块名称为空时显示"
+  },
   "scriptModulesDetailModuleNameDuplicated": "模块名称不能重复",
+  "@scriptModulesDetailModuleNameDuplicated": {
+    "description": "脚本模块校验提示，模块名称与已有模块重复"
+  },
   "scriptModuleDetailContentRequired": "内容不能为空",
+  "@scriptModuleDetailContentRequired": {
+    "description": "脚本模块校验提示，模块内容为空时显示"
+  },
   "scriptModuleDetailDisplayNameLabel": "显示名称: ",
+  "@scriptModuleDetailDisplayNameLabel": {
+    "description": "脚本模块详情页显示名称输入框上方的标签"
+  },
   "scriptModuleDetailDisplayNameHint": "请输入显示名称",
+  "@scriptModuleDetailDisplayNameHint": {
+    "description": "脚本模块详情页显示名称输入框的占位提示"
+  },
   "scriptModuleDetailModuleNameLabel": "模块名",
+  "@scriptModuleDetailModuleNameLabel": {
+    "description": "脚本模块详情页模块名输入框的标签，也用作格式错误提示前缀"
+  },
   "scriptModuleDetailModuleNameImmutableTooltip": "保存后将不再支持修改模块名",
+  "@scriptModuleDetailModuleNameImmutableTooltip": {
+    "description": "新建模块时模块名输入框的提示，说明保存后不可修改"
+  },
   "scriptModuleDetailNameInvalid": "只能使用字母、数字、下划线，且不能以数字开头",
+  "@scriptModuleDetailNameInvalid": {
+    "description": "脚本模块模块名格式不合法的错误提示"
+  },
   "scriptModuleDetailModuleNameHint": "模块名",
+  "@scriptModuleDetailModuleNameHint": {
+    "description": "脚本模块详情页模块名输入框的占位提示"
+  },
   "scriptModuleDetailPageTitle": "模块详情",
+  "@scriptModuleDetailPageTitle": {
+    "description": "脚本模块详情页的页面标题"
+  },
   "ruleListDeleteModuleConfirm": "是否删除？若有其他脚本在使用，脚本将会失效！",
+  "@ruleListDeleteModuleConfirm": {
+    "description": "删除脚本模块前的确认弹窗正文，提示依赖脚本会失效"
+  },
   "ruleListExitSelectionModeTooltip": "退出选择模式",
+  "@ruleListExitSelectionModeTooltip": {
+    "description": "规则列表多选模式下退出按钮的提示，附快捷键"
+  },
   "ruleCardDragDisabledTooltip": "保存数据或清空搜索输入后可拖拽排序",
+  "@ruleCardDragDisabledTooltip": {
+    "description": "规则卡片拖拽手柄提示，说明当前不可排序的原因"
+  },
   "ruleCardDragTooltip": "拖拽排序",
+  "@ruleCardDragTooltip": {
+    "description": "规则卡片拖拽手柄提示，表示可拖拽调整顺序"
+  },
   "scriptEditTestViewPanelTooltip": "运行面板",
+  "@scriptEditTestViewPanelTooltip": {
+    "description": "脚本编辑页切换运行面板显示状态的提示"
+  },
   "scriptEditTestViewRunTooltip": "运行",
+  "@scriptEditTestViewRunTooltip": {
+    "description": "脚本编辑页运行脚本按钮的提示"
+  },
   "scriptEditTestViewExitFullScreenTooltip": "退出全屏编辑模式",
+  "@scriptEditTestViewExitFullScreenTooltip": {
+    "description": "脚本全屏编辑时退出全屏按钮的提示"
+  },
   "scriptTestPanelParamsTab": "参数",
+  "@scriptTestPanelParamsTab": {
+    "description": "脚本测试面板的参数页签"
+  },
   "scriptTestPanelCompileInfoTab": "编译信息",
+  "@scriptTestPanelCompileInfoTab": {
+    "description": "脚本测试面板的编译信息页签"
+  },
   "scriptTestPanelOutputTab": "输出",
+  "@scriptTestPanelOutputTab": {
+    "description": "脚本测试面板的输出页签"
+  },
   "scriptTestPanelRunResultTab": "运行结果",
+  "@scriptTestPanelRunResultTab": {
+    "description": "脚本测试面板的运行结果页签"
+  },
   "scriptTestPanelCollapseTooltip": "折叠",
+  "@scriptTestPanelCollapseTooltip": {
+    "description": "脚本测试面板折叠按钮的提示"
+  },
   "ruleCompileCodeNotFound": "未找到代码",
+  "@ruleCompileCodeNotFound": {
+    "description": "脚本编译结果提示，表示未找到可编译的代码"
+  },
   "ruleCompileCodeEmpty": "代码为空",
+  "@ruleCompileCodeEmpty": {
+    "description": "脚本编译结果提示，表示代码内容为空"
+  },
   "ruleCompileSuccess": "编译成功。",
+  "@ruleCompileSuccess": {
+    "description": "脚本编译成功后的结果提示"
+  },
   "ruleCompileFailedPrefix": "编译失败：\n{message}",
+  "@ruleCompileFailedPrefix": {
+    "description": "规则脚本模块编译失败提示，{message} 为失败原因"
+  },
   "scriptModuleCompileReturnTableRequired": "模块的返回值必须是 table。",
+  "@scriptModuleCompileReturnTableRequired": {
+    "description": "脚本模块编译提示，要求模块返回值必须是 table"
+  },
   "success": "成功",
+  "@success": {
+    "description": "通用成功状态文案，用于规则测试结果与粘贴结果"
+  },
   "error": "错误",
+  "@error": {
+    "description": "规则测试结果中的错误栏标签，后接具体错误信息"
+  },
   "extracted": "提取内容",
+  "@extracted": {
+    "description": "规则测试结果中的提取内容栏标签"
+  },
   "tags": "标签",
+  "@tags": {
+    "description": "通用“标签”文案，用于快捷栏标签分组与规则结果标签栏"
+  },
   "flags": "标记",
+  "@flags": {
+    "description": "规则测试结果中的标记栏标签，展示最终规则、丢弃等标记"
+  },
   "finalRule": "最终规则",
+  "@finalRule": {
+    "description": "规则测试结果中的“最终规则”标记，命中后终止后续规则"
+  },
   "dropped": "丢弃",
+  "@dropped": {
+    "description": "规则测试结果中的“丢弃”标记，表示内容被规则丢弃"
+  },
   "syncDisabled": "阻止同步",
+  "@syncDisabled": {
+    "description": "规则动作选项与结果标记，表示命中后阻止同步"
+  },
   "rules": "规则",
+  "@rules": {
+    "description": "规则实体名称，用于规则页签标题与备份类型标签"
+  },
   "scriptModules": "脚本模块",
+  "@scriptModules": {
+    "description": "脚本模块实体名称，用于备份类型标签"
+  },
   "modules": "模块",
+  "@modules": {
+    "description": "规则页中脚本模块页签的标题"
+  },
   "unknown": "未知",
+  "@unknown": {
+    "description": "通用兜底文案，无法识别取值或状态时显示"
+  },
   "triggerOnCopy": "触发模式：复制",
+  "@triggerOnCopy": {
+    "description": "规则卡片上触发模式徽标的提示，表示复制触发"
+  },
   "triggerOnNotification": "触发模式：通知",
+  "@triggerOnNotification": {
+    "description": "规则卡片上触发模式徽标的提示，表示通知触发"
+  },
   "triggerOnSms": "触发模式：短信",
+  "@triggerOnSms": {
+    "description": "规则卡片上触发模式徽标的提示，表示短信触发"
+  },
   "modulesTip": "可导入纯 lua 库，或者 封装一些经常使用到的方法以供脚本调用，返回值必须是 table。\n沙箱环境与脚本中一致",
+  "@modulesTip": {
+    "description": "规则页模块页签旁说明弹窗的正文，介绍模块用途与返回值要求"
+  },
   "recordMaxLength": "最大内容长度",
+  "@recordMaxLength": {
+    "description": "剪贴板设置中最大内容长度设置项的标题"
+  },
   "recordMaxLengthTips": "在部分设备中如果内容大小超过2MB，将会导致查询异常（但可入库）",
+  "@recordMaxLengthTips": {
+    "description": "剪贴板设置页记录长度项说明，提示超大内容可能导致查询异常"
+  },
   "length": "长度",
+  "@length": {
+    "description": "记录长度上限编辑弹窗中输入框的标签，表示内容长度"
+  },
   "mustBeNonNegative": "必须 >= 0",
-  "settingsSectionLanguageSubtitle": "显示语言",
+  "@mustBeNonNegative": {
+    "description": "记录长度输入框的校验提示，数值须为 0 或更大"
+  },
   "settingsSectionGeneral": "通用",
+  "@settingsSectionGeneral": {
+    "description": "设置页分组标题，表示通用设置"
+  },
+  "settingsSectionAppearancePreference": "外观与偏好",
+  "@settingsSectionAppearancePreference": {
+    "description": "设置页分区列表中外观与偏好分区的标题"
+  },
+  "settingsSectionAppearancePreferenceSubtitle": "主题、语言与窗口交互",
+  "@settingsSectionAppearancePreferenceSubtitle": {
+    "description": "设置分区列表中外观与偏好分区的副标题说明"
+  },
+  "settingsSectionSync": "同步与连接",
+  "@settingsSectionSync": {
+    "description": "设置页同步与连接分区的标题"
+  },
+  "appearancePreferenceSettingsAppearanceGroupName": "外观",
+  "@appearancePreferenceSettingsAppearanceGroupName": {
+    "description": "外观与偏好设置页中外观设置组的组名"
+  },
+  "appearancePreferenceSettingsStartupGroupName": "启动",
+  "@appearancePreferenceSettingsStartupGroupName": {
+    "description": "外观与偏好设置页中启动设置组的组名"
+  },
+  "appearancePreferenceSettingsPopupGroupName": "弹窗",
+  "@appearancePreferenceSettingsPopupGroupName": {
+    "description": "外观与偏好设置页中弹窗设置组的组名"
+  },
+  "syncSettingsConnectionGroupName": "连接",
+  "@syncSettingsConnectionGroupName": {
+    "description": "同步与连接设置页中连接设置组的组名"
+  },
+  "syncSettingsStoreGroupName": "文件保存",
+  "@syncSettingsStoreGroupName": {
+    "description": "同步与连接设置页中文件保存设置组的组名"
+  },
   "settingsSearchNoMatch": "没有匹配的设置项",
-  "settingsSectionPreferenceSubtitle": "界面与交互",
-  "settingsSectionAppearanceSubtitle": "主题与视觉效果",
+  "@settingsSearchNoMatch": {
+    "description": "设置页搜索无结果时显示的空状态提示"
+  },
   "settingsSectionNotificationSubtitle": "通知提醒",
+  "@settingsSectionNotificationSubtitle": {
+    "description": "设置页通知提醒分组的副标题说明"
+  },
   "settingsSectionClipboardSubtitle": "剪贴板记录与采集",
+  "@settingsSectionClipboardSubtitle": {
+    "description": "设置页剪贴板记录与采集分组的副标题说明"
+  },
   "settingsSectionPermissionSubtitle": "悬浮窗、通知等权限授权",
+  "@settingsSectionPermissionSubtitle": {
+    "description": "设置页权限授权分组的副标题，泛指悬浮窗与通知等权限"
+  },
   "settingsSectionFloatWindowSubtitle": "悬浮与保活",
+  "@settingsSectionFloatWindowSubtitle": {
+    "description": "设置页悬浮与保活分组的副标题说明"
+  },
   "settingsSectionDiscoverySubtitle": "设备与连接",
+  "@settingsSectionDiscoverySubtitle": {
+    "description": "设置页设备与连接分组的副标题说明"
+  },
   "settingsSectionForwardSubtitle": "中转与存储",
+  "@settingsSectionForwardSubtitle": {
+    "description": "设置页中转与存储分组的副标题说明"
+  },
   "settingsSectionSecuritySubtitle": "验证与加密",
+  "@settingsSectionSecuritySubtitle": {
+    "description": "设置页验证与加密分组的副标题说明"
+  },
   "settingsSectionHotKeySubtitle": "自定义弹窗、窗体快捷键",
-  "settingsSectionSyncSubtitle": "同步与保存",
+  "@settingsSectionHotKeySubtitle": {
+    "description": "设置页自定义弹窗与窗体快捷键分组的副标题说明"
+  },
+  "settingsSectionSyncSubtitle": "连接、同步与文件保存",
+  "@settingsSectionSyncSubtitle": {
+    "description": "同步与连接设置页的副标题"
+  },
   "settingsSectionDataCleanupSubtitle": "清理历史数据与记录",
+  "@settingsSectionDataCleanupSubtitle": {
+    "description": "设置页数据清理分组的副标题说明"
+  },
   "settingsSectionRulesSubtitle": "规则与脚本",
+  "@settingsSectionRulesSubtitle": {
+    "description": "设置页规则与脚本分组的副标题说明"
+  },
   "settingsSectionBackupSubtitle": "数据备份",
+  "@settingsSectionBackupSubtitle": {
+    "description": "设置页数据备份分组的副标题说明"
+  },
   "settingsSectionAboutLogSubtitle": "应用信息",
+  "@settingsSectionAboutLogSubtitle": {
+    "description": "设置页应用信息分组的副标题说明"
+  },
   "settingsSectionStatisticsSubtitle": "数据统计",
+  "@settingsSectionStatisticsSubtitle": {
+    "description": "设置页数据统计分组的副标题说明"
+  },
   "settingsOverviewPermissionNormal": "权限正常",
+  "@settingsOverviewPermissionNormal": {
+    "description": "设置页概览中权限行的摘要，表示 Android、iOS 权限均已授权"
+  },
   "settingsOverviewPermissionIssueCount": "{count} 项待处理",
+  "@settingsOverviewPermissionIssueCount": {
+    "description": "设置概览权限摘要，{count} 为待处理权限项数量"
+  },
   "settingsOverviewForwardClosed": "未启用",
+  "@settingsOverviewForwardClosed": {
+    "description": "设置概览中转入口的状态文案，表示中转未启用"
+  },
   "storageWsVersionIncompatibleTitle": "通知服务版本不兼容",
+  "@storageWsVersionIncompatibleTitle": {
+    "description": "通知服务版本过低时的提示标题，同时用于弹窗与系统通知"
+  },
   "storageWsVersionIncompatibleDialogContent": "当前通知服务版本为 {version}，最低需要 {minVersion}，请升级通知服务后再使用存储同步。",
+  "@storageWsVersionIncompatibleDialogContent": {
+    "description": "通知服务版本不兼容提示正文，{version} 为当前版本，{minVersion} 为最低版本"
+  },
   "noTargetWindow": "粘贴失败，没有找到可接收此次粘贴操作的目标窗口",
+  "@noTargetWindow": {
+    "description": "粘贴失败提示，表示未找到可接收粘贴内容的目标窗口"
+  },
   "openTargetProcessFailed": "粘贴失败，无法打开目标进程以进行检查",
+  "@openTargetProcessFailed": {
+    "description": "粘贴失败提示，表示无法打开目标进程进行检查"
+  },
   "inspectTargetFailed": "粘贴失败，无法读取目标进程的完整性级别，可能需要提升权限",
+  "@inspectTargetFailed": {
+    "description": "粘贴失败提示，表示无法读取目标进程完整性级别，可能需提升权限"
+  },
   "inspectSelfFailed": "粘贴失败，无法读取当前进程的完整性级别",
+  "@inspectSelfFailed": {
+    "description": "粘贴失败提示，表示无法读取当前应用进程的完整性级别"
+  },
   "targetIntegrityHigher": "粘贴失败，可能需要提升权限",
+  "@targetIntegrityHigher": {
+    "description": "粘贴失败提示，目标窗口权限级别更高，可能需要以管理员身份运行"
+  },
   "dateRange": "日期范围",
+  "@dateRange": {
+    "description": "历史页筛选面板的日期范围分组标题"
+  },
   "syncStatus": "同步状态",
+  "@syncStatus": {
+    "description": "历史页筛选面板的同步状态分组标题"
+  },
   "synced": "已同步",
+  "@synced": {
+    "description": "历史筛选同步状态中的选项，只显示已同步记录"
+  },
   "unsynced": "未同步",
+  "@unsynced": {
+    "description": "历史筛选同步状态中的选项，只显示未同步记录"
+  },
   "more": "更多",
+  "@more": {
+    "description": "历史筛选面板中展开其余候选项的按钮，点击打开选择弹窗"
+  },
   "reset": "重置",
+  "@reset": {
+    "description": "历史筛选弹窗中清空当前筛选条件的按钮"
+  },
   "pickSource": "选择来源",
+  "@pickSource": {
+    "description": "选择来源应用弹窗的标题"
+  },
   "pickTags": "选择标签",
+  "@pickTags": {
+    "description": "历史筛选中选择标签弹窗的标题，支持搜索与新建标签"
+  },
   "pickDevices": "选择设备",
+  "@pickDevices": {
+    "description": "历史筛选中选择设备弹窗的标题，用于按设备筛选记录"
+  },
   "noMatch": "无匹配结果",
+  "@noMatch": {
+    "description": "来源、标签等选择弹窗的空状态提示，表示搜索无匹配项"
+  },
   "createNamed": "创建「{name}」",
+  "@createNamed": {
+    "description": "选择弹窗中创建新选项的文案，{name} 为新名称"
+  },
   "compactNavHistory": "历史",
+  "@compactNavHistory": {
+    "description": "小屏底部导航与节栏使用的历史短标签"
+  },
   "compactNavDevices": "设备",
+  "@compactNavDevices": {
+    "description": "小屏底部导航与节栏使用的设备短标签"
+  },
   "compactNavTransfer": "传输",
+  "@compactNavTransfer": {
+    "description": "小屏底部导航与节栏使用的传输短标签"
+  },
   "compactNavSettings": "设置",
+  "@compactNavSettings": {
+    "description": "小屏底部导航与节栏使用的设置短标签"
+  },
   "scripts": "脚本",
+  "@scripts": {
+    "description": "规则页脚本页签的标题，也用作脚本备份类型的标签"
+  },
   "customScripts": "自定义脚本",
+  "@customScripts": {
+    "description": "历史记录菜单中自定义脚本子菜单的标签"
+  },
   "manageScripts": "管理脚本…",
+  "@manageScripts": {
+    "description": "历史记录菜单中打开脚本管理页的菜单项"
+  },
   "scriptDetailPageTitle": "脚本详情",
+  "@scriptDetailPageTitle": {
+    "description": "脚本详情页的页面标题"
+  },
   "scriptDetailNameLabel": "名称",
+  "@scriptDetailNameLabel": {
+    "description": "脚本详情页脚本名称输入框上方的标签"
+  },
   "scriptDetailNameHint": "请输入脚本名称",
+  "@scriptDetailNameHint": {
+    "description": "脚本详情页脚本名称输入框的占位提示"
+  },
   "scriptDetailDescriptionLabel": "描述",
+  "@scriptDetailDescriptionLabel": {
+    "description": "脚本详情页脚本描述输入框上方的标签"
+  },
   "scriptDetailDescriptionHint": "选填，用于说明脚本用途",
+  "@scriptDetailDescriptionHint": {
+    "description": "脚本详情页脚本描述输入框的占位提示"
+  },
   "scriptDetailSupportedTypesLabel": "适用类型",
+  "@scriptDetailSupportedTypesLabel": {
+    "description": "脚本详情页适用类型选择区上方的标签"
+  },
   "scriptNameRequired": "脚本名称不能为空",
+  "@scriptNameRequired": {
+    "description": "脚本校验提示，脚本名称为空时显示"
+  },
   "scriptSupportedTypesRequired": "请至少选择一种可用的适用类型",
+  "@scriptSupportedTypesRequired": {
+    "description": "脚本校验提示，未选择可用的适用类型时显示"
+  },
   "scriptContentRequired": "脚本内容不能为空",
+  "@scriptContentRequired": {
+    "description": "脚本校验提示，脚本内容为空时显示"
+  },
   "scriptTypeNotSupported": "暂未开放",
+  "@scriptTypeNotSupported": {
+    "description": "脚本适用类型中尚未开放类型的提示"
+  },
   "scriptDefaultName": "脚本 {index}",
+  "@scriptDefaultName": {
+    "description": "新建脚本的默认名称，{index} 为下一个脚本序号"
+  },
   "scriptInvalidResult": "脚本返回结果无效",
+  "@scriptInvalidResult": {
+    "description": "脚本返回结果为空、非对象或其他格式无效时的错误提示"
+  },
   "scriptTypeImmutable": "历史类型不能修改",
+  "@scriptTypeImmutable": {
+    "description": "脚本返回的 type 与原历史类型不一致时的错误提示"
+  },
   "scriptContentInvalid": "脚本返回的 content 必须是字符串",
+  "@scriptContentInvalid": {
+    "description": "脚本返回的 content 字段不是字符串时的错误提示"
+  },
   "scriptPersistInvalid": "脚本返回的 persist 必须是布尔值",
+  "@scriptPersistInvalid": {
+    "description": "脚本返回的 persist 字段不是布尔值时的错误提示"
+  },
   "scriptNotificationContentInvalid": "通知类历史的 content 必须是合法 JSON 对象",
+  "@scriptNotificationContentInvalid": {
+    "description": "通知类历史的脚本返回 content 不是合法 JSON 对象时的错误提示"
+  },
   "scriptRunningIndicator": "正在执行「{name}」…",
+  "@scriptRunningIndicator": {
+    "description": "脚本执行期间历史卡片与菜单项展示的运行中提示，{name} 为脚本名称"
+  },
   "scriptNoAvailable": "当前类型暂无可用脚本",
+  "@scriptNoAvailable": {
+    "description": "当前类型没有可用脚本时的菜单提示，以及脚本不再支持该类型时的错误提示"
+  },
   "scriptSaved": "已写回历史记录",
+  "@scriptSaved": {
+    "description": "脚本结果已写回历史记录时的提示"
+  },
   "scriptAppliedTemp": "已临时应用（未写回历史记录）",
+  "@scriptAppliedTemp": {
+    "description": "脚本结果仅临时应用、未写回历史记录时的提示"
+  },
   "scriptNoChanges": "内容未变化",
+  "@scriptNoChanges": {
+    "description": "脚本执行后历史内容未变化时的提示"
+  },
   "scriptExecFailed": "脚本执行失败：{message}",
+  "@scriptExecFailed": {
+    "description": "脚本执行失败时的错误提示，{message} 为错误信息"
+  },
   "scriptExecSuccess": "脚本执行成功",
+  "@scriptExecSuccess": {
+    "description": "脚本执行成功时的提示"
+  },
   "scriptRevertTemporary": "还原临时结果",
+  "@scriptRevertTemporary": {
+    "description": "历史记录菜单中还原临时脚本结果的菜单项"
+  },
   "scriptTemporaryTag": "临时",
+  "@scriptTemporaryTag": {
+    "description": "历史卡片展示临时脚本结果时的标记文案"
+  },
   "scriptTemporaryTooltip": "未写回历史记录",
+  "@scriptTemporaryTooltip": {
+    "description": "临时标记的提示，说明结果未写回历史记录"
+  },
   "scriptListDeleteConfirm": "确定删除脚本「{name}」吗？",
+  "@scriptListDeleteConfirm": {
+    "description": "删除脚本前的确认提示，{name} 为脚本名称"
+  },
   "scriptPersistTrue": "写回历史记录",
+  "@scriptPersistTrue": {
+    "description": "脚本结果写回历史记录的选项文案"
+  },
   "scriptPersistFalse": "仅临时显示",
+  "@scriptPersistFalse": {
+    "description": "脚本结果仅临时显示、不写回历史的选项文案"
+  },
   "scriptTestContentLabel": "测试内容",
-  "scriptTestContentPlaceholder": "输入测试内容"
+  "@scriptTestContentLabel": {
+    "description": "脚本测试面板中测试内容输入区的标题"
+  },
+  "scriptTestContentPlaceholder": "输入测试内容",
+  "@scriptTestContentPlaceholder": {
+    "description": "脚本测试面板中测试内容输入框的占位提示"
+  }
 }

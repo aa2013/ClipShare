@@ -1,6 +1,6 @@
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_about_page.dart';
-import 'package:clipshare/features/settings/pages/level2/settings_appearance_page.dart';
+import 'package:clipshare/features/settings/pages/level2/settings_appearance_preference_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_backup_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_clipboard_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_data_cleanup_page.dart';
@@ -11,7 +11,6 @@ import 'package:clipshare/features/settings/pages/level2/settings_hot_key_page.d
 import 'package:clipshare/features/settings/pages/level2/settings_log_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_notification_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_permission_page.dart';
-import 'package:clipshare/features/settings/pages/level2/settings_preference_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_security_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_statistics_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_sync_page.dart';
@@ -23,10 +22,8 @@ SettingsSectionView? buildSettingsSectionView(
   bool embedded = false,
 }) {
   switch (section) {
-    case .preference:
-      return SettingsPreferencePage(embedded: embedded);
-    case .appearance:
-      return SettingsAppearancePage(embedded: embedded);
+    case .appearancePreference:
+      return SettingsAppearancePreferencePage(embedded: embedded);
     case .notification:
       return SettingsNotificationPage(embedded: embedded);
     case .clipboard:

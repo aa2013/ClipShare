@@ -1,11 +1,11 @@
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 多选模式卡片右上角的勾选标记：未选为淡圆占位，选中后填充品牌色并显示勾。
+/// 多选模式卡片的勾选标记：未选为淡圆占位，选中后填充品牌色并显示勾。
 ///
 /// 标记本身不处理点击，指针事件统一落到整卡，保证多选态任意位置点击语义一致。
-class HistoryCardSelectMark extends StatelessWidget {
-  /// 标记外圈直径，与卡片右上操作钮同处一条基线。
+class CardSelectMark extends StatelessWidget {
+  /// 标记外圈直径，与卡片操作钮同处一条基线。
   static const size = 20.0;
 
   /// 勾图标尺寸。
@@ -16,7 +16,7 @@ class HistoryCardSelectMark extends StatelessWidget {
 
   final bool selected;
 
-  const HistoryCardSelectMark({
+  const CardSelectMark({
     super.key,
     required this.selected,
   });

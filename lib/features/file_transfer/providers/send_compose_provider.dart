@@ -46,8 +46,9 @@ class SendComposeNotifier extends _$SendComposeNotifier {
     return const SendComposeState();
   }
 
-  /// 打开遮罩
+  /// 打开遮罩；每次进入待发送页面都按默认规则重置设备选中
   void openOverlay() {
+    resetToDefaultSelection();
     state = state.copyWith(overlayVisible: true);
   }
 

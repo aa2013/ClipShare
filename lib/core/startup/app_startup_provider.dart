@@ -58,8 +58,8 @@ import 'package:clipshare/core/settings/hotkey/hotkey_settings_provider.dart';
 import 'package:clipshare/core/settings/log/log_settings_provider.dart';
 import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
+import 'package:clipshare/core/settings/preference/appearance_settings_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
-import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
 import 'package:clipshare/core/settings/security/security_settings_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
@@ -92,9 +92,12 @@ Future<void> appStartup(Ref ref) async {
     //region settings
     deviceSettingsProvider.future,
     localDeviceInfoProvider.future,
-    quickSettingsProvider.future,
     materialEffectsSettingsProvider.future,
     preferenceSettingsProvider.future,
+    appLaunchAtStartupProvider.future,
+    startMiniProvider.future,
+    languageProvider.future,
+    appThemeProvider.future,
     dataCleanupConfigProvider.future,
     syncSettingsProvider.future,
     appUpdateSettingsProvider.future,

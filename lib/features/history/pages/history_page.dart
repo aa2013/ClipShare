@@ -70,7 +70,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
   /// 小屏快捷浮层的固定高度；列表顶部按同一高度预留，保证首屏首卡不被遮挡。
   static const _quickBarOverlayHeight = 36.0;
 
-  /// 小屏多选数量条玻璃胶囊的高度；与快捷 chip 胶囊同高，列表顶部按同一高度预留。
+  /// 小屏多选数量条玻璃胶囊的高度；与快捷 chip 胶囊同高，叠在列表上方不预留空间。
   static const _selectionCountPillHeight = 28.0;
 
   /// 快捷 chip 的垂直内边距；与文字行高共同决定胶囊高度。
@@ -423,12 +423,9 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
     final popup = !context.isMainWindow;
     final compact = context.isCompactScreen;
     final sp = context.cSpacings;
-    final selectionEnabled = _selectionController.enabled;
     // 小屏快捷浮层叠在列表上方，列表顶部预留同等高度，滚动时卡片从浮层下方穿过；
     // 弹窗没有浮层，不预留该高度。
-    final quickBarReservedTop = compact && !popup
-        ? _quickBarReservedTop(context, selecting: selectionEnabled)
-        : 0.0;
+    final quickBarReservedTop = compact && !popup ? _quickBarReservedTop(context) : 0.0;
     // 小屏卡片与浮层左右同宽，底部让出悬浮导航；弹窗没有底部导航与浮层，
     // 工具行和快捷栏已在列表外占据空间，按普通页边距留白。
     EdgeInsets padding;
@@ -1111,11 +1108,10 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
     return HistorySelectionCount(count: controller.selectedCount, total: loaded);
   }
 
-  /// 小屏列表顶部为快捷浮层预留的高度：浮层上下间距、面板高度，多选时再加数量条胶囊。
-  double _quickBarReservedTop(BuildContext context, {required bool selecting}) {
+  /// 小屏列表顶部为快捷浮层预留的高度：浮层上下间距加面板高度，多选数量条不占预留。
+  double _quickBarReservedTop(BuildContext context) {
     final sp = context.cSpacings;
-    final base = sp.sp2 + _quickBarOverlayHeight + sp.sp2;
-    return selecting ? base + sp.sp2 + _selectionCountPillHeight : base;
+    return sp.sp2 + _quickBarOverlayHeight + sp.sp2;
   }
 
   /// 多选数量条玻璃胶囊：宽度随文字收缩，卡片从下方穿过时被模糊，避免与数量文字叠在一起。

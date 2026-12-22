@@ -1,8 +1,11 @@
+import 'package:clipshare/features/home/utils/sync_progress_devices.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_devices_popover.dart';
+import 'package:clipshare/features/home/widgets/status_bar/wide_status_sync_popover.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfer.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfer_tag.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfers_popover.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare/shared/widgets/app_version_label.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -19,24 +22,34 @@ class WideStatusBar extends StatelessWidget {
     super.key,
     required this.devices,
     required this.syncing,
+    required this.syncCompleted,
     required this.syncSeq,
     required this.syncTotal,
     required this.betaInfo,
+    this.syncDevices = const [],
     this.transfers = const [],
     this.version,
     this.onManageDevices,
     this.onStopTransfer,
-    this.onSendFiles,
     this.onOpenTransferQueue,
   });
 
   /// 在线设备清单；数量与弹层内容共用同一数据源。
   final List<WideStatusDevice> devices;
+
+  /// 是否正在补数。
   final bool syncing;
+
+  /// 是否处于补数完成态保持期。
+  final bool syncCompleted;
+
   final int syncSeq;
   final int syncTotal;
 
-  /// 传输弹层中的任务快照，数量用于状态卡。
+  /// 同步弹层中的各设备补数进度。
+  final List<SyncProgressDevice> syncDevices;
+
+  /// 传输弹层中的任务快照，左侧状态位据此聚合展示。
   final List<WideStatusTransfer> transfers;
   final String? version;
 
@@ -49,9 +62,6 @@ class WideStatusBar extends StatelessWidget {
   /// 传输弹层中终止单条任务。
   final ValueChanged<String>? onStopTransfer;
 
-  /// 传输弹层底部「发送文件」入口。
-  final VoidCallback? onSendFiles;
-
   /// 传输弹层底部「传输队列」入口。
   final VoidCallback? onOpenTransferQueue;
 
@@ -60,6 +70,8 @@ class WideStatusBar extends StatelessWidget {
     final colors = context.appColors;
     final sp = context.cSpacings;
     final syncPercent = syncTotal == 0 ? 0.0 : syncSeq / syncTotal * 100;
+    final showSync = syncing || syncCompleted;
+    final transferStatus = _buildTransferStatus(context);
     return SizedBox(
       height: 32,
       child: Padding(
@@ -70,21 +82,29 @@ class WideStatusBar extends StatelessWidget {
               devices: devices,
               onManageDevices: onManageDevices,
             ),
-            if (syncing) ...[
+            if (showSync) ...[
               SizedBox(width: sp.sp2),
               Container(width: 1, height: 12, color: colors.line2),
               SizedBox(width: sp.sp2),
-              CProgressStatus(
-                percent: syncPercent,
-                label: l10n.homeAppBarSyncingProgressText,
-                value: Text('$syncSeq/$syncTotal'),
+              WideStatusSyncPopover(
+                devices: syncDevices,
+                trigger: CProgressStatus(
+                  percent: syncPercent,
+                  complete: syncCompleted,
+                  label: l10n.homeAppBarSyncingProgressText,
+                  doneLabel: l10n.syncComplete,
+                  value: Text('$syncSeq/$syncTotal'),
+                ),
               ),
             ],
             const Spacer(),
+            if (transferStatus != null) ...[
+              transferStatus,
+              SizedBox(width: sp.sp2),
+            ],
             WideStatusTransfersPopover(
               transfers: transfers,
               onStopTransfer: onStopTransfer,
-              onSendFiles: onSendFiles,
               onOpenQueue: onOpenTransferQueue,
               trigger: WideStatusTransferTag(count: transfers.length),
             ),
@@ -99,6 +119,44 @@ class WideStatusBar extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// 传输状态位：有进行中任务时展示聚合进度与速度，仅有完成任务时展示完成态；
+  /// 空闲时返回 null，不占位。
+  Widget? _buildTransferStatus(BuildContext context) {
+    final running = [for (final transfer in transfers) if (transfer.running) transfer];
+    if (running.isNotEmpty) {
+      final avgPercent = running.fold(0.0, (sum, item) => sum + item.percent) / running.length;
+      final avgSpeed = running.fold(0.0, (sum, item) => sum + item.speed) / running.length;
+      return CProgressStatus(
+        percent: avgPercent,
+        label: l10n.fileTransferring,
+        doneLabel: l10n.transferComplete,
+        value: _buildSpeedValue(context, avgSpeed),
+      );
+    }
+    if (transfers.any((transfer) => transfer.done)) {
+      return CProgressStatus(
+        percent: 100,
+        complete: true,
+        label: l10n.fileTransferring,
+        doneLabel: l10n.transferComplete,
+      );
+    }
+    return null;
+  }
+
+  /// 传输读数：轻量分隔点 + 聚合速度文案。
+  Widget _buildSpeedValue(BuildContext context, double speed) {
+    final colors = context.appColors;
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: '· ', style: TextStyle(color: colors.faint)),
+          TextSpan(text: '${speed.round().sizeStr}/s'),
+        ],
       ),
     );
   }

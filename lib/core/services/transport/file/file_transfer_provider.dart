@@ -36,6 +36,9 @@ const _stateSyncInterval = Duration(milliseconds: 200);
 /// 速度采样窗口，两次采样间隔达到该值才刷新速度
 const _speedSampleInterval = Duration(milliseconds: 500);
 
+/// 完成任务保留在任务表中的展示时长
+const _doneRemoveDelay = Duration(seconds: 1);
+
 /// 文件传输状态中枢：持有发送队列与全部收发任务，按设备串行调度发送。
 /// state 为任务快照，UI 直接 watch 展示队列与进度。
 @Riverpod(keepAlive: true)
@@ -51,6 +54,9 @@ class FileTransferNotifier extends _$FileTransferNotifier {
 
   /// 速度采样点，taskId -> (采样时间, 采样字节)
   final _speedSamples = <String, (DateTime, int)>{};
+
+  /// 已完成任务的移除计时，taskId -> timer
+  final _doneTimers = <String, Timer>{};
 
   /// 正在执行发送的设备集合，保证同一设备的发送严格串行
   final _pumpingDevices = <String>{};
@@ -84,6 +90,10 @@ class FileTransferNotifier extends _$FileTransferNotifier {
 
   void _dispose() {
     _syncTimer?.cancel();
+    for (final timer in _doneTimers.values) {
+      timer.cancel();
+    }
+    _doneTimers.clear();
   }
 
   //region 发送调度
@@ -320,7 +330,7 @@ class FileTransferNotifier extends _$FileTransferNotifier {
 
   //region 状态推送
 
-  /// 原地更新任务字段并推送节流快照；完成的任务立即移除
+  /// 原地更新任务字段并推送节流快照；完成的任务保留展示时长后移除
   void _updateTask(String taskId, {FileTransferState? state}) {
     final task = _tasks[taskId];
     if (task == null) {
@@ -330,10 +340,26 @@ class FileTransferNotifier extends _$FileTransferNotifier {
       task.state = state;
     }
     if (task.state == .done) {
-      _tasks.remove(taskId);
       _speedSamples.remove(taskId);
+      _scheduleDoneRemove(taskId);
     }
     _scheduleStateSync();
+  }
+
+  /// 安排完成任务在展示保持时长后从任务表移除
+  void _scheduleDoneRemove(String taskId) {
+    if (_doneTimers.containsKey(taskId)) {
+      return;
+    }
+    _doneTimers[taskId] = Timer(_doneRemoveDelay, () {
+      _doneTimers.remove(taskId);
+      final task = _tasks[taskId];
+      if (task == null || task.state != .done) {
+        return;
+      }
+      _tasks.remove(taskId);
+      _scheduleStateSync();
+    });
   }
 
   /// 更新任务进度并按采样窗口估算速度

@@ -1,7 +1,15 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
+import 'package:clipshare/core/database/tables/history.dart';
+import 'package:clipshare/core/database/tables/operation_record.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/desktop/window/popup_window/popup_windows_provider.dart';
+import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
+import 'package:clipshare/core/services/device/local_device_info_provider.dart';
+import 'package:clipshare/core/services/history/history_event.dart';
+import 'package:clipshare/core/services/history/history_recorder_provider.dart';
+import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
+import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -17,6 +25,9 @@ class DebugPage extends ConsumerStatefulWidget {
 }
 
 class _DebugPageState extends ConsumerState<DebugPage> {
+  /// 调试触发的历史记录条数。
+  static const _triggerRecordCount = 10000;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -58,6 +69,18 @@ class _DebugPageState extends ConsumerState<DebugPage> {
               onPressed: _clearAllDevices,
               leading: const Icon(Icons.delete_forever),
               label: '清除所有设备',
+            ),
+            const SizedBox(height: 12),
+            CButton(
+              onPressed: _triggerRecords,
+              leading: const Icon(Icons.playlist_add),
+              label: '触发$_triggerRecordCount条记录',
+            ),
+            const SizedBox(height: 12),
+            CButton(
+              onPressed: _requestMissingData,
+              leading: const Icon(Icons.sync),
+              label: '触发补数请求',
             ),
 
             if (isDesktop) const SizedBox(height: 12),
@@ -103,6 +126,47 @@ class _DebugPageState extends ConsumerState<DebugPage> {
     await ref.deviceDao.removeAll();
     // 直接删表绕过了 DeviceNotifier 的内存态，重建 provider 重新从表加载。
     ref.invalidate(deviceProvider);
+  }
+
+  /// 直接向数据库写入指定数量内容不同的文本历史与操作记录，不推送同步，
+  /// 供对端触发补数请求时拉取。
+  Future<void> _triggerRecords() async {
+    final localInfo = await ref.read(localDeviceInfoProvider.future);
+    await ref.read(historyRecorderProvider.future);
+    final idGenerator = ref.read(idProvider);
+    final baseInfo = localInfo.baseDeviceInfo;
+    final historyDao = ref.historyDao;
+    final opRecordDao = ref.operationRecordDao;
+    final recorder = ref.read(historyRecorderProvider.notifier);
+    final now = DateTime.now();
+    for (var i = 0; i < _triggerRecordCount; i++) {
+      final content = '调试同步记录 ${now.millisecondsSinceEpoch}-${i + 1}';
+      final history = History(
+        id: idGenerator.nextId(),
+        uid: 0,
+        time: now.toString(),
+        content: content,
+        type: HistoryContentType.text.value,
+        devId: baseInfo.guid,
+        top: false,
+        sync: false,
+        size: content.length,
+        extracted: null,
+      );
+      await historyDao.add(history);
+      final opRecord = newOperationRecord(idGenerator, baseInfo, .history, .add, history.id.toString());
+      await opRecordDao.add(opRecord);
+      recorder.emitDelta(HistoryDeltaEvent(history: history, operation: .add));
+    }
+  }
+
+  /// 向所有在线已配对设备发起补数请求，用于手动验证同步进度展示。
+  Future<void> _requestMissingData() async {
+    final deviceState = await ref.read(deviceProvider.future);
+    final sessionNotifier = ref.read(sessionProvider.notifier);
+    for (final device in deviceState.onlineAndPairedList) {
+      await sessionNotifier.requestMissingData(device.guid);
+    }
   }
 
   /// 构建弹窗底部按钮组示例。

@@ -23,6 +23,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsDiscoveryPage extends SettingsSectionView {
+
+  @override
+  bool get showGroupHeader => true;
+
   const SettingsDiscoveryPage({super.key, super.embedded}) : super(section: .discovery);
 
   @override
@@ -31,7 +35,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
       SettingCardGroup(
         showHeader: showGroupHeader,
         groupName: l10n.discoveringSettingsGroupName,
-        icon: const Icon(Icons.wifi),
+        icon: Icons.wifi,
         cardList: buildSettingEntries(context, ref),
       ),
     ];
@@ -70,6 +74,7 @@ class SettingsDiscoveryPage extends SettingsSectionView {
                 );
               },
               tooltip: l10n.copyDeviceId,
+              size: .xs,
             ),
           ],
         ),
@@ -193,134 +198,6 @@ class SettingsDiscoveryPage extends SettingsSectionView {
           },
         ),
         show: (v) => !kReleaseMode,
-      ),
-      SettingCard(
-        searchKeys: const [
-          .discoveringSettingsHeartbeatIntervalTitle,
-          .discoveringSettingsHeartbeatIntervalDesc,
-          .discoveringSettingsHeartbeatIntervalTooltip,
-        ],
-        title: Row(
-          children: [
-            Text(
-              l10n.discoveringSettingsHeartbeatIntervalTitle,
-              maxLines: 1,
-            ),
-            const SizedBox(
-              width: 5,
-            ),
-            CIconButton(
-              size: .xs,
-              color: Colors.blueGrey,
-              tooltip: l10n.discoveringSettingsHeartbeatIntervalTooltip,
-              icon: const Icon(Icons.info_outline),
-              onPressed: () {
-                dialogManager.tips(
-                  context,
-                  text: l10n.discoveringSettingsHeartbeatIntervalDialogContent,
-                );
-              },
-            ),
-          ],
-        ),
-        description: Text(l10n.discoveringSettingsHeartbeatIntervalDesc),
-        value: discoverySettings.heartbeatInterval,
-        action: (v) => Text(v <= 0 ? l10n.dontDetect : '${v}s'),
-        onTap: () {
-          dialogManager.open(
-            context,
-            TextEditDialog(
-              title: l10n.discoveringSettingsModifyHeartbeatDialogTitle,
-              labelText: l10n.discoveringSettingsModifyHeartbeatDialogInputLabel,
-              initStr: "${discoverySettings.heartbeatInterval <= 0 ? '' : discoverySettings.heartbeatInterval}",
-              verify: (str) {
-                final value = int.tryParse(str);
-                return value != null;
-              },
-              errorText: l10n.discoveringSettingsModifyHeartbeatDialogInputErrorText,
-              onOk: (str) async {
-                final interval = str.toInt();
-                await configDao.addOrUpdate(.heartbeatInterval, interval.toString());
-                // 配置变更由心跳服务统一监听并重建定时器
-                final _ = await ref.refresh(discoverySettingsProvider.future);
-              },
-            ),
-          );
-        },
-      ),
-      SettingCard(
-        searchKeys: const [
-          .syncAutoCloseSettingTitle,
-          .syncAutoCloseSettingDesc,
-        ],
-        title: Text(
-          l10n.syncAutoCloseSettingTitle,
-          maxLines: 1,
-        ),
-        description: Text(l10n.syncAutoCloseSettingDesc),
-        value: discoverySettings.autoCloseConnAfterScreenOff,
-        show: (v) => Platform.isAndroid,
-        action: (v) {
-          return CSwitch(
-            value: v,
-            onChanged: (checked) async {
-              await HapticFeedback.mediumImpact();
-              await configDao.addOrUpdate(
-                .autoCloseConnAfterScreenOff,
-                checked.toString(),
-              );
-              final _ = await ref.refresh(discoverySettingsProvider.future);
-              return true;
-            },
-          );
-        },
-      ),
-      SettingCard(
-        searchKeys: const [
-          .enableAutoSyncOnScreenOpenedTitle,
-          .enableAutoSyncOnScreenOpenedDesc,
-        ],
-        title: Text(
-          l10n.enableAutoSyncOnScreenOpenedTitle,
-          maxLines: 1,
-        ),
-        description: Text(l10n.enableAutoSyncOnScreenOpenedDesc),
-        value: discoverySettings.enableAutoSyncOnScreenOpened,
-        show: (v) => Platform.isAndroid,
-        action: (v) {
-          return CSwitch(
-            value: v,
-            onChanged: (checked) async {
-              await HapticFeedback.mediumImpact();
-              await configDao.addOrUpdate(.enableAutoSyncOnScreenOpened, checked.toString());
-              final _ = await ref.refresh(discoverySettingsProvider.future);
-              return true;
-            },
-          );
-        },
-      ),
-      SettingCard(
-        searchKeys: const [
-          .keepConnectionsOnNetworkSwitchTitle,
-          .keepConnectionsOnNetworkSwitchDesc,
-        ],
-        title: Text(
-          l10n.keepConnectionsOnNetworkSwitchTitle,
-          maxLines: 1,
-        ),
-        description: Text(l10n.keepConnectionsOnNetworkSwitchDesc),
-        value: discoverySettings.keepConnectionsOnNetworkSwitch,
-        action: (v) {
-          return CSwitch(
-            value: v,
-            onChanged: (checked) async {
-              await HapticFeedback.mediumImpact();
-              await configDao.addOrUpdate(.keepConnectionsOnNetworkSwitch, checked.toString());
-              final _ = await ref.refresh(discoverySettingsProvider.future);
-              return true;
-            },
-          );
-        },
       ),
       SettingCard(
         searchKeys: const [

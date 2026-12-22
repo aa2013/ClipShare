@@ -4,10 +4,13 @@ import 'dart:typed_data';
 
 import 'package:clipshare/core/services/backup/backup_type.dart';
 import 'package:clipshare/core/services/backup/backup_version_info.dart';
+import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/parallerl_task.dart';
 
 /// 单条恢复记录完成落库的回调，参数为 restore 返回的跟踪 id
 typedef OnRestoreDone = void Function(int restoreId);
+
+const _tag = 'BaseBackupHandler';
 
 /// 备份项处理器抽象，每个备份项对应一个实现
 abstract mixin class BaseBackupHandler {
@@ -28,4 +31,22 @@ abstract mixin class BaseBackupHandler {
     CancelToken cancelToken,
     OnRestoreDone onDone,
   );
+
+  /// 发起单条恢复记录异步写库，取消时跳过写入，完成后回调 [onDone]；写库失败只记录日志，不中断恢复流程。
+  void scheduleRestoreWrite(Future<Object?> Function() write, CancelToken cancelToken, int restoreId, OnRestoreDone onDone) {
+    unawaited(
+      () async {
+        if (cancelToken.isCanceled) {
+          return;
+        }
+        try {
+          await write();
+        } catch (err, stack) {
+          logger.error(_tag, err, stack);
+        } finally {
+          onDone(restoreId);
+        }
+      }(),
+    );
+  }
 }

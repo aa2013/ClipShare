@@ -138,7 +138,7 @@ class _MultiDrawerState extends State<MultiDrawer> with TickerProviderStateMixin
   /// 遮罩使用的冻结背景快照；打开根抽屉时捕获，全部关闭后释放。
   /// Frozen backdrop snapshot for the scrim, captured when the root drawer
   /// opens and disposed once all drawers are closed.
-  ui.Image? _backdropSnapshot;
+  CBackdropSnapshotData? _backdropSnapshot;
 
   /// 是否正在等待瞬态浮层收起并绘制出干净背景帧，期间不展示新抽屉。
   /// Whether waiting for transient overlays to clear and a clean backdrop frame
@@ -192,7 +192,7 @@ class _MultiDrawerState extends State<MultiDrawer> with TickerProviderStateMixin
   /// 捕获当前画面并烘焙模糊作为遮罩背景快照；非空闲绘制阶段或捕获失败时返回 null。
   /// Captures and bakes the current frame for the scrim, or returns null outside
   /// an idle phase or when capture fails.
-  ui.Image? _captureBackdropSnapshot() {
+  CBackdropSnapshotData? _captureBackdropSnapshot() {
     final phase = SchedulerBinding.instance.schedulerPhase;
     if (phase != SchedulerPhase.idle && phase != SchedulerPhase.postFrameCallbacks) {
       return null;
@@ -406,7 +406,11 @@ class _MultiDrawerState extends State<MultiDrawer> with TickerProviderStateMixin
                 scrim = Stack(
                   fit: StackFit.expand,
                   children: [
-                    CBackdropSnapshot(image: snapshot, opacity: progress),
+                    CBackdropSnapshot(
+                      image: snapshot.image,
+                      pixelRatio: snapshot.pixelRatio,
+                      opacity: progress,
+                    ),
                     scrim,
                   ],
                 );

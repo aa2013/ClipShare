@@ -1,8 +1,12 @@
 import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 单个弹窗按钮配置。
 class DialogAction {
   final String? text;
+
+  /// 按钮文字前的可选图标。
+  final Widget? leading;
   final VoidCallback? onPressed;
 
   /// 为空时按钮始终可用；否则实时监听该值控制按钮置灰。
@@ -10,6 +14,7 @@ class DialogAction {
 
   const DialogAction({
     this.text,
+    this.leading,
     this.onPressed,
     this.enabled,
   });

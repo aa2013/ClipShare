@@ -45,7 +45,7 @@ final class ForwardServerNotifierProvider
 }
 
 String _$forwardServerNotifierHash() =>
-    r'c5af947a299afa6ca6f23b2695fdc37421251291';
+    r'cb075d9f0ec4cdb842c1929cba24f849f14e3f31';
 
 /// 中转控制连接和中转设备发现
 

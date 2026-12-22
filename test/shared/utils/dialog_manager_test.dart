@@ -341,6 +341,28 @@ void main() {
       await closeRemaining(tester);
     });
 
+    testWidgets('存在背景快照边界时点击空白遮罩仍可关闭提示弹窗', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => CBackdropSnapshotBoundary(
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: const _DialogHost(),
+        ),
+      );
+      final state = tester.state<_DialogHostState>(find.byType(_DialogHost));
+      await dialogManager.tips(state.context, text: 'snapshot barrier');
+      await tester.pumpAndSettle();
+      expect(find.byType(CBackdropSnapshot), findsOneWidget);
+
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      expect(find.text('snapshot barrier'), findsNothing);
+
+      await closeRemaining(tester);
+    });
+
     testWidgets('全局关闭模糊时弹窗仍保持模糊与 10% 遮罩', (tester) async {
       await tester.pumpWidget(
         MaterialApp(

@@ -34,14 +34,14 @@ class SettingsHotKeyPage extends SettingsSectionView {
   List<Widget> buildCards(BuildContext context, WidgetRef ref) {
     return [
       SettingCardGroup(
-        showHeader: false,
+        showHeader: showGroupHeader,
         cardList: buildWinVTakeOverEntries(context, ref),
       ),
       if (isWindows) const SizedBox(height: 12),
       SettingCardGroup(
         showHeader: showGroupHeader,
         groupName: l10n.hotKeySettingsGroupName,
-        icon: const Icon(Icons.keyboard_alt_outlined),
+        icon: Icons.keyboard_alt_outlined,
         cardList: buildHotKeyEntries(context, ref),
       ),
     ];

@@ -13,10 +13,6 @@ Future<DiscoverySettings> discoverySettings(Ref ref) async {
     port: await cfg.getConfigByKey(.port, net.port),
     allowDiscovery: await cfg.getConfigByKey(.allowDiscover, true),
     onlyForwardMode: await cfg.getConfigByKey(.onlyForwardMode, false),
-    heartbeatInterval: await cfg.getConfigByKey(.heartbeatInterval, net.heartbeatInterval),
-    autoCloseConnAfterScreenOff: await cfg.getConfigByKey(.autoCloseConnAfterScreenOff, false),
-    enableAutoSyncOnScreenOpened: await cfg.getConfigByKey(.enableAutoSyncOnScreenOpened, true),
-    keepConnectionsOnNetworkSwitch: await cfg.getConfigByKey(.keepConnectionsOnNetworkSwitch, true),
     onlyManualDiscoverySubNet: await cfg.getConfigByKey(.onlyManualDiscoverySubNet, true),
     noDiscoveryIfs: await cfg.getConfigByKey(
       .noDiscoveryIfs,

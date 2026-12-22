@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/dao/device_dao.dart';
 import 'package:clipshare/core/database/tables/device.dart';
-import 'package:clipshare/core/extensions/database_extension.dart';
 import 'package:clipshare/core/services/backup/backup_type.dart';
 import 'package:clipshare/core/services/backup/backup_version_info.dart';
 import 'package:clipshare/core/services/backup/base_backup_handler.dart';
@@ -47,12 +46,7 @@ class DeviceBackupHandler with BaseBackupHandler {
       return null;
     }
     final rid = _snowflake.nextId();
-    _db.execSequentially(() {
-      if (cancelToken.isCanceled) {
-        return Future.value();
-      }
-      return _deviceDao.add(device).whenComplete(() => onDone(rid));
-    });
+    scheduleRestoreWrite(() => _deviceDao.add(device), cancelToken, rid, onDone);
     return rid;
   }
 }

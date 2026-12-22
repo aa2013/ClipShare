@@ -5,7 +5,7 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/platform/channels/android/events/screen_opened_event.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
-import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
+import 'package:clipshare/core/settings/preference/appearance_settings_provider.dart';
 import 'package:clipshare/core/settings/security/security_settings.dart';
 import 'package:clipshare/core/settings/security/security_settings_provider.dart';
 import 'package:clipshare/features/auth/models/authentication_route_args.dart';

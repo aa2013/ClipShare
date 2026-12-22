@@ -17,6 +17,7 @@ import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/dialogs/text_edit_dialog.dart';
+import 'package:clipshare/shared/widgets/info_tip_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -92,7 +93,7 @@ class SettingsSecurityPage extends SettingsSectionView {
       SettingCardGroup(
         showHeader: showGroupHeader,
         groupName: l10n.securitySettingsGroupName,
-        icon: const Icon(Icons.fingerprint_outlined),
+        icon: Icons.fingerprint_outlined,
         cardList: buildSettingEntries(context, ref),
       ),
     ];
@@ -226,14 +227,7 @@ class SettingsSecurityPage extends SettingsSectionView {
           children: [
             Text(l10n.dhKeySettingName, maxLines: 1),
             const SizedBox(width: 5),
-            CIconButton(
-              size: .xs,
-              color: Colors.blueGrey,
-              icon: const Icon(Icons.info_outline),
-              onPressed: () {
-                dialogManager.tips(context, text: l10n.dhKeySettingTips);
-              },
-            ),
+            InfoTipButton(text: l10n.dhKeySettingTips),
           ],
         ),
         description: Text(l10n.dhKeySettingDesc),

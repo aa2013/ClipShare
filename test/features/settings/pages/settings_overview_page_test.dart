@@ -13,8 +13,6 @@ import 'package:clipshare/core/settings/material/material_effects_settings.dart'
 import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
-import 'package:clipshare/core/settings/quick/quick_settings.dart';
-import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
@@ -62,7 +60,6 @@ void main() {
         appStateProvider.overrideWith(_AppStateNotifier.new),
         permissionInfoProvider.overrideWith(_PermissionNotifier.new),
         rulesExecutorProvider.overrideWith(_RulesNotifier.new),
-        quickSettingsProvider.overrideWith((ref) => const QuickSettings()),
         clipboardSettingsProvider.overrideWith((ref) => const ClipboardSettings()),
         notificationSettingsProvider.overrideWith((ref) => const NotificationSettings()),
         syncSettingsProvider.overrideWith((ref) => const SyncSettings()),

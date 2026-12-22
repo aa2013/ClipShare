@@ -174,10 +174,17 @@ void main() {
     expect(tasks.firstWhere((task) => task.fileName == 'a.txt').state, FileTransferState.transferring);
     expect(tasks.firstWhere((task) => task.fileName == 'b.txt').state, FileTransferState.pending);
 
-    //释放第一个任务后第二个自动开始，完成的任务立即移除
+    //释放第一个任务后第二个自动开始，完成任务先保留完成态展示
     directChannel.releaseAt(0);
     await settle();
     expect(directChannel.sent.length, 2);
+    tasks = container.read(fileTransferProvider);
+    expect(tasks.firstWhere((task) => task.fileName == 'a.txt').state, FileTransferState.done);
+    expect(tasks.firstWhere((task) => task.fileName == 'b.txt').state, FileTransferState.transferring);
+
+    //完成任务展示保持时长后从任务表移除
+    await Future<void>.delayed(const Duration(seconds: 1));
+    await settle();
     tasks = container.read(fileTransferProvider);
     expect(tasks.any((task) => task.fileName == 'a.txt'), isFalse);
     expect(tasks.firstWhere((task) => task.fileName == 'b.txt').state, FileTransferState.transferring);

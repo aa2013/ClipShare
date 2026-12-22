@@ -47,7 +47,7 @@ final class DiscoveryNotifierProvider
   }
 }
 
-String _$discoveryNotifierHash() => r'c769028eac752205709cfc5efc8a97197c4be6a9';
+String _$discoveryNotifierHash() => r'ca93bfc62f1ddaed43e9db2347f56a5107f9e3e6';
 
 /// 设备发现状态。
 /// 负责组播、子网、已配对设备和中转设备发现，不拥有连接会话。

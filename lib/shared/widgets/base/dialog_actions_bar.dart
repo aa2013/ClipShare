@@ -45,6 +45,7 @@ class DialogActionsBar extends StatelessWidget {
     Widget build(bool isEnabled) {
       return CButton(
         label: action.text ?? fallbackText,
+        leading: action.leading,
         tone: tone,
         onPressed: isEnabled ? _handlePress(context, action) : null,
       );

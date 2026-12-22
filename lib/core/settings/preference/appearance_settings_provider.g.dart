@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'quick_settings_provider.dart';
+part of 'appearance_settings_provider.dart';
 
 // **************************************************************************
 // RiverpodGenerator
@@ -8,50 +8,6 @@ part of 'quick_settings_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// 聚合快捷设置分区所需状态，字段来源保持独立以便单项设置刷新时只失效对应缓存。
-
-@ProviderFor(quickSettings)
-final quickSettingsProvider = QuickSettingsProvider._();
-
-/// 聚合快捷设置分区所需状态，字段来源保持独立以便单项设置刷新时只失效对应缓存。
-
-final class QuickSettingsProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<QuickSettings>,
-          QuickSettings,
-          FutureOr<QuickSettings>
-        >
-    with $FutureModifier<QuickSettings>, $FutureProvider<QuickSettings> {
-  /// 聚合快捷设置分区所需状态，字段来源保持独立以便单项设置刷新时只失效对应缓存。
-  QuickSettingsProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'quickSettingsProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$quickSettingsHash();
-
-  @$internal
-  @override
-  $FutureProviderElement<QuickSettings> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<QuickSettings> create(Ref ref) {
-    return quickSettings(ref);
-  }
-}
-
-String _$quickSettingsHash() => r'fd950b505a46b5d6cb265f4fc9bfea58d1007277';
-
 /// 读取当前开机启动状态；该检测包含平台查询，只有开机启动配置变化时才应主动刷新。
 
 @ProviderFor(appLaunchAtStartup)
@@ -91,17 +47,17 @@ final class AppLaunchAtStartupProvider
 String _$appLaunchAtStartupHash() =>
     r'35243ec3a56ba912c475d0301b14fa6e65f04bc2';
 
-/// 读取启动最小化偏好，供快捷设置 UI 和桌面启动窗口展示逻辑复用。
+/// 读取启动最小化偏好，供设置页和桌面启动窗口展示逻辑复用。
 
 @ProviderFor(startMini)
 final startMiniProvider = StartMiniProvider._();
 
-/// 读取启动最小化偏好，供快捷设置 UI 和桌面启动窗口展示逻辑复用。
+/// 读取启动最小化偏好，供设置页和桌面启动窗口展示逻辑复用。
 
 final class StartMiniProvider
     extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
     with $FutureModifier<bool>, $FutureProvider<bool> {
-  /// 读取启动最小化偏好，供快捷设置 UI 和桌面启动窗口展示逻辑复用。
+  /// 读取启动最小化偏好，供设置页和桌面启动窗口展示逻辑复用。
   StartMiniProvider._()
     : super(
         from: null,

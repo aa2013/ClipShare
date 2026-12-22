@@ -12,7 +12,7 @@ import 'package:clipshare/core/services/permission/permission_info_provider.dart
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/settings/material/material_effects_settings.dart';
 import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
-import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
+import 'package:clipshare/core/settings/preference/appearance_settings_provider.dart';
 import 'package:clipshare/features/app_update/widgets/app_update_listener.dart';
 import 'package:clipshare/features/popup_window/widgets/app_windows_host.dart';
 import 'package:clipshare/l10n/l10n.dart';
@@ -48,7 +48,7 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
   @override
   void initState() {
     super.initState();
-    // 启动主题只读取一次，避免设置页刷新 quickSettingsProvider 时重建根组件并打断主题动画。
+    // 启动主题只读取一次，避免设置页刷新主题配置时重建根组件并打断主题动画。
     _initialThemeModeFuture = ref.read(appThemeProvider.future);
     // 先进入系统栏透明沉浸，系统栏图标明暗待启动主题确定后再应用。
     enterImmersiveSystemBars();

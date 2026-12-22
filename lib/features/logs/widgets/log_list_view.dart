@@ -13,6 +13,7 @@ import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare/shared/widgets/base/sub_page_scope.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -116,13 +117,18 @@ class LogListView extends ConsumerWidget {
     );
   }
 
-  /// 打开日志详情：小屏走 go_router，大屏沿用通用抽屉。
+  /// 打开日志详情：小屏走 go_router，设置弹窗内走二级页，其余大屏沿用通用抽屉。
   Future<void> _openLogDetail(BuildContext context, WidgetRef ref, File file) async {
     if (context.isCompactScreen) {
       await context.pushNamed(
         AppRoutes.logDetail.name,
         extra: LogDetailRouteArgs(file: file),
       );
+      return;
+    }
+    final subPageScope = SubPageScope.maybeOf(context);
+    if (subPageScope != null) {
+      subPageScope.controller.open(LogDetailPage(file: file, embedded: true));
       return;
     }
     final drawerNotifier = ref.read(drawerProvider.notifier);

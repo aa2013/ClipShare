@@ -30,7 +30,7 @@ class SettingsPermissionPage extends SettingsSectionView {
       SettingCardGroup(
         showHeader: showGroupHeader,
         groupName: l10n.permissionSettingsGroupName,
-        icon: const Icon(Icons.admin_panel_settings),
+        icon: Icons.admin_panel_settings,
         cardList: buildSettingEntries(context, ref),
       ),
     ];

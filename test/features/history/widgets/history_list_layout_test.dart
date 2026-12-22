@@ -257,11 +257,11 @@ void main() {
       tester.widget<CCard>(find.byType(CCard).first).onLongPress!();
       await tester.pump();
 
-      // 多选数量条计入预留：52 + 间距 8 + 胶囊高 28。
+      // 多选数量条叠在列表上方，不额外预留顶部空间（仍为 52）。
       final grid = tester.widget<MasonryGridView>(find.byType(MasonryGridView));
       expect(
         grid.padding,
-        const EdgeInsets.fromLTRB(16, 88, 16, compactBottomNavInset),
+        const EdgeInsets.fromLTRB(16, 52, 16, compactBottomNavInset),
       );
 
       final countText = find.text(l10n.historySelectedOf(1, _histories().length));

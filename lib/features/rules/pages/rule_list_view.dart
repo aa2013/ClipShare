@@ -6,13 +6,13 @@ import 'package:clipshare/core/database/tables/script_module.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/services/script/script_provider.dart';
-import 'package:clipshare/scripts/lua/script_template.dart';
 import 'package:clipshare/features/rules/enums/rules_page_tab.dart';
 import 'package:clipshare/features/rules/providers/rules_page_tab_provider.dart';
 import 'package:clipshare/features/rules/widgets/rule_card.dart';
 import 'package:clipshare/features/rules/widgets/script_card.dart';
 import 'package:clipshare/features/rules/widgets/script_module_card.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/scripts/lua/script_template.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/enums/support_platform.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
@@ -30,6 +30,7 @@ import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare/shared/widgets/base/reorderable_proxy.dart';
+import 'package:clipshare/shared/widgets/info_tip_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_expandable_fab/flutter_expandable_fab.dart';
@@ -276,6 +277,7 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
       },
       onTap: () async {
         if (multiSelectMode) {
+          _toggleRuleSelected(rule.id);
           return;
         }
         final success = await widget.onRuleItemTap(rule);
@@ -295,16 +297,16 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
               });
             }
           : null,
-      onSelectedChanged: (checked) {
-        setState(() {
-          if (checked) {
-            selectedRules.add(rule.id);
-          } else {
-            selectedRules.remove(rule.id);
-          }
-        });
-      },
     );
+  }
+
+  /// 切换指定规则的多选选中状态。
+  void _toggleRuleSelected(int ruleId) {
+    setState(() {
+      if (!selectedRules.remove(ruleId)) {
+        selectedRules.add(ruleId);
+      }
+    });
   }
 
   Widget buildListView() {
@@ -321,13 +323,11 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
                   Text(tab.title),
                   if (tab == RulesPageTab.modules) ...[
                     const SizedBox(width: 3),
-                    CIconButton(
-                      size: .xs,
+                    InfoTipButton(
+                      text: l10n.modulesTip,
                       tooltip: l10n.tips,
-                      icon: const Icon(Icons.info_outline),
-                      onPressed: () {
-                        dialogManager.tips(context, text: l10n.modulesTip);
-                      },
+                      // 保留分段控件内默认图标色
+                      color: null,
                     ),
                   ],
                 ],

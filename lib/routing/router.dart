@@ -17,6 +17,7 @@ import 'package:clipshare/features/rules/pages/script_detail.dart';
 import 'package:clipshare/features/rules/pages/script_module_detail.dart';
 import 'package:clipshare/features/segment_words/pages/segment_words_page.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
+import 'package:clipshare/features/settings/pages/level2/settings_help_page.dart';
 import 'package:clipshare/features/settings/pages/settings_section_content.dart';
 import 'package:clipshare/features/splash/pages/splash_page.dart';
 import 'package:clipshare/features/update_log/pages/update_log_page.dart';
@@ -215,6 +216,10 @@ List<RouteBase> _buildAppRoutes({bool instantTransitions = false}) {
     route(
       appRoute: AppRoutes.licenses,
       builder: (context, state) => const LicensesPage(),
+    ),
+    route(
+      appRoute: AppRoutes.help,
+      builder: (context, state) => const SettingsHelpPage(),
     ),
     route(
       appRoute: AppRoutes.updateLog,

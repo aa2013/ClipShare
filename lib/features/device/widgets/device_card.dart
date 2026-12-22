@@ -164,7 +164,7 @@ class DeviceCard extends StatelessWidget {
     );
   }
 
-  /// 版本不兼容提示：点击查看双方版本区间。
+  /// 版本不兼容提示：点击查看双方版本区间，图标尺寸对齐行内 xs 说明按钮。
   Widget _buildIncompatibleMark(BuildContext context) {
     return InkWell(
       onTap: () {
@@ -182,10 +182,10 @@ class DeviceCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.info_outline,
             color: Colors.orange,
-            size: 14,
+            size: context.cControls.iconXs,
           ),
           const SizedBox(width: 2),
           Flexible(

@@ -63,10 +63,14 @@ class _TrayMenuWindowState extends ConsumerState<TrayMenuWindow> with WidgetsBin
     }
     _sizeReportScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _sizeReportScheduled = false;
-      if (mounted) {
-        _reportSize();
-      }
+      // 帧回调内同步改原生窗口尺寸会同步驱动新帧，重入调度器触发断言；
+      // 延后到微任务，此时帧已结束、调度阶段已回到 idle。
+      scheduleMicrotask(() {
+        _sizeReportScheduled = false;
+        if (mounted) {
+          _reportSize();
+        }
+      });
     });
   }
 

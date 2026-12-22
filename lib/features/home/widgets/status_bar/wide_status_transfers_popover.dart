@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'wide_status_manage_row.dart';
 import 'wide_status_transfer.dart';
 
-/// 底栏传输弹层：悬浮展开进行中的文件清单，底部提供「发送文件」「传输队列」入口。
+/// 底栏传输弹层：悬浮展开进行中的文件清单，底部提供「传输队列」入口。
 class WideStatusTransfersPopover extends StatelessWidget {
   /// 弹层宽度，对齐原型同步/传输弹层的 300px 下限。
   static const double _panelWidth = 300;
@@ -22,9 +22,6 @@ class WideStatusTransfersPopover extends StatelessWidget {
   /// 终止单条任务。
   final ValueChanged<String>? onStopTransfer;
 
-  /// 「发送文件」点击回调。
-  final VoidCallback? onSendFiles;
-
   /// 「传输队列」点击回调。
   final VoidCallback? onOpenQueue;
 
@@ -33,7 +30,6 @@ class WideStatusTransfersPopover extends StatelessWidget {
     required this.transfers,
     required this.trigger,
     this.onStopTransfer,
-    this.onSendFiles,
     this.onOpenQueue,
   });
 
@@ -76,15 +72,7 @@ class WideStatusTransfersPopover extends StatelessWidget {
             else
               for (final transfer in transfers) _buildTransferRow(context, transfer),
             WideStatusManageRow(
-              label: l10n.sendFiles,
-              onTap: () {
-                close();
-                onSendFiles?.call();
-              },
-            ),
-            WideStatusManageRow(
               label: l10n.transferQueue,
-              showDivider: false,
               onTap: () {
                 close();
                 onOpenQueue?.call();
@@ -137,7 +125,9 @@ class WideStatusTransfersPopover extends StatelessWidget {
           SizedBox(width: sp.sp1),
           CProgressStatus(
             percent: transfer.percent,
+            complete: transfer.done,
             size: 16,
+            doneLabel: transfer.done ? l10n.transferComplete : null,
             value: valueText == null ? null : Text(valueText),
           ),
           if (transfer.cancellable) ...[

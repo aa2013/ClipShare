@@ -45,7 +45,7 @@ final class TransportHeartbeatNotifierProvider
 }
 
 String _$transportHeartbeatNotifierHash() =>
-    r'88dcec1998b3fbd3a26fa002378c04abf865da71';
+    r'25f43abbebe5bf82afdbb9eda59afa6572706fbd';
 
 /// 统一管理传输层心跳生命周期，具体心跳内容由各传输服务自行实现。
 

@@ -3,10 +3,10 @@ import 'package:clipshare/shared/constants/assets.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare/shared/widgets/info_tip_button.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:clipshare_clipboard_listener/models/clipboard_source.dart';
-import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -125,20 +125,8 @@ class _EnvironmentSelectionsState extends State<EnvironmentSelections> with Auto
                   fontSize: 16,
                 ),
               ),
-              const SizedBox(
-                width: 5,
-              ),
-              CIconButton(
-                size: .xs,
-                color: Colors.blueGrey,
-                icon: const Icon(Icons.info_outline),
-                onPressed: () {
-                  dialogManager.tips(
-                    context,
-                    text: l10n.shizukuModeBatteryOptimiseTips,
-                  );
-                },
-              ),
+              const SizedBox(width: 5),
+              InfoTipButton(text: l10n.shizukuModeBatteryOptimiseTips),
             ],
           ),
           tipDesc: Text(

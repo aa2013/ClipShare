@@ -6,12 +6,12 @@ import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
+import 'package:clipshare/shared/widgets/card_select_mark.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_icon.dart';
-import 'history_card_select_mark.dart';
 import 'history_tag_row.dart';
 
 ///历史记录中的卡片显示的额外信息部分，如时间，大小等
@@ -73,7 +73,7 @@ class HistoryCardHeader extends ConsumerWidget {
         ),
         //多选态：勾选标记占右侧操作钮位
         if (selectMode)
-          HistoryCardSelectMark(selected: selected)
+          CardSelectMark(selected: selected)
         else ...[
           if (isReturnAction || onLocatePressed != null)
             CIconButton(

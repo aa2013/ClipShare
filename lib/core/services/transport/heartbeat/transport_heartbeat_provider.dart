@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/platform/channels/android/events/screen_opened_event.dart';
-import 'package:clipshare/core/settings/discovery/discovery_settings.dart';
-import 'package:clipshare/core/settings/discovery/discovery_settings_provider.dart';
+import 'package:clipshare/core/settings/sync/sync_settings.dart';
+import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -33,7 +33,7 @@ class TransportHeartbeatNotifier extends _$TransportHeartbeatNotifier /*GetxServ
 
   bool get screenOffAutoClosed => _screenOffAutoClosed;
 
-  DiscoverySettings get _discoverySettings => ref.read(discoverySettingsProvider).requireValue;
+  SyncSettings get _syncSettings => ref.read(syncSettingsProvider).requireValue;
 
   AndroidChannelNotifier get _androidChannel => ref.read(androidChannelProvider.notifier);
 
@@ -41,9 +41,9 @@ class TransportHeartbeatNotifier extends _$TransportHeartbeatNotifier /*GetxServ
   void build() {
     _screenEventsSubscription = _androidChannel.screenEvents.listen(_onScreenEvent);
 
-    _appliedHeartbeatInterval = _discoverySettings.heartbeatInterval;
+    _appliedHeartbeatInterval = _syncSettings.heartbeatInterval;
     // 仅心跳间隔变化时重建已注册任务的定时器
-    ref.listen(discoverySettingsProvider, (_, next) {
+    ref.listen(syncSettingsProvider, (_, next) {
       final settings = next.asData?.value;
       if (settings == null) {
         return;
@@ -78,16 +78,16 @@ class TransportHeartbeatNotifier extends _$TransportHeartbeatNotifier /*GetxServ
       logger.warn(tag, 'heartbeat task not found. name=$name');
       return;
     }
-    final devSettings = _discoverySettings;
+    final syncSettings = _syncSettings;
     _timers.remove(name)?.cancel();
-    if (!_screenOpened && devSettings.autoCloseConnAfterScreenOff && _screenOffAutoClosed) {
+    if (!_screenOpened && syncSettings.autoCloseConnAfterScreenOff && _screenOffAutoClosed) {
       logger.debug(tag, 'skip heartbeat start because screen auto close already reached. name=$name');
       return;
     }
     if (immediately) {
       unawaited(_runTask(task, trigger: .start));
     }
-    final interval = devSettings.heartbeatInterval;
+    final interval = syncSettings.heartbeatInterval;
     if (interval <= 0) {
       logger.debug(tag, 'heartbeat timer disabled by config. name=$name');
       return;
@@ -107,7 +107,7 @@ class TransportHeartbeatNotifier extends _$TransportHeartbeatNotifier /*GetxServ
   ///
   /// 仅心跳间隔变化时处理；间隔关闭或任务当前不应运行时仅取消定时器，
   /// 任务保持注册以便后续重新开启，需要运行时复用 [start] 以继承息屏自动断开的保护。
-  void _applyHeartbeatInterval(DiscoverySettings settings) {
+  void _applyHeartbeatInterval(SyncSettings settings) {
     final interval = settings.heartbeatInterval;
     if (interval == _appliedHeartbeatInterval) {
       return;
@@ -166,7 +166,7 @@ class TransportHeartbeatNotifier extends _$TransportHeartbeatNotifier /*GetxServ
   ///屏幕关闭事件
   void _onScreenClosed() {
     _screenOpened = false;
-    if (!_discoverySettings.autoCloseConnAfterScreenOff) {
+    if (!_syncSettings.autoCloseConnAfterScreenOff) {
       return;
     }
     _screenOffAutoCloseTimer?.cancel();

@@ -115,6 +115,9 @@ class TrayNotifier extends _$TrayNotifier {
     _deviceLifecycleSubscription = _deviceNotifier.lifecycleEvents.listen(_watchDevAlive);
     // 菜单样式决定右键触发走系统菜单还是弹窗菜单，需在挂菜单前确定。
     _menuStyle = await _readMenuStyle();
+    if (_menuStyle == .appTheme) {
+      _popupWindows.prepareTrayMenu();
+    }
     await updateTrayMenus();
     _watchMenuStyle();
     _initialized = true;
@@ -149,6 +152,7 @@ class TrayNotifier extends _$TrayNotifier {
         _applyTrayMenu();
       } else {
         _trayIcon?.setContextMenu(null);
+        _popupWindows.prepareTrayMenu();
       }
     });
   }

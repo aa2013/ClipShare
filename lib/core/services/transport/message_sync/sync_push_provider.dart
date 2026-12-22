@@ -38,8 +38,6 @@ part 'sync_push_provider.g.dart';
 /// 与接收侧的 [MessageSyncNotifier] 事件流成对存在。
 @Riverpod(keepAlive: true)
 class SyncPushNotifier extends _$SyncPushNotifier {
-  /// 补数消息之间的节流间隔，避免大批量补数瞬间打满链路。
-  static const _missingDataInterval = Duration(milliseconds: 50);
 
   ///时区偏移配置
   final _timeZoneOffsetSeconds = DateTime.now().timeZoneOffset.inSeconds;
@@ -283,8 +281,6 @@ class SyncPushNotifier extends _$SyncPushNotifier {
         'total': pending.length,
         'seq': i + 1,
       });
-      //todo
-      await Future.delayed(_missingDataInterval);
     }
   }
 

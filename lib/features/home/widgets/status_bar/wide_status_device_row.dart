@@ -11,7 +11,18 @@ class WideStatusDeviceRow extends StatelessWidget {
 
   final WideStatusDevice device;
 
-  const WideStatusDeviceRow({super.key, required this.device});
+  /// 行内边距；默认左右留白供弹层列表使用，底部面板等宿主可传零边距自行控制。
+  final EdgeInsetsGeometry? padding;
+
+  /// 行尾附加内容，例如同步进度状态。
+  final Widget? trailing;
+
+  const WideStatusDeviceRow({
+    super.key,
+    required this.device,
+    this.padding,
+    this.trailing,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -19,8 +30,9 @@ class WideStatusDeviceRow extends StatelessWidget {
     final sp = context.cSpacings;
     final radii = context.cRadii;
     final icon = devicePlatformIconData[device.platform] ?? Icons.devices_other_outlined;
+    final rowPadding = padding ?? EdgeInsets.symmetric(horizontal: sp.sp2, vertical: sp.sp1);
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: sp.sp2, vertical: sp.sp1),
+      padding: rowPadding,
       child: Row(
         children: [
           Container(
@@ -64,6 +76,10 @@ class WideStatusDeviceRow extends StatelessWidget {
               ],
             ),
           ),
+          if (trailing != null) ...[
+            SizedBox(width: sp.sp2),
+            trailing!,
+          ],
         ],
       ),
     );

@@ -112,6 +112,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutPageVersionItemName => 'App Version';
 
   @override
+  String get aboutPageHelpItemName => 'Help';
+
+  @override
+  String get aboutPageLicensesItemName => 'Open Source Licenses';
+
+  @override
   String get authenticationPageTitle => 'Authentication';
 
   @override
@@ -209,6 +215,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAppBarSyncingProgressText => 'Syncing';
+
+  @override
+  String get syncComplete => 'Sync complete';
+
+  @override
+  String get syncDeviceProgress => 'Sync progress by device';
+
+  @override
+  String get fileTransferring => 'Transferring';
+
+  @override
+  String get transferComplete => 'Transfer complete';
 
   @override
   String get search => 'Search';
@@ -504,9 +522,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trayMenuStyleAppTheme => 'App Theme';
-
-  @override
-  String get appearance => 'Appearance';
 
   @override
   String get language => 'Language';
@@ -1440,9 +1455,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appSettings => 'Settings';
 
   @override
-  String get preference => 'Preference';
-
-  @override
   String get preferenceSettingsRecordsDialogLocation =>
       'History Popup Position';
 
@@ -1543,11 +1555,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataCleanup => 'Clean Data';
 
   @override
-  String get syncSettingsAutoCopyScreenShotTitle => 'Auto-copy Screenshots';
+  String get syncSettingsAutoCopyScreenShotTitle => 'Auto-sync Screenshots';
 
   @override
   String get syncSettingsAutoCopyScreenShotDesc =>
-      'Background copy may be delayed on some systems.';
+      'Background sync may be delayed on some systems.';
 
   @override
   String get quickBarOverlayAutoWidth => 'Auto Quick Bar Width';
@@ -1683,6 +1695,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chooseFromLocal => 'Choose from device';
+
+  @override
+  String get chooseFileToSend => 'Select files to send';
 
   @override
   String get dropToSend => 'Drop to send';
@@ -3155,19 +3170,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mustBeNonNegative => 'Must >= 0';
 
   @override
-  String get settingsSectionLanguageSubtitle => 'Display language';
-
-  @override
   String get settingsSectionGeneral => 'General';
 
   @override
+  String get settingsSectionAppearancePreference => 'Appearance & Preferences';
+
+  @override
+  String get settingsSectionAppearancePreferenceSubtitle =>
+      'Theme, language & window behavior';
+
+  @override
+  String get settingsSectionSync => 'Sync & Connection';
+
+  @override
+  String get appearancePreferenceSettingsAppearanceGroupName => 'Appearance';
+
+  @override
+  String get appearancePreferenceSettingsStartupGroupName => 'Startup';
+
+  @override
+  String get appearancePreferenceSettingsPopupGroupName => 'Popups';
+
+  @override
+  String get syncSettingsConnectionGroupName => 'Connection';
+
+  @override
+  String get syncSettingsStoreGroupName => 'File Storage';
+
+  @override
   String get settingsSearchNoMatch => 'No matching settings';
-
-  @override
-  String get settingsSectionPreferenceSubtitle => 'UI & interaction';
-
-  @override
-  String get settingsSectionAppearanceSubtitle => 'Theme & visual effects';
 
   @override
   String get settingsSectionNotificationSubtitle => 'Alerts & reminders';
@@ -3195,7 +3226,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionHotKeySubtitle => 'Popup & window shortcuts';
 
   @override
-  String get settingsSectionSyncSubtitle => 'Sync & saving';
+  String get settingsSectionSyncSubtitle => 'Connection, sync & saving';
 
   @override
   String get settingsSectionDataCleanupSubtitle => 'Clean history and records';

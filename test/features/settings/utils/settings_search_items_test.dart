@@ -8,8 +8,6 @@ import 'package:clipshare/core/settings/clipboard/clipboard_settings.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
-import 'package:clipshare/core/settings/quick/quick_settings.dart';
-import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:clipshare/features/settings/widgets/general/general_setting_entries.dart';
@@ -51,7 +49,6 @@ void main() {
         appStateProvider.overrideWith(_AppStateNotifier.new),
         permissionInfoProvider.overrideWith(_PermissionNotifier.new),
         rulesExecutorProvider.overrideWith(_RulesNotifier.new),
-        quickSettingsProvider.overrideWith((ref) => const QuickSettings()),
         clipboardSettingsProvider.overrideWith((ref) => const ClipboardSettings()),
         notificationSettingsProvider.overrideWith((ref) => const NotificationSettings()),
         syncSettingsProvider.overrideWith((ref) => const SyncSettings()),
@@ -68,11 +65,14 @@ void main() {
     );
   }
 
-  testWidgets('通用快捷设置补齐搜索索引', (tester) async {
+  testWidgets('通用页搜索索引仅包含状态区设置项', (tester) async {
     final titles = <String>[];
     await tester.pumpWidget(buildProbe(titles));
 
-    expect(titles, containsAll(['Run at Startup', 'Start Minimized', 'Language']));
+    // 启动、语言等快捷项已迁至外观与偏好分区，不再属于通用页搜索。
+    expect(titles, isNot(contains('Run at Startup')));
+    expect(titles, isNot(contains('Start Minimized')));
+    expect(titles, isNot(contains('Language')));
     // 权限正常时概览不显示权限提示行，也不应出现在搜索结果里。
     expect(titles, isNot(contains('Permissions')));
   });

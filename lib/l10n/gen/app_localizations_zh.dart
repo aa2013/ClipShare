@@ -106,6 +106,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutPageVersionItemName => '软件版本';
 
   @override
+  String get aboutPageHelpItemName => '帮助';
+
+  @override
+  String get aboutPageLicensesItemName => '开源许可';
+
+  @override
   String get authenticationPageTitle => '身份验证';
 
   @override
@@ -201,6 +207,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeAppBarSyncingProgressText => '同步中';
+
+  @override
+  String get syncComplete => '同步完成';
+
+  @override
+  String get syncDeviceProgress => '各设备同步进度';
+
+  @override
+  String get fileTransferring => '文件传输中';
+
+  @override
+  String get transferComplete => '传输完成';
 
   @override
   String get search => '搜索';
@@ -487,9 +505,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trayMenuStyleAppTheme => '应用主题';
-
-  @override
-  String get appearance => '外观';
 
   @override
   String get language => '语言';
@@ -1387,9 +1402,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appSettings => '应用设置';
 
   @override
-  String get preference => '偏好';
-
-  @override
   String get preferenceSettingsRecordsDialogLocation => '历史记录弹窗显示位置';
 
   @override
@@ -1484,7 +1496,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataCleanup => '数据清理';
 
   @override
-  String get syncSettingsAutoCopyScreenShotTitle => '自动复制截图';
+  String get syncSettingsAutoCopyScreenShotTitle => '截图后自动同步图片';
 
   @override
   String get syncSettingsAutoCopyScreenShotDesc => '部分系统可能在后台会有延迟';
@@ -1618,6 +1630,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chooseFromLocal => '从本地选择';
+
+  @override
+  String get chooseFileToSend => '请选择文件';
 
   @override
   String get dropToSend => '松开发送到设备';
@@ -3033,19 +3048,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mustBeNonNegative => '必须 >= 0';
 
   @override
-  String get settingsSectionLanguageSubtitle => '显示语言';
-
-  @override
   String get settingsSectionGeneral => '通用';
 
   @override
+  String get settingsSectionAppearancePreference => '外观与偏好';
+
+  @override
+  String get settingsSectionAppearancePreferenceSubtitle => '主题、语言与窗口交互';
+
+  @override
+  String get settingsSectionSync => '同步与连接';
+
+  @override
+  String get appearancePreferenceSettingsAppearanceGroupName => '外观';
+
+  @override
+  String get appearancePreferenceSettingsStartupGroupName => '启动';
+
+  @override
+  String get appearancePreferenceSettingsPopupGroupName => '弹窗';
+
+  @override
+  String get syncSettingsConnectionGroupName => '连接';
+
+  @override
+  String get syncSettingsStoreGroupName => '文件保存';
+
+  @override
   String get settingsSearchNoMatch => '没有匹配的设置项';
-
-  @override
-  String get settingsSectionPreferenceSubtitle => '界面与交互';
-
-  @override
-  String get settingsSectionAppearanceSubtitle => '主题与视觉效果';
 
   @override
   String get settingsSectionNotificationSubtitle => '通知提醒';
@@ -3072,7 +3102,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSectionHotKeySubtitle => '自定义弹窗、窗体快捷键';
 
   @override
-  String get settingsSectionSyncSubtitle => '同步与保存';
+  String get settingsSectionSyncSubtitle => '连接、同步与文件保存';
 
   @override
   String get settingsSectionDataCleanupSubtitle => '清理历史数据与记录';

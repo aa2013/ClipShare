@@ -49,7 +49,7 @@ class SettingsBackupPage extends SettingsSectionView {
       SettingCardGroup(
         showHeader: showGroupHeader,
         groupName: l10n.backupRestore,
-        icon: const Icon(MdiIcons.backupRestore),
+        icon: MdiIcons.backupRestore,
         cardList: buildSettingEntries(context, ref),
       ),
     ];

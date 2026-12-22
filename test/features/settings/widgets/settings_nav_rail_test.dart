@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
@@ -8,32 +7,10 @@ import 'package:clipshare/features/settings/widgets/nav/settings_nav_rail.dart';
 import 'package:clipshare/features/settings/widgets/search/settings_search_field.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
-import 'package:clipshare/shared/extensions/platform_extension.dart';
-import 'package:clipshare/shared/models/app/version.dart';
+import 'package:clipshare/shared/widgets/app_version_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// 构造仅用于版本展示的本机信息，避免触达平台设备查询。
-LocalDeviceInfo _fakeLocalDeviceInfo() {
-  return LocalDeviceInfo(
-    baseDeviceInfo: BaseDeviceInfo(
-      guid: 'guid',
-      name: 'dev',
-      type: PlatformType.windows,
-    ),
-    appVersion: const AppVersion('1.5.5', '32'),
-    androidOsVersion: 0,
-    localName: 'dev',
-    self: const Device(
-      guid: 'guid',
-      devName: 'dev',
-      uid: 0,
-      type: 'windows',
-      isPaired: true,
-    ),
-  );
-}
 
 void main() {
   setUp(() {
@@ -53,7 +30,7 @@ void main() {
           body: SizedBox(
             height: 600,
             child: SettingsNavRail(
-              sections: const [.general, .preference, .hotKey],
+              sections: const [.general, .appearancePreference, .hotKey],
               selected: .general,
               onSelect: (section) => picked = section,
               searchController: controller,
@@ -64,23 +41,23 @@ void main() {
     ));
     expect(find.byType(SettingsSearchField), findsOneWidget);
     expect(find.text(SettingsSection.general.title), findsOneWidget);
-    expect(find.text(SettingsSection.preference.title), findsOneWidget);
-    await tester.tap(find.text(SettingsSection.preference.title));
-    expect(picked, SettingsSection.preference);
+    expect(find.text(SettingsSection.appearancePreference.title), findsOneWidget);
+    await tester.tap(find.text(SettingsSection.appearancePreference.title));
+    expect(picked, SettingsSection.appearancePreference);
   });
 
-  testWidgets('版本号贴底展示且带 Beta 徽标', (tester) async {
+  testWidgets('设置导航栏不展示版本号', (tester) async {
     final controller = TextEditingController();
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        localDeviceInfoProvider.overrideWith((ref) async => _fakeLocalDeviceInfo()),
+        localDeviceInfoProvider.overrideWith((ref) => Completer<LocalDeviceInfo>().future),
       ],
       child: MaterialApp(
         home: Scaffold(
           body: SizedBox(
             height: 600,
             child: SettingsNavRail(
-              sections: const [.general, .preference],
+              sections: const [.general, .appearancePreference],
               selected: .general,
               onSelect: (section) {},
               searchController: controller,
@@ -89,9 +66,7 @@ void main() {
         ),
       ),
     ));
-    await tester.pump();
-    expect(find.text('v1.5.5'), findsOneWidget);
-    expect(find.text('Beta'), findsOneWidget);
+    expect(find.byType(AppVersionLabel), findsNothing);
   });
 
   testWidgets('导航项超出高度时导航区滚动，不产生溢出', (tester) async {

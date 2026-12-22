@@ -17,6 +17,7 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/widgets/base/dialog_footer_row.dart';
+import 'package:clipshare/shared/widgets/info_tip_button.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
@@ -36,7 +37,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
       SettingCardGroup(
         showHeader: showGroupHeader,
         groupName: SettingsSection.floatWindow.title,
-        icon: Icon(SettingsSection.floatWindow.icon),
+        icon: SettingsSection.floatWindow.icon,
         cardList: buildSettingEntries(context, ref),
       ),
     ];
@@ -90,17 +91,7 @@ class SettingsFloatWindowPage extends SettingsSectionView {
               maxLines: 1,
             ),
             const SizedBox(width: 5),
-            CIconButton(
-              size: .xs,
-              color: Colors.blueGrey,
-              icon: const Icon(Icons.info_outline),
-              onPressed: () {
-                dialogManager.tips(
-                  context,
-                  text: l10n.commonSettingsShowHistoriesFloatWindowTips,
-                );
-              },
-            ),
+            InfoTipButton(text: l10n.commonSettingsShowHistoriesFloatWindowTips),
           ],
         ),
         description: _HistoryFloatHandleWidthRow(

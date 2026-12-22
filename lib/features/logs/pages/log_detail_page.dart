@@ -7,6 +7,7 @@ import 'package:clipshare/features/logs/providers/log_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
+import 'package:clipshare/shared/widgets/base/sub_page_header.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare/shared/widgets/re-editor/code_editor_theme.dart';
 import 'package:clipshare/shared/widgets/re-editor/large_text.dart';
@@ -27,9 +28,13 @@ class LogDetailRouteArgs {
 class LogDetailPage extends ConsumerStatefulWidget {
   final File file;
 
+  /// 是否作为设置弹窗内二级页展示：头部由 [SubPageHeader] 承担，内容不带外层卡片。
+  final bool embedded;
+
   const LogDetailPage({
     super.key,
     required this.file,
+    this.embedded = false,
   });
 
   @override
@@ -82,6 +87,14 @@ class _LogDetailState extends ConsumerState<LogDetailPage> {
       ],
     );
     final content = _buildContent(file);
+    if (widget.embedded) {
+      return Column(
+        children: [
+          SubPageHeader(title: fileName, actions: [headerActions]),
+          Expanded(child: content),
+        ],
+      );
+    }
     if (showAppBar) {
       return Scaffold(
         backgroundColor: Colors.transparent,

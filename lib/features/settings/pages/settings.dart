@@ -14,7 +14,7 @@ class SettingsPage extends StatelessWidget {
     if (context.isCompactScreen) {
       return SettingsOverviewPage(
         onSectionTap: (section) => _openSection(context, section),
-        onSearchItemTap: (item)=>_openSearchItem(context, item),
+        onSearchItemTap: (item) => _openSearchItem(context, item),
       );
     }
     return const SettingsTabletPage();

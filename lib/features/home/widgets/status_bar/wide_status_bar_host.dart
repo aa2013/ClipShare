@@ -5,15 +5,14 @@ import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/history/missing_data_sync_progress_provider.dart';
 import 'package:clipshare/core/services/transport/file/enums/file_transfer_state.dart';
 import 'package:clipshare/core/services/transport/file/file_transfer_provider.dart';
-import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
 import 'package:clipshare/features/file_transfer/utils/transfer_task_display.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_queue_dialog.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
+import 'package:clipshare/features/home/utils/sync_progress_devices.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_bar.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_device.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfer.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,16 +34,18 @@ class WideStatusBarHost extends ConsumerWidget {
         ),
     ];
     final syncProgress = ref.watch(missingDataSyncProgressProvider);
+    final syncDevices = buildSyncProgressDevices(syncProgress, deviceState);
     final tasks = ref.watch(fileTransferProvider);
     final version = ref.watch(localDeviceInfoProvider).value?.appVersion;
     final sortedTasks = [...tasks]..sort(compareTransferTask);
     final board = ref.read(fileTransferProvider.notifier);
-    final compose = ref.read(sendComposeProvider.notifier);
     return WideStatusBar(
       devices: devices,
       syncing: syncProgress.syncing,
+      syncCompleted: syncProgress.completed,
       syncSeq: syncProgress.sumSeq,
       syncTotal: syncProgress.sumTotal,
+      syncDevices: syncDevices,
       betaInfo: betaInfo,
       transfers: [
         for (final task in sortedTasks)
@@ -52,7 +53,8 @@ class WideStatusBarHost extends ConsumerWidget {
             id: task.id,
             name: transferTaskDisplayName(task),
             percent: task.progress * 100,
-            speedText: task.state == .transferring && task.speed > 0 ? '${task.speed.sizeStr}/s' : null,
+            speed: task.speed,
+            state: task.state,
             stateLabel: _transferStateLabel(task.state),
             cancellable: task.cancellable,
           ),
@@ -60,7 +62,6 @@ class WideStatusBarHost extends ConsumerWidget {
       version: version == null ? null : 'v${version.name}',
       onManageDevices: () => _goPage(ref, devicePageIndex),
       onStopTransfer: board.cancelTask,
-      onSendFiles: compose.openOverlay,
       onOpenTransferQueue: () => showTransferQueueDialog(context),
     );
   }

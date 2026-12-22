@@ -5,8 +5,8 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/clipboard_listener_way_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
+import 'package:clipshare/shared/widgets/info_tip_button.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
-import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Android 剪贴板监听方式切换。
@@ -46,12 +46,9 @@ class ClipboardListeningWayToggle extends StatelessWidget {
       child: Column(
         children: [
           SettingHeader(
-            icon: const Icon(
-              Icons.developer_mode,
-              size: 17,
-            ),
+            icon: Icons.developer_mode,
             title: l10n.clipboardListeningWay,
-            tips: _buildTips(context),
+            tips: _buildTips(),
             padding: const EdgeInsets.only(bottom: 8, left: 8),
           ),
           Row(
@@ -96,16 +93,10 @@ class ClipboardListeningWayToggle extends StatelessWidget {
   }
 
   /// 说明入口：桌面端悬停预览，移动端点击查看完整说明
-  Widget _buildTips(BuildContext context) {
-    return CIconButton(
-      size: .xs,
-      color: Colors.blueGrey,
+  Widget _buildTips() {
+    return InfoTipButton(
+      text: l10n.clipboardListeningWayTipsDetail,
       tooltip: l10n.clipboardListeningWayTips,
-      icon: const Icon(Icons.info_outline),
-      onPressed: () => dialogManager.tips(
-        context,
-        text: l10n.clipboardListeningWayTipsDetail,
-      ),
     );
   }
 }

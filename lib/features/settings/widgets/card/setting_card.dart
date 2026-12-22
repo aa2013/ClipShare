@@ -24,6 +24,9 @@ class SettingCard<T> extends StatefulWidget implements SettingEntry {
   final void Function()? onDoubleTap;
   final EdgeInsetsGeometry? padding;
 
+  /// 行内容的最小高度；为 null 时使用设置行默认的单行标题 + 描述高度。
+  final double? contentMinHeight;
+
   /// 整行是否响应点击；为 false 时不显示 hover 底色与水波纹，
   /// 适用于只有 action 控件可交互的设置行。
   final bool tappable;
@@ -46,6 +49,7 @@ class SettingCard<T> extends StatefulWidget implements SettingEntry {
     this.onTapDown,
     this.onDoubleTap,
     this.padding,
+    this.contentMinHeight,
     this.tappable = true,
     this.searchKeys = const [],
     this.searchAliases = const [],
@@ -126,24 +130,28 @@ class _SettingCardState<T> extends State<SettingCard<T>> with SingleTickerProvid
       onTap: widget.tappable ? _handleTap : null,
       onTapDown: widget.tappable && widget.onTapDown != null ? _handleTapDown : null,
       action: widget.action?.call(widget.value),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          DefaultTextStyle(
-            style: context.textTheme.bodyMedium!.copyWith(
-                  color: context.appColors.ink,
-                ),
-            child: widget.title,
-          ),
-          if (sub != null) ...[
-            const SizedBox(height: 2),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: widget.contentMinHeight ?? SettingsTextStyles.settingRowContentHeight),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
             DefaultTextStyle(
-              style: SettingsTextStyles.settingDescription(context),
-              child: sub,
+              style: context.textTheme.bodyMedium!.copyWith(
+                    color: context.appColors.ink,
+                  ),
+              child: widget.title,
             ),
+            if (sub != null) ...[
+              const SizedBox(height: SettingsTextStyles.titleDescriptionGap),
+              DefaultTextStyle(
+                style: SettingsTextStyles.settingDescription(context),
+                child: sub,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
     return AnimatedBuilder(

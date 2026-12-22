@@ -42,7 +42,7 @@ final class AndroidChannelNotifierProvider
 }
 
 String _$androidChannelNotifierHash() =>
-    r'334ddcc2c4d78f6f3bca92bbda9ba1353afa4d72';
+    r'0b4e6240cf229a9a9e05390ff6ca56b0d82cdd6a';
 
 abstract class _$AndroidChannelNotifier extends $Notifier<void> {
   void build();

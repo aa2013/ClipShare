@@ -1,5 +1,4 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/permission/permission_info_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
@@ -8,7 +7,6 @@ import 'package:clipshare/core/settings/forward/forward_server_status.dart';
 import 'package:clipshare/core/settings/forward/forward_settings.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
-import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/extensions/clipboard_env_type_extension.dart';
@@ -17,87 +15,41 @@ import 'package:clipshare/features/settings/utils/forward_presentation.dart';
 import 'package:clipshare/features/settings/utils/settings_text_styles.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
-import 'package:clipshare/features/settings/widgets/language_selector.dart';
 import 'package:clipshare/features/settings/widgets/section/settings_icon_tile.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/widgets/dot.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:launch_at_startup/launch_at_startup.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:package_info_plus/package_info_plus.dart';
-
-/// 通用设置行分组：状态区（权限提示、中转状态）与快捷区（启动、语言）。
-typedef GeneralSettingEntries = ({List<SettingEntry> status, List<SettingEntry> quick});
 
 /// 构建「通用」页的设置行。
 ///
 /// 小屏概览与宽屏通用页共用同一份行定义；[showForwardStatus] 只在小屏开启，
 /// 因为宽屏已有独立的中转导航项。
-GeneralSettingEntries buildGeneralSettingEntries(
+List<SettingEntry> buildGeneralSettingEntries(
   BuildContext context,
   WidgetRef ref, {
   required ValueChanged<SettingsSection> onSectionTap,
   bool showForwardStatus = false,
 }) {
   final permissionIssueCount = _permissionIssueCount(ref);
-  final quickSettings = ref.watch(quickSettingsProvider).requireValue;
-  return (
-    status: [
-      // 权限异常提示行：仅在移动端存在缺失项时出现。
-      SettingCard<int>(
-        icon: const SettingsIconTile(icon: Icons.admin_panel_settings_outlined),
-        searchKeys: const [.permissionSettingsGroupName],
-        title: Text(l10n.permissionSettingsGroupName),
-        description: Text(_permissionSummaryText(ref)),
-        value: permissionIssueCount,
-        show: (count) => (isAndroid || isIOS) && count > 0,
-        action: (_) => const Icon(Icons.chevron_right_rounded, color: Colors.blueGrey),
-        onTap: () => onSectionTap(.permission),
-      ),
-      if (showForwardStatus) _buildForwardCard(context, ref, onSectionTap),
-    ],
-    quick: [
-      SettingCard<bool>(
-        icon: const SettingsIconTile(icon: Icons.bolt),
-        searchKeys: const [.commonSettingsRunAtStartup],
-        title: Text(l10n.commonSettingsRunAtStartup),
-        value: quickSettings.launchAtStartup,
-        show: (_) => isDesktop,
-        action: (v) => CSwitch(
-          value: v,
-          onChanged: (checked) => _toggleLaunchAtStartup(ref, checked),
-        ),
-      ),
-      SettingCard<bool>(
-        icon: const SettingsIconTile(icon: Icons.desktop_windows_outlined),
-        searchKeys: const [.commonSettingsRunMinimize],
-        title: Text(l10n.commonSettingsRunMinimize),
-        value: quickSettings.startMini,
-        show: (_) => isDesktop,
-        action: (v) => CSwitch(
-          value: v,
-          onChanged: (checked) async {
-            final configDao = ref.configDao;
-            await configDao.addOrUpdate(.startMini, checked.toString());
-            final _ = await ref.refresh(startMiniProvider.future);
-            return true;
-          },
-        ),
-      ),
-      SettingCard<AppLanguage>(
-        icon: const SettingsIconTile(icon: Icons.public),
-        searchKeys: const [.language, .selectLanguage],
-        title: Text(l10n.language),
-        value: quickSettings.language,
-        action: (v) => LanguageSelector(
-          value: v,
-          onChanged: (language) => _setLanguage(ref, language),
-        ),
-      ),
-    ],
-  );
+  return [
+    // 权限异常提示行：仅在移动端存在缺失项时出现。
+    SettingCard<int>(
+      icon: const SettingsIconTile(icon: Icons.admin_panel_settings_outlined),
+      padding: const EdgeInsets.all(SettingsTextStyles.sectionTilePadding),
+      contentMinHeight: SettingsTextStyles.sectionTileContentHeight,
+      searchKeys: const [.permissionSettingsGroupName],
+      title: Text(l10n.permissionSettingsGroupName),
+      description: Text(_permissionSummaryText(ref)),
+      value: permissionIssueCount,
+      show: (count) => (isAndroid || isIOS) && count > 0,
+      action: (_) => const Icon(Icons.chevron_right_rounded, color: Colors.blueGrey),
+      onTap: () => onSectionTap(.permission),
+    ),
+    if (showForwardStatus) _buildForwardCard(context, ref, onSectionTap),
+  ];
 }
 
 /// 通用页的可搜索项：与设置行同源，平台与配置显隐保持一致。
@@ -108,7 +60,7 @@ List<SettingsSearchItem> buildGeneralSettingSearchItems(BuildContext context, Wi
     onSectionTap: (_) {},
   );
   final items = <SettingsSearchItem>[
-    for (final entry in [...entries.status, ...entries.quick])
+    for (final entry in entries)
       if (entry.visible && (entry.searchKeys.isNotEmpty || entry.searchAliases.isNotEmpty))
         SettingsSearchItem(
           section: .general,
@@ -139,6 +91,8 @@ SettingCard<ForwardSettings> _buildForwardCard(
   final forwardServerStatus = ref.watch(appStateProvider.select((state) => state.forwardServerStatus));
   return SettingCard<ForwardSettings>(
     icon: const SettingsIconTile(icon: Icons.cloud_sync_outlined),
+    padding: const EdgeInsets.all(SettingsTextStyles.sectionTilePadding),
+    contentMinHeight: SettingsTextStyles.sectionTileContentHeight,
     title: Text(l10n.forwardSettingsGroupName),
     description: _buildForwardStatus(context, forwardSettings, forwardServerStatus),
     value: forwardSettings,
@@ -262,30 +216,4 @@ String _permissionSummaryText(WidgetRef ref) {
     return isAndroid || isIOS ? l10n.settingsOverviewPermissionNormal : l10n.none;
   }
   return l10n.settingsOverviewPermissionIssueCount(count.toString());
-}
-
-/// 切换应用语言并等待配置重建完成。
-Future<void> _setLanguage(WidgetRef ref, AppLanguage language) async {
-  final configDao = ref.configDao;
-  await HapticFeedback.selectionClick();
-  await configDao.addOrUpdate(.appLanguage, language.storageValue);
-  final _ = await ref.refresh(languageProvider.future);
-}
-
-/// 切换开机启动并回读实际生效状态；返回是否与目标一致，供 CSwitch 展示加载与失败回退。
-Future<bool> _toggleLaunchAtStartup(WidgetRef ref, bool checked) async {
-  PackageInfo packageInfo = await PackageInfo.fromPlatform();
-  final appName = packageInfo.appName;
-  final appPath = startupExecutablePath;
-  launchAtStartup.setup(
-    appName: appName,
-    appPath: appPath,
-  );
-  if (checked) {
-    await launchAtStartup.enable();
-  } else {
-    await launchAtStartup.disable();
-  }
-  final applied = await ref.refresh(appLaunchAtStartupProvider.future);
-  return applied == checked;
 }

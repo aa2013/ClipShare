@@ -7,13 +7,15 @@ import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/shared/enums/popup_window/popup_kind.dart';
 import 'package:clipshare/shared/widgets/base/app_scroll_behavior.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
+import 'package:flutter/scheduler.dart' show SchedulerPhase, SchedulerBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 记录真实菜单上报的客户区尺寸，隔离原生窗口创建。
+/// 记录真实菜单上报的客户区尺寸与上报时的调度阶段，隔离原生窗口创建。
 class _RecordingPopupWindows extends PopupWindows {
   final sizes = <Size>[];
+  final phases = <SchedulerPhase>[];
 
   @override
   Map<PopupKind, PopupWindowSlot> build() => const {};
@@ -21,6 +23,7 @@ class _RecordingPopupWindows extends PopupWindows {
   @override
   void applyTrayMenuSize(Size size) {
     sizes.add(size);
+    phases.add(SchedulerBinding.instance.schedulerPhase);
   }
 }
 
@@ -109,6 +112,8 @@ void main() {
       final requested = windows.sizes.single;
       expect(requested.height, (85 * dpr).ceilToDouble() / dpr);
       expect(requested.width * dpr, closeTo((requested.width * dpr).roundToDouble(), 1e-9));
+      // 原生窗口尺寸变更同步驱动新帧，必须在调度器空闲时上报。
+      expect(windows.phases.single, SchedulerPhase.idle);
       await _applyNativeSize(tester, requested);
 
       final position = tester.state<ScrollableState>(find.byType(Scrollable)).position;

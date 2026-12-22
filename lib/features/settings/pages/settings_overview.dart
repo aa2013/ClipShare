@@ -12,7 +12,7 @@ import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 小屏设置概览页：通用快捷区 + 分区列表，搜索时切换为结果列表。
+/// 小屏设置概览页：通用状态区 + 分区列表，搜索时切换为结果列表。
 class SettingsOverviewPage extends ConsumerStatefulWidget {
   final ValueChanged<SettingsSection> onSectionTap;
   final ValueChanged<SettingsSearchItem>? onSearchItemTap;

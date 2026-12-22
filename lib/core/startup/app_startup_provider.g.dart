@@ -40,4 +40,4 @@ final class AppStartupProvider
   }
 }
 
-String _$appStartupHash() => r'30a4ce4e5daaa5cdb224d15c6cdd79280b469a29';
+String _$appStartupHash() => r'59cddb0e9eaea5436fd66ca90b7a85f1f2d87259';

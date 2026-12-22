@@ -5,11 +5,11 @@ import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/widgets/card/history_card.dart';
 import 'package:clipshare/features/history/widgets/card/history_card_header.dart';
-import 'package:clipshare/features/history/widgets/card/history_card_select_mark.dart';
 import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
 import 'package:clipshare/features/history/widgets/history_menu.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
+import 'package:clipshare/shared/widgets/card_select_mark.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,12 +51,36 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 }
 
 void main() {
+  group('shouldWrapSlidable', () {
+    test('移动端任何状态都用滑动容器包裹，不挂原生拖拽', () {
+      expect(
+        shouldWrapSlidable(mobilePlatform: true, selectMode: false),
+        isTrue,
+      );
+      expect(
+        shouldWrapSlidable(mobilePlatform: true, selectMode: true),
+        isTrue,
+      );
+    });
+
+    test('桌面端仅多选态包裹用于滑动补选，非多选态保留原生拖拽', () {
+      expect(
+        shouldWrapSlidable(mobilePlatform: false, selectMode: false),
+        isFalse,
+      );
+      expect(
+        shouldWrapSlidable(mobilePlatform: false, selectMode: true),
+        isTrue,
+      );
+    });
+  });
+
   group('HistoryCardHeader 多选态', () {
     testWidgets('非多选态展示复制钮且无勾选标记', (tester) async {
       await _pump(tester, HistoryCardHeader(history: _history()));
 
       expect(find.byType(CopyIconButton), findsOneWidget);
-      expect(find.byType(HistoryCardSelectMark), findsNothing);
+      expect(find.byType(CardSelectMark), findsNothing);
     });
 
     testWidgets('多选未选态显示淡圆占位并让位操作钮', (tester) async {
@@ -65,7 +89,7 @@ void main() {
         HistoryCardHeader(history: _history(), selectMode: true),
       );
 
-      expect(find.byType(HistoryCardSelectMark), findsOneWidget);
+      expect(find.byType(CardSelectMark), findsOneWidget);
       expect(find.byIcon(Icons.check), findsNothing);
       expect(find.byType(CopyIconButton), findsNothing);
     });
@@ -80,7 +104,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(HistoryCardSelectMark), findsOneWidget);
+      expect(find.byType(CardSelectMark), findsOneWidget);
       expect(find.byIcon(Icons.check), findsOneWidget);
     });
 
@@ -175,7 +199,7 @@ void main() {
       final card = tester.widget<CCard>(find.byType(CCard));
       // 选中底色取 brand-soft 55%，与原型一致
       expect(card.color, colors.brandSoft.withValues(alpha: 0.55));
-      expect(find.byType(HistoryCardSelectMark), findsOneWidget);
+      expect(find.byType(CardSelectMark), findsOneWidget);
       expect(
         find.byWidgetPredicate(
           (widget) => widget is GestureDetector && widget.onSecondaryTapDown != null,

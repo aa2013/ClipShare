@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:clipshare/core/services/transport/file/file_transfer_provider.dart';
 import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
+import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
+import 'package:clipshare/features/file_transfer/utils/pending_file_picker.dart';
 import 'package:clipshare/features/file_transfer/utils/transfer_task_display.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
+import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
+import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,16 +22,51 @@ const double _queueDialogHeight = 520;
 
 /// 打开传输队列弹窗。
 ///
-/// 大屏低频查看面：发送/接收双向分段切换，入口为底栏传输弹层。
+/// 大屏低频查看面：发送/接收双向分段切换，入口为底栏传输弹层；
+/// 底部按钮为从本地选择文件，选到文件后不关闭本弹窗并打开待发送弹窗。
 void showTransferQueueDialog(BuildContext context) {
-  dialogManager.frame(
+  late final DialogController dialog;
+  dialog = dialogManager.frame(
     context,
     title: l10n.transferQueue,
     width: _queueDialogWidth,
     height: _queueDialogHeight,
     scrollable: false,
+    // 选择文件不自动关闭本弹窗，由选择结果决定后续行为。
+    autoDismiss: false,
+    actions: DialogActions(
+      confirm: DialogAction(
+        text: l10n.chooseFromLocal,
+        leading: const Icon(Icons.folder_open),
+        onPressed: () {
+          final dialogContext = dialog.key.currentContext;
+          if (dialogContext == null) {
+            return;
+          }
+          unawaited(_pickFilesToSend(dialogContext));
+        },
+      ),
+    ),
     content: const TransferQueueContent(),
   );
+}
+
+/// 传输队列弹窗内从系统选择文件：不关闭当前弹窗，有文件则加入待发并打开待发送弹窗。
+Future<void> _pickFilesToSend(BuildContext dialogContext) async {
+  final container = ProviderScope.containerOf(dialogContext, listen: false);
+  final result = await pickPendingFilesFromSystem();
+  if (result == null) {
+    return;
+  }
+  if (result.failedCount > 0 && dialogContext.mounted) {
+    toast.warn(dialogContext, l10n.failedToLoad);
+  }
+  if (result.files.isEmpty) {
+    return;
+  }
+  final compose = container.read(sendComposeProvider.notifier);
+  compose.addFiles(result.files);
+  compose.openOverlay();
 }
 
 /// 传输队列正文：发送/接收两向分段切换，各向按状态优先排序展示任务。

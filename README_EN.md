@@ -157,13 +157,14 @@ Each feature domain directory is organized into subdirectories such as `pages/`,
 
 Project i18n is built on Flutter gen-l10n:
 
-- Translation files live in `lib/l10n/arb/`; wording originates from `app_zh.arb`, with `app_en.arb` as the English translation. The gen-l10n template is `app_en.arb`; when adding or modifying entries, maintain the `@key` metadata following the existing entries in `app_en.arb` / `app_zh.arb`.
+- Translation files live in `lib/l10n/arb/`; wording originates from `app_zh.arb`, with `app_en.arb` as the English translation. The gen-l10n template is `app_en.arb`.
+- `@key` metadata is maintained per language file: `app_zh.arb` holds Chinese `@key.description` values and `app_en.arb` holds English ones; never merge both languages into a single `description`. Every message key must have a `description` in each locale ARB, describing the entry's current usage and display location in the code and staying in sync with code changes. `placeholders` is structural metadata and is maintained only in the template `app_en.arb`.
 - Generated classes are written to `lib/l10n/gen/`; application code imports `lib/l10n/l10n.dart` and uses `l10n.xxx`.
 - Call sites without a `BuildContext` use the global `l10n`, which is reassigned by `appLocalizationsProvider` when the language configuration is loaded or changed.
 
 To add a new language, the recommended steps are:
 
-1. Add the corresponding ARB file under `lib/l10n/arb/` with the same keys as `app_en.arb`; `@key` metadata is maintained only in `app_en.arb`.
+1. Add the corresponding ARB file under `lib/l10n/arb/` with the same keys as `app_en.arb`, and add `@key.description` in that language for every key (`placeholders` is maintained only in `app_en.arb`).
 2. Add the enum value, storage value and locale to `AppLanguage` in `lib/l10n/app_language.dart`, and include it in `supportedValues`.
 3. Register the language in `preferred-supported-locales` in `l10n.yaml` if needed.
 4. Run `flutter gen-l10n` to regenerate `lib/l10n/gen/`.

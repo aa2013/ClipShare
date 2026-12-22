@@ -32,6 +32,10 @@ class PopupWindowSlot {
   /// 弹窗当前是否可见。
   bool visible = true;
 
+  /// 托盘菜单内容尺寸是否已按首帧测量结果回传。
+  /// 测量完成前窗口先留在屏幕外，避免以默认占位尺寸闪现在光标处。
+  bool sizeMeasured = false;
+
   /// 本次显示周期内是否收到过原生焦点事件。
   bool focusedSinceShown = false;
 

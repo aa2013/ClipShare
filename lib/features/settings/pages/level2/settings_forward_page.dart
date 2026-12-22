@@ -26,6 +26,7 @@ import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/consumer_wrapper.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/dot.dart';
+import 'package:clipshare/shared/widgets/info_tip_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,7 +43,7 @@ class SettingsForwardPage extends SettingsSectionView {
       SettingCardGroup(
         showHeader: showGroupHeader,
         groupName: l10n.forwardSettingsGroupName,
-        icon: const Icon(Icons.cloud_sync_outlined),
+        icon: Icons.cloud_sync_outlined,
         cardList: buildSettingEntries(context, ref),
       ),
     ];
@@ -189,19 +190,13 @@ class SettingsForwardPage extends SettingsSectionView {
                 forwardSettings.way == .server ? l10n.forwardServerStatus : l10n.notificationServerStatus,
                 maxLines: 1,
               ),
-              if (forwardSettings.way != .server)
-                CIconButton(
-                  size: .xs,
-                  color: Colors.blueGrey,
+              if (forwardSettings.way != .server) ...[
+                const SizedBox(width: 5),
+                InfoTipButton(
+                  text: l10n.notificationServerTips,
                   tooltip: l10n.tips,
-                  icon: const Icon(Icons.info_outline),
-                  onPressed: () {
-                    dialogManager.tips(
-                      context,
-                      text: l10n.notificationServerTips,
-                    );
-                  },
                 ),
+              ],
             ],
           ),
           description: Row(
@@ -262,11 +257,8 @@ class SettingsForwardPage extends SettingsSectionView {
               ),
               const SizedBox(width: 5),
               if (forwardSettings.way == .server)
-                CIconButton(
-                  size: .xs,
-                  color: Colors.blueGrey,
+                InfoTipButton(
                   tooltip: l10n.forwardSettingsForwardDownloadTooltip,
-                  icon: const Icon(Icons.info_outline),
                   onPressed: () async {
                     forwardDownloadUrl.askOpenUrl(context);
                   },

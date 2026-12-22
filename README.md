@@ -157,13 +157,14 @@ core/
 
 项目 i18n 基于 Flutter gen-l10n：
 
-- 翻译文案位于 `lib/l10n/arb/`，文案以 `app_zh.arb` 为源头，`app_en.arb` 为英文翻译；gen-l10n 的技术模板为 `app_en.arb`，新增或修改词条时 `@key` 元数据参照 `app_en.arb` / `app_zh.arb` 现有条目的写法维护。
+- 翻译文案位于 `lib/l10n/arb/`，文案以 `app_zh.arb` 为源头，`app_en.arb` 为英文翻译；gen-l10n 的技术模板为 `app_en.arb`。
+- `@key` 元数据按语言分文件维护：`app_zh.arb` 的 `@key.description` 写中文描述，`app_en.arb` 写英文描述，禁止中英文合并写在同一个 `description` 中；每个词条在各语言 ARB 中都必须有 `description`，内容说明词条在当前代码中的用途与展示位置，并随代码同步更新。`placeholders` 属于结构元数据，只维护在模板 `app_en.arb` 中。
 - 生成类输出到 `lib/l10n/gen/`，业务代码统一从 `lib/l10n/l10n.dart` 导入后使用 `l10n.xxx`。
 - 无 context 的调用点使用全局 `l10n`；语言配置加载与切换时由 `appLocalizationsProvider` 重新赋值。
 
 新增语言建议按以下步骤：
 
-1. 在 `lib/l10n/arb/` 新增对应语言的 ARB 文件，键集合与 `app_en.arb` 对齐，`@key` 元数据只维护在 `app_en.arb`。
+1. 在 `lib/l10n/arb/` 新增对应语言的 ARB 文件，键集合与 `app_en.arb` 对齐，并为每个词条补充该语言的 `@key.description`（`placeholders` 只维护在 `app_en.arb`）。
 2. 在 `lib/l10n/app_language.dart` 的 `AppLanguage` 增加枚举值、存储值与 Locale，并加入 `supportedValues`。
 3. 按需在 `l10n.yaml` 的 `preferred-supported-locales` 中登记该语言。
 4. 执行 `flutter gen-l10n` 重新生成 `lib/l10n/gen/`。

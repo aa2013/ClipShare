@@ -374,6 +374,14 @@ unawaited(storageService.restart());
 * refresh 前写库必须已 `await` 完成，否则重建读 DB 与写库竞态，拿到的仍是旧值。
 * `await refresh` 构成新的 async gap，其后使用 `context`/`ref` 前需重新检查 `mounted` / `context.mounted`。
 
+## 4.8 ARB 元数据规范
+
+* 每个词条（消息 key）在 `lib/l10n/arb/` 的各语言 ARB 中都必须有对应的 `@key` 元数据，且 `@key.description` 必填，不允许缺失。
+* `@key.description` 按语言分别维护：`app_xx.arb` 写写对于的语言的描述。
+* `@key.description` 说明词条在当前代码中的用途、展示位置或语义，随代码行为同步更新，不要写成文案的机械翻译。
+* `placeholders` 属于结构元数据，只维护在 gen-l10n 模板 `app_en.arb` 的 `@key` 中；非模板语言 ARB 的 `@key` 只保留 `description`。
+* 新增或修改词条时，需同时补齐各语言 ARB 的文案与对应语言的 `description`，修改后执行 `flutter gen-l10n` 更新 `lib/l10n/gen/`。
+
 # 5. 测试说明
 
 执行测试遵循**最小必要原则**：

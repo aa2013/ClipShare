@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/dao/history_dao.dart';
 import 'package:clipshare/core/database/extensions/history_extension.dart';
-import 'package:clipshare/core/extensions/database_extension.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/core/services/backup/backup_type.dart';
 import 'package:clipshare/core/services/backup/backup_version_info.dart';
@@ -87,12 +86,7 @@ class HistoryBackupHandler with BaseBackupHandler {
     }
     final history = History.fromJson(map.cast<String, dynamic>());
     final rid = _snowflake.nextId();
-    _db.execSequentially(() {
-      if (cancelToken.isCanceled) {
-        return Future.value();
-      }
-      return _historyDao.add(history).whenComplete(() => onDone(rid));
-    });
+    scheduleRestoreWrite(() => _historyDao.add(history), cancelToken, rid, onDone);
     return rid;
   }
 }

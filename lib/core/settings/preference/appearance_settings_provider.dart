@@ -5,7 +5,6 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
-import 'package:clipshare/core/settings/quick/quick_settings.dart';
 import 'package:clipshare/l10n/app_language.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:launch_at_startup/launch_at_startup.dart';
@@ -13,24 +12,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'quick_settings_provider.g.dart';
+part 'appearance_settings_provider.g.dart';
 
-const _tag = 'quickSettingsProvider';
-
-/// 聚合快捷设置分区所需状态，字段来源保持独立以便单项设置刷新时只失效对应缓存。
-@Riverpod(keepAlive: true)
-Future<QuickSettings> quickSettings(Ref ref) async {
-  final language = await ref.watch(languageProvider.future);
-  final launchAtStartup = await ref.watch(appLaunchAtStartupProvider.future);
-  final appTheme = await ref.watch(appThemeProvider.future);
-  final startMini = await ref.watch(startMiniProvider.future);
-  return QuickSettings(
-    language: language,
-    launchAtStartup: launchAtStartup,
-    appTheme: appTheme,
-    startMini: startMini,
-  );
-}
+const _tag = 'appearanceSettingsProvider';
 
 /// 读取当前开机启动状态；该检测包含平台查询，只有开机启动配置变化时才应主动刷新。
 @Riverpod(keepAlive: true)
@@ -38,7 +22,7 @@ Future<bool> appLaunchAtStartup(Ref ref) async {
   return _detectLaunchAtStartup(ref);
 }
 
-/// 读取启动最小化偏好，供快捷设置 UI 和桌面启动窗口展示逻辑复用。
+/// 读取启动最小化偏好，供设置页和桌面启动窗口展示逻辑复用。
 @Riverpod(keepAlive: true)
 Future<bool> startMini(Ref ref) async {
   final db = await ref.watch(appDbProvider.future);
@@ -99,7 +83,9 @@ Future<bool> _detectLaunchAtStartup(Ref ref) async {
     }
     for (var startupPath in startupPaths) {
       final dir = Directory(startupPath);
-      if (!dir.existsSync()) continue;
+      if (!dir.existsSync()) {
+        continue;
+      }
       final hasShortcut = await dir.existsTargetFileShortcut(
         Platform.resolvedExecutable,
       );
@@ -125,7 +111,9 @@ Future<void> deleteWindowsLaunchAtStartupShortcut(String? windowsUserStartUpDirP
   }
   for (var startupPath in startupPaths) {
     final dir = Directory(startupPath);
-    if (!dir.existsSync()) continue;
+    if (!dir.existsSync()) {
+      continue;
+    }
     await dir.deleteTargetFileShortcut(
       Platform.resolvedExecutable,
     );

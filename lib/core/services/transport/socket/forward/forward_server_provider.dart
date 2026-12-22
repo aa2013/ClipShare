@@ -14,11 +14,12 @@ import 'package:clipshare/core/services/transport/file/sender/forward_send_chann
 import 'package:clipshare/core/services/transport/socket/direct/direct_provider.dart';
 import 'package:clipshare/core/services/transport/socket/discovery/discovery_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
-import 'package:clipshare/core/settings/discovery/discovery_settings.dart';
 import 'package:clipshare/core/settings/discovery/discovery_settings_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_server_status.dart';
 import 'package:clipshare/core/settings/forward/forward_settings.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
+import 'package:clipshare/core/settings/sync/sync_settings.dart';
+import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
@@ -57,7 +58,7 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
   SessionNotifier get _sessionNotifier => ref.read(sessionProvider.notifier);
   DiscoveryNotifier get _discoveryNotifier => ref.read(discoveryProvider.notifier);
 
-  DiscoverySettings get _discoverySettings => ref.read(discoverySettingsProvider).requireValue;
+  SyncSettings get _syncSettings => ref.read(syncSettingsProvider).requireValue;
   ForwardSettings get _forwardSettings => ref.read(forwardSettingsProvider).requireValue;
 
   LocalDeviceInfo get _localDeviceInfo => ref.read(localDeviceInfoProvider).requireValue;
@@ -149,7 +150,7 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
       if (discovery) {
         unawaited(_runForwardDiscoveryOnce());
       }
-      final enableAutoSyncOnScreenOpened = _discoverySettings.enableAutoSyncOnScreenOpened;
+      final enableAutoSyncOnScreenOpened = _syncSettings.enableAutoSyncOnScreenOpened;
       unawaited(_discoveryNotifier.startDiscoveryDevices(scan: enableAutoSyncOnScreenOpened));
       return Future.value();
     }

@@ -4,6 +4,7 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/rule/rule_item.dart';
+import 'package:clipshare/shared/widgets/card_select_mark.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,7 +12,6 @@ class RuleCard extends StatelessWidget {
   final RuleItem rule;
   final int? orderedIndex;
   final CSwitchChanged onEnabledChanged;
-  final ValueChanged<bool>? onSelectedChanged;
   final GestureTapCallback onTap;
   final GestureLongPressCallback? onLongPress;
   final bool selectMode;
@@ -29,7 +29,6 @@ class RuleCard extends StatelessWidget {
     this.onLongPress,
     this.selectMode = false,
     this.selected = false,
-    this.onSelectedChanged,
     this.orderedIndex,
     this.isActive = false,
     this.disabledDrag = false,
@@ -38,6 +37,7 @@ class RuleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sp = context.cSpacings;
     IconData icon = Icons.tag;
     final duration = 200.ms;
     String tooltip = l10n.unknown;
@@ -74,17 +74,10 @@ class RuleCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              Row(
-                children: [
-                  Visibility(
-                    visible: selectMode,
-                    child: CCheckbox(
-                      checked: selected,
-                      onChanged: (v) => onSelectedChanged?.call(v),
-                    ),
-                  ),
-                ],
-              ),
+              if (selectMode) ...[
+                CardSelectMark(selected: selected),
+                SizedBox(width: sp.sp2),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

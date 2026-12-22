@@ -10,7 +10,7 @@ part 'log_settings_provider.g.dart';
 Future<LogSettings> logSettings(Ref ref) async {
   final cfg = await ref.configDaoAsync;
   final settings = LogSettings(
-    enableLogsRecord: await cfg.getConfigByKey(.enableLogsRecord, false),
+    enableLogsRecord: await cfg.getConfigByKey(.enableLogsRecord, true),
     enableAutoUploadCrashLogs: await cfg.getConfigByKey(.enableAutoUploadCrashLogs, false),
   );
   // 日志落盘开关随配置同步到全局 logger，设置页切换 invalidate 后即时生效

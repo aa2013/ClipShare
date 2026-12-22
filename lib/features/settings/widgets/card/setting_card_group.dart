@@ -6,20 +6,25 @@ import 'setting_header.dart';
 
 class SettingCardGroup extends StatelessWidget {
   final String? groupName;
-  final Icon? icon;
+  final IconData? icon;
   final List<SettingEntry> cardList;
-  final double radius;
+
+  /// 分组卡片圆角；为 null 时与一级设置卡共用 `cRadii.borderLg`。
+  final double? radius;
+
   final Widget Function(BuildContext context)? headerBuilder;
   final bool showHeader;
+  final EdgeInsets? cardPadding;
 
   const SettingCardGroup({
     super.key,
     this.groupName,
     this.icon,
     required this.cardList,
-    this.radius = 8.0,
+    this.radius,
     this.headerBuilder,
     this.showHeader = true,
+    this.cardPadding,
   });
 
   @override
@@ -42,8 +47,9 @@ class SettingCardGroup extends StatelessWidget {
           headerBuilder == null ? SettingHeader(title: groupName!, icon: icon!) : headerBuilder!.call(context),
         CCard(
           tone: .glass,
-          padding: CCardPadding.sm,
-          borderRadius: BorderRadius.circular(radius),
+          // 行自带 CListRow 内边距；卡片四周再留 sp1，让行悬浮态与圆角保持间距。
+          customPadding: cardPadding ?? EdgeInsets.all(sp.sp1),
+          borderRadius: BorderRadius.circular(radius ?? context.cRadii.lg),
           child: Column(
             spacing: sp.sp1,
             crossAxisAlignment: CrossAxisAlignment.stretch,

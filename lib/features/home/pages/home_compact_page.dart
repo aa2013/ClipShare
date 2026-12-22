@@ -1,18 +1,19 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:clipshare/core/services/history/missing_data_sync_progress_provider.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config.dart';
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
 import 'package:clipshare/features/history/providers/history_locator_provider.dart';
 import 'package:clipshare/features/history/providers/search_provider.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/features/home/providers/navigation_provider.dart';
+import 'package:clipshare/features/home/widgets/compact/compact_sync_chip.dart';
+import 'package:clipshare/features/home/widgets/compact/compact_sync_sheet.dart';
 import 'package:clipshare/features/home/widgets/sidebar/quick_bar_manage_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
-import 'package:clipshare/shared/utils/consumer_wrapper.dart';
+import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/app_bar_back_button.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,7 +105,7 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
     );
   }
 
-  /// 顶部节栏：节图标 + 节名，历史节右侧追加补数进度与搜索入口。
+  /// 顶部节栏：节图标 + 节名；右侧展示补数进度，历史节追加管理入口与搜索入口。
   Widget _buildMobileBar(BuildContext context, int pageIndex) {
     final windowId = context.popupWindowId;
     final locator = ref.watch(historyLocatorProvider(windowId));
@@ -128,36 +129,31 @@ class _HomeCompactPageState extends ConsumerState<HomeCompactPage> {
     );
   }
 
-  /// 节栏右侧操作区；仅历史节提供补数进度、快捷栏管理与搜索。
-  Widget? _buildMobileBarTrailing(BuildContext context, int pageIndex) {
-    if (pageIndex != historyPageIndex) {
-      return null;
-    }
+  /// 节栏右侧操作区：所有节都提供补数进度 pill，历史节追加快捷栏管理与搜索。
+  Widget _buildMobileBarTrailing(BuildContext context, int pageIndex) {
     final sp = context.cSpacings;
-    // 只订阅同步开关，进度数字由内部 Consumer 刷新，避免整页随每次进度跳动重建。
-    final syncing = ref.watch(
-      missingDataSyncProgressProvider.select((progress) => progress.syncing),
-    );
+    final actions = <Widget>[
+      CompactSyncChip(onTap: _openSyncProgressSheet),
+    ];
+    if (pageIndex == historyPageIndex) {
+      actions.add(_buildQuickBarManageAction());
+      actions.add(_buildSearchAction());
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: sp.sp2,
-      children: [
-        if (syncing) consumerWrapper(buildSyncingProgress),
-        _buildQuickBarManageAction(),
-        _buildSearchAction(),
-      ],
+      children: actions,
     );
   }
 
-  /// 历史节补数进度：各端聚合后的序号与总数。
-  Widget buildSyncingProgress(BuildContext context, WidgetRef ref) {
-    final progress = ref.watch(missingDataSyncProgressProvider);
-    final total = progress.sumTotal;
-    final percent = total == 0 ? 0.0 : progress.sumSeq * 100 / total;
-    return CSyncChip(
-      done: progress.sumSeq,
-      total: total,
-      percent: percent,
+  /// 打开各设备同步进度底部面板。
+  void _openSyncProgressSheet() {
+    dialogManager.sheet(
+      context,
+      builder: (context, open, onClose) => CompactSyncProgressSheet(
+        open: open,
+        onClose: onClose,
+      ),
     );
   }
 

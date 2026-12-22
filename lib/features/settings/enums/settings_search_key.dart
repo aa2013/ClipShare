@@ -13,6 +13,8 @@ const _dynamicParamPlaceholder = '0';
 enum SettingsSearchKey {
   aboutPageInstructionsItemName,
   faq,
+  aboutPageHelpItemName,
+  aboutPageLicensesItemName,
   aboutPageJoinQQGroupItemName,
   aboutPageWebsiteItemName,
   aboutPageLogsItemName,
@@ -188,6 +190,8 @@ enum SettingsSearchKey {
   String get text => switch (this) {
     .aboutPageInstructionsItemName => l10n.aboutPageInstructionsItemName,
     .faq => l10n.faq,
+    .aboutPageHelpItemName => l10n.aboutPageHelpItemName,
+    .aboutPageLicensesItemName => l10n.aboutPageLicensesItemName,
     .aboutPageJoinQQGroupItemName => l10n.aboutPageJoinQQGroupItemName,
     .aboutPageWebsiteItemName => l10n.aboutPageWebsiteItemName,
     .aboutPageLogsItemName => l10n.aboutPageLogsItemName,

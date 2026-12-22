@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/extensions/history_data_extension.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
@@ -185,8 +186,10 @@ class _HistoryCardState extends ConsumerState<HistoryCard> with TickerProviderSt
     final displayHistory = applyHistoryScriptOverride(widget.history, override);
     final card = _buildCard(displayHistory, running, override != null);
     final Widget child;
-    final isCompactScreen = context.isCompactScreen;
-    final wrapSlidable = isCompactScreen && widget.selectMode;
+    final wrapSlidable = shouldWrapSlidable(
+      mobilePlatform: isMobile,
+      selectMode: widget.selectMode,
+    );
     if (wrapSlidable) {
       child = _buildSlidable(card);
     } else {
@@ -414,4 +417,15 @@ class _HistoryCardState extends ConsumerState<HistoryCard> with TickerProviderSt
       options: widget.menuOptions,
     );
   }
+}
+
+/// 卡片是否需要用滑动容器包裹。
+///
+/// 移动端常驻包裹，使卡片不挂原生拖拽、长按可稳定触发多选；
+/// 桌面端仅多选态包裹用于滑动补选，非多选态保留原生拖拽。
+bool shouldWrapSlidable({
+  required bool mobilePlatform,
+  required bool selectMode,
+}) {
+  return mobilePlatform || selectMode;
 }

@@ -21,6 +21,7 @@ enum AppRoutes {
   dbEditor('/dbEditor', 'dbEditor'),
   historySearch('/historySearch', 'historySearch'),
   licenses('/licenses', 'licenses'),
+  help('/help', 'help'),
   updateLog('/updateLog', 'updateLog');
 
   const AppRoutes(this.path, this.name);

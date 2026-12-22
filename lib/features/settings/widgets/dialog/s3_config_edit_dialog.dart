@@ -17,6 +17,7 @@ import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/widgets/base/dialog_footer_row.dart';
 import 'package:clipshare/shared/widgets/file_browser.dart';
+import 'package:clipshare/shared/widgets/info_tip_button.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -338,13 +339,8 @@ class _S3ConfigEditDialogState extends State<S3ConfigEditDialog> {
                                 },
                         ),
                       ),
-                      CIconButton(
-                        size: .xs,
-                        icon: const Icon(Icons.info_outline, color: Colors.blueGrey),
-                        onPressed: () {
-                          dialogManager.tips( context, text: l10n.s3TypeTips);
-                        },
-                      ),
+                      const SizedBox(width: 5),
+                      InfoTipButton(text: l10n.s3TypeTips),
                     ],
                   ),
                   const SizedBox(height: 16),

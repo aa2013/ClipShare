@@ -1,6 +1,3 @@
-import 'package:clipshare/core/settings/quick/quick_settings.dart';
-import 'package:clipshare/core/settings/quick/quick_settings_provider.dart';
-import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/widgets/section/settings_section_tile.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
@@ -17,14 +14,10 @@ void main() {
   testWidgets('一级设置卡使用玻璃底色，点击触发跳转回调', (tester) async {
     var taps = 0;
     await tester.pumpWidget(ProviderScope(
-      overrides: [
-        // 快捷设置依赖配置查询，用固定值替换，避免测试触达数据库。
-        quickSettingsProvider.overrideWith((ref) => const QuickSettings()),
-      ],
       child: MaterialApp(
         home: Scaffold(
           body: SettingsSectionTile(
-            section: .preference,
+            section: .appearancePreference,
             onTap: () => taps++,
           ),
         ),
@@ -34,5 +27,39 @@ void main() {
     expect(card.tone, CCardTone.glass);
     await tester.tap(find.byType(SettingsSectionTile));
     expect(taps, 1);
+  });
+
+  testWidgets('无副标题一级设置卡与带单行副标题一级设置卡等高', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: CTheme.light(),
+          home: Scaffold(
+            body: MediaQuery(
+              data: const MediaQueryData(size: Size(400, 700)),
+              child: Column(
+                children: [
+                  SettingsSectionTile(
+                    key: const ValueKey('described'),
+                    section: .appearancePreference,
+                    onTap: () {},
+                  ),
+                  SettingsSectionTile(
+                    key: const ValueKey('plain'),
+                    section: .log,
+                    onTap: () {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final describedHeight = tester.getSize(find.byKey(const ValueKey('described'))).height;
+    final plainHeight = tester.getSize(find.byKey(const ValueKey('plain'))).height;
+    // 文本行高在布局时按整像素取整，允许亚像素误差。
+    expect(plainHeight, closeTo(describedHeight, 0.5));
   });
 }

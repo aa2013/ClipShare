@@ -23,7 +23,7 @@ class SettingsNotificationPage extends SettingsSectionView {
       SettingCardGroup(
         showHeader: showGroupHeader,
         groupName: l10n.notification,
-        icon: const Icon(Icons.notifications_active_outlined),
+        icon: Icons.notifications_active_outlined,
         cardList: buildSettingEntries(context, ref),
       ),
     ];

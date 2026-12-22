@@ -24,7 +24,7 @@ class SettingsSectionContentPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(appLocalizationsProvider);
-    final targetSection = section ?? .preference;
+    final targetSection = section ?? .appearancePreference;
     final content = SettingSearchHighlightScope(
       searchId: highlightedSearchId,
       child: buildSettingsSectionContent(targetSection, embedded: embedded),
@@ -55,10 +55,6 @@ class SettingsSectionContentPage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: SettingsLayout.groupLabelPadding,
-              child: SettingGroupLabel(text: targetSection.title),
-            ),
             Expanded(child: content),
           ],
         ),
