@@ -37,41 +37,43 @@ RuleItem _rule() {
   );
 }
 
+/// 构建规则列表测试壳；小屏下不触发桌面端默认规则选中逻辑，避免读取规则执行器与 Lua 运行时。
+Widget _buildApp(List<RuleItem> rules) {
+  return ProviderScope(
+    child: MaterialApp(
+      theme: CTheme.light(material: const CMaterialConfig(useBlur: false)),
+      home: RuleListView(
+        rules: rules,
+        scriptModules: const [],
+        scripts: const [],
+        onRuleDragged: () {},
+        onRuleItemChanged: (_) {},
+        onRuleItemTap: (_) async => true,
+        onRuleItemAdd: (_) {},
+        onRuleItemRemove: (_) {},
+        onScriptModuleItemTap: (_) async => true,
+        onScriptModuleItemAdd: (_) {},
+        onScriptModuleItemRemove: (_) {},
+        onScriptItemTap: (_) async => true,
+        onScriptItemAdd: (_) {},
+        onScriptItemRemove: (_) {},
+        onScriptItemEnabledChanged: (_, _) async => true,
+      ),
+    ),
+  );
+}
+
 void main() {
   setUp(() {
     l10n = AppLocalizationsEn();
   });
 
   testWidgets('多选态点击卡片切换选中，勾选标记为纯视觉且不出现 CCheckbox', (tester) async {
-    // 小屏下不触发桌面端默认规则选中逻辑，避免读取规则执行器与 Lua 运行时。
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(600, 700);
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          theme: CTheme.light(material: const CMaterialConfig(useBlur: false)),
-          home: RuleListView(
-            rules: [_rule()],
-            scriptModules: const [],
-            scripts: const [],
-            onRuleDragged: () {},
-            onRuleItemChanged: (_) {},
-            onRuleItemTap: (_) async => true,
-            onRuleItemAdd: (_) {},
-            onRuleItemRemove: (_) {},
-            onScriptModuleItemTap: (_) async => true,
-            onScriptModuleItemAdd: (_) {},
-            onScriptModuleItemRemove: (_) {},
-            onScriptItemTap: (_) async => true,
-            onScriptItemAdd: (_) {},
-            onScriptItemRemove: (_) {},
-            onScriptItemEnabledChanged: (_, _) async => true,
-          ),
-        ),
-      ),
-    );
+    await tester.pumpWidget(_buildApp([_rule()]));
     await tester.pumpAndSettle();
 
     expect(find.byType(CardSelectMark), findsNothing);
@@ -94,5 +96,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byIcon(Icons.check), findsOneWidget);
+  });
+
+  testWidgets('搜索框按名称过滤规则列表', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(600, 700);
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_buildApp([_rule()]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rule1'), findsOneWidget);
+
+    await tester.enterText(find.byType(CInput), 'no-match');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rule1'), findsNothing);
+
+    await tester.enterText(find.byType(CInput), 'Rule');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rule1'), findsOneWidget);
   });
 }
