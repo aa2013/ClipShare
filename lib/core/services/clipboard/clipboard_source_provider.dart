@@ -54,24 +54,32 @@ class ClipboardSourceState {
     return appInfo.hasSameContent(_appInfos[appInfo.appId]);
   }
 
-  /// 按 appId 查找来源：先命中来源库，未命中再回退本机已安装应用
+  /// 按 appId 查找来源：先命中来源库，未命中再回退本机已安装应用；
+  /// 来源库图标为空时用本机已加载的同包名图标补齐展示。
   AppInfo? getAppInfoByAppId(String? appId) {
     if (appId == null) {
       return null;
     }
-    if (_appInfos.containsKey(appId)) {
-      return _appInfos[appId];
+    final saved = _appInfos[appId];
+    final installed = _installedApps[appId];
+    if (saved == null) {
+      return installed;
     }
-    if (_installedApps.containsKey(appId)) {
-      return _installedApps[appId];
+    if (saved.iconB64.isEmpty && installed != null && installed.iconB64.isNotEmpty) {
+      return saved.copyWith(iconB64: installed.iconB64);
     }
-    return null;
+    return saved;
   }
 }
 
 @Riverpod(keepAlive: true)
 class ClipboardSourceNotifier extends _$ClipboardSourceNotifier {
+  static const _appIconSize = 96;
+
   final _getAppsHelper = GetApps();
+  final _iconLoadFutures = <String, Future<Uint8List?>>{};
+  final _readyCompleter = Completer<void>();
+  Future<void>? _installedAppsFuture;
   StreamSubscription<get_apps.ActionNotification>? _appInstallStream;
 
   AppInfoDao get _appInfoDao => ref.appInfoDao;
@@ -96,7 +104,10 @@ class ClipboardSourceNotifier extends _$ClipboardSourceNotifier {
   Future<ClipboardSourceState> build() async {
     final appInfos = await _queryAppInfos();
     // 已安装应用枚举比较耗时，此处不阻塞首屏；完成后自行刷新 state
-    unawaited(_loadInstalledApps());
+    _installedAppsFuture = _loadInstalledApps();
+    if (!_readyCompleter.isCompleted) {
+      _readyCompleter.complete();
+    }
     return ClipboardSourceState(
       appInfos: appInfos,
       installedApps: const <String, AppInfo>{},
@@ -127,27 +138,106 @@ class ClipboardSourceNotifier extends _$ClipboardSourceNotifier {
     if (!isAndroid) {
       return;
     }
-    final allApps = await _getAppsHelper.getApps();
+    final allApps = await _getAppsHelper.getAppsWithoutIcon();
+    final current = _current;
     final installed = <String, AppInfo>{};
     for (var item in allApps) {
+      final existing = current._installedApps[item.appPackage];
       installed[item.appPackage] = AppInfo(
         id: 0,
         appId: item.appPackage,
         devId: _baseDevInfo.guid,
         name: item.appName,
-        iconB64: base64Encode(item.appIcon),
+        iconB64: existing?.iconB64 ?? '',
       );
     }
+    final removedIds = current._installedApps.keys.where((appId) => !installed.containsKey(appId));
     state = AsyncData(ClipboardSourceState(
-      appInfos: _current._appInfos,
+      appInfos: current._appInfos,
       installedApps: installed,
     ));
+    for (var appId in removedIds) {
+      final _ = _iconLoadFutures.remove(appId);
+    }
     if (_appInstallStream == null) {
       _appInstallStream = _getAppsHelper.appActionReceiver().listen((_) {
         unawaited(_loadInstalledApps());
       });
       ref.onDispose(() => _appInstallStream?.cancel());
     }
+  }
+
+  /// 按需加载本机已安装应用图标并写入内存缓存，同一应用正在加载时复用同一 Future。
+  Future<Uint8List?> ensureAppIcon(String appId) {
+    final app = _current._installedApps[appId];
+    if (app != null && app.iconB64.isNotEmpty) {
+      return Future.value(app.iconBytes);
+    }
+    final loading = _iconLoadFutures[appId];
+    if (loading != null) {
+      return loading;
+    }
+    final future = _loadAppIcon(appId);
+    _iconLoadFutures[appId] = future;
+    unawaited(future.whenComplete(() {
+      if (_iconLoadFutures[appId] == future) {
+        _iconLoadFutures.remove(appId);
+      }
+    }));
+    return future;
+  }
+
+  /// 从原生侧加载单个应用图标并更新已安装应用内存缓存。
+  Future<Uint8List?> _loadAppIcon(String appId) async {
+    try {
+      var app = _current._installedApps[appId];
+      if (app == null) {
+        if (!_readyCompleter.isCompleted) {
+          await _readyCompleter.future;
+        }
+        final installedLoading = _installedAppsFuture;
+        if (installedLoading != null) {
+          await installedLoading;
+        }
+        app = _current._installedApps[appId];
+      }
+      if (app == null) {
+        return null;
+      }
+      if (app.iconB64.isNotEmpty) {
+        return app.iconBytes;
+      }
+      final bytes = await _getAppsHelper.getAppIcon(appId, size: _appIconSize);
+      if (bytes.isEmpty) {
+        return null;
+      }
+      final current = _current;
+      final currentApp = current._installedApps[appId];
+      if (currentApp == null) {
+        return null;
+      }
+      final installed = Map<String, AppInfo>.of(current._installedApps);
+      installed[appId] = currentApp.copyWith(iconB64: base64Encode(bytes));
+      state = AsyncData(ClipboardSourceState(
+        appInfos: current._appInfos,
+        installedApps: installed,
+      ));
+      return bytes;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// 为来源信息补齐本机已安装应用图标，无法加载时保持原信息。
+  Future<AppInfo> ensureAppInfoIcon(AppInfo appInfo) async {
+    if (appInfo.iconB64.isNotEmpty) {
+      return appInfo;
+    }
+    final bytes = await ensureAppIcon(appInfo.appId);
+    if (bytes == null || bytes.isEmpty) {
+      return appInfo;
+    }
+    return appInfo.copyWith(iconB64: base64Encode(bytes));
   }
 
   /// 新增或更新来源；[notify] 为 true 时写入同步操作记录

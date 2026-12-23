@@ -581,8 +581,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: HEAD
-      resolved-ref: cbc2e179f435b5eb14034549e3e23e50958d6f9a
+      ref: "fix/on-demand-app-icon"
+      resolved-ref: "2091fb374574e76aa6c0490ee8300a7c2f156ec9"
       url: "https://github.com/aa2013/get_apps.git"
     source: git
     version: "4.1.3"

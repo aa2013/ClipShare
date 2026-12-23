@@ -5,18 +5,20 @@ import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 来源选择项内的应用图标边长。
-const double _optionIconSize = 24;
+const double sourcePickerIconSize = 24;
 
 /// 按设备分组构造来源选择项。
 ///
 /// [devices] 决定分组顺序（调用方通常传本机置首的列表），来源中出现但未在
-/// [devices] 内的设备追加到末尾；[deviceIconOf] 为空时不渲染分组图标。
+/// [devices] 内的设备追加到末尾；[deviceIconOf] 为空时不渲染分组图标；
+/// [iconBuilder] 为空时直接渲染来源自带图标字节。
 /// 选项 key 使用 appId：来源筛选与规则来源都以 appId 为粒度，同一应用出现
 /// 在多个设备分组时勾选状态保持同步。
 List<CPickerGroup> buildSourcePickerGroups({
   required List<AppInfo> sources,
   required List<Device> devices,
   IconData? Function(String devId)? deviceIconOf,
+  Widget Function(AppInfo app)? iconBuilder,
 }) {
   final appsByDev = <String, List<AppInfo>>{};
   for (final app in sources) {
@@ -40,6 +42,7 @@ List<CPickerGroup> buildSourcePickerGroups({
         device: deviceByGuid[guid],
         apps: appsByDev[guid]!,
         deviceIconOf: deviceIconOf,
+        iconBuilder: iconBuilder,
       ),
   ];
 }
@@ -50,6 +53,7 @@ CPickerGroup _buildGroup({
   required Device? device,
   required List<AppInfo> apps,
   required IconData? Function(String devId)? deviceIconOf,
+  Widget Function(AppInfo app)? iconBuilder,
 }) {
   final iconData = device == null ? null : deviceIconOf?.call(guid);
   return CPickerGroup(
@@ -62,12 +66,21 @@ CPickerGroup _buildGroup({
           key: app.appId,
           label: app.name,
           sub: app.appId.isEmpty ? null : app.appId,
-          icon: Image.memory(
-            app.iconBytes,
-            width: _optionIconSize,
-            height: _optionIconSize,
-          ),
+          icon: _buildOptionIcon(app, iconBuilder),
         ),
     ],
+  );
+}
+
+/// 构造来源选项图标；调用方未提供构建器时直接展示来源图标字节。
+Widget _buildOptionIcon(AppInfo app, Widget Function(AppInfo app)? iconBuilder) {
+  final builder = iconBuilder;
+  if (builder != null) {
+    return builder(app);
+  }
+  return Image.memory(
+    app.iconBytes,
+    width: sourcePickerIconSize,
+    height: sourcePickerIconSize,
   );
 }

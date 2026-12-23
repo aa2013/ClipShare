@@ -262,7 +262,7 @@ class HistorySyncNotifier extends _$HistorySyncNotifier {
     }
     var appInfo = _sourceState.getAppInfoByAppId(appId);
     if (appInfo != null) {
-      return appInfo;
+      return _sourceNotifier.ensureAppInfoIcon(appInfo);
     }
     try {
       await _messageSender.sendToDevice(event.sender.guid, .reqAppInfo, {'appId': appId});
@@ -274,7 +274,7 @@ class HistorySyncNotifier extends _$HistorySyncNotifier {
       await Future.delayed(_appInfoWaitInterval);
       appInfo = _sourceState.getAppInfoByAppId(appId);
       if (appInfo != null) {
-        return appInfo;
+        return _sourceNotifier.ensureAppInfoIcon(appInfo);
       }
     }
     return null;

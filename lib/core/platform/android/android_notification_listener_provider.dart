@@ -162,12 +162,13 @@ class AndroidNotificationListenerNotifier extends _$AndroidNotificationListenerN
           final sourceState = await _clipboardSourceState;
           final appInfo = sourceState.getAppInfoByAppId(pkg);
           if (appInfo != null) {
-            await _clipboardSourceNotifier.addOrUpdate(appInfo, true);
+            final sourceAppInfo = await _clipboardSourceNotifier.ensureAppInfoIcon(appInfo);
+            await _clipboardSourceNotifier.addOrUpdate(sourceAppInfo, true);
             source = ClipboardSource(
               id: pkg,
-              name: appInfo.name,
+              name: sourceAppInfo.name,
               time: null,
-              iconB64: appInfo.iconB64,
+              iconB64: sourceAppInfo.iconB64,
             );
           } else {
             logger.warn(tag, 'not found notification source info');

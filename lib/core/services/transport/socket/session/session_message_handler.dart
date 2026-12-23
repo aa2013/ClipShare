@@ -73,7 +73,9 @@ Future<void> _onRequestAppInfo(SessionNotifier self, Ref ref, MessageData msg) a
     return;
   }
   logger.debug(sessionTag, 'found app info $appId');
-  await self.sendData(msg.send, .appInfo, appInfo.toJson());
+  final clipboardSourceNotifier = ref.read(clipboardSourceProvider.notifier);
+  final sourceAppInfo = await clipboardSourceNotifier.ensureAppInfoIcon(appInfo);
+  await self.sendData(msg.send, .appInfo, sourceAppInfo.toJson());
 }
 
 /// 收到 app 信息

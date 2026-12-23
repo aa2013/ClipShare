@@ -1,13 +1,15 @@
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
-import 'package:clipshare/scripts/lua/template.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/features/app_selection/source_picker_entry.dart';
+import 'package:clipshare/features/app_selection/utils/source_picker_groups.dart' show sourcePickerIconSize;
+import 'package:clipshare/features/app_selection/widgets/lazy_app_icon.dart';
 import 'package:clipshare/features/rules/widgets/lua_code_edit_view.dart';
 import 'package:clipshare/features/rules/widgets/script_edit_test_view.dart';
 import 'package:clipshare/features/rules/widgets/script_test_panel.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/scripts/lua/template.dart';
 import 'package:clipshare/shared/enums/rule/rule_content_type.dart';
 import 'package:clipshare/shared/enums/rule/rule_trigger.dart';
 import 'package:clipshare/shared/enums/rule/white_black_mode.dart';
@@ -307,10 +309,9 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                     });
                   },
                   label: app.name,
-                  leading: Image.memory(
-                    app.iconBytes,
-                    width: _chipIconSize,
-                    height: _chipIconSize,
+                  leading: LazyAppIcon(
+                    app: app,
+                    size: _chipIconSize,
                   ),
                 ),
               ),
@@ -677,6 +678,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
       sources: mergedApps,
       devices: devState.selfFirstList,
       selectedIds: selectedSourceIds,
+      iconBuilder: (app) => LazyAppIcon(app: app, size: sourcePickerIconSize),
     );
     if (result == null || !mounted) {
       return;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
@@ -26,7 +28,10 @@ class _AppIconState extends ConsumerState<AppIcon> {
   Widget? appIconImage;
   Key? appIconImageKey;
   AppInfo? appInfo;
+  String? _iconRequestedAppId;
   static const iconSize = 20.0;
+
+  ClipboardSourceNotifier get _sourceNotifier => ref.read(clipboardSourceProvider.notifier);
 
   AppInfo? getAppInfoByAppId(String appId) {
     // 从剪贴板来源缓存读取：先命中来源库，回退本机已安装应用
@@ -34,6 +39,26 @@ class _AppIconState extends ConsumerState<AppIcon> {
         .watch(clipboardSourceProvider)
         .value
         ?.getAppInfoByAppId(appId);
+  }
+
+  /// 本地已安装应用图标为空时按需加载，加载完成后由来源状态刷新展示。
+  void _requestIconIfNeeded(AppInfo appInfo) {
+    if (appInfo.iconB64.isNotEmpty || _iconRequestedAppId == appInfo.appId) {
+      return;
+    }
+    _iconRequestedAppId = appInfo.appId;
+    unawaited(_sourceNotifier.ensureAppIcon(appInfo.appId));
+  }
+
+  @override
+  void didUpdateWidget(covariant AppIcon oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.appId != widget.appId) {
+      appInfo = null;
+      appIconImage = null;
+      appIconImageKey = null;
+      _iconRequestedAppId = null;
+    }
   }
 
   Widget get notFoundIcon {
@@ -52,7 +77,10 @@ class _AppIconState extends ConsumerState<AppIcon> {
     final source = widget.appId;
     final size = widget.iconSize ?? iconSize;
     final appInfo = getAppInfoByAppId(source);
-    if (appInfo == null) return notFoundIcon;
+    if (appInfo == null) {
+      return notFoundIcon;
+    }
+    _requestIconIfNeeded(appInfo);
     if (appInfo.iconB64 == this.appInfo?.iconB64 && appIconImage != null) {
       return appIconImage!;
     }

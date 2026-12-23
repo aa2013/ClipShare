@@ -8,7 +8,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// 打开来源（应用）选择弹窗。
 ///
-/// 小屏与大屏统一使用居中弹窗；[sources] 按 [devices] 顺序分组展示。
+/// 小屏与大屏统一使用居中弹窗；[sources] 按 [devices] 顺序分组展示；
+/// [iconBuilder] 用于替换默认的来源图标渲染方式。
 /// 确认后返回选中的 appId 集合，取消或直接关闭返回 null。
 Future<List<String>?> showSourcePicker(
   BuildContext context, {
@@ -17,11 +18,13 @@ Future<List<String>?> showSourcePicker(
   Set<String> selectedIds = const {},
   bool multiple = true,
   IconData? Function(String devId)? deviceIconOf,
+  Widget Function(AppInfo app)? iconBuilder,
 }) async {
   final groups = buildSourcePickerGroups(
     sources: sources,
     devices: devices,
     deviceIconOf: deviceIconOf,
+    iconBuilder: iconBuilder,
   );
   List<String>? result;
   late final DialogController dialog;
