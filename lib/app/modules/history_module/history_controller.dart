@@ -687,7 +687,7 @@ class HistoryController extends GetxController with WidgetsBindingObserver imple
     }
     var appInfo = sourceService.getAppInfoByAppId(appId);
     if (appInfo != null) {
-      return appInfo;
+      return _fillLocalAppIcon(appInfo);
     }
     try {
       await DataSender.sendDataByDevId(
@@ -704,10 +704,28 @@ class HistoryController extends GetxController with WidgetsBindingObserver imple
       await Future.delayed(200.ms);
       appInfo = sourceService.getAppInfoByAppId(appId);
       if (appInfo != null) {
-        return appInfo;
+        return _fillLocalAppIcon(appInfo);
       }
     }
     return null;
+  }
+
+  /// 本地已安装应用图标未加载时按需补齐，已有图标的来源信息直接返回
+  Future<AppInfo> _fillLocalAppIcon(AppInfo appInfo) async {
+    if (appInfo.iconB64.isNotEmpty) {
+      return appInfo;
+    }
+    final bytes = await sourceService.ensureAppIcon(appInfo.appId);
+    if (bytes == null || bytes.isEmpty || appInfo.iconB64.isNotEmpty) {
+      return appInfo;
+    }
+    return AppInfo(
+      id: appInfo.id,
+      appId: appInfo.appId,
+      devId: appInfo.devId,
+      name: appInfo.name,
+      iconB64: base64Encode(bytes),
+    );
   }
 
   Future<int> _process2Db(History history, OpMethod method, bool loadingMissingData, bool notify) async {

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:clipshare/app/data/enums/history_content_type.dart';
 import 'package:clipshare/app/data/enums/rule/rule_content_type.dart';
 import 'package:clipshare/app/data/enums/rule/rule_script_language.dart';
@@ -162,6 +164,25 @@ class _RuleDetailState extends State<RuleDetail> with SingleTickerProviderStateM
       }
       return AppInfo(id: 0, appId: appId, devId: "", name: appId, iconB64: "");
     }).toList();
+    _loadSelectedSourceIcons();
+  }
+
+  /// 补齐已选来源中本地安装应用的图标，加载完成后刷新来源标签
+  void _loadSelectedSourceIcons() {
+    for (var app in selectedAppInfos) {
+      if (app.iconB64.isNotEmpty) {
+        continue;
+      }
+      sourceService.ensureAppIcon(app.appId).then((bytes) {
+        if (!mounted || bytes == null || bytes.isEmpty) {
+          return;
+        }
+        if (app.iconB64.isEmpty) {
+          app.iconB64 = base64Encode(bytes);
+        }
+        setState(() {});
+      });
+    }
   }
 
   void updateTabIndex(RuleContentType type) {
@@ -352,6 +373,7 @@ class _RuleDetailState extends State<RuleDetail> with SingleTickerProviderStateM
                     list.addAll(sourceService.installedApps);
                     return Future<List<LocalAppInfo>>.value(list.distinct((item) => item.devId + item.appId));
                   },
+                  loadAppIcon: (appId) => sourceService.ensureAppIcon(appId),
                   onSelectedDone: (selected) {
                     setState(() {
                       selectedAppInfos = List.from(selected);

@@ -171,6 +171,7 @@ dependencies:
   get_apps:
     git:
       url: https://github.com/aa2013/get_apps.git
+      ref: fix/on-demand-app-icon
   # 通知信息监听（仅 Android）
   notification_listener_service:
     git:

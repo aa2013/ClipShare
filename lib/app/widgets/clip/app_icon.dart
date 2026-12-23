@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:clipshare/app/data/enums/translation_key.dart';
 import 'package:clipshare/app/data/repository/entity/tables/app_info.dart';
 import 'package:clipshare/app/services/channels/multi_window_channel.dart';
@@ -32,6 +34,8 @@ class _AppIconState extends State<AppIcon> {
   Key? appIconImageKey;
 
   AppInfo? appInfo;
+  String? _loadedIconB64;
+  String? _iconRequestedAppId;
   static const iconSize = 20.0;
   static var caches = <String, AppInfo>{};
 
@@ -54,6 +58,40 @@ class _AppIconState extends State<AppIcon> {
     }
   }
 
+  /// 本地已安装应用图标为空时按需加载，加载完成后刷新
+  void _requestIconIfNeeded(AppInfo appInfo) {
+    if (appInfo.iconB64.isNotEmpty || _iconRequestedAppId == appInfo.appId) {
+      return;
+    }
+    try {
+      final sourceService = Get.find<ClipboardSourceService>();
+      _iconRequestedAppId = appInfo.appId;
+      sourceService.ensureAppIcon(appInfo.appId).then((bytes) {
+        if (!mounted || bytes == null || bytes.isEmpty) {
+          return;
+        }
+        if (appInfo.iconB64.isEmpty) {
+          appInfo.iconB64 = base64Encode(bytes);
+        }
+        setState(() {});
+      });
+    } catch (_) {
+      // 多窗口等没有来源服务的场景保持原有来源获取逻辑
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant AppIcon oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.appId != widget.appId) {
+      appInfo = null;
+      appIconImage = null;
+      appIconImageKey = null;
+      _loadedIconB64 = null;
+      _iconRequestedAppId = null;
+    }
+  }
+
   Widget get notFoundIcon {
     return Tooltip(
       message: TranslationKey.appIconLoadError.trParams({
@@ -71,11 +109,15 @@ class _AppIconState extends State<AppIcon> {
   Widget build(BuildContext context) {
     final source = widget.appId;
     final appInfo = getAppInfoByAppId(source);
-    if (appInfo == null) return notFoundIcon;
-    if (appInfo.iconB64 == this.appInfo?.iconB64 && appIconImage != null) {
+    if (appInfo == null) {
+      return notFoundIcon;
+    }
+    _requestIconIfNeeded(appInfo);
+    if (appInfo.iconB64 == _loadedIconB64 && appIconImage != null) {
       return appIconImage!;
     }
     this.appInfo = appInfo;
+    _loadedIconB64 = appInfo.iconB64;
     appIconImageKey = Key(appInfo.iconB64);
     final image = MemImageWithNotFound(
       bytes: appInfo.iconBytes,

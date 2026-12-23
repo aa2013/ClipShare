@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:clipshare/app/data/enums/module.dart';
 import 'package:clipshare/app/data/enums/op_method.dart';
@@ -21,6 +22,8 @@ class ClipboardSourceService extends GetxService {
   final _getAppsHelper = GetApps();
   Stream<ActionNotification>? _appInstallStream;
   final _loadCompleter = Completer();
+  static const _appIconSize = 96;
+  final _iconLoadFutures = <String, Future<Uint8List?>>{};
 
   Future get loadFuture => _loadCompleter.future;
 
@@ -61,24 +64,75 @@ class ClipboardSourceService extends GetxService {
     if (!Platform.isAndroid) {
       return;
     }
-    _installedApps.clear();
-    final allApps = await _getAppsHelper.getApps();
-    final userAppIds = allApps.where((item) => !item.isSystemApp).map((item) => item.appPackage).toList();
+    final allApps = await _getAppsHelper.getAppsWithoutIcon();
+    final nextApps = <String, LocalAppInfo>{};
     for (var item in allApps) {
-      _installedApps[item.appPackage] = LocalAppInfo(
-        isSystemApp: !userAppIds.contains(item.appPackage),
-        id: 0,
-        appId: item.appPackage,
-        devId: _appConfig.device.guid,
-        name: item.appName,
-        iconB64: base64Encode(item.appIcon),
-      );
+      final existing = _installedApps[item.appPackage];
+      if (existing != null && existing.isSystemApp == item.isSystemApp) {
+        existing.name = item.appName;
+        nextApps[item.appPackage] = existing;
+      } else {
+        nextApps[item.appPackage] = LocalAppInfo(
+          isSystemApp: item.isSystemApp,
+          id: 0,
+          appId: item.appPackage,
+          devId: _appConfig.device.guid,
+          name: item.appName,
+          iconB64: existing?.iconB64 ?? "",
+        );
+      }
+    }
+    final removedIds = _installedApps.keys.where((id) => !nextApps.containsKey(id)).toList();
+    _installedApps.clear();
+    _installedApps.addAll(nextApps);
+    for (var appId in removedIds) {
+      _iconLoadFutures.remove(appId);
+      my_app_info.AppInfoExt.removeWhere((id, _) => id == appId);
     }
     if (_appInstallStream == null) {
       _appInstallStream = _getAppsHelper.appActionReceiver();
       _appInstallStream!.listen((notification) async {
-        _loadInstalledApps();
+        await _loadInstalledApps();
       });
+    }
+  }
+
+  /// 按需加载本地应用图标并写入内存缓存，同一应用正在加载时复用同一个 Future
+  Future<Uint8List?> ensureAppIcon(String appId) {
+    final app = _installedApps[appId];
+    if (app == null) {
+      return Future.value(null);
+    }
+    if (app.iconB64.isNotEmpty) {
+      return Future.value(app.iconBytes);
+    }
+    final loading = _iconLoadFutures[appId];
+    if (loading != null) {
+      return loading;
+    }
+    final future = _loadAppIcon(appId);
+    _iconLoadFutures[appId] = future;
+    future.whenComplete(() {
+      _iconLoadFutures.remove(appId);
+    });
+    return future;
+  }
+
+  Future<Uint8List?> _loadAppIcon(String appId) async {
+    try {
+      final bytes = await _getAppsHelper.getAppIcon(appId, size: _appIconSize);
+      if (bytes.isEmpty) {
+        return null;
+      }
+      final app = _installedApps[appId];
+      if (app == null) {
+        return null;
+      }
+      app.iconB64 = base64Encode(bytes);
+      my_app_info.AppInfoExt.removeWhere((id, _) => id == appId);
+      return bytes;
+    } catch (_) {
+      return null;
     }
   }
 

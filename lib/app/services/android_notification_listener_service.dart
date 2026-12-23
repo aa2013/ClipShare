@@ -74,12 +74,19 @@ class AndroidNotificationListenerService extends GetxService {
       final appInfo = _sourceService.getAppInfoByAppId(pkgName);
       ClipboardSource? source;
       if (appInfo != null) {
+        var iconB64 = appInfo.iconB64;
+        if (iconB64.isEmpty) {
+          final bytes = await _sourceService.ensureAppIcon(pkgName);
+          if (bytes != null && bytes.isNotEmpty) {
+            iconB64 = base64Encode(bytes);
+          }
+        }
         _sourceService.addOrUpdate(appInfo, true);
         source = ClipboardSource(
           id: pkgName,
           name: appInfo.name,
           time: null,
-          iconB64: appInfo.iconB64,
+          iconB64: iconB64,
         );
       } else {
         logger.warn(tag, "not found notification source info");

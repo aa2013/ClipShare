@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -26,6 +27,9 @@ class AppSelectionPage extends StatefulWidget {
   final Iterable<String>? selectedIds;
   final void Function(List<LocalAppInfo> selected) onSelectedDone;
 
+  /// 按需加载本地已安装应用的图标字节
+  final Future<Uint8List?> Function(String appId)? loadAppIcon;
+
   const AppSelectionPage({
     super.key,
     this.distinguishSystemApps = false,
@@ -34,6 +38,7 @@ class AppSelectionPage extends StatefulWidget {
     this.limit = -1,
     required this.loadDeviceName,
     this.selectedIds,
+    this.loadAppIcon,
   });
 
   @override
@@ -78,6 +83,30 @@ class _AppSelectionPageState extends State<AppSelectionPage> with SingleTickerPr
     });
   }
 
+  /// 等待已选中的本地应用图标加载完成，保证返回给调用方的来源信息带图标
+  Future<void> _ensureSelectedIcons(List<LocalAppInfo> selectedApps) async {
+    final loader = widget.loadAppIcon;
+    if (loader == null) {
+      return;
+    }
+    for (var app in selectedApps) {
+      if (app.id != 0 || app.iconB64.isNotEmpty) {
+        continue;
+      }
+      try {
+        final bytes = await loader(app.appId);
+        if (bytes != null && bytes.isNotEmpty) {
+          if (app.iconB64.isEmpty) {
+            app.iconB64 = base64Encode(bytes);
+          }
+          appIconBytesCached[app.appId] = bytes;
+        }
+      } catch (_) {
+        // 单个图标加载失败时继续处理其余选中项
+      }
+    }
+  }
+
   Widget renderAppList(List<LocalAppInfo> list) {
     const defaultSize = MemImageWithNotFound.defaultIconSize;
     if (list.isEmpty) {
@@ -108,17 +137,10 @@ class _AppSelectionPageState extends State<AppSelectionPage> with SingleTickerPr
               ),
             );
           },
-          sliverPanel: SliverList.list(
-            children: groups[devId]!.map((app) {
-              Uint8List iconBytes;
-              if (app.id == 0) {
-                if (!appIconBytesCached.containsKey(app.appId)) {
-                  appIconBytesCached[app.appId] = base64Decode(app.iconB64);
-                }
-                iconBytes = appIconBytesCached[app.appId]!;
-              } else {
-                iconBytes = app.iconBytes;
-              }
+          sliverPanel: SliverList.builder(
+            itemCount: groups[devId]!.length,
+            itemBuilder: (context, index) {
+              final app = groups[devId]![index];
               return SizedBox(
                 height: 75,
                 child: Card(
@@ -149,7 +171,13 @@ class _AppSelectionPageState extends State<AppSelectionPage> with SingleTickerPr
                           Expanded(
                             child: Row(
                               children: [
-                                MemImageWithNotFound(bytes: iconBytes, width: defaultSize * 1.5, height: defaultSize * 1.5),
+                                _LazyAppIcon(
+                                  key: ValueKey('${app.devId}_${app.appId}'),
+                                  app: app,
+                                  size: defaultSize * 1.5,
+                                  cache: appIconBytesCached,
+                                  loadAppIcon: widget.loadAppIcon,
+                                ),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Column(
@@ -177,7 +205,7 @@ class _AppSelectionPageState extends State<AppSelectionPage> with SingleTickerPr
                   ),
                 ),
               );
-            }).toList(),
+            },
           ),
         );
       }).toList(),
@@ -281,8 +309,12 @@ class _AppSelectionPageState extends State<AppSelectionPage> with SingleTickerPr
               () => IconButton(
                 onPressed: selected.isEmpty
                     ? null
-                    : () {
+                    : () async {
                         final result = originAppList.where((item) => selected.contains(item.appId)).toList(growable: false);
+                        await _ensureSelectedIcons(result);
+                        if (!mounted) {
+                          return;
+                        }
                         widget.onSelectedDone(result);
                         Get.back();
                       },
@@ -301,5 +333,98 @@ class _AppSelectionPageState extends State<AppSelectionPage> with SingleTickerPr
         child: renderBody(),
       ),
     );
+  }
+}
+
+/// 列表项图标：只在真正挂载时按需加载本地应用图标
+class _LazyAppIcon extends StatefulWidget {
+  final LocalAppInfo app;
+  final double size;
+  final Map<String, Uint8List> cache;
+  final Future<Uint8List?> Function(String appId)? loadAppIcon;
+
+  const _LazyAppIcon({
+    super.key,
+    required this.app,
+    required this.size,
+    required this.cache,
+    this.loadAppIcon,
+  });
+
+  @override
+  State<_LazyAppIcon> createState() => _LazyAppIconState();
+}
+
+class _LazyAppIconState extends State<_LazyAppIcon> {
+  Uint8List? _iconBytes;
+  bool _requested = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initIcon();
+  }
+
+  @override
+  void didUpdateWidget(covariant _LazyAppIcon oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.app.appId != widget.app.appId) {
+      _iconBytes = null;
+      _requested = false;
+      _initIcon();
+    }
+  }
+
+  void _initIcon() {
+    final app = widget.app;
+    if (app.id != 0) {
+      _iconBytes = app.iconBytes;
+      return;
+    }
+    if (app.iconB64.isNotEmpty) {
+      _iconBytes = widget.cache.putIfAbsent(app.appId, () => base64Decode(app.iconB64));
+      return;
+    }
+    _iconBytes = widget.cache[app.appId];
+    if (_iconBytes == null) {
+      _requestIcon();
+    }
+  }
+
+  void _requestIcon() {
+    final loader = widget.loadAppIcon;
+    if (loader == null || _requested) {
+      return;
+    }
+    _requested = true;
+    unawaited(_loadIcon(loader));
+  }
+
+  Future<void> _loadIcon(Future<Uint8List?> Function(String appId) loader) async {
+    try {
+      final bytes = await loader(widget.app.appId);
+      if (bytes != null && bytes.isNotEmpty) {
+        if (widget.app.iconB64.isEmpty) {
+          widget.app.iconB64 = base64Encode(bytes);
+        }
+        widget.cache[widget.app.appId] = bytes;
+        if (mounted) {
+          setState(() {
+            _iconBytes = bytes;
+          });
+        }
+      }
+    } catch (_) {
+      // 图标加载失败时保留占位，不阻断列表展示
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final iconBytes = _iconBytes;
+    if (iconBytes == null) {
+      return SizedBox(width: widget.size, height: widget.size);
+    }
+    return MemImageWithNotFound(bytes: iconBytes, width: widget.size, height: widget.size);
   }
 }
