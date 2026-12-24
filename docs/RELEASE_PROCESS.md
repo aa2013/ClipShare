@@ -19,11 +19,12 @@ git log <上个版本tag>..HEAD --oneline
 - 措辞参考此前版本更新日志，保持一致风格
 
 ## 3. 更新 Flutter 项目内更新日志
-路径：`assets/md/updateLogs-*.md`（Windows / MacOS / Linux / IOS / Android 共 5 个文件），按实际受影响平台写入对应文件
+路径：`assets/releaseLogs/{zh,en}/{Windows,MacOS,Linux,IOS,Android}.md`（中英各 5 份，按平台分文件），按第 4.2 步官网文档定稿同步生成
 
-- 顶部插入：`# 🏷️vX.Y.Z`
-- 条目格式：`+ ` 前缀 + emoji 图标，**行尾保留两个空格**（markdown 换行）
+- 顶部插入：`# 🏷️vX.Y.Z`，中英版本号必须一致
+- 兼容提示用 `> ` 开头独立成行，条目用 `+ ` 前缀 + emoji 图标
 - **条目顺序固定：✨新增 → 🛠️修复 → ⚡优化**
+- 按「通用 + 桌面端（桌面平台）+ 当前平台」合并官网对应语言文档，只保留有条目的版本
 
 ## 4. 同步官方文档项目（在 `<ClipShareDoc路径>` 下）
 
@@ -78,4 +79,4 @@ git log <上个版本tag>..HEAD --oneline
 
 ## 7. 提交
 - ClipShareDoc 改动提交到其独立仓库
-- clipshare 改动（pubspec、assets/md、docs/RELEASE_PROCESS.md）提交到 clipshare 仓库
+- clipshare 改动（pubspec、assets/releaseLogs 中英双语、docs/RELEASE_PROCESS.md）提交到 clipshare 仓库
