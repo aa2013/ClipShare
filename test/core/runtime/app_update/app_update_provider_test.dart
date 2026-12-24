@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/runtime/app_update/app_update_provider.dart';
@@ -34,12 +35,29 @@ class _DeviceInfo implements LocalDeviceInfo {
 }
 
 /// 构造独立依赖容器，避免访问平台插件及真实数据库。
-ProviderContainer _container({String? ignored, Locale locale = const Locale('zh')}) {
+ProviderContainer _container({String? ignored, bool checkBetaUpdate = false, Locale locale = const Locale('zh')}) {
   return ProviderContainer(overrides: [
     localDeviceInfoProvider.overrideWith((ref) async => _DeviceInfo()),
-    appUpdateSettingsProvider.overrideWith((ref) async => AppUpdateSettings(ignoreUpdateVersion: ignored)),
+    appUpdateSettingsProvider.overrideWith((ref) async => AppUpdateSettings(
+      ignoreUpdateVersion: ignored,
+      checkBetaUpdate: checkBetaUpdate,
+    )),
     uiLocaleProvider.overrideWithValue(locale),
   ]);
+}
+
+/// 构造 beta-info.json 响应，code 为 yyyyMMdd{seq} 序号。
+http.Response _betaResponse({int code = 2026122402, String version = '2.0.0-beta', bool enabled = true}) {
+  final system = Platform.operatingSystem;
+  final key = system[0].toUpperCase() + system.substring(1);
+  return http.Response(jsonEncode({
+    'enabled': enabled,
+    'version': version,
+    'date': '2026-12-24',
+    'code': code,
+    'description': 'Beta 更新说明',
+    'downloads': {key: {'url': 'https://example.test/beta.exe'}},
+  }), 200, headers: {'content-type': 'application/json; charset=utf-8'});
 }
 
 /// 构造带乱序、其他平台、旧版本的远端响应。
@@ -73,6 +91,82 @@ void main() {
       expect(urls.single.path.endsWith(language == 'zh' ? 'version-info.json' : 'version-info.en.json'), isTrue);
       container.dispose();
     }
+  });
+
+  test('beta update is checked only when enabled and stable is upToDate', () async {
+    for (final language in ['zh', 'en']) {
+      final container = _container(checkBetaUpdate: true, locale: Locale(language));
+      final urls = <Uri>[];
+      await http.runWithClient(() async {
+        final result = await container.read(appUpdateProvider.notifier).checkUpdate();
+        expect(result.status, AppUpdateCheckStatus.available);
+        expect(result.logs.single.version.code, '2026122402');
+        expect(result.logs.single.version.name, '2.0.0-beta');
+        expect(result.logs.single.desc, 'Beta 更新说明');
+        expect(result.logs.single.downloadUrl, 'https://example.test/beta.exe');
+      }, () => MockClient((request) async {
+        urls.add(request.url);
+        return request.url.path.endsWith('version-info.json') || request.url.path.endsWith('version-info.en.json')
+            ? _response(empty: true)
+            : _betaResponse();
+      }));
+      expect(urls.length, 2);
+      expect(urls.last.path.endsWith(language == 'zh' ? 'beta-info.json' : 'beta-info.en.json'), isTrue);
+      container.dispose();
+    }
+
+    final disabled = _container(checkBetaUpdate: false);
+    await http.runWithClient(() async {
+      final urls = <Uri>[];
+      await http.runWithClient(() async {
+        expect((await disabled.read(appUpdateProvider.notifier).checkUpdate()).status, AppUpdateCheckStatus.upToDate);
+      }, () => MockClient((request) async {
+        urls.add(request.url);
+        return _response(empty: true);
+      }));
+      expect(urls.length, 1);
+    }, () => MockClient((_) async => _betaResponse()));
+    disabled.dispose();
+  });
+
+  test('beta update compares numeric code against betaInfo.code', () async {
+    for (final code in [betaInfo.code, betaInfo.code - 1]) {
+      final container = _container(checkBetaUpdate: true);
+      final urls = <Uri>[];
+      await http.runWithClient(() async {
+        final result = await container.read(appUpdateProvider.notifier).checkUpdate();
+        expect(result.status, AppUpdateCheckStatus.upToDate);
+        expect(result.logs, isEmpty);
+      }, () => MockClient((request) async {
+        urls.add(request.url);
+        return request.url.path.endsWith('version-info.json') ? _response(empty: true) : _betaResponse(code: code);
+      }));
+      expect(urls.length, 2);
+      container.dispose();
+    }
+
+    final disabledBeta = _container(checkBetaUpdate: true);
+    await http.runWithClient(() async {
+      final result = await disabledBeta.read(appUpdateProvider.notifier).checkUpdate();
+      expect(result.status, AppUpdateCheckStatus.upToDate);
+      expect(result.logs, isEmpty);
+    }, () => MockClient((request) async {
+      return request.url.path.endsWith('version-info.json') ? _response(empty: true) : _betaResponse(enabled: false);
+    }));
+    disabledBeta.dispose();
+
+    final stableNewer = _container(checkBetaUpdate: true);
+    final urls = <Uri>[];
+    await http.runWithClient(() async {
+      final result = await stableNewer.read(appUpdateProvider.notifier).checkUpdate();
+      expect(result.status, AppUpdateCheckStatus.available);
+      expect(result.logs.first.version.code, '13');
+    }, () => MockClient((request) async {
+      urls.add(request.url);
+      return request.url.path.endsWith('version-info.json') ? _response() : _betaResponse();
+    }));
+    expect(urls.length, 1);
+    stableNewer.dispose();
   });
 
   test('coalesces equal force flags and serializes different flags', () async {

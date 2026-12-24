@@ -11,5 +11,6 @@ Future<AppUpdateSettings> appUpdateSettings(Ref ref) async {
   final cfg = await ref.configDaoAsync;
   return AppUpdateSettings(
     ignoreUpdateVersion: await cfg.getConfigByKey<String?>(.ignoreUpdateVersion, null),
+    checkBetaUpdate: await cfg.getConfigByKey(.checkBetaUpdate, false),
   );
 }

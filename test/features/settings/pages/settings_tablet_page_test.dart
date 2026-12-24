@@ -2,6 +2,7 @@ import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
+import 'package:clipshare/core/settings/app_update/app_update_settings_provider.dart';
 import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
 import 'package:clipshare/core/settings/preference/appearance_settings_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
@@ -66,6 +67,7 @@ void main() {
     await container.read(startMiniProvider.future);
     await container.read(appLaunchAtStartupProvider.future);
     await container.read(materialEffectsSettingsProvider.future);
+    await container.read(appUpdateSettingsProvider.future);
   });
 
   tearDown(() async {

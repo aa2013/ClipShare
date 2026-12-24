@@ -106,6 +106,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutPageVersionItemName => '软件版本';
 
   @override
+  String get checkBetaUpdate => '检测 Beta 更新';
+
+  @override
+  String get checkBetaUpdateDesc => '正式版已是最新时，检测是否有更新的 Beta 版本';
+
+  @override
   String get aboutPageHelpItemName => '帮助';
 
   @override

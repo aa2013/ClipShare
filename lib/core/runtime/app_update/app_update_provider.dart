@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/constants/url_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
@@ -18,6 +19,7 @@ import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/shared/exceptions/fetch_update_logs_exception.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/app/update_log.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:http/http.dart' as http;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -29,8 +31,6 @@ class AppUpdateNotifier extends _$AppUpdateNotifier {
   static const schedulerKey = 'app_update';
   static const automaticInterval = Duration(hours: 2);
   static const requestTimeout = Duration(seconds: 30);
-  static const _defaultInfoFile = 'version-info.json';
-  static const _englishInfoFile = 'version-info.en.json';
 
   final _events = StreamController<AppUpdateCheckResult>.broadcast();
   final _pending = <bool, Future<AppUpdateCheckResult>>{};
@@ -88,20 +88,8 @@ class AppUpdateNotifier extends _$AppUpdateNotifier {
       }
       final url = locale.languageCode.toLowerCase() == AppLanguage.zhCnLocale.languageCode
           ? appUpdateInfoUrl
-          : appUpdateInfoUrl.replaceFirst(_defaultInfoFile, _englishInfoFile);
-      final client = http.Client();
-      _activeClient = client;
-      late final http.Response response;
-      try {
-        response = await client.get(Uri.parse(url)).timeout(requestTimeout);
-      } finally {
-        client.close();
-        _activeClient = null;
-      }
-      if (response.statusCode != 200) {
-        throw FetchUpdateLogsException(response.statusCode.toString());
-      }
-      final body = jsonDecode(utf8.decode(response.bodyBytes));
+          : appUpdateEnglishInfoUrl;
+      final body = await _fetchJson(url);
       final system = isMacOS ? 'MacOS' : isIOS ? 'IOS' : Platform.operatingSystem;
       final logs = <UpdateLog>[];
       for (final raw in body['logs'] as List<dynamic>) {
@@ -115,6 +103,22 @@ class AppUpdateNotifier extends _$AppUpdateNotifier {
         logs.add(log);
       }
       logs.sort((a, b) => b.version - a.version);
+      if (logs.isEmpty && settings.checkBetaUpdate) {
+        final betaUrl = locale.languageCode.toLowerCase() == AppLanguage.zhCnLocale.languageCode
+            ? betaUpdateInfoUrl
+            : betaUpdateEnglishInfoUrl;
+        final betaBody = await _fetchJson(betaUrl);
+        final betaCode = betaBody['code'] as int;
+        if (betaBody['enabled'] == true && betaCode > betaInfo.code) {
+          logs.add(UpdateLog(
+            platform: 'all',
+            date: DateTime.parse(betaBody['date'] as String),
+            version: AppVersion(betaBody['version'] as String, betaCode.toString()),
+            desc: betaBody['description'] as String,
+            downloadUrl: betaBody['downloads'][system.upperFirst]['url'] as String,
+          ));
+        }
+      }
       final AppUpdateCheckStatus status = logs.isEmpty
           ? .upToDate
           : !forceCheck && logs.first.version.code == settings.ignoreUpdateVersion
@@ -129,6 +133,23 @@ class AppUpdateNotifier extends _$AppUpdateNotifier {
         forceCheck: forceCheck,
       );
     }
+  }
+
+  /// 拉取更新信息 JSON，复用同一客户端与超时配置。
+  Future<Map<String, dynamic>> _fetchJson(String url) async {
+    final client = http.Client();
+    _activeClient = client;
+    late final http.Response response;
+    try {
+      response = await client.get(Uri.parse(url)).timeout(requestTimeout);
+    } finally {
+      client.close();
+      _activeClient = null;
+    }
+    if (response.statusCode != 200) {
+      throw FetchUpdateLogsException(response.statusCode.toString());
+    }
+    return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
   }
 
   /// 忽略版本

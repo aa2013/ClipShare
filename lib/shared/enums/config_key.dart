@@ -43,6 +43,7 @@ enum ConfigKey {
   autoCopyImageAfterSync,
   autoCopyImageAfterScreenShot,
   ignoreUpdateVersion,
+  checkBetaUpdate,
   appLanguage,
   recordHistoryDialogPosition,
   historyDialogPosition,
