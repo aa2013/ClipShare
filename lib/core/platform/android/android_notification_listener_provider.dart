@@ -30,7 +30,7 @@ class AndroidNotificationListenerNotifier extends _$AndroidNotificationListenerN
   var _showingPermissionDialog = false;
   static final _notifyHashSet = <String>{};
 
-  Future<ClipboardSourceState> get _clipboardSourceState => ref.read(clipboardSourceProvider.future);
+  ClipboardSourceState get _clipboardSource => ref.read(clipboardSourceProvider).requireValue;
 
   ClipboardSourceNotifier get _clipboardSourceNotifier => ref.read(clipboardSourceProvider.notifier);
 
@@ -156,28 +156,7 @@ class AndroidNotificationListenerNotifier extends _$AndroidNotificationListenerN
           logger.debug(tag, '$err, $stack');
         }
       }
-      ClipboardSource? source;
-      if (pkg != null) {
-        try {
-          final sourceState = await _clipboardSourceState;
-          final appInfo = sourceState.getAppInfoByAppId(pkg);
-          if (appInfo != null) {
-            final sourceAppInfo = await _clipboardSourceNotifier.ensureAppInfoIcon(appInfo);
-            await _clipboardSourceNotifier.addOrUpdate(sourceAppInfo, true);
-            source = ClipboardSource(
-              id: pkg,
-              name: sourceAppInfo.name,
-              time: null,
-              iconB64: sourceAppInfo.iconB64,
-            );
-          } else {
-            logger.warn(tag, 'not found notification source info');
-          }
-        } catch (err, stack) {
-          // 来源解析失败不阻塞通知入库
-          logger.warn(tag, 'resolve notification source failed: $err, $stack');
-        }
-      }
+      final source = await resolveNotificationSource(pkg);
       _historyRecorder.emitRaw(
         RawHistoryEvent(
           history: simpleHistory(ref, .notification, jsonEncode(map)),
@@ -187,6 +166,35 @@ class AndroidNotificationListenerNotifier extends _$AndroidNotificationListenerN
       );
     } catch (err, stack) {
       logger.error(tag, 'error: $err, stack:$stack');
+    }
+  }
+
+  /// 解析通知来源应用：先等待本机已安装应用列表加载完成再查找，补齐图标后写入来源库。
+  /// 包名为空、未找到或解析失败时返回 null，不阻塞通知入库。
+  Future<ClipboardSource?> resolveNotificationSource(String? pkg) async {
+    if (pkg == null) {
+      return null;
+    }
+    try {
+      final sourceNotifier = _clipboardSourceNotifier;
+      await sourceNotifier.loadFuture;
+      final appInfo = _clipboardSource.getAppInfoByAppId(pkg);
+      if (appInfo == null) {
+        logger.warn(tag, 'not found notification source info');
+        return null;
+      }
+      final sourceAppInfo = await sourceNotifier.ensureAppInfoIcon(appInfo);
+      await sourceNotifier.addOrUpdate(sourceAppInfo, true);
+      return ClipboardSource(
+        id: pkg,
+        name: sourceAppInfo.name,
+        time: null,
+        iconB64: sourceAppInfo.iconB64,
+      );
+    } catch (err, stack) {
+      // 来源解析失败不阻塞通知入库
+      logger.warn(tag, 'resolve notification source failed: $err, $stack');
+      return null;
     }
   }
 }

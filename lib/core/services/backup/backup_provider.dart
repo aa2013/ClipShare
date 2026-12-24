@@ -22,6 +22,7 @@ import 'package:clipshare/core/services/backup/handlers/rule_backup_handler.dart
 import 'package:clipshare/core/services/backup/handlers/script_backup_handler.dart';
 import 'package:clipshare/core/services/backup/handlers/script_module_backup_handler.dart';
 import 'package:clipshare/core/services/backup/handlers/version_backup_handler.dart';
+import 'package:clipshare/core/services/backup/restore_progress_tracker.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths.dart';
@@ -67,9 +68,6 @@ class BackupNotifier extends _$BackupNotifier {
   /// 表处理器注册列表，Version 必须保持首位
   late final List<BaseBackupHandler> _handlers;
 
-  /// 恢复进度跟踪 id 集合，全部落库后恢复流程才算完成
-  final _restoreIds = <int>{};
-
   bool _processing = false;
 
   /// 取消令牌源，每次备份/恢复开始时重建，操作结束后保持取消状态以跳过尚未执行的落库任务
@@ -110,7 +108,6 @@ class BackupNotifier extends _$BackupNotifier {
 
   /// 执行备份，将所选备份项打包为 zip 文件写入 [storeDir]
   Future<BackupResult> backup(Directory storeDir, List<BackupType> types) async {
-    _restoreIds.clear();
     await storeDir.create(recursive: true);
     final tempDir = await storeDir.createTemp(_tempDirPrefix);
     if (_processing) {
@@ -185,7 +182,7 @@ class BackupNotifier extends _$BackupNotifier {
     if (_processing) {
       throw _processingError;
     }
-    final completer = Completer<ExceptionInfo?>();
+    final restoreTracker = RestoreProgressTracker(loadingController);
     _processing = true;
     _cancelSource = CancelTokenSource();
     final storeDir = Directory(_appPaths.rootStorePath);
@@ -201,7 +198,6 @@ class BackupNotifier extends _$BackupNotifier {
       final versionMap = jsonDecode(utf8.decode(versionContent)) as Map<dynamic, dynamic>;
       final backupVersion = BackupVersionInfo.fromJson(versionMap.cast());
       logger.debug(tag, 'backupVersion $backupVersion');
-      var totalRestoreCnt = 0;
       final cancelToken = _cancelSource.token;
       for (var handler in _handlers.sublist(1)) {
         //不在恢复的范围内的跳过
@@ -230,17 +226,17 @@ class BackupNotifier extends _$BackupNotifier {
               backupVersion,
               tempDir,
               cancelToken,
-              (rid) => _onRestoreDone(rid, loadingController, completer),
+              restoreTracker.onDone,
             );
             if (rid != null) {
-              _restoreIds.add(rid);
-              loadingController.total = ++totalRestoreCnt;
+              restoreTracker.register(rid);
             }
           } catch (err, stack) {
             logger.error(tag, '${handler.runtimeType} backup restore failed! data: $bytes, $err', stack);
           }
         }
       }
+      restoreTracker.finishScheduling();
     } catch (err, stack) {
       catchErr = err;
       stackTrace = stack;
@@ -253,18 +249,8 @@ class BackupNotifier extends _$BackupNotifier {
     _processing = false;
     if (stackTrace != null) {
       final exInfo = ExceptionInfo(err: catchErr, stackTrace: stackTrace);
-      completer.complete(null);
       return Future.value(exInfo);
     }
-    return completer.future;
-  }
-
-  /// 单条恢复记录落库回调，全部记录落库后完成恢复流程
-  void _onRestoreDone(int restoreId, LoadingProgressController controller, Completer<ExceptionInfo?> completer) {
-    _restoreIds.remove(restoreId);
-    controller.value++;
-    if (controller.value == controller.total && _restoreIds.isEmpty) {
-      completer.complete(null);
-    }
+    return restoreTracker.done.then((_) => null);
   }
 }

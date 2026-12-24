@@ -14,6 +14,7 @@ import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare/shared/utils/parallerl_task.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/dialog_footer_row.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -74,6 +75,9 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
   /// 连接请求进行中：输入与操作都不可用，等待超时或连接结果。
   var _connecting = false;
 
+  /// 当前连接请求的取消令牌源，取消或关闭弹窗时中止在途连接。
+  CancelTokenSource? _connectTokenSource;
+
   DirectNotifier get sktService => ref.read(directProvider.notifier);
   ForwardServerNotifier get forwardServer => ref.read(forwardServerProvider.notifier);
 
@@ -94,14 +98,22 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
 
   @override
   void dispose() {
+    _cancelPendingConnect();
     _ipEditor.dispose();
     _portEditor.dispose();
     _forwardIdEditor.dispose();
     super.dispose();
   }
 
+  /// 取消在途连接请求；无在途请求时无副作用。
+  void _cancelPendingConnect() {
+    _connectTokenSource?.cancel();
+    _connectTokenSource = null;
+  }
+
   /// 关闭本弹窗；连接期间可能被其他弹窗压住，按本弹窗路由精确关闭。
   void _close() {
+    _cancelPendingConnect();
     final route = ModalRoute.of(context);
     final navigator = Navigator.of(context);
     if (route == null) {
@@ -160,8 +172,15 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
       unawaited(dialogManager.tips(context, text: l10n.forwardServerNotConnected));
       return;
     }
+    final tokenSource = CancelTokenSource();
+    _connectTokenSource = tokenSource;
     setState(() => _connecting = true);
-    final success = await _requestConnection();
+    final success = await _requestConnection(tokenSource.token);
+    // 弹窗已关闭或已取消本次连接时忽略迟到的连接结果。
+    if (!identical(_connectTokenSource, tokenSource)) {
+      return;
+    }
+    _connectTokenSource = null;
     if (!mounted) {
       return;
     }
@@ -177,16 +196,17 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
     toast.error(context, l10n.connectFailed);
   }
 
-  /// 按当前模式执行一次连接，返回是否成功。
-  Future<bool> _requestConnection() {
+  /// 按当前模式执行一次连接，[cancelToken] 用于取消在途连接，返回是否成功。
+  Future<bool> _requestConnection(CancelToken cancelToken) {
     if (_forwardMode) {
-      return forwardServer.connectDevice(_forwardIdEditor.text.trim());
+      return forwardServer.connectDevice(_forwardIdEditor.text.trim(), cancelToken: cancelToken);
     }
     // 直连失败由返回值判定；onErr 只在异常路径触发，仅用于记录日志。
     return sktService.connect(
       _ipEditor.text,
       port: int.parse(_portEditor.text),
       onErr: (err) => logger.debug(tag, err),
+      cancelToken: cancelToken,
     );
   }
 
@@ -332,7 +352,7 @@ class _AddDeviceDialogState extends ConsumerState<AddDeviceDialog> {
               CButton(
                 label: l10n.dialogCancelText,
                 tone: CButtonTone.plain,
-                onPressed: _connecting ? null : _close,
+                onPressed: _close,
               ),
               CButton(
                 onPressed: _connecting ? null : _connect,

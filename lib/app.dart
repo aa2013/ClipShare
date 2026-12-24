@@ -3,13 +3,16 @@ import 'dart:async';
 import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
+import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/platform/android/android_notification_listener_provider.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/main_window_visibility_provider.dart';
+import 'package:clipshare/core/platform/desktop/window/window_provider.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/permission/permission_info_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
+import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/material/material_effects_settings.dart';
 import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
 import 'package:clipshare/core/settings/preference/appearance_settings_provider.dart';
@@ -19,10 +22,12 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/routing/router.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
+import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/app_scroll_behavior.dart';
 import 'package:clipshare/shared/widgets/base/app_theme_switcher.dart';
 import 'package:clipshare/shared/widgets/base/app_ticker_gate.dart';
+import 'package:clipshare/shared/widgets/base/startup_error_view.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,11 +44,16 @@ class ClipShareApp extends ConsumerStatefulWidget {
 }
 
 class _ClipShareAppState extends ConsumerState<ClipShareApp> {
+  static const _tag = 'ClipShareApp';
+
   late final Future<ThemeMode> _initialThemeModeFuture;
   AppLifecycleListener? _lifecycleListener;
 
   /// 是否已按启动主题应用过系统栏样式；之后由主题切换与预览页自行维护。
   bool _initialSystemBarsApplied = false;
+
+  /// 根 Provider 启动失败是否已执行日志与显示主窗口等一次性兜底处理。
+  bool _startupErrorHandled = false;
 
   @override
   void initState() {
@@ -99,8 +109,19 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
     final uiLocale = ref.watch(uiLocaleProvider);
     // 触发翻译对象写入全局 l10n，供非 context 的调用点使用。
     ref.watch(appLocalizationsProvider);
+    // 根级依赖失败时无法进入正常主题壳，直接展示错误页并拉起桌面主窗口。
+    if (ref.watch(appPathsProvider) case AsyncError(:final error, :final stackTrace)) {
+      return _buildStartupError(error, stackTrace);
+    }
+    if (ref.watch(appDbProvider) case AsyncError(:final error, :final stackTrace)) {
+      return _buildStartupError(error, stackTrace);
+    }
     // 材质效果在首帧前必须就绪，避免先按默认全开渲染后再闪变。
-    final materialEffects = ref.watch(materialEffectsSettingsProvider).value;
+    final materialEffectsAsync = ref.watch(materialEffectsSettingsProvider);
+    if (materialEffectsAsync case AsyncError(:final error, :final stackTrace)) {
+      return _buildStartupError(error, stackTrace);
+    }
+    final materialEffects = materialEffectsAsync.value;
     if (materialEffects == null) {
       return const SizedBox.shrink();
     }
@@ -108,6 +129,9 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
     return FutureBuilder<ThemeMode>(
       future: _initialThemeModeFuture,
       builder: (context, snapshot) {
+        if (snapshot.error case final error?) {
+          return _buildStartupError(error, snapshot.stackTrace ?? StackTrace.current);
+        }
         final initialThemeMode = snapshot.data;
         if (initialThemeMode == null) {
           return const SizedBox.shrink();
@@ -121,6 +145,24 @@ class _ClipShareAppState extends ConsumerState<ClipShareApp> {
         );
       },
     );
+  }
+
+  /// 根 Provider 失败时展示启动错误页；桌面端确保主窗口从隐藏状态显示出来。
+  Widget _buildStartupError(Object error, StackTrace stackTrace) {
+    if (!_startupErrorHandled) {
+      _startupErrorHandled = true;
+      logger.error(_tag, error, stackTrace);
+      if (isDesktop) {
+        // build 阶段不直接操作窗口可见性，推迟到错误页首帧渲染后显示主窗口
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) {
+            return;
+          }
+          ref.read(windowProvider.notifier).showApp();
+        });
+      }
+    }
+    return StartupErrorApp(error: error, stackTrace: stackTrace);
   }
 
   /// 构建应用根主题壳；启动主题来自持久化配置，运行中切换继续交给 ThemeSwitcher 动画处理。

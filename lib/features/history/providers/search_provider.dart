@@ -107,6 +107,9 @@ class SearchNotifier extends _$SearchNotifier {
 
   Timer? _contentDebounce;
 
+  /// 输入防抖期间待应用的关键词；显式筛选打断防抖时随新条件一并生效。
+  String? _pendingContent;
+
   /// 实时历史变更事件订阅；搜索态据此增量维护结果列表。
   StreamSubscription<HistoryDeltaEvent>? _events;
 
@@ -142,8 +145,17 @@ class SearchNotifier extends _$SearchNotifier {
     );
   }
 
-  /// 更新搜索条件：条件生效时查询，清空时回退实时列表。
+  /// 更新搜索条件：取消待执行的输入防抖，条件生效时查询，清空时回退实时列表。
   void updateFilter(SearchFilter filter) {
+    _contentDebounce?.cancel();
+    // 防抖窗口内的显式筛选未改关键词时，保留待应用关键词一并生效，避免输入被静默丢弃；
+    // 整体清空视为放弃输入，不合并
+    final pending = _pendingContent;
+    final isClearAll = filter.toString() == SearchFilter().toString();
+    if (pending != null && !isClearAll && filter.content == state.filter.content) {
+      filter = filter.copyWith(content: pending);
+    }
+    _pendingContent = null;
     final searching = filter.toString() != SearchFilter().toString();
     state = state.copyWith(filter: filter, searching: searching);
     if (searching) {
@@ -155,9 +167,15 @@ class SearchNotifier extends _$SearchNotifier {
     }
   }
 
-  /// 搜索框输入变化：防抖后应用条件并查询。
-  void setContent(String content) {
+  /// 搜索框关键词变化：默认防抖后应用条件并查询；[immediate] 为 true 时立即应用（提交或清空）。
+  void setContent(String content, {bool immediate = false}) {
     _contentDebounce?.cancel();
+    if (immediate) {
+      _pendingContent = null;
+      updateFilter(state.filter.copyWith(content: content));
+      return;
+    }
+    _pendingContent = content;
     _contentDebounce = Timer(contentDebounce, () {
       updateFilter(state.filter.copyWith(content: content));
     });
@@ -166,6 +184,7 @@ class SearchNotifier extends _$SearchNotifier {
   /// 清空搜索条件，恢复实时列表。
   void reset() {
     _contentDebounce?.cancel();
+    _pendingContent = null;
     _pruneClearedSearchOverrides();
     _cursor = null;
     state = state.copyWith(

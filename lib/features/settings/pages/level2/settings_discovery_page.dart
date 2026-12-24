@@ -4,6 +4,7 @@ import 'package:clipshare/core/constants/network_constants.dart' as net;
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
+import 'package:clipshare/core/settings/device/device_settings_provider.dart';
 import 'package:clipshare/core/settings/discovery/discovery_settings_provider.dart';
 import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
@@ -94,6 +95,8 @@ class SettingsDiscoveryPage extends SettingsSectionView {
               initStr: localName,
               onOk: (str) async {
                 await configDao.addOrUpdate(.localName, str);
+                // 本机名经 deviceSettings 传入本机信息缓存，先刷新配置再刷新本机信息
+                final _ = await ref.refresh(deviceSettingsProvider.future);
                 final _ = await ref.refresh(localDeviceInfoProvider.future);
                 if (context.mounted) {
                   toast.success(

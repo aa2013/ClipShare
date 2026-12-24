@@ -8,6 +8,7 @@
   openFile,
   openFileFolder,
   tagManager,
+  clearSource,
   modify,
   delete,
 }

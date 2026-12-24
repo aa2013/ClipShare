@@ -2,11 +2,60 @@ import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('宽屏导航首项为通用且不重复', () {
-    final sections = buildSettingsNavSections();
-    expect(sections.first, SettingsSection.general);
+  test('通用分区可见性：Android 大屏必须显示，iOS 仅权限问题时显示，桌面与小屏隐藏', () {
     expect(
-      sections.where((section) => section == .general),
+      resolveSettingsGeneralVisible(
+        isSmallScreen: false,
+        androidPlatform: true,
+        iosPlatform: false,
+        hasPermissionIssue: false,
+      ),
+      isTrue,
+    );
+    expect(
+      resolveSettingsGeneralVisible(
+        isSmallScreen: false,
+        androidPlatform: false,
+        iosPlatform: true,
+        hasPermissionIssue: true,
+      ),
+      isTrue,
+    );
+    expect(
+      resolveSettingsGeneralVisible(
+        isSmallScreen: false,
+        androidPlatform: false,
+        iosPlatform: true,
+        hasPermissionIssue: false,
+      ),
+      isFalse,
+    );
+    expect(
+      resolveSettingsGeneralVisible(
+        isSmallScreen: false,
+        androidPlatform: false,
+        iosPlatform: false,
+        hasPermissionIssue: false,
+      ),
+      isFalse,
+    );
+    expect(
+      resolveSettingsGeneralVisible(
+        isSmallScreen: true,
+        androidPlatform: true,
+        iosPlatform: false,
+        hasPermissionIssue: true,
+      ),
+      isFalse,
+    );
+  });
+
+  test('桌面端宽屏导航不展示通用分区且首项为外观与偏好', () {
+    final sections = buildSettingsNavSections();
+    expect(sections, isNot(contains(SettingsSection.general)));
+    expect(sections.first, SettingsSection.appearancePreference);
+    expect(
+      sections.where((section) => section == .appearancePreference),
       hasLength(1),
     );
   });
@@ -26,12 +75,6 @@ void main() {
     final forwardIndex = sections.indexOf(SettingsSection.forward);
     expect(discoveryIndex, isNonNegative);
     expect(forwardIndex, discoveryIndex + 1);
-  });
-
-  test('外观与偏好合并分区紧邻通用', () {
-    final sections = buildSettingsNavSections();
-    final appearancePreferenceIndex = sections.indexOf(SettingsSection.appearancePreference);
-    expect(appearancePreferenceIndex, 1);
   });
 
   test('中转在小屏提升为概览入口并从分区列表隐藏，宽屏导航保留', () {

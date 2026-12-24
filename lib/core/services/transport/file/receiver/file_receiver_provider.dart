@@ -4,15 +4,12 @@ import 'dart:io';
 
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/dao/history_dao.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
-import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
-import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/history/history_recorder_provider.dart';
 import 'package:clipshare/core/services/notify/notification_payload.dart';
 import 'package:clipshare/core/services/notify/notify_provider.dart';
@@ -70,8 +67,6 @@ class FileReceiverNotifier extends _$FileReceiverNotifier {
   DeviceState get _deviceState => ref.read(deviceProvider).requireValue;
 
   LocalDeviceInfo get _localDeviceInfo => ref.read(localDeviceInfoProvider).requireValue;
-
-  HistoryDao get _historyDao => ref.historyDao;
 
   HistoryRecorderNotifier get _historyRecorder => ref.read(historyRecorderProvider.notifier);
 
@@ -321,7 +316,7 @@ class FileReceiverNotifier extends _$FileReceiverNotifier {
     return file.path;
   }
 
-  /// 接收完成收尾：标记完成、写历史记录并广播刷新、按配置发通知、Android 刷新媒体库
+  /// 接收完成收尾：标记完成、写本地历史记录并广播刷新（不参与同步）、按配置发通知、Android 刷新媒体库
   Future<void> _completeReceive({
     required String taskId,
     required int fileId,
@@ -339,12 +334,11 @@ class FileReceiverNotifier extends _$FileReceiverNotifier {
       type: HistoryContentType.file.value,
       devId: devId,
       top: false,
-      sync: true,
+      sync: false,
       size: totalSize,
     );
     try {
-      await _historyDao.add(history);
-      _historyRecorder.emitDelta(HistoryDeltaEvent(history: history, operation: .add, fromSync: true));
+      await _historyRecorder.recordLocal(history);
     } catch (err, stack) {
       logger.error(tag, 'record received file history failed. file=$localPath, err=$err', stack);
     }

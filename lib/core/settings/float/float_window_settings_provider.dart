@@ -12,7 +12,7 @@ Future<FloatWindowSettings> floatWindowSettings(Ref ref) async {
   return FloatWindowSettings(
     enhanceBackgroundKeepAlive: await configDao.getConfigByKey(.enhanceBackgroundKeepAlive, false),
     showHistoryFloat: await configDao.getConfigByKey(.showHistoryFloat, false),
-    lockHistoryFloatLoc: await configDao.getConfigByKey(.lockHistoryFloatLoc, false),
+    lockHistoryFloatLoc: await configDao.getConfigByKey(.lockHistoryFloatLoc, true),
     historyFloatHandleWidth: await configDao.getConfigByKey(.historyFloatHandleWidth, 32),
     historyFloatHandleColor: await configDao.getConfigByKey(
       .historyFloatHandleColor,

@@ -26,21 +26,20 @@ class ScriptSyncNotifier extends _$ScriptSyncNotifier {
     unawaited(_listenSyncEvents());
   }
 
-  /// 监听脚本同步事件，应用成功后回传确认。
+  /// 监听脚本同步事件并上报处理结果；非存储来源应用成功后回传确认。
   Future<void> _listenSyncEvents() async {
     await ref.read(scriptsProvider.future);
     await for (final event in _syncNotifier.syncEvents) {
+      if (event is! ScriptSyncEvent) {
+        continue;
+      }
+      var success = false;
       try {
-        if (event is! ScriptSyncEvent) {
-          continue;
-        }
-        if (!await _apply(event)) {
-          continue;
-        }
-        _syncNotifier.emitPendingAckFor(event);
+        success = await _apply(event);
       } catch (err, stack) {
         logger.error(tag, err, stack);
       }
+      _syncNotifier.completeSync(event, success);
     }
   }
 

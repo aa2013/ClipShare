@@ -20,6 +20,9 @@ const Duration socketReconnectWindow = Duration(minutes: 3);
 // 中转控制连接只保留一个延迟重试定时器。
 const Duration forwardReconnectDelay = Duration(seconds: 1);
 
+// 自动重连由直连转中转前的最大确定性错峰时长。
+const Duration forwardReconnectMaxSkew = Duration(milliseconds: 1200);
+
 // 在线强制探测必须在该窗口内收到明确 pingResult。
 const Duration socketOnlineProbeTimeout = Duration(seconds: 2);
 

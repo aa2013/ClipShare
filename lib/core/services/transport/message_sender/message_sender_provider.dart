@@ -1,3 +1,4 @@
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/transport/enums/msg_type.dart';
 import 'package:clipshare/core/services/transport/message_sender/message_sender.dart';
@@ -30,6 +31,12 @@ class MessageSenderNotifier extends _$MessageSenderNotifier {
 
   MessageSender _getSender(TransportProtocol protocol) => protocol.isSocket ? _session : _storage;
 
+  /// 远端设备握手版本不低于本机最低兼容版本时允许发送消息。
+  bool _isCompatibleDevice(String devId) {
+    final version = _deviceState.registry.getVersion(devId);
+    return version == null || version >= minVersion;
+  }
+
   Future<void> sendToAll(MsgType key, Map<String, dynamic> data, [bool onlyPaired = true]) async {
     final enableForward = _forwardSettings.enable;
     final useStorageForward = ForwardWay.storageWays.contains(_forwardSettings.way);
@@ -48,6 +55,10 @@ class MessageSenderNotifier extends _$MessageSenderNotifier {
         final protocol = registry.getProtocol(device.guid);
         if (protocol == null) {
           logger.warn(tag, 'skip send because transport protocol is unknown. devId=${device.guid}, msgType=${key.name}');
+          continue;
+        }
+        if (!_isCompatibleDevice(device.guid)) {
+          logger.warn(tag, 'skip send because device version is incompatible. devId=${device.guid}, msgType=${key.name}');
           continue;
         }
         await _getSender(protocol).sendData(device, key, data, onlyPaired);
@@ -69,6 +80,10 @@ class MessageSenderNotifier extends _$MessageSenderNotifier {
     final device = onlineList.firstWhereOrNull((device) => device.guid == devId);
     if (device == null) {
       logger.warn(tag, 'skip send because device is offline. devId=$devId, msgType=${key.name}');
+      return;
+    }
+    if (!_isCompatibleDevice(devId)) {
+      logger.warn(tag, 'skip send because device version is incompatible. devId=$devId, msgType=${key.name}');
       return;
     }
     try {

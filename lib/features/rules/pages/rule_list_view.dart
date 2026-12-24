@@ -97,6 +97,9 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
 
   RulesPageTab currentTab = .rules;
 
+  /// 桌面端首次进入时是否已按默认规则选中过详情，后续切换页签不再改写选中项。
+  var _defaultSelectionPrepared = false;
+
   bool get isRulesTab => currentTab == .rules;
 
   ScriptsNotifier get _scriptsNotifier => ref.read(scriptsProvider.notifier);
@@ -117,54 +120,66 @@ class _RuleListViewState extends ConsumerState<RuleListView> with SingleTickerPr
       if (tab == currentTab) {
         return;
       }
-      final previousTab = currentTab;
       setState(() {
         currentTab = tab;
       });
-      if (previousTab == .scripts) {
-        _scriptsNotifier.updateActiveItemChanged(false);
-      }
       final tabNotifier = ref.read(rulesPageTabProvider.notifier);
       tabNotifier.set(tab);
     });
   }
 
+  /// 桌面端首次进入且尚无选中项时，默认选中当前页签的第一项供右侧详情展示。
+  ///
+  /// 选中项统一使用副本，避免详情中的未保存修改直接污染运行中的列表对象。
   void _selectDefaultDesktopItem() {
-    if (context.isCompactScreen) {
+    if (context.isCompactScreen || _defaultSelectionPrepared) {
+      return;
+    }
+    final rulesState = ref.read(rulesExecutorProvider).requireValue;
+    final scriptsState = ref.read(scriptsProvider).value;
+    // 已有任意选中项时保持现状，页签切换或重建不覆盖用户当前编辑目标。
+    if (rulesState.selectedRuleItem != null || rulesState.selectedLuaModuleItem != null || scriptsState?.selectedScript != null) {
+      _defaultSelectionPrepared = true;
       return;
     }
     if (currentTab == .scripts) {
-      final scriptsState = ref.read(scriptsProvider).value;
-      if (scriptsState == null || scriptsState.selectedScript != null) {
+      if (scriptsState == null) {
         return;
       }
+      _defaultSelectionPrepared = true;
       if (widget.scripts.isEmpty) {
         return;
       }
       final firstScript = widget.scripts.first.copy();
+      final scriptsNotifier = _scriptsNotifier;
+      final rulesExecutor = _rulesExecutor;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) {
           return;
         }
-        _scriptsNotifier.updateSelectedScript(firstScript);
-        _rulesExecutor.updateSelectedRuleItem(null);
-        _rulesExecutor.updateSelectedScriptModule(null);
+        scriptsNotifier.updateSelectedScript(firstScript);
+        rulesExecutor.updateSelectedRuleItem(null);
+        rulesExecutor.updateSelectedScriptModule(null);
       });
       return;
     }
-    final rulesState = ref.read(rulesExecutorProvider).requireValue;
-    if (rulesState.selectedRuleItem != null) {
-      return;
-    }
-    if (rulesState.selectedLuaModuleItem != null) {
-      return;
-    }
-    if (rulesState.rules.isEmpty) {
+    _defaultSelectionPrepared = true;
+    // 规则/模块页签优先选中当前页签第一项，当前页签为空时回退另一类，保持右侧详情可用。
+    final firstRule = widget.rules.firstOrNull?.copy();
+    final firstModule = widget.scriptModules.firstOrNull?.copy();
+    final selectModule = currentTab == .modules ? firstModule != null : firstRule == null;
+    final ruleToSelect = selectModule ? null : firstRule;
+    final moduleToSelect = selectModule ? firstModule : null;
+    if (ruleToSelect == null && moduleToSelect == null) {
       return;
     }
     final rulesExecutor = _rulesExecutor;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      rulesExecutor.updateSelectedRuleItem(rulesState.rules[0]);
+      if (!mounted) {
+        return;
+      }
+      rulesExecutor.updateSelectedRuleItem(ruleToSelect);
+      rulesExecutor.updateSelectedScriptModule(moduleToSelect);
     });
   }
 

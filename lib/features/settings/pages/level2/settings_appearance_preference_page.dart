@@ -5,6 +5,7 @@ import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
+import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/material/material_effects_settings_provider.dart';
 import 'package:clipshare/core/settings/preference/appearance_settings_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
@@ -140,6 +141,12 @@ class SettingsAppearancePreferencePage extends SettingsSectionView {
       SettingCard<AppLanguage>(
         icon: const SettingsIconTile(icon: Icons.public),
         searchKeys: const [.language, .selectLanguage],
+        searchAliases: [
+          for (final language in AppLanguage.selectableValues) ...[
+            language.label,
+            language.storageValue,
+          ],
+        ],
         title: Text(l10n.language),
         value: language,
         action: (v) => LanguageSelector(
@@ -464,6 +471,9 @@ class SettingsAppearancePreferencePage extends SettingsSectionView {
       await launchAtStartup.enable();
     } else {
       await launchAtStartup.disable();
+      // 安装时会在Windows 启动目录放置快捷方式实现开机启动，关闭时一并清理，避免检测仍判定为开启。
+      final appPaths = await ref.read(appPathsProvider.future);
+      await deleteWindowsLaunchAtStartupShortcut(appPaths.windowsUserStartUpDirPath);
     }
     final applied = await ref.refresh(appLaunchAtStartupProvider.future);
     return applied == checked;

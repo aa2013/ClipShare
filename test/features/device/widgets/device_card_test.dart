@@ -42,6 +42,8 @@ DeviceCard _card({
   bool isConnecting = false,
   AppVersion? minVersion,
   AppVersion? targetVersion,
+  AppVersion selfVersion = _selfVersion,
+  AppVersion selfMinVersion = _selfVersion,
   TransportProtocol protocol = TransportProtocol.direct,
 }) {
   return DeviceCard(
@@ -52,8 +54,8 @@ DeviceCard _card({
     isConnecting: isConnecting,
     minVersion: minVersion,
     targetVersion: targetVersion,
-    selfVersion: _selfVersion,
-    selfMinVersion: _selfVersion,
+    selfVersion: selfVersion,
+    selfMinVersion: selfMinVersion,
     protocol: protocol,
   );
 }
@@ -122,6 +124,40 @@ void main() {
 
       expect(find.text(l10n.notCompatible), findsOneWidget);
       expect(find.byIcon(Icons.info_outline), findsOneWidget);
+    });
+
+    testWidgets('远端版本不低于本机最低兼容版本且满足远端下限时视为兼容', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          _card(
+            isPaired: true,
+            isConnected: true,
+            minVersion: const AppVersion('1.5.5', '155'),
+            targetVersion: const AppVersion('1.8.0', '180'),
+            selfVersion: const AppVersion('2.0.0', '200'),
+            selfMinVersion: const AppVersion('1.5.5', '155'),
+          ),
+        ),
+      );
+
+      expect(find.text(l10n.notCompatible), findsNothing);
+    });
+
+    testWidgets('本机版本低于远端最低要求时视为不兼容', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          _card(
+            isPaired: true,
+            isConnected: true,
+            minVersion: const AppVersion('2.1.0', '210'),
+            targetVersion: const AppVersion('2.1.0', '210'),
+            selfVersion: const AppVersion('2.0.0', '200'),
+            selfMinVersion: const AppVersion('1.5.5', '155'),
+          ),
+        ),
+      );
+
+      expect(find.text(l10n.notCompatible), findsOneWidget);
     });
 
     testWidgets('两行信息分置信息区上下两端，行距由信息区最小高度减去两行高度得到', (tester) async {

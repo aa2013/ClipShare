@@ -12,6 +12,7 @@ import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/shared/models/history/op_method.dart';
+import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_apps/get_apps.dart' show GetApps;
@@ -73,6 +74,7 @@ class ClipboardSourceState {
 
 @Riverpod(keepAlive: true)
 class ClipboardSourceNotifier extends _$ClipboardSourceNotifier {
+  static const tag = 'ClipboardSourceNotifier';
   static const _appIconSize = 96;
 
   final _getAppsHelper = GetApps();
@@ -113,6 +115,15 @@ class ClipboardSourceNotifier extends _$ClipboardSourceNotifier {
     );
   }
 
+  /// 已安装应用列表加载完成 Future（非 Android 立即完成）；列表不含图标，图标仍按需调用 [ensureAppIcon] 加载。
+  Future<void> get loadFuture async {
+    await _readyCompleter.future;
+    final installedAppsFuture = _installedAppsFuture;
+    if (installedAppsFuture != null) {
+      await installedAppsFuture;
+    }
+  }
+
   /// 查询来源库，按应用标识构建来源索引。
   Future<Map<String, AppInfo>> _queryAppInfos() async {
     final appInfos = await _appInfoDao.getAllAppInfos();
@@ -137,7 +148,13 @@ class ClipboardSourceNotifier extends _$ClipboardSourceNotifier {
     if (!isAndroid) {
       return;
     }
-    final allApps = await _getAppsHelper.getAppsWithoutIcon();
+    final List<get_apps.AppMetaInfo> allApps;
+    try {
+      allApps = await _getAppsHelper.getAppsWithoutIcon();
+    } catch (err, stack) {
+      logger.error(tag, err, stack);
+      return;
+    }
     final current = _current;
     final installed = <String, AppInfo>{};
     for (var item in allApps) {
@@ -191,13 +208,7 @@ class ClipboardSourceNotifier extends _$ClipboardSourceNotifier {
     try {
       var app = _current._installedApps[appId];
       if (app == null) {
-        if (!_readyCompleter.isCompleted) {
-          await _readyCompleter.future;
-        }
-        final installedLoading = _installedAppsFuture;
-        if (installedLoading != null) {
-          await installedLoading;
-        }
+        await loadFuture;
         app = _current._installedApps[appId];
       }
       if (app == null) {

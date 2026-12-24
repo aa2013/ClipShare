@@ -86,3 +86,12 @@ Future<bool> setForwardEnabled(
   }
   return true;
 }
+
+/// 保存通知服务地址并刷新配置，随后重连存储通知 WebSocket；不影响 server 中转控制连接。
+Future<void> saveNotificationServerAddress(WidgetRef ref, String address) async {
+  final configDao = ref.configDao;
+  final storageService = ref.read(storageProvider.notifier);
+  await configDao.addOrUpdate(.notificationServer, address);
+  final _ = await ref.refresh(forwardSettingsProvider.future);
+  await storageService.reconnectWs();
+}

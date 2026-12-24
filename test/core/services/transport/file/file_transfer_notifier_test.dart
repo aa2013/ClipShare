@@ -7,6 +7,8 @@ import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/device_registry.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
+import 'package:clipshare/core/services/history/history_event.dart';
+import 'package:clipshare/core/services/history/history_recorder_provider.dart';
 import 'package:clipshare/core/services/transport/file/enums/file_transfer_direction.dart';
 import 'package:clipshare/core/services/transport/file/enums/file_transfer_state.dart';
 import 'package:clipshare/core/services/transport/file/file_transfer_provider.dart';
@@ -14,12 +16,18 @@ import 'package:clipshare/core/services/transport/file/models/pending_transfer_f
 import 'package:clipshare/core/services/transport/file/sender/direct_socket_send_channel.dart';
 import 'package:clipshare/core/services/transport/file/sender/file_send_channel.dart';
 import 'package:clipshare/core/services/transport/file/sender/forward_send_channel.dart';
+import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
+import 'package:clipshare/core/settings/clipboard/clipboard_settings.dart';
+import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
+import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/models/app/version.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../helpers/history_notifier_fakes.dart';
 
 /// 可控收口的假直连通道：send 记录入参并挂起，由测试按索引释放
 class _FakeDirectChannel extends DirectSocketSendChannel {
@@ -67,9 +75,10 @@ class _FakeDeviceNotifier extends DeviceNotifier {
   Future<DeviceState> build() async => _state;
 }
 
-Device _device(String guid) => emptyDevice(
+Device _device(String guid, {String? customName}) => emptyDevice(
       guid: guid,
       devName: 'name-$guid',
+      customName: customName,
       type: 'Windows',
       isPaired: true,
     );
@@ -79,10 +88,12 @@ void main() {
   late _FakeDirectChannel directChannel;
   late DeviceRegistry registry;
   late ProviderContainer container;
+  late FakeSyncPushNotifier syncPush;
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     directChannel = _FakeDirectChannel();
+    syncPush = FakeSyncPushNotifier();
     registry = DeviceRegistry();
     final container_ = ProviderContainer(
       overrides: [
@@ -100,7 +111,8 @@ void main() {
           () => _FakeDeviceNotifier(
             DeviceState(
               storedDevices: {
-                for (final guid in ['dev-1', 'dev-2']) guid: _device(guid),
+                'dev-1': _device('dev-1', customName: 'custom-dev-1'),
+                'dev-2': _device('dev-2'),
               },
               discoveryDevices: const {},
               registry: registry,
@@ -111,6 +123,8 @@ void main() {
         ),
         directSocketSendChannelProvider.overrideWith(() => directChannel),
         forwardSendChannelProvider.overrideWith(_FakeForwardChannel.new),
+        clipboardSettingsProvider.overrideWith((ref) async => const ClipboardSettings()),
+        syncPushProvider.overrideWith(() => syncPush),
       ],
     );
     container = container_;
@@ -118,6 +132,8 @@ void main() {
     await container.read(appDbProvider.future);
     await container.read(localDeviceInfoProvider.future);
     await container.read(deviceProvider.future);
+    await container.read(clipboardSettingsProvider.future);
+    await container.read(historyRecorderProvider.future);
   });
 
   tearDown(() async {
@@ -266,6 +282,27 @@ void main() {
     expect(directChannel.sent, isEmpty);
   });
 
+  test('发送完成后仅写入本地历史且不生成同步操作记录', () async {
+    final deltas = <HistoryDeltaEvent>[];
+    final sub = container.read(historyRecorderProvider.notifier).events.listen(deltas.add);
+    addTearDown(sub.cancel);
+
+    final baseDev = BaseDeviceInfo.fromDevice(_device('dev-1'));
+    registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
+    await container.read(fileTransferProvider.notifier).sendFiles(baseDev, [pending('local.txt')]);
+    directChannel.releaseAt(0);
+    await settle();
+
+    final histories = await db.select(db.histories).get();
+    expect(histories, hasLength(1));
+    expect(histories.single.type, HistoryContentType.file.value);
+    expect(histories.single.sync, isFalse);
+    expect(deltas, hasLength(1));
+    expect(deltas.single.fromSync, isFalse);
+    expect(await db.select(db.operationRecords).get(), isEmpty);
+    expect(syncPush.pushed, isEmpty);
+  });
+
   test('清除仅移除已取消与失败的任务', () async {
     final baseDev = BaseDeviceInfo.fromDevice(_device('dev-1'));
     registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
@@ -286,5 +323,17 @@ void main() {
     final remaining = container.read(fileTransferProvider);
     expect(remaining.length, 1);
     expect(remaining.first.fileName, 'a.txt');
+  });
+
+  test('发送任务设备名优先使用存储设备的自定义名称', () async {
+    final baseDev = BaseDeviceInfo.fromDevice(_device('dev-1'));
+    expect(baseDev.name, 'name-dev-1');
+    registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
+
+    await container.read(fileTransferProvider.notifier).sendFiles(baseDev, [pending('a.txt')]);
+    await settle();
+
+    final task = container.read(fileTransferProvider).single;
+    expect(task.devName, 'custom-dev-1');
   });
 }

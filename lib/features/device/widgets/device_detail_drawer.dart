@@ -20,7 +20,6 @@ import 'package:clipshare/shared/widgets/base/drawer_info_row.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -199,9 +198,7 @@ class _DeviceDetailDrawerState extends ConsumerState<DeviceDetailDrawer> {
   /// 写入设备自定义名称。
   Future<bool> _saveName(Device device) async {
     final name = _nameController.text.trim();
-    final saved = await ref.read(deviceProvider.notifier).addOrUpdate(
-      device.copyWith(customName: Value(name)),
-    );
+    final saved = await ref.read(deviceProvider.notifier).renameDevice(device, name);
     if (!saved && mounted) {
       toast.error(context, l10n.saveFailed);
     }

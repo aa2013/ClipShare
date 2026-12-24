@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
+import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/permission/permission_info_provider.dart';
 import 'package:clipshare/core/services/transport/socket/discovery/discovery_provider.dart';
 import 'package:clipshare/core/services/transport/storage/storage_provider.dart';
@@ -97,9 +99,17 @@ class _HomeState extends ConsumerState<HomePage> {
         unawaited(permissionNotifier.requestMissingStartupPermissions());
       }
     });
-    //唯一在线设备时自动选中
+    // 唯一兼容在线设备时自动选中
     ref.listenManual(deviceProvider, (prev, next) {
-      final devices = next.value?.onlineAndPairedList ?? const [];
+      final deviceState = next.value;
+      final localDeviceInfo = ref.read(localDeviceInfoProvider).value;
+      if (deviceState == null || localDeviceInfo == null) {
+        return;
+      }
+      final devices = deviceState.getCompatibleOnlinePairedList(
+        selfVersion: localDeviceInfo.appVersion,
+        selfMinVersion: minVersion,
+      );
       if (devices.length == 1) {
         final compose = ref.read(sendComposeProvider.notifier);
         compose.selectDevice(devices.first.guid);
@@ -128,9 +138,7 @@ class _HomeState extends ConsumerState<HomePage> {
       content = HomeWidePage(pages: showPages);
     }
     // 小屏悬浮按钮抬到悬浮导航条上方，避免压住导航条目。
-    final floatButtonBottom = isCompact
-        ? context.compactNavContentInset
-        : wideFloatButtonBottom;
+    final floatButtonBottom = isCompact ? context.compactNavContentInset : wideFloatButtonBottom;
     // 宽屏发送态以居中弹窗承载，遮罩标记变化时同步弹窗开关。
     ref.listen(sendComposeProvider.select((state) => state.overlayVisible), (previous, next) {
       if (next && !isCompact) {

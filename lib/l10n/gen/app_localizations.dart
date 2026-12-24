@@ -3490,7 +3490,7 @@ abstract class AppLocalizations {
   /// **'Source'**
   String get source;
 
-  /// Tooltip for the button that clears a record's source app.
+  /// Tooltip for the button that clears a record's source app, and the compact-screen More menu item.
   ///
   /// In en, this message translates to:
   /// **'Clear source'**
@@ -4576,10 +4576,10 @@ abstract class AppLocalizations {
   /// **'Flash Tray on Connect/Disconnect'**
   String get useTrayFlashingForConnectionTitle;
 
-  /// Description under the tray flashing switch; when off, system notifications are shown instead.
+  /// Description under the tray flashing switch in notification settings; explains tray flashing works independently of the system notification switches.
   ///
   /// In en, this message translates to:
-  /// **'Flash the tray instead of showing system notifications.'**
+  /// **'Works independently of system notifications; flashes the tray icon when a device connects or disconnects.'**
   String get useTrayFlashingForConnectionDesc;
 
   /// Tray tooltip; {first} is the top line, {pairedCnt}/{unpairedCnt} are connected paired/unpaired counts.

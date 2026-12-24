@@ -32,14 +32,15 @@ abstract mixin class BaseBackupHandler {
     OnRestoreDone onDone,
   );
 
-  /// 发起单条恢复记录异步写库，取消时跳过写入，完成后回调 [onDone]；写库失败只记录日志，不中断恢复流程。
+  /// 发起单条恢复记录异步写库，取消时跳过写入但仍回调 [onDone] 释放跟踪 id；
+  /// 写库失败只记录日志，不中断恢复流程。
   void scheduleRestoreWrite(Future<Object?> Function() write, CancelToken cancelToken, int restoreId, OnRestoreDone onDone) {
     unawaited(
       () async {
-        if (cancelToken.isCanceled) {
-          return;
-        }
         try {
+          if (cancelToken.isCanceled) {
+            return;
+          }
           await write();
         } catch (err, stack) {
           logger.error(_tag, err, stack);

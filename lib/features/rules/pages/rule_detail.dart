@@ -79,7 +79,6 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
 
   static const int regexTextFieldMaxLines = 4;
   static const contentMargin = 5;
-  List<AppInfo> selectedAppInfos = [];
   final topContentKey = GlobalKey();
 
   /// 查看页索引与规则类型合一：切换分段即修改规则类型
@@ -148,14 +147,15 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
 
   void updateStateData(RuleItem rule) {
     originRule = rule.copy();
-    selectedPlatforms = rule.platforms;
-    selectedSourceIds = rule.sources;
+    // 复制集合字段，避免编辑中的增删直接写回选中的规则对象。
+    selectedPlatforms = {...rule.platforms};
+    selectedSourceIds = {...rule.sources};
     selectedTrigger = rule.trigger;
     ruleContentType = rule.type;
     isAllowExtractData = rule.regex.allowExtractData;
     isPreventSync = rule.regex.preventSync;
     isFinalRule = rule.regex.isFinal;
-    postTags = rule.regex.tags;
+    postTags = {...rule.regex.tags};
     regexTextController.text = rule.regex.mainRegex;
     extractTextController.text = rule.regex.extractRegex;
     ruleNameTextController.text = rule.name;
@@ -166,9 +166,11 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
     } else {
       codeController.text = rule.script.content;
     }
-    selectedAppInfos = selectedSourceIds.map((appId) {
-      // 优先取来源缓存中的展示信息，缺失时用 appId 兜底占位
-      final sourceState = ref.read(clipboardSourceProvider).value;
+  }
+
+  /// 解析已选来源的展示信息：优先使用来源缓存，缺失时用 appId 占位。
+  List<AppInfo> _resolveSelectedAppInfos(ClipboardSourceState? sourceState) {
+    return selectedSourceIds.map((appId) {
       final appInfo = sourceState?.getAppInfoByAppId(appId);
       if (appInfo != null) {
         return appInfo;
@@ -185,6 +187,16 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
     ruleNameTextController.addListener(updateState);
     codeController.addListener(updateState);
     super.initState();
+  }
+
+  /// 外部同步刷新当前规则时同步表单数据。
+  @override
+  void didUpdateWidget(covariant _RuleDetailView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (identical(oldWidget.rule, widget.rule)) {
+      return;
+    }
+    updateStateData(widget.rule);
   }
 
   void updateState() {
@@ -210,7 +222,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
     super.dispose();
   }
 
-  Widget buildRuleInfo(BuildContext context) {
+  Widget buildRuleInfo(BuildContext context, List<AppInfo> selectedAppInfos) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -301,12 +313,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                 child: CChip(
                   onDeleted: () {
                     final appId = app.appId;
-                    setState(() {
-                      selectedSourceIds.remove(appId);
-                      selectedAppInfos.removeWhere(
-                        (item) => item.appId == appId,
-                      );
-                    });
+                    setState(() => selectedSourceIds.remove(appId));
                   },
                   label: app.name,
                   leading: LazyAppIcon(
@@ -660,7 +667,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
     );
   }
 
-  /// 来源选择：按设备分组多选，确认后回写来源集合与展示信息。
+  /// 来源选择：按设备分组多选，确认后回写来源集合。
   Future<void> _openSourcePicker() async {
     // 等待来源数据加载完成后再读取，避免首次进入时来源列表为空
     final sourceState = await ref.read(clipboardSourceProvider.future);
@@ -683,14 +690,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
     if (result == null || !mounted) {
       return;
     }
-    final byAppId = {for (final app in mergedApps) app.appId: app};
-    setState(() {
-      selectedSourceIds = result.toSet();
-      // 找不到展示信息的来源用 appId 兜底占位，避免已选 chip 丢失
-      selectedAppInfos = result
-          .map((appId) => byAppId[appId] ?? AppInfo(id: 0, appId: appId, devId: '', name: appId, iconB64: ''))
-          .toList();
-    });
+    setState(() => selectedSourceIds = result.toSet());
   }
 
   void onSaveShortcutTriggered() {
@@ -799,6 +799,9 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
 
   @override
   Widget build(BuildContext context) {
+    // 监听来源状态，来源信息晚到或同步更新后自动刷新已选来源名称与图标
+    final sourceState = ref.watch(clipboardSourceProvider).value;
+    final selectedAppInfos = _resolveSelectedAppInfos(sourceState);
     late Widget body;
     if (originRule == null) {
       body = CEmpty(text: l10n.emptyData);
@@ -842,7 +845,7 @@ class _RuleDetailViewState extends ConsumerState<_RuleDetailView> {
                 margin: contentMargin.insetAll,
                 child: Column(
                   children: [
-                    buildRuleInfo(context),
+                    buildRuleInfo(context, selectedAppInfos),
                     buildRuleTabBar(context),
                     buildRuleContent(context),
                     buildTestPanelWidget(context),

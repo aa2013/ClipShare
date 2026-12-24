@@ -18,7 +18,9 @@ class HistoryFilter extends StatefulWidget {
   final List<String> tags;
   final List<AppInfo> sources;
   final ValueChanged<SearchFilter> onChanged;
-  final VoidCallback onSearch;
+
+  /// 搜索框关键词变化回调；[immediate] 为 true 时要求立即应用（提交或清空）。
+  final void Function(String content, {bool immediate}) onContentChange;
   final VoidCallback? onExport;
   final bool selectionEnabled;
   final VoidCallback onToggleSelection;
@@ -44,7 +46,7 @@ class HistoryFilter extends StatefulWidget {
     required this.tags,
     required this.sources,
     required this.onChanged,
-    required this.onSearch,
+    required this.onContentChange,
     required this.selectionEnabled,
     required this.onToggleSelection,
     this.onExport,
@@ -109,14 +111,13 @@ class _HistoryFilterState extends State<HistoryFilter> {
       tags: widget.tags,
       sources: widget.sources,
       onApply: widget.onChanged,
-      onSearch: widget.onSearch,
     );
   }
 
   /// 清除搜索词。
   void _clearSearch() {
     _textController.clear();
-    widget.onChanged(widget.value.copyWith(content: ''));
+    widget.onContentChange('', immediate: true);
   }
 
   @override
@@ -161,11 +162,8 @@ class _HistoryFilterState extends State<HistoryFilter> {
       clearable: true,
       clearTooltip: l10n.clear,
       onClear: _clearSearch,
-      onChanged: (text) => widget.onChanged(widget.value.copyWith(content: text)),
-      onSubmitted: (text) {
-        widget.onChanged(widget.value.copyWith(content: text));
-        widget.onSearch();
-      },
+      onChanged: (text) => widget.onContentChange(text, immediate: false),
+      onSubmitted: (text) => widget.onContentChange(text, immediate: true),
     );
   }
 

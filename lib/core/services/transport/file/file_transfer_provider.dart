@@ -1,13 +1,10 @@
 import 'dart:async';
 
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/dao/history_dao.dart';
-import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
-import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/history/history_recorder_provider.dart';
 import 'package:clipshare/core/services/transport/file/enums/file_transfer_direction.dart';
 import 'package:clipshare/core/services/transport/file/enums/file_transfer_state.dart';
@@ -68,8 +65,6 @@ class FileTransferNotifier extends _$FileTransferNotifier {
 
   LocalDeviceInfo get _localDeviceInfo => ref.read(localDeviceInfoProvider).requireValue;
 
-  HistoryDao get _historyDao => ref.historyDao;
-
   HistoryRecorderNotifier get _historyRecorder => ref.read(historyRecorderProvider.notifier);
 
   FileReceiverNotifier get _receiver => ref.read(fileReceiverProvider.notifier);
@@ -114,7 +109,7 @@ class FileTransferNotifier extends _$FileTransferNotifier {
         id: _uuid.v4(),
         direction: .send,
         devId: device.guid,
-        devName: device.name,
+        devName: _deviceState.getStoredName(device.guid) ?? device.name,
         fileName: protocolFileName,
         localPath: file.filePath,
         isUri: file.isUri,
@@ -206,7 +201,7 @@ class FileTransferNotifier extends _$FileTransferNotifier {
     return _deviceState.onlineList.firstWhereOrNull((dev) => dev.guid == devId);
   }
 
-  /// 发送完成后写入本机文件历史并广播列表刷新
+  /// 发送完成后写入本机文件历史（仅本地记录，不参与同步）并广播列表刷新
   Future<void> _recordSendHistory(FileTransferTask task) async {
     final content = task.isUri ? task.localPath.safeDecodeUri() : task.localPath;
     final history = History(
@@ -217,11 +212,10 @@ class FileTransferNotifier extends _$FileTransferNotifier {
       type: HistoryContentType.file.value,
       devId: _localDeviceInfo.baseDeviceInfo.guid,
       top: false,
-      sync: true,
+      sync: false,
       size: task.totalSize,
     );
-    await _historyDao.add(history);
-    _historyRecorder.emitDelta(HistoryDeltaEvent(history: history, operation: .add, fromSync: true));
+    await _historyRecorder.recordLocal(history);
   }
 
   //endregion

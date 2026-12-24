@@ -70,7 +70,7 @@ import '../enums/msg_type.dart';
 import '../events/forward_status_event_provider.dart';
 import '../extensions/storage_config_extension.dart';
 import '../heartbeat/transport_heartbeat_provider.dart';
-import '../message_sync/storage_sync_record.dart';
+import '../message_sync/storage_sync_apply.dart';
 import '../message_sync/sync_push_provider.dart';
 import '../message_sync/sync_receive_dispatcher_provider.dart';
 import '../models/message_data.dart';
@@ -437,13 +437,6 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
     if (_started) {
       return;
     }
-    _started = true;
-    // 本轮启动使用独立令牌，stop 取消后各检查点退出，避免继续写入状态。
-    final tokenSource = CancelTokenSource();
-    _startTokenSource = tokenSource;
-    final token = tokenSource.token;
-    //订阅设备发现事件
-    _discoverySub = _deviceNotifier.discoveryEvents.listen(_onDiscoveryEvent);
     final StorageClient client;
     if (_forwardSettings.enableS3 && _s3Config != null) {
       client = _s3Config!.toClient();
@@ -452,21 +445,27 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
     } else {
       throw 'storage service config is null';
     }
+    _started = true;
+    // 本轮启动使用独立令牌，stop 取消后各检查点退出，避免继续写入状态。
+    final tokenSource = CancelTokenSource();
+    _startTokenSource = tokenSource;
+    final token = tokenSource.token;
+    //订阅设备发现事件
+    _discoverySub = _deviceNotifier.discoveryEvents.listen(_onDiscoveryEvent);
     _client = client;
     _updateForwardStatus(.initializing);
-    if (!await _createBaseDirectories(client, token)) {
+    try {
+      if (!await _createBaseDirectories(client, token)) {
+        if (token.isCanceled) {
+          return;
+        }
+        logger.warn(tag, 'create base directories failed!');
+        await _resetStartFailure(tokenSource);
+        return;
+      }
       if (token.isCanceled) {
         return;
       }
-      logger.warn(tag, 'create base directories failed!');
-      _client = null;
-      _updateForwardStatus(.disconnected);
-      return;
-    }
-    if (token.isCanceled) {
-      return;
-    }
-    try {
       await _initCloudDeviceIds(client, token);
       if (token.isCanceled) {
         return;
@@ -484,11 +483,10 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
         return;
       }
       if (!compatible) {
-        await _wsService.disconnect();
-        _updateForwardStatus(.disconnected);
+        await _resetStartFailure(tokenSource, disconnect: true);
         return;
       }
-      uploadSyncFailedData(token: token);
+      unawaited(uploadSyncFailedData(token: token));
       // 缺失数据全量扫描统一由 _onWsConnected 在连接建立后触发，
       // 避免启动时此处再跑一遍导致同一连接期内重复全量扫描。
       await _wsService.connect();
@@ -497,9 +495,26 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
         return;
       }
       logger.error(tag, err, stack);
-      await _wsService.disconnect();
-      _updateForwardStatus(.disconnected);
+      await _resetStartFailure(tokenSource, disconnect: true);
     }
+  }
+
+  /// 启动失败后复位启动标记与缓存；若本轮已取消或已被新一轮启动接管则不处理。
+  Future<void> _resetStartFailure(CancelTokenSource tokenSource, {bool disconnect = false}) async {
+    if (!identical(_startTokenSource, tokenSource)) {
+      return;
+    }
+    _startTokenSource = null;
+    _started = false;
+    _client = null;
+    _lastDate = '';
+    _cloudDeviceIds.clear();
+    await _discoverySub?.cancel();
+    _discoverySub = null;
+    if (disconnect) {
+      await _wsService.disconnect();
+    }
+    _updateForwardStatus(.disconnected);
   }
 
   /// 检查通知服务版本兼容性；令牌取消后不再更新版本或弹出提示。
@@ -868,18 +883,30 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
           data: map,
         );
         final SyncSource source = loadingMissingData ? .storageMissing : .storage;
-        _syncDispatcher.handleSync(message, source: source);
+        // 业务落库完成后才记录已消费游标并返回数据，后续由 _readSyncData / _processAppInfoMsg 发送存储 ACK 并推进进度。
+        final applied = await applyStorageSyncWithCursor(
+          dispatcher: _syncDispatcher,
+          opRecordDao: _appDb.operationRecordDao,
+          message: message,
+          syncData: syncData,
+          source: source,
+        );
+        if (!applied) {
+          logger.warn(
+            tag,
+            'storage sync not applied, skip storage ack and cursor. devId=$devId, opId=$opId',
+          );
+          return null;
+        }
+        result = syncData;
       } catch (err, stack) {
         logger.error(
           tag,
           'storage sync listener process failed. devId=$devId, opId=$opId, err=$err',
           stack,
         );
-      } finally {
-        // 存储同步收到并识别后即视为已消费，避免幂等跳过的数据下次仍被补拉。
-        await _appDb.operationRecordDao.add(storageSyncRecordFromMap(syncData));
+        return null;
       }
-      result = syncData;
     } catch (err, stack) {
       logger.error(tag, err, stack);
     }

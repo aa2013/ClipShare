@@ -197,7 +197,6 @@ class SettingsClipboardPage extends SettingsSectionView {
                 return false;
               }
               await HapticFeedback.mediumImpact();
-              await configDao.addOrUpdate(.excludeFormat, checked.toString());
               final clipboardService = ref.read(clipboardProvider.notifier);
               await clipboardService.setExcludeFormat(checked);
               return true;

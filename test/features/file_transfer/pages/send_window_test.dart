@@ -1,7 +1,11 @@
+// ignore_for_file: implementation_imports, invalid_use_of_internal_member
 import 'package:clipshare/core/database/tables/device.dart';
+import 'package:clipshare/core/platform/desktop/window/popup_window/popup_window_slot.dart';
+import 'package:clipshare/core/platform/desktop/window/popup_window/popup_windows_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/device_registry.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
+import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/transport/file/file_transfer_provider.dart';
 import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
 import 'package:clipshare/core/services/transport/file/models/pending_transfer_file.dart';
@@ -9,28 +13,33 @@ import 'package:clipshare/features/file_transfer/pages/send_window.dart';
 import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
+import 'package:clipshare/shared/enums/popup_window/popup_kind.dart';
+import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/app_toast_overlay.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
+import 'package:flutter/src/widgets/_window.dart' as fw;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 固定在线且已配对设备的设备源替身，按传入设备注册直连协议。
 class _FakeDeviceNotifier extends DeviceNotifier {
-  _FakeDeviceNotifier(this.devices);
+  _FakeDeviceNotifier(this.devices, {this.incompatibleGuids = const {}});
 
   final List<Device> devices;
+  final Set<String> incompatibleGuids;
 
   @override
   Future<DeviceState> build() async {
     final registry = DeviceRegistry();
     for (final dev in devices) {
+      final incompatible = incompatibleGuids.contains(dev.guid);
       registry.addDevice(
         BaseDeviceInfo.fromDevice(dev),
         .direct,
-        const AppVersion('1.0.0', '1'),
+        incompatible ? const AppVersion('1.0.0', '20') : const AppVersion('2.0.0', '100'),
         const AppVersion('1.0.0', '1'),
       );
     }
@@ -57,6 +66,35 @@ class _FakeFileTransferNotifier extends FileTransferNotifier {
   }
 }
 
+/// 测试替身：提供可控可见状态的发送弹窗槽位，避免创建原生窗口。
+class _FakePopupWindows extends PopupWindows {
+  late final PopupWindowSlot slot;
+
+  @override
+  Map<PopupKind, PopupWindowSlot> build() {
+    slot = PopupWindowSlot(
+      kind: PopupKind.send,
+      title: 'Send',
+      controller: _DummyWindowController(),
+      window: null,
+    );
+    slot.visible = true;
+    return Map.unmodifiable({PopupKind.send: slot});
+  }
+
+  /// 更新发送弹窗可见状态并发布槽位快照。
+  void setSendVisible(bool visible) {
+    slot.visible = visible;
+    state = Map.unmodifiable({PopupKind.send: slot});
+  }
+}
+
+/// 仅用于占位的窗口控制器，测试不触发任何原生窗口调用。
+class _DummyWindowController implements fw.WindowController {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 /// 构造已配对设备。
 Device _device(String guid, String name) {
   return Device(guid: guid, devName: name, uid: 0, type: 'Android', isPaired: true);
@@ -70,16 +108,21 @@ PendingTransferFile _pendingFile(String name) {
 /// 构建已完成设备加载的容器，避免窗口首帧的默认选中读取到未就绪的设备表。
 Future<ProviderContainer> _container({
   required List<Device> devices,
+  Set<String> incompatibleGuids = const {},
   _FakeFileTransferNotifier? transfer,
+  _FakePopupWindows? windows,
 }) async {
   final container = ProviderContainer(
     overrides: [
-      deviceProvider.overrideWith(() => _FakeDeviceNotifier(devices)),
+      deviceProvider.overrideWith(() => _FakeDeviceNotifier(devices, incompatibleGuids: incompatibleGuids)),
       fileTransferProvider.overrideWith(() => transfer ?? _FakeFileTransferNotifier()),
+      localDeviceInfoProvider.overrideWith((ref) async => _localDeviceInfo()),
+      if (windows != null) popupWindowsProvider.overrideWith(() => windows),
     ],
   );
   addTearDown(container.dispose);
   await container.read(deviceProvider.future);
+  await container.read(localDeviceInfoProvider.future);
   return container;
 }
 
@@ -106,6 +149,18 @@ Widget _wrap(ProviderContainer container) {
         ),
       ),
     ),
+  );
+}
+
+
+/// 本机设备信息：版本与测试设备兼容。
+LocalDeviceInfo _localDeviceInfo() {
+  return LocalDeviceInfo(
+    baseDeviceInfo: BaseDeviceInfo(guid: 'self', name: 'Self', type: PlatformType('Windows')),
+    appVersion: const AppVersion('2.0.0', '100'),
+    androidOsVersion: 0,
+    localName: 'Self',
+    self: unknownDevice(),
   );
 }
 
@@ -194,6 +249,29 @@ void main() {
     expect(find.text(l10n.dragFileToSend), findsOneWidget);
   });
 
+  testWidgets('弹窗隐藏/关闭时清空待发文件，重新显示时重置默认设备选中', (tester) async {
+    final windows = _FakePopupWindows();
+    final container = await _container(
+      devices: [_device('a', 'Laptop')],
+      windows: windows,
+    );
+    container.read(sendComposeProvider.notifier).addFiles([_pendingFile('report.txt')]);
+    await tester.pumpWidget(_wrap(container));
+    await tester.pumpAndSettle();
+    expect(container.read(sendComposeProvider).files, hasLength(1));
+
+    windows.setSendVisible(false);
+    await tester.pumpAndSettle();
+    expect(container.read(sendComposeProvider).files, isEmpty);
+
+    container.read(sendComposeProvider.notifier).addFiles([_pendingFile('draft.txt')]);
+    expect(container.read(sendComposeProvider).files, hasLength(1));
+
+    windows.setSendVisible(true);
+    await tester.pumpAndSettle();
+    expect(container.read(sendComposeProvider).selectedDevIds, {'a'});
+  });
+
   testWidgets('提交后文件入队并清空清单，提示成功', (tester) async {
     final transfer = _FakeFileTransferNotifier();
     final container = await _container(
@@ -217,5 +295,19 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('版本不兼容的在线设备不出现在发送候选', (tester) async {
+    final container = await _container(
+      devices: [_device('a', 'Laptop'), _device('b', 'OldPhone')],
+      incompatibleGuids: {'b'},
+    );
+    container.read(sendComposeProvider.notifier).addFiles([_pendingFile('report.txt')]);
+    await tester.pumpWidget(_wrap(container));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Laptop'), findsOneWidget);
+    expect(find.text('OldPhone'), findsNothing);
+    expect(container.read(sendComposeProvider).selectedDevIds, {'a'});
   });
 }

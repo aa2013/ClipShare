@@ -1,5 +1,7 @@
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
+import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/transport/file/file_transfer_provider.dart';
 import 'package:clipshare/core/services/transport/file/models/pending_transfer_file.dart';
 import 'package:clipshare/features/file_transfer/utils/pending_file_resolver.dart';
@@ -41,6 +43,9 @@ class SendComposeNotifier extends _$SendComposeNotifier {
   /// 设备状态；设备表未加载完成时为 null
   DeviceState? get _deviceState => ref.read(deviceProvider).value;
 
+  /// 本机设备信息；未加载完成时为 null
+  LocalDeviceInfo? get _localDeviceInfo => ref.read(localDeviceInfoProvider).value;
+
   @override
   SendComposeState build() {
     return const SendComposeState();
@@ -79,8 +84,11 @@ class SendComposeNotifier extends _$SendComposeNotifier {
     );
   }
 
-  /// 清空待发文件
+  /// 清空待发文件；列表已空时保持状态不变，避免重复通知。
   void clearFiles() {
+    if (state.files.isEmpty) {
+      return;
+    }
     state = state.copyWith(files: []);
   }
 
@@ -111,14 +119,18 @@ class SendComposeNotifier extends _$SendComposeNotifier {
     state = state.copyWith(selectedDevIds: devIds.toSet());
   }
 
-  /// 弹窗打开时的默认选中：默认不选，仅唯一在线设备时自动选中它。
-  /// 设备表尚未加载时保持现状，避免在设备可读前清掉用户已有的选中。
+  /// 弹窗打开时的默认选中：默认不选，仅唯一兼容的在线设备时自动选中它。
+  /// 设备表或本机信息尚未加载时保持现状，避免在可读前清掉用户已有的选中。
   void resetToDefaultSelection() {
     final deviceState = _deviceState;
-    if (deviceState == null) {
+    final localDeviceInfo = _localDeviceInfo;
+    if (deviceState == null || localDeviceInfo == null) {
       return;
     }
-    final devices = deviceState.onlineAndPairedList;
+    final devices = deviceState.getCompatibleOnlinePairedList(
+      selfVersion: localDeviceInfo.appVersion,
+      selfMinVersion: minVersion,
+    );
     final selectedDevIds = devices.length == 1 ? {devices.first.guid} : <String>{};
     state = state.copyWith(selectedDevIds: selectedDevIds);
   }
@@ -132,11 +144,16 @@ class SendComposeNotifier extends _$SendComposeNotifier {
       return false;
     }
     final deviceState = _deviceState;
-    if (deviceState == null) {
+    final localDeviceInfo = _localDeviceInfo;
+    if (deviceState == null || localDeviceInfo == null) {
       return false;
     }
-    // 只发送到仍在线且已配对的选中设备，离线设备静默跳过。
-    final devices = deviceState.onlineAndPairedList
+    // 只发送到仍在线、已配对且版本兼容的选中设备，离线或不兼容设备静默跳过。
+    final devices = deviceState
+        .getCompatibleOnlinePairedList(
+          selfVersion: localDeviceInfo.appVersion,
+          selfMinVersion: minVersion,
+        )
         .where((dev) => selectedDevIds.contains(dev.guid))
         .map(BaseDeviceInfo.fromDevice)
         .toList();

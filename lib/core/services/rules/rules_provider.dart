@@ -531,6 +531,10 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
       _rules.add(ruleItem);
     }
     _rules.sort();
+    // 当前选中的规则被外部同步更新时同步刷新选中副本，供详情页响应更新
+    if (_selectedRuleItem?.id == rule.id) {
+      _selectedRuleItem = ruleItem.copy();
+    }
     _updateState();
     loadLuaUserFunc(
       ruleItem.name,
@@ -552,6 +556,10 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
     if (!exists) {
       _scriptModules.add(lib);
     }
+    // 当前选中的脚本模块被外部同步更新时同步刷新选中副本，供详情页响应更新
+    if (_selectedLuaModuleItem?.moduleName == lib.moduleName) {
+      _selectedLuaModuleItem = lib.copy();
+    }
     final result = loadLuaModules(lib);
     logger.debug(tag, 'load lib(${lib.moduleName}): $result');
     _updateState();
@@ -564,6 +572,10 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
       return;
     }
     _rules.removeAt(index);
+    //选中的规则被同步删除时清空选中，避免详情页残留已删除规则
+    if (_selectedRuleItem?.id == id) {
+      _selectedRuleItem = null;
+    }
     removeLuaUserFun(id.toString());
     _updateState();
     unawaited(ensureSmsSyncReady());
@@ -576,6 +588,10 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
       return;
     }
     _scriptModules.removeAt(index);
+    //选中的模块被同步删除时清空选中，避免详情页残留已删除模块
+    if (_selectedLuaModuleItem?.moduleName == moduleName) {
+      _selectedLuaModuleItem = null;
+    }
     _updateState();
   }
 
@@ -675,6 +691,8 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
       await _opRecordDao.add(opRecord);
       await _syncPushNotifier.pushRecord(opRecord);
       _updateState();
+      // 规则可能改为短信触发，保存后同步短信监听与授权状态
+      unawaited(ensureSmsSyncReady(showDialog: true));
       return true;
     } catch (err, stack) {
       logger.error(tag, err, stack);

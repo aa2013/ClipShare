@@ -1,4 +1,5 @@
 import 'package:clipshare/core/constants/theme_constants.dart';
+import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/features/db_editor/providers/db_editor_provider.dart';
@@ -145,9 +146,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
   Widget build(BuildContext context) {
     final state = ref.watch(dbEditorProvider);
     final db = ref.appDb;
-    final tableNames = db.allTables
-        .map((table) => table.actualTableName)
-        .toList(growable: false);
+    final schemaNames = db.allTableAndViewNames;
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: CAppBar(
@@ -162,7 +161,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               rowGap,
-              _buildTablesRow(tableNames),
+              _buildTablesRow(schemaNames),
               rowGap,
               _buildExecRow(state),
               rowGap,
@@ -171,7 +170,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
                 language: langSqliteHighlight,
                 codeTheme: codeSQLTheme,
                 hintText: l10n.enterSQLHere,
-                keywordPrompts: _buildKeywordPrompts(tableNames),
+                keywordPrompts: _buildKeywordPrompts(schemaNames),
                 height: editorHeight,
               ),
               rowGap,
@@ -186,7 +185,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
   }
 
   /// 表名快捷输入行：点击 chip 追加表名到编辑区。
-  Widget _buildTablesRow(List<String> tableNames) {
+  Widget _buildTablesRow(List<String> schemaNames) {
     return Row(
       children: [
         Text(l10n.optionalTables),
@@ -195,7 +194,7 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                ...tableNames.map(
+                ...schemaNames.map(
                   (name) => Container(
                     margin: tableChipInsets,
                     child: CChip(
@@ -245,8 +244,8 @@ class _DbEditorPageState extends ConsumerState<DbEditorPage> {
   }
 
   /// 由表名生成 SQL 自动补全提示词。
-  List<CaseInsensitiveKeywordPrompt> _buildKeywordPrompts(List<String> tableNames) {
-    return tableNames
+  List<CaseInsensitiveKeywordPrompt> _buildKeywordPrompts(List<String> schemaNames) {
+    return schemaNames
         .map((name) => CaseInsensitiveKeywordPrompt(word: name))
         .toList(growable: false);
   }

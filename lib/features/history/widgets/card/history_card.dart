@@ -1,17 +1,13 @@
-import 'dart:io';
-
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/extensions/history_data_extension.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/models/history_script_run_state.dart';
-import 'package:clipshare/features/history/pages/preview_page.dart';
 import 'package:clipshare/features/history/providers/history_script_execution_provider.dart';
 import 'package:clipshare/features/history/providers/history_script_override_provider.dart';
 import 'package:clipshare/features/history/utils/history_script_ui.dart';
 import 'package:clipshare/features/history/widgets/history_menu.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -19,7 +15,6 @@ import 'package:clipshare/shared/utils/double_tap_wrapper.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'history_card_content.dart';
@@ -31,7 +26,6 @@ class HistoryCard extends ConsumerStatefulWidget {
   final History history;
   final bool selected;
   final bool selectMode;
-  final bool imageMode;
   final VoidCallback? onTap;
   final VoidCallback? onDoubleTap;
   final VoidCallback? onLongPress;
@@ -59,7 +53,6 @@ class HistoryCard extends ConsumerStatefulWidget {
     required this.onMenuSelected,
     this.selected = false,
     this.selectMode = false,
-    this.imageMode = false,
     this.onTap,
     this.onDoubleTap,
     this.onLongPress,
@@ -300,28 +293,8 @@ class _HistoryCardState extends ConsumerState<HistoryCard> with TickerProviderSt
     );
   }
 
-  /// 构建卡片内容区，按图片或文本类型渲染。
+  /// 构建卡片内容区。
   Widget buildContent(BuildContext context, History history) {
-    if (widget.imageMode) {
-      return IntrinsicHeight(
-        child: GestureDetector(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: Image.file(
-              File(history.content),
-              fit: BoxFit.fitWidth,
-              width: 200,
-            ),
-          ),
-          onTap: () {
-            context.pushNamed(
-              AppRoutes.imagePreview.name,
-              extra: PreviewRouteArgs(history: history),
-            );
-          },
-        ),
-      );
-    }
     return Expanded(
       child: Container(
         alignment: Alignment.centerLeft,

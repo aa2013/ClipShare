@@ -66,6 +66,12 @@ void main() {
     expect(PopupWindowSlot.shouldIgnoreBlur(.send, false), isFalse);
   });
 
+  test('历史弹窗显示时不抢焦点，其余弹窗显示后聚焦', () {
+    expect(PopupKind.history.autoFocusOnShow, isFalse);
+    expect(PopupKind.send.autoFocusOnShow, isTrue);
+    expect(PopupKind.trayMenu.autoFocusOnShow, isTrue);
+  });
+
   testWidgets('托盘菜单默认窗口高度容纳两项菜单而不产生滚动范围', (tester) async {
     await tester.pumpWidget(
       _buildHost(

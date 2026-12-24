@@ -5,8 +5,8 @@ import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/history/history_event.dart';
+import 'package:clipshare/core/services/history/history_recorder_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
-import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:drift/drift.dart' show Value;
@@ -25,6 +25,8 @@ class HistoryModifyNotifier extends _$HistoryModifyNotifier {
   BaseDeviceInfo get _self => ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
 
   SyncPushNotifier get _syncPushNotifier => ref.read(syncPushProvider.notifier);
+
+  HistoryRecorderNotifier get _historyRecorder => ref.read(historyRecorderProvider.notifier);
 
   Future<AppDatabase> get _appDb => ref.read(appDbProvider.future);
 
@@ -68,8 +70,7 @@ class HistoryModifyNotifier extends _$HistoryModifyNotifier {
       );
       await db.operationRecordDao.add(opRecord);
       await _syncPushNotifier.pushRecord(opRecord);
-      final histories = ref.read(historiesProvider.notifier);
-      histories.addDelta(
+      _historyRecorder.emitDelta(
         HistoryDeltaEvent(
           history: updated,
           operation: .update,

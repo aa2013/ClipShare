@@ -1,9 +1,8 @@
 import 'package:clipshare/core/constants/network_constants.dart' as net;
-import 'package:clipshare/core/database/dao/device_dao.dart';
-import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/app_state/app_state.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
+import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/transport/socket/direct/direct_provider.dart';
 import 'package:clipshare/core/services/transport/socket/forward/forward_server_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
@@ -16,6 +15,20 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'reconnect_provider.g.dart';
 
 /// 独立维护每台设备的重连任务和重连窗口。
+/// 计算本机到目标设备的重连错峰时长，保证同一设备对两端落在不同延迟点。
+Duration calcForwardReconnectSkew({
+  required String localDevId,
+  required String targetDevId,
+}) {
+  final seed = '$localDevId->$targetDevId';
+  var hash = 0;
+  for (final codeUnit in seed.codeUnits) {
+    hash = (hash * 31 + codeUnit) & 0x7fffffff;
+  }
+  final maxMs = net.forwardReconnectMaxSkew.inMilliseconds;
+  return Duration(milliseconds: hash % (maxMs + 1));
+}
+
 @Riverpod(keepAlive: true)
 class ReconnectNotifier extends _$ReconnectNotifier {
   static const tag = 'ReconnectNotifier';
@@ -23,7 +36,7 @@ class ReconnectNotifier extends _$ReconnectNotifier {
   final Map<String, Future<void>> _reconnectTasks = {};
   bool _disposed = false;
 
-  DeviceDao get _deviceDao => ref.deviceDao;
+  String get _selfDevId => ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo.guid;
 
   DeviceState get _deviceState => ref.read(deviceProvider).requireValue;
 
@@ -132,6 +145,10 @@ class ReconnectNotifier extends _$ReconnectNotifier {
           }
         }
         if (!connected && _forwardServer.connected) {
+          await _delayBeforeForwardReconnect(guid, token);
+          if (token.isCanceled || _disposed || !_forwardServer.connected) {
+            return;
+          }
           connected = await _forwardServer.connectDevice(guid, cancelToken: token);
         }
         if (connected) return;
@@ -139,6 +156,15 @@ class ReconnectNotifier extends _$ReconnectNotifier {
         logger.debug(tag, 'Reconnect attempt failed. device=$guid, error=$error $stackTrace');
       }
     }
+  }
+
+  /// 自动重连转入中转前做确定性错峰，避免两端网络同时恢复时持续同步发起中转候选。
+  Future<void> _delayBeforeForwardReconnect(String targetDevId, CancelToken token) async {
+    final skew = calcForwardReconnectSkew(localDevId: _selfDevId, targetDevId: targetDevId);
+    if (skew == Duration.zero || token.isCanceled || _disposed) {
+      return;
+    }
+    await Future.delayed(skew);
   }
 
   /// 取消指定设备的重连。

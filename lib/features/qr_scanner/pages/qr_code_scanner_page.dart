@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:clipshare/l10n/l10n.dart';
@@ -24,6 +25,7 @@ class _QRCodeScannerPageState extends State<QRCodeScannerPage> {
   static const logTag = 'QRCodeScannerController';
   Barcode? result;
   QRViewController? qrController;
+  StreamSubscription<Barcode>? _scanSub;
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
   var flashStatus = 'off';
   var cameraFacing = 'back';
@@ -58,7 +60,7 @@ class _QRCodeScannerPageState extends State<QRCodeScannerPage> {
 
   void onQRViewCreated(QRViewController controller) {
     qrController = controller;
-    controller.scannedDataStream.listen((scanData) {
+    _scanSub = controller.scannedDataStream.listen((scanData) {
       result = scanData;
       pauseCamera();
       try {
@@ -88,6 +90,17 @@ class _QRCodeScannerPageState extends State<QRCodeScannerPage> {
       }
     });
     updateCameraInfo();
+  }
+
+  @override
+  void dispose() {
+    // QRView 卸载时自动释放相机控制器，页面销毁时取消扫描订阅
+    final scanSub = _scanSub;
+    if (scanSub != null) {
+      unawaited(scanSub.cancel());
+      _scanSub = null;
+    }
+    super.dispose();
   }
 
   void updateCameraInfo() async {

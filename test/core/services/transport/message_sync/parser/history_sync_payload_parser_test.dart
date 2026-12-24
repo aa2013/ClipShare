@@ -307,5 +307,18 @@ void main() {
       expect(historyTopEvent.top, isTrue);
       expect(historyTopEvent.historyId, 1);
     });
+    test('unknown 操作不解析为历史事件', () {
+      final payload = _history().toJson();
+      expect(parseHistorySyncPayload(_context(payload, method: OpMethod.unknown)), isNull);
+    });
+
+    test('置顶解析拒绝 unknown 操作', () {
+      expect(
+        parseHistoryTopSyncPayload(
+          _context({'top': true, 'id': 1}, method: OpMethod.unknown),
+        ),
+        isNull,
+      );
+    });
   });
 }

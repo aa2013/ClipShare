@@ -109,6 +109,17 @@ class _ScriptModuleDetailState extends ConsumerState<_ScriptModuleDetailView> {
     super.initState();
   }
 
+  /// 外部同步刷新当前模块时同步表单并重新校验代码。
+  @override
+  void didUpdateWidget(covariant _ScriptModuleDetailView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (identical(oldWidget.module, widget.module)) {
+      return;
+    }
+    updateState();
+    onCodeChanged();
+  }
+
   void updateState() {
     compileInfo = '';
     compileSuccess = false;

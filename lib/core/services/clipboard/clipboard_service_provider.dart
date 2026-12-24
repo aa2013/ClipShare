@@ -2,16 +2,21 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/database/dao/config_dao.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/app_state/app_state.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
+import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
+import 'package:clipshare/core/services/clipboard/android_environment_status_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/history/history_recorder_provider.dart';
+import 'package:clipshare/core/services/permission/handlers/shizuku_permission_handler.dart';
 import 'package:clipshare/core/services/permission/permission_info_provider.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
@@ -19,6 +24,8 @@ import 'package:clipshare/core/settings/clipboard/clipboard_settings.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
+import 'package:clipshare/shared/models/dialog_actions.dart';
+import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
@@ -52,9 +59,12 @@ class ClipboardNotifier extends _$ClipboardNotifier with ClipboardListener {
   bool _initialized = false;
   bool _recoveringShizukuBinderPermission = false;
   bool _requestingShizukuFromBinder = false;
+  bool _showingShizukuRequestFailedDialog = false;
   bool _excludeFormatEnabled = true;
 
   Snowflake get _idGenerator => ref.read(idProvider);
+
+  ConfigDao get _configDao => ref.configDao;
 
   LocalDeviceInfo get _localDeviceInfo => ref.read(localDeviceInfoProvider).requireValue;
 
@@ -64,7 +74,18 @@ class ClipboardNotifier extends _$ClipboardNotifier with ClipboardListener {
 
   AppState get _appState => ref.read(appStateProvider);
 
+  AppStateNotifier get _appStateNotifier => ref.read(appStateProvider.notifier);
+
+  /// Shizuku 授权引导处理器，挂接运行时「不再提示」的读取与落库。
+  ShizukuPermissionHandler get _shizukuHandler => ShizukuPermissionHandler(
+    ref.read(androidChannelProvider.notifier),
+    readAppState: () => _appState,
+    setIgnoreShizuku: _setIgnoreShizuku,
+  );
+
   PermissionInfoNotifier get _permissionNotifier => ref.read(permissionInfoProvider.notifier);
+
+  AndroidEnvironmentStatusNotifier get _androidEnvStatus => ref.read(androidEnvironmentStatusProvider.notifier);
 
   @override
   Future<void> build() async {
@@ -108,20 +129,15 @@ class ClipboardNotifier extends _$ClipboardNotifier with ClipboardListener {
     _excludeFormatEnabled = settings.isExcludeFormat;
   }
 
-  /// 设置 Windows 剪贴板隐私格式排除，并持久化到配置表。
+  /// 设置 Windows 剪贴板隐私格式排除，写入配置并等待配置重建完成。
   Future<void> setExcludeFormat(bool enabled) async {
     if (!isWindows) {
       return;
     }
     await clipboardManager.setExcludeFormatEnabled(enabled);
     _excludeFormatEnabled = enabled;
-    await _persistExcludeFormat(enabled);
-  }
-
-  Future<void> _persistExcludeFormat(bool enabled) async {
-    final db = await ref.read(appDbProvider.future);
-    await db.configDao.addOrUpdate(.excludeFormat, enabled.toString());
-    ref.invalidate(clipboardSettingsProvider);
+    await _configDao.addOrUpdate(.excludeFormat, enabled.toString());
+    final _ = await ref.refresh(clipboardSettingsProvider.future);
   }
 
   @override
@@ -175,8 +191,14 @@ class ClipboardNotifier extends _$ClipboardNotifier with ClipboardListener {
       return;
     }
     if (environment == EnvironmentType.shizuku && !isGranted) {
+      final shouldShowRequestFailedDialog = _requestingShizukuFromBinder;
       _requestingShizukuFromBinder = false;
       _recoveringShizukuBinderPermission = false;
+      // 授权被撤销或请求失败时只标记不可用，避免访问可能已断开的 Shizuku binder
+      _androidEnvStatus.markShizukuUnavailable();
+      if (shouldShowRequestFailedDialog) {
+        unawaited(_showShizukuRequestFailedDialog());
+      }
       logger.warn(tag, 'Shizuku permission is not granted');
       return;
     }
@@ -188,6 +210,7 @@ class ClipboardNotifier extends _$ClipboardNotifier with ClipboardListener {
     if (environment == EnvironmentType.shizuku && isGranted) {
       _requestingShizukuFromBinder = false;
     }
+    unawaited(_androidEnvStatus.refresh());
   }
 
   @override
@@ -195,9 +218,16 @@ class ClipboardNotifier extends _$ClipboardNotifier with ClipboardListener {
     if (!isAndroid) {
       return;
     }
+    await handleShizukuBinderStatusChanged(available);
+  }
+
+  /// 处理 Shizuku binder 状态变化：断开时仅标记环境不可用，恢复可用后尝试恢复授权与监听。
+  Future<void> handleShizukuBinderStatusChanged(bool available) async {
     if (!available) {
       _requestingShizukuFromBinder = false;
       _recoveringShizukuBinderPermission = false;
+      // binder 断开时只标记界面状态，不主动查询或请求权限，避免触发失效 binder
+      _androidEnvStatus.markShizukuUnavailable();
       logger.warn(tag, 'Shizuku binder disconnected');
       return;
     }
@@ -220,15 +250,64 @@ class ClipboardNotifier extends _$ClipboardNotifier with ClipboardListener {
       final hasPermission = await clipboardManager.checkPermission(EnvironmentType.shizuku);
       if (hasPermission) {
         await _startListeningOnAndroid(EnvironmentType.shizuku);
+        await _androidEnvStatus.refresh();
         return;
       }
       _requestingShizukuFromBinder = true;
-      await clipboardManager.requestPermission(EnvironmentType.shizuku);
+      unawaited(_showShizukuAuthorizeGuide());
     } catch (err, stack) {
       logger.error(tag, err, stack);
       _requestingShizukuFromBinder = false;
+      unawaited(_showShizukuRequestFailedDialog());
+      // 自动恢复异常通常代表 Shizuku 状态刚变化，避免立刻再次访问插件 API
+      _androidEnvStatus.markShizukuUnavailable();
     } finally {
       _recoveringShizukuBinderPermission = false;
+    }
+  }
+
+  /// 弹出 Shizuku 授权引导；取消（含选择「不再提示」）不会触发权限回调，
+  /// 弹窗关闭后复位请求标记。界面尚未就绪时直接拉起原生授权。
+  Future<void> _showShizukuAuthorizeGuide() async {
+    final context = navigatorKey.currentContext;
+    if (context == null) {
+      await clipboardManager.requestPermission(EnvironmentType.shizuku);
+      return;
+    }
+    await _shizukuHandler.request(context);
+    _requestingShizukuFromBinder = false;
+  }
+
+  /// 记录「不再提示 Shizuku 权限缺失」：写库并同步运行时标记。
+  Future<void> _setIgnoreShizuku(bool value) async {
+    await _configDao.addOrUpdate(.ignoreShizuku, value.toString());
+    _appStateNotifier.updateIgnoreShizuku(value);
+  }
+
+  /// 展示 Shizuku 自动授权失败提示；同一时间只保留一个失败弹窗。
+  Future<void> _showShizukuRequestFailedDialog() async {
+    if (_showingShizukuRequestFailedDialog) {
+      return;
+    }
+    final context = navigatorKey.currentContext;
+    if (context == null || !context.mounted) {
+      return;
+    }
+    _showingShizukuRequestFailedDialog = true;
+    DialogController? dialog;
+    try {
+      dialog = await dialogManager.tips(
+        context,
+        title: l10n.requestFailed,
+        text: l10n.shizukuRequestFailedDialogText,
+        autoDismiss: false,
+        actions: DialogActions(
+          confirm: DialogAction(onPressed: () => dialog?.close()),
+        ),
+      );
+      await dialog?.future;
+    } finally {
+      _showingShizukuRequestFailedDialog = false;
     }
   }
 

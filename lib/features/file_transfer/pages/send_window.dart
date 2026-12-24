@@ -25,7 +25,7 @@ const Duration _toastExitDelay = Duration(milliseconds: 200);
 /// 桌面文件发送弹窗：接收设备多选 + 待发文件清单 + 本地选择与提交。
 ///
 /// 窗口由 [PopupWindows] 创建并常驻，待发文件与选中设备复用全局 [SendComposeNotifier]，
-/// 与主窗口的发送遮罩共享同一份草稿；每次重新显示时按默认规则重置设备选中。
+/// 与主窗口的发送遮罩共享同一份草稿；隐藏/关闭时清空待发文件，每次重新显示时按默认规则重置设备选中。
 class SendWindow extends ConsumerStatefulWidget {
   const SendWindow({super.key});
 
@@ -65,10 +65,14 @@ class _SendWindowState extends ConsumerState<SendWindow> {
     final sp = context.cSpacings;
     final compose = ref.watch(sendComposeProvider);
     final composeNotifier = ref.read(sendComposeProvider.notifier);
-    // 窗口隐藏后再显示时重新应用默认选中，隐藏期间的选中不延续到下一次打开。
+    // 窗口隐藏/关闭时清空待发文件；重新显示时重新应用默认选中，隐藏期间的选中不延续到下一次打开。
     ref.listen(
       popupWindowsProvider.select((slots) => slots[PopupKind.send]?.visible ?? false),
       (previous, next) {
+        if (previous == true && !next) {
+          composeNotifier.clearFiles();
+          return;
+        }
         if (next && previous == false) {
           _applyDefaultSelection();
         }

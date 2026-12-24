@@ -2414,7 +2414,7 @@
   },
   "clearSource": "Clear source",
   "@clearSource": {
-    "description": "Tooltip for the button that clears a record's source app."
+    "description": "Tooltip for the button that clears a record's source app, and the compact-screen More menu item."
   },
   "clearSourceConfirmText": "Clear the source info for this record?",
   "@clearSourceConfirmText": {
@@ -3151,9 +3151,9 @@
   "@useTrayFlashingForConnectionTitle": {
     "description": "Notification settings switch title for flashing the tray icon on device connect or disconnect."
   },
-  "useTrayFlashingForConnectionDesc": "Flash the tray instead of showing system notifications.",
+  "useTrayFlashingForConnectionDesc": "Works independently of system notifications; flashes the tray icon when a device connects or disconnects.",
   "@useTrayFlashingForConnectionDesc": {
-    "description": "Description under the tray flashing switch; when off, system notifications are shown instead."
+    "description": "Description under the tray flashing switch in notification settings; explains tray flashing works independently of the system notification switches."
   },
   "trayDevAliveTooltip": "{first}\nConnected to {pairedCnt} paired devices\nConnected to {unpairedCnt} unpaired devices",
   "@trayDevAliveTooltip": {

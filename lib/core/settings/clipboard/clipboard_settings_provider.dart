@@ -1,3 +1,4 @@
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings.dart';
@@ -35,6 +36,30 @@ Future<ClipboardSettings> clipboardSettings(Ref ref) async {
       convert: _parseClipboardListeningWay,
     ),
   );
+}
+
+/// Android 10 以下系统固定使用 pre10 剪贴板监听模式，未选择工作模式时写入默认值并等待配置重建。
+///
+/// [androidPlatform] 指定平台判定，缺省取当前平台。
+Future<void> ensureLegacyWorkingMode(
+  Ref ref,
+  double androidOsVersion, {
+  bool? androidPlatform,
+}) async {
+  final android = androidPlatform ?? isAndroid;
+  if (!android || androidOsVersion >= minAndroidVersionForWorkMode) {
+    return;
+  }
+  final settings = await ref.read(clipboardSettingsProvider.future);
+  if (settings.workingMode != EnvironmentType.none) {
+    return;
+  }
+  final configDao = await ref.configDaoAsync;
+  await configDao.addOrUpdate(
+    .workingMode,
+    EnvironmentType.androidPre10.name,
+  );
+  final _ = await ref.refresh(clipboardSettingsProvider.future);
 }
 
 /// 解析 Android 剪贴板工作环境，非法配置回退到未选择状态。

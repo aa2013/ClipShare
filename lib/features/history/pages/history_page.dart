@@ -1090,7 +1090,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage>
               tags: search.tags,
               sources: search.sources,
               onChanged: searchNotifier.updateFilter,
-              onSearch: searchNotifier.search,
+              onContentChange: searchNotifier.setContent,
               onExport: _exportAll,
               selectionEnabled: _selectionController.enabled,
               onToggleSelection: _toggleSelection,

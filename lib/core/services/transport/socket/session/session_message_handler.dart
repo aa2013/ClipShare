@@ -91,7 +91,11 @@ Future<void> _onReceiveAppInfo(SessionNotifier self, Ref ref, MessageData msg) a
 /// 发起方为 [msg.send]，按设备 id 独立管理弹窗与验证码。
 /// 同一设备重复发起视为重新请求：先撤销旧弹窗与旧通知，再覆盖验证码重新弹出。
 Future<void> _requestPairingDevice(SessionNotifier self, MessageData msg) async {
-  final context = navigatorKey.currentContext!;
+  // 启动早期导航上下文可能尚未就绪，缺失时跳过本轮配对弹窗，等待对端重新发起
+  final context = navigatorKey.currentContext;
+  if (context == null) {
+    return;
+  }
   final dev = msg.send;
   // 撤销该设备旧请求并等待旧弹窗真正移除
   await self._closePairingRequest(dev.guid);

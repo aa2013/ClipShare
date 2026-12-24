@@ -2,12 +2,14 @@ import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/device_registry.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
+import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/transport/file/models/pending_transfer_file.dart';
 import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
 import 'package:clipshare/features/file_transfer/widgets/send_compose_dialog.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
+import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,7 +29,7 @@ class _FakeDeviceNotifier extends DeviceNotifier {
       registry.addDevice(
         BaseDeviceInfo.fromDevice(dev),
         .direct,
-        const AppVersion('1.0.0', '1'),
+        const AppVersion('2.0.0', '100'),
         const AppVersion('1.0.0', '1'),
       );
     }
@@ -49,10 +51,14 @@ Device _device(String guid, String name) {
 /// 构建已完成设备加载的容器，避免首帧读取到未就绪的设备表。
 Future<ProviderContainer> _container(List<Device> devices) async {
   final container = ProviderContainer(
-    overrides: [deviceProvider.overrideWith(() => _FakeDeviceNotifier(devices))],
+    overrides: [
+      deviceProvider.overrideWith(() => _FakeDeviceNotifier(devices)),
+      localDeviceInfoProvider.overrideWith((ref) async => _localDeviceInfo()),
+    ],
   );
   addTearDown(container.dispose);
   await container.read(deviceProvider.future);
+  await container.read(localDeviceInfoProvider.future);
   return container;
 }
 
@@ -79,6 +85,18 @@ Widget _wrap(
         ),
       ),
     ),
+  );
+}
+
+
+/// 本机设备信息：版本与测试设备兼容。
+LocalDeviceInfo _localDeviceInfo() {
+  return LocalDeviceInfo(
+    baseDeviceInfo: BaseDeviceInfo(guid: 'self', name: 'Self', type: PlatformType('Windows')),
+    appVersion: const AppVersion('2.0.0', '100'),
+    androidOsVersion: 0,
+    localName: 'Self',
+    self: unknownDevice(),
   );
 }
 

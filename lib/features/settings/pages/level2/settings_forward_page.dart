@@ -227,13 +227,8 @@ class SettingsForwardPage extends SettingsSectionView {
                     hint: 'ws://',
                     verify: (s) => s.matchRegExp(wsUrlRegex),
                     errorText: l10n.pleaseInputCorrectWsURL,
-                    onOk: (result) async {
-                      final address = result.trimEnd('/');
-                      await configDao.addOrUpdate(.notificationServer, address);
-                      ref.invalidate(forwardServerProvider);
-                      if (forwardSettings.enable) {
-                        unawaited(storageService.reconnectWs());
-                      }
+                    onOk: (result) {
+                      unawaited(saveNotificationServerAddress(ref, result.trimEnd('/')));
                     },
                   ),
                 );

@@ -69,6 +69,19 @@ List<String> get _textMenuLabels => [
   l10n.delete,
 ];
 
+/// 小屏有来源时的菜单项文案。
+List<String> get _textMenuWithSourceLabels => [
+  l10n.topUp,
+  l10n.segmentWords,
+  l10n.copyContent,
+  l10n.customScripts,
+  l10n.resyncRecord,
+  l10n.tagsManagement,
+  l10n.clearSource,
+  l10n.modifyContent,
+  l10n.delete,
+];
+
 final _sheet = find.byType(HistoryDetailSheet);
 final _panel = find.descendant(
   of: find.byType(CSheet),
@@ -211,6 +224,24 @@ List<String> _menuLabels(WidgetTester tester) {
       .toList();
 }
 
+/// 提供指定来源应用信息的来源状态替身。
+class _SourceNotifier extends ClipboardSourceNotifier {
+  _SourceNotifier(this.appInfo);
+
+  final AppInfo appInfo;
+
+  @override
+  Future<ClipboardSourceState> build() async {
+    return ClipboardSourceState(
+      appInfos: {appInfo.appId: appInfo},
+      installedApps: const {},
+    );
+  }
+
+  @override
+  Future<void> removeNotUsed() async {}
+}
+
 /// 单独渲染面板：预取标签与来源数据态后再挂载，避免首帧读到加载态。
 /// 菜单动作记入 [actions]；[onAction] 的返回值作为动作回传给面板的记录。
 Future<void> _pumpSheet(
@@ -220,11 +251,13 @@ Future<void> _pumpSheet(
   Map<int, Set<String>> tags = const {},
   History? Function(HistoryCardMenuAction action)? onAction,
   HistoryMenuOptions menuOptions = const HistoryMenuOptions(),
+  ClipboardSourceNotifier Function()? sourceNotifier,
 }) async {
   final container = ProviderContainer(
     overrides: [
+      deviceProvider.overrideWith(FakeDeviceNotifier.new),
       tagProvider.overrideWith(() => FakeTagNotifier(tagsByHisId: tags)),
-      clipboardSourceProvider.overrideWith(FakeClipboardSourceNotifier.new),
+      clipboardSourceProvider.overrideWith(sourceNotifier ?? FakeClipboardSourceNotifier.new),
       scriptsProvider.overrideWith(FakeScriptsNotifier.new),
     ],
   );
@@ -293,6 +326,7 @@ void main() {
       expect(find.byType(AppIcon), findsOneWidget);
       expect(find.text('#work'), findsOneWidget);
       expect(find.byIcon(Icons.add), findsOneWidget);
+      expect(find.byIcon(Icons.share), findsNothing);
       expect(panelRect.left, _sheetInset);
       expect(panelRect.right, _compactSize.width - _sheetInset);
       expect(panelRect.bottom, _compactSize.height - _sheetInset);
@@ -309,21 +343,25 @@ void main() {
       expect(find.text(l10n.wordCount), findsNothing);
     });
 
-    testWidgets('无来源：不出占位图标，标签从行首开始', (tester) async {
+    testWidgets('无来源：展示「+ 来源」按钮，与「+ 标签」样式一致', (tester) async {
       setViewSize(tester, _compactSize);
       await _pumpSheet(
         tester,
         testHistory(),
         actions: [],
-        tags: const {
-          1: {'work'},
-        },
+        tags: const {},
       );
 
       expect(find.byType(AppIcon), findsNothing);
       expect(find.byIcon(Icons.content_paste), findsNothing);
-      // 标签 chip 紧贴正文左缘，没有给来源图标预留的位置
-      expect(tester.getRect(find.byType(CChip)).left, _contentLeft);
+      // 无来源时展示与「+ 标签」一致的按钮，标签排在入口之后
+      final sourceButton = find.widgetWithText(CButton, l10n.source);
+      final addTagButton = find.widgetWithText(CButton, l10n.tags);
+      expect(sourceButton, findsOneWidget);
+      expect(addTagButton, findsOneWidget);
+      expect(tester.getRect(sourceButton).left, _contentLeft);
+      expect(find.descendant(of: sourceButton, matching: find.byIcon(Icons.add)), findsOneWidget);
+      expect(tester.widget<CButton>(sourceButton).size, tester.widget<CButton>(addTagButton).size);
     });
 
     testWidgets('标签较多时自由换行，「更多」固定在首行行末不被挤压', (tester) async {
@@ -339,7 +377,10 @@ void main() {
 
       final panelRect = tester.getRect(_panel);
       final moreRect = tester.getRect(_moreButton);
-      final addRect = tester.getRect(find.byIcon(Icons.add));
+      final addButton = find.byWidgetPredicate(
+        (widget) => widget is CIconButton && widget.tooltip == l10n.addTag,
+      );
+      final addRect = tester.getRect(addButton);
       final textRect = tester.getRect(find.text('hello world').first);
 
       expect(moreRect.top, panelRect.top + _headTop);
@@ -484,6 +525,7 @@ void main() {
       expect(find.text(l10n.modifyContent), findsNothing);
       expect(find.text(l10n.openFile), findsOneWidget);
       expect(find.text(l10n.openFileFolder), findsOneWidget);
+      expect(find.byIcon(Icons.share), findsOneWidget);
       // 文件是否可复制取决于运行平台：桌面端可复制，其余平台需有提取内容
       expect(
         find.text(l10n.copyContent),
@@ -553,6 +595,42 @@ void main() {
       expect(_bodyPixels(tester), greaterThan(0));
     });
   });
+
+    testWidgets('无来源点击来源入口打开来源选择弹窗', (tester) async {
+      setViewSize(tester, _compactSize);
+      await _pumpSheet(tester, testHistory(), actions: []);
+
+      await tester.tap(find.widgetWithText(CButton, l10n.source));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.pickSource), findsOneWidget);
+      await dialogManager.closeAll();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('有来源：来源图标还原为普通图标，清除入口只在更多菜单中展示', (tester) async {
+      setViewSize(tester, _compactSize);
+      const appInfo = AppInfo(id: 1, appId: 'app-1', devId: 'self', name: 'App One', iconB64: '');
+      await _pumpSheet(
+        tester,
+        testHistory(source: 'app-1'),
+        actions: [],
+        sourceNotifier: () => _SourceNotifier(appInfo),
+      );
+
+      expect(find.byType(AppIcon), findsOneWidget);
+      expect(find.widgetWithText(CButton, l10n.source), findsNothing);
+      await _openMoreMenu(tester);
+      expect(find.text(l10n.clearSource), findsOneWidget);
+      expect(_menuLabels(tester), _textMenuWithSourceLabels);
+      try {
+        await tester.tap(find.text(l10n.clearSource));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.clearSourceConfirmText), findsOneWidget);
+      } finally {
+        await dialogManager.closeAll();
+        await tester.pumpAndSettle();
+      }
+    });
 
   group('点击卡片', () {
     testWidgets('小屏：点击卡片以底部面板展示详情，点面板空白不关闭、点遮罩关闭', (tester) async {

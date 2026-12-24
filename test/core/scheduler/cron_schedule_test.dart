@@ -44,5 +44,15 @@ void main() {
 
       expect(next.isAfter(from), isTrue);
     });
+
+    test('基准秒字段清零，命中分钟从整点秒开始', () {
+      final schedule = CronSchedule('30 8 * * *');
+      final from = DateTime(2026, 1, 1, 8, 29, 45);
+
+      final next = schedule.nextRun(from)!;
+
+      expect(next, DateTime(2026, 1, 1, 8, 30));
+      expect(next.second, 0);
+    });
   });
 }

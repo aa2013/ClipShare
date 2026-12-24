@@ -77,7 +77,7 @@ class AppTitleBarLayout extends ConsumerWidget {
     }
     return Column(
       children: [
-        if (isDesktop)
+        if (isUseCustomTitleBar)
           SizedBox(
             height: AppTitleBarLayout.windowsTitleBarHeight,
             child: Material(

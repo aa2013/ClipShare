@@ -142,38 +142,50 @@ class HistorySyncNotifier extends _$HistorySyncNotifier {
     }
   }
 
+  /// 监听历史同步事件并上报处理结果；非存储来源应用成功后回传确认。
   Future<void> _listenSyncEvents() async {
     await for (final event in _syncNotifier.syncEvents) {
+      if (event is! HistorySyncEvent && event is! HistoryTopSyncEvent && event is! HistorySourceSyncEvent) {
+        continue;
+      }
+      var success = false;
       try {
-        var success = false;
         if (event is HistorySyncEvent) {
           success = await _applyHistoryEvent(event);
         } else if (event is HistoryTopSyncEvent) {
           success = await _applyHistoryTopEvent(event);
         } else if (event is HistorySourceSyncEvent) {
           success = await _applyHistorySourceEvent(event);
-        } else {
-          continue;
         }
-        if (!success) {
-          continue;
-        }
-        _syncNotifier.emitPendingAckFor(event);
       } catch (err, stack) {
         logger.error(tag, err, stack);
       }
+      _syncNotifier.completeSync(event, success);
     }
   }
 
-  /// 处理历史记录内容事件，通知展示失败不影响入库和同步确认。
+  /// 处理历史记录内容事件：删除与重复写入按幂等成功确认，未知操作忽略不确认；
+  /// 通知展示失败不影响入库和同步确认。
   Future<bool> _applyHistoryEvent(HistorySyncEvent event) async {
+    final method = event.method;
+    if (method == .unknown) {
+      return false;
+    }
     var history = event.history;
     final id = history.id;
-    //删除操作
-    if (event.method == .delete) {
+    //删除操作：本地不存在目标记录时也视为完成，避免对端反复补推
+    if (method == .delete) {
       await _opRecordCleanup.deleteHistoryCascade(id);
       _emitDelta(event.history, .delete);
-      return false;
+      return true;
+    }
+    final local = await _historyDao.getById(id);
+    //本地已存在的新增或已不存在的更新均忽略写入并确认，避免覆盖本地状态或复活已删记录
+    if (method == .add && local != null) {
+      return true;
+    }
+    if (method == .update && local == null) {
+      return true;
     }
 
     ///图片类型
@@ -185,17 +197,24 @@ class HistorySyncNotifier extends _$HistorySyncNotifier {
       await _showMobileNotification(event);
     }
     history = history.copyWith(sync: true);
-    final bool success;
-    if (event.method == .add) {
-      success = await _historyDao.add(history) > 0;
-    } else {
-      success = await _historyDao.updateHistory(history) > 0;
+    if (method == .add) {
+      final result = await _recorder.recordSyncedAdd(history);
+      if (result == .failed) {
+        final subContent = history.content.substringMinLen(0, 200);
+        logger.warn(tag, 'write synced history failed, method=${method.name}, id = $id, content = $subContent');
+        return false;
+      }
+      if (result == .added) {
+        _emitDelta(history, .add);
+      }
+      return true;
     }
+    final success = await _historyDao.updateHistory(history) > 0;
     if (success) {
-      _emitDelta(history, event.method);
+      _emitDelta(history, method);
     } else {
       final subContent = history.content.substringMinLen(0, 200);
-      logger.warn(tag, 'insert history failed, id = $id, content = $subContent');
+      logger.warn(tag, 'write synced history failed, method=${method.name}, id = $id, content = $subContent');
     }
     return success;
   }

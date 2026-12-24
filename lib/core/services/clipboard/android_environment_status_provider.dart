@@ -42,6 +42,17 @@ class AndroidEnvironmentStatus {
   });
 }
 
+/// 解析 Shizuku 不可用时的工作环境状态；非 Shizuku 工作模式无需标记。
+AndroidEnvironmentStatus? resolveShizukuUnavailableStatus(EnvironmentType workingMode) {
+  if (workingMode != EnvironmentType.shizuku) {
+    return null;
+  }
+  return const AndroidEnvironmentStatus(
+    workingMode: EnvironmentType.shizuku,
+    health: .warning,
+  );
+}
+
 /// Android 剪贴板工作环境状态。
 ///
 /// 状态由「工作模式配置 + 特权环境授权 + 监听服务是否就绪」三者共同决定，
@@ -51,6 +62,9 @@ class AndroidEnvironmentStatus {
 class AndroidEnvironmentStatusNotifier extends _$AndroidEnvironmentStatusNotifier {
   /// 检查序号：并发检查时只采纳最后一次结论，避免过期结果覆盖新状态。
   int _checkSeq = 0;
+
+  /// 当前配置的工作模式；配置尚未加载时为 null。
+  EnvironmentType? get _configuredWorkingMode => ref.read(clipboardSettingsProvider).value?.workingMode;
 
   /// 监听服务未就绪时的重试间隔。
   ///
@@ -74,8 +88,7 @@ class AndroidEnvironmentStatusNotifier extends _$AndroidEnvironmentStatusNotifie
       );
     }
     // 标记新一轮检查：进行中的 refresh 结论随之作废，避免旧模式的状态覆盖新模式
-    _checkSeq++;
-    return _check(workingMode);
+    return checkWithSeqGuard(workingMode);
   }
 
   /// 重新检查工作环境状态，用于回到前台后刷新。
@@ -85,14 +98,39 @@ class AndroidEnvironmentStatusNotifier extends _$AndroidEnvironmentStatusNotifie
     if (!isAndroid) {
       return;
     }
+    //先声明序号再读取配置，配置读取期间发生的不可用标记才能作废本次检查
     final seq = ++_checkSeq;
     final settings = await ref.read(clipboardSettingsProvider.future);
-    final status = await _check(settings.workingMode);
+    state = AsyncData(await checkWithSeqGuard(settings.workingMode, claimedSeq: seq));
+  }
+
+  /// 执行一次带序号防覆盖的环境检查，build 与 refresh 共用。
+  ///
+  /// [claimedSeq] 缺省时在本方法内声明新序号；refresh 需在读取配置前
+  /// 先声明序号再传入，配置读取期间发生的不可用标记才能作废本次检查。
+  Future<AndroidEnvironmentStatus> checkWithSeqGuard(EnvironmentType workingMode, {int? claimedSeq}) async {
+    final seq = claimedSeq ?? ++_checkSeq;
+    final status = await _check(workingMode);
     if (seq != _checkSeq) {
-      // 期间已发起更新的检查，本次结论作废
+      //检查期间发生过不可用标记或更新一轮的检查，保留已写入的最新状态
+      return state.value ?? status;
+    }
+    return status;
+  }
+
+  /// 标记 Shizuku 当前不可用：只更新内存状态，不调用可能已失效的 Shizuku 插件 API。
+  void markShizukuUnavailable() {
+    final workingMode = _configuredWorkingMode;
+    if (workingMode == null) {
       return;
     }
-    state = AsyncData(status);
+    final unavailableStatus = resolveShizukuUnavailableStatus(workingMode);
+    if (unavailableStatus == null) {
+      return;
+    }
+    // 使在途检查结论作废，避免旧结果覆盖不可用状态
+    _checkSeq++;
+    state = AsyncData(unavailableStatus);
   }
 
   /// 重新申请工作环境授权并重启剪贴板监听。

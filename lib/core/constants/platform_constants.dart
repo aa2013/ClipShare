@@ -14,6 +14,9 @@ final isIOS = Platform.isIOS;
 final isDesktop = isWindows || isMacOS || isLinux;
 final isMobile = !isDesktop;
 
+/// 当前平台是否使用自绘标题栏（隐藏系统标题栏）。
+bool get isUseCustomTitleBar => isDesktop && !isMacOS;
+
 String get startupExecutablePath {
   if (Platform.isLinux) {
     final appImagePath = Platform.environment['APPIMAGE'];
