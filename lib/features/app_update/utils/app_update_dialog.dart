@@ -19,11 +19,12 @@ const _notificationLifetime = Duration(seconds: 2);
 /// 展示最新更新结果；返回是否实际打开，只等待替换与打开，不等待用户关闭窗口。
 /// [sendNotification] 控制是否同时发出两秒系统通知，默认保留更新通知行为。
 /// 被应用锁抑制时不消费结果，由根监听暂存并在解锁后重试。
-Future<bool> showAppUpdateDialog(BuildContext context, AppUpdateCheckResult result, {
+Future<bool> showAppUpdateDialog(
+  BuildContext context,
+  AppUpdateCheckResult result, {
   bool sendNotification = true,
 }) async {
-  if (!context.mounted || DialogManager.suppressTips?.call() == true ||
-      result.status != .available || result.logs.isEmpty) {
+  if (!context.mounted || DialogManager.suppressTips?.call() == true || result.status != .available || result.logs.isEmpty) {
     return false;
   }
   final request = ++_requestId;
@@ -36,17 +37,22 @@ Future<bool> showAppUpdateDialog(BuildContext context, AppUpdateCheckResult resu
       return false;
     }
     late final DialogController controller;
-    controller = dialogManager.open(context, AppUpdateDialog(
-      result: result,
-      hostContext: context,
-      onClose: () => _closeOwnedDialog(controller),
-    ));
+    controller = dialogManager.open(
+      context,
+      AppUpdateDialog(
+        result: result,
+        hostContext: context,
+        onClose: () => _closeOwnedDialog(controller),
+      ),
+    );
     _updateDialog = controller;
-    unawaited(controller.future.then((_) {
-      if (identical(_updateDialog, controller)) {
-        _updateDialog = null;
-      }
-    }));
+    unawaited(
+      controller.future.then((_) {
+        if (identical(_updateDialog, controller)) {
+          _updateDialog = null;
+        }
+      }),
+    );
     if (sendNotification) {
       try {
         final container = ProviderScope.containerOf(context, listen: false);

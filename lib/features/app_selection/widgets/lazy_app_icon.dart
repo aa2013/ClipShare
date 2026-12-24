@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
+import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare/shared/widgets/memory_image_with_not_found.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +27,7 @@ class LazyAppIcon extends ConsumerStatefulWidget {
 
 class _LazyAppIconState extends ConsumerState<LazyAppIcon> {
   String? _requestedAppId;
+  bool _requestFailed = false;
 
   ClipboardSourceNotifier get _sourceNotifier => ref.read(clipboardSourceProvider.notifier);
 
@@ -35,7 +37,14 @@ class _LazyAppIconState extends ConsumerState<LazyAppIcon> {
       return;
     }
     _requestedAppId = app.appId;
-    unawaited(_sourceNotifier.ensureAppIcon(app.appId));
+    _requestFailed = false;
+    unawaited(_sourceNotifier.ensureAppIcon(app.appId).then((bytes) {
+      // 请求在途期间展示 loading；确认加载失败（无字节产出）时回退空白占位
+      if (!mounted || bytes != null) {
+        return;
+      }
+      setState(() => _requestFailed = true);
+    }));
   }
 
   @override
@@ -43,6 +52,7 @@ class _LazyAppIconState extends ConsumerState<LazyAppIcon> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.app.appId != widget.app.appId) {
       _requestedAppId = null;
+      _requestFailed = false;
     }
   }
 
@@ -54,7 +64,10 @@ class _LazyAppIconState extends ConsumerState<LazyAppIcon> {
     final app = cachedApp != null && cachedApp.iconB64.isNotEmpty ? cachedApp : widget.app;
     _ensureIcon(app);
     if (app.iconB64.isEmpty) {
-      return SizedBox(width: widget.size, height: widget.size);
+      // 图标仍在加载且尚未确认失败时展示 loading 占位
+      return _requestFailed
+          ? SizedBox(width: widget.size, height: widget.size)
+          : Loading(width: widget.size);
     }
     return MemImageWithNotFound(
       bytes: app.iconBytes,

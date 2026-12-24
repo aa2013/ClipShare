@@ -20,6 +20,9 @@ const forwardDownloadUrl = 'https://clipshare.coclyun.top/usages/forward.html';
 
 //更新信息地址
 const appUpdateInfoUrl = 'https://clipshare.coclyun.top/version-info.json';
+const appUpdateEnglishInfoUrl = 'https://clipshare.coclyun.top/version-info.en.json';
+const betaUpdateInfoUrl = 'https://clipshare.coclyun.top/beta-info.json';
+const betaUpdateEnglishInfoUrl = 'https://clipshare.coclyun.top/beta-info.en.json';
 
 //常见问题地址
 const faqUrl = 'https://clipshare.coclyun.top/faq.html';

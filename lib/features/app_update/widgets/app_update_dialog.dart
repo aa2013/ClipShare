@@ -23,7 +23,12 @@ class AppUpdateDialog extends ConsumerStatefulWidget {
   final BuildContext hostContext;
   final Future<void> Function() onClose;
 
-  const AppUpdateDialog({super.key, required this.result, required this.hostContext, required this.onClose});
+  const AppUpdateDialog({
+    super.key,
+    required this.result,
+    required this.hostContext,
+    required this.onClose,
+  });
 
   @override
   ConsumerState<AppUpdateDialog> createState() => _AppUpdateDialogState();
@@ -81,13 +86,17 @@ class _AppUpdateDialogState extends ConsumerState<AppUpdateDialog> {
       if (!host.mounted || DialogManager.suppressTips?.call() == true) {
         return;
       }
-      dialogManager.open(host, AppUpdateDownloadDialog(
-        url: target.url,
-        path: target.path,
-        fileName: target.fileName,
-        installerType: type,
-        hostContext: host,
-      ), dismissible: false);
+      dialogManager.open(
+        host,
+        AppUpdateDownloadDialog(
+          url: target.url,
+          path: target.path,
+          fileName: target.fileName,
+          installerType: type,
+          hostContext: host,
+        ),
+        dismissible: false,
+      );
     } catch (error, stack) {
       logger.error('AppUpdateDialog', '$error', stack);
       if (mounted) {
@@ -118,7 +127,7 @@ class _AppUpdateDialogState extends ConsumerState<AppUpdateDialog> {
         ),
       ),
       actions: [
-        CButton(onPressed: _busy ? null : _ignoreVersion, label: l10n.newVersionDialogSkipText),
+        if (!widget.result.isBeta) CButton(onPressed: _busy ? null : _ignoreVersion, label: l10n.newVersionDialogSkipText),
         CButton(onPressed: _busy ? null : widget.onClose, label: l10n.dialogCancelText),
         CButton(onPressed: _busy ? null : _download, label: l10n.newVersionDialogOkText),
       ],

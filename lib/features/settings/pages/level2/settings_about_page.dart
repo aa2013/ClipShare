@@ -2,6 +2,7 @@ import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/url_constants.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
+import 'package:clipshare/core/settings/app_update/app_update_settings_provider.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/features/licenses/pages/licenses_page.dart';
 import 'package:clipshare/features/settings/enums/settings_search_key.dart';
@@ -19,6 +20,7 @@ import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/widgets/app_version_label.dart';
 import 'package:clipshare/shared/widgets/base/sub_page_scope.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -55,6 +57,8 @@ class SettingsAboutPage extends SettingsSectionView {
   List<SettingEntry> _buildAboutEntries(BuildContext context, WidgetRef ref) {
     final appVersion = ref.watch(localDeviceInfoProvider).requireValue.appVersion;
     final dbVersion = ref.appDb.schemaVersion;
+    final checkBetaUpdate = ref.watch(appUpdateSettingsProvider).requireValue.checkBetaUpdate;
+    final configDao = ref.configDao;
     final appVersionText = betaInfo.enabled ? betaInfo.toString() : appVersion.toString();
     return [
       SettingCard(
@@ -72,6 +76,22 @@ class SettingsAboutPage extends SettingsSectionView {
         description: Text(appVersionText),
         value: null,
         action: (_) => const CheckUpdateButton(),
+      ),
+      SettingCard<bool>(
+        icon: const SettingsIconTile(icon: MdiIcons.flaskOutline),
+        searchKeys: const [.checkBetaUpdate, .checkBetaUpdateDesc],
+        title: Text(l10n.checkBetaUpdate),
+        description: Text(l10n.checkBetaUpdateDesc),
+        value: checkBetaUpdate,
+        action: (v) => CSwitch(
+          value: v,
+          onChanged: (checked) async {
+            await HapticFeedback.mediumImpact();
+            await configDao.addOrUpdate(.checkBetaUpdate, checked.toString());
+            final _ = await ref.refresh(appUpdateSettingsProvider.future);
+            return true;
+          },
+        ),
       ),
       SettingCard(
         icon: const SettingsIconTile(icon: MdiIcons.databaseOutline),

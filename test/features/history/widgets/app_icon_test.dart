@@ -7,6 +7,7 @@ import 'package:clipshare/features/history/widgets/app_icon.dart';
 import 'package:clipshare/l10n/gen/app_localizations_en.dart';
 import 'package:clipshare/l10n/l10n_global.dart';
 import 'package:clipshare/shared/constants/assets.dart';
+import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare/shared/widgets/memory_image_with_not_found.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -84,8 +85,12 @@ void main() {
 
     await tester.pumpWidget(_wrap(notifier));
     await tester.pump();
-
     expect(notifier.requested, ['pkg']);
+    // 加载在途时展示 loading 占位
+    expect(find.byType(Loading), findsOneWidget);
+
+    await tester.pump();
+    // 假实现未产出字节：确认加载失败后回退占位图标
     final initialImage = tester.widget<MemImageWithNotFound>(find.byType(MemImageWithNotFound));
     expect(initialImage.key, const Key(''));
 
