@@ -405,3 +405,49 @@ unawaited(storageService.restart());
 新增文件后自动 `git add`
 提交信息格式：新增/修复/优化 xxxxx
 提交非平凡改动前，对本次新增行自检一遍：有无 4.4.8 的折行，与同文件现有方法有无 4.4.9 的复制或镜像。
+
+# 7. 关键事件流
+
+## 7.1 历史记录事件
+
+**入口一：原始采集 → `HistoryRecorderNotifier.emitRaw`（`RawHistoryEvent`）**
+* 剪贴板：`ClipboardNotifier.onClipboardChanged`（`core/services/clipboard/clipboard_service_provider.dart`）
+* Android 通知：`AndroidNotificationListenerNotifier._onNotifyEvent`（`core/platform/android/android_notification_listener_provider.dart`）
+* 短信：`AndroidChannelNotifier._onMethodCall` 的 `.onSmsChanged` 分支（`core/platform/channels/android/android_channel_method_call.dart`）
+* 截图：`ScreenshotDetectNotifier._onScreenShotDetected`（`core/platform/android/screenshot_detect_provider.dart`）
+
+**入口二：已有记录的增量变更 → `HistoryRecorderNotifier.emitDelta` / `HistoriesNotifier.addDelta`（`HistoryDeltaEvent`）**
+* 同步落库：`HistoryRecorderNotifier._addData`、`HistorySyncNotifier._emitDelta`（`core/services/history/history_sync_provider.dart`）、`StorageNotifier.uploadSyncFailedData`（`core/services/transport/storage/storage_provider.dart`）
+* 页面操作：`HistoryDeleteNotifier.delete`、`HistoryModifyNotifier._persistUpdate`、`HistoryListView.onTopMenuSelected`、`ClipboardSourceHead`、`DataCleanupNotifier`
+* 仅本地记录：`FileTransferNotifier._recordSendHistory`、`FileReceiverNotifier._completeReceive`（后续改为 `HistoryRecorderNotifier.recordLocal`）
+
+**汇合与推进**
+`HistoryRecorderNotifier.emitRaw` → `_process` → `_addData` → `emitDelta` → `_deltaIn`
+→ `HistoryRecorderNotifier._maintainLatest`（唯一出口，维护 `_latest`：`isAdd` 且 id 更大时推进，`isDelete` 命中 `_latest` 时调 `refreshLatest` 全库重查；`_latest` 同时供 `_process` 做同内容去重与图片 MD5 去重）
+→ `HistoryRecorderNotifier.events`
+    ├→ `HistoriesNotifier._listen` → `HistoriesNotifier.events` → `HistoryLocatorNotifier`、`SearchNotifier`、历史列表 UI
+    └→ `SyncAutoCopy._onDeltaEvent`（`isAdd && fromSync`，以 `history.id >= _recorder.latest.id` 作为剪贴板只前进门）
+
+## 7.2 同步与 ACK 事件
+
+**入站生产者（解析为 `MessageSyncEvent` / `MessageAckSyncEvent`）**
+* Socket 消息：`SessionNotifier.handleSocketMessage`（`core/services/transport/socket/session/session_provider.dart`）接收 `.sync / .missingData / .ackSync`，经 `SessionNotifier._onSyncMsg` / `_onMissingData`（`session_message_handler.dart`）
+* 存储消息：`StorageNotifier._dispatchWsMessage`（`.change / .appInfo / .ack`）与 `StorageNotifier._syncMissingDataForDevices`（`core/services/transport/storage/storage_provider.dart`），经 `StorageNotifier._syncData`
+* 统一解析与投递：`SyncReceiveDispatcher.handleSync` / `handleAckSync` → `MessageSyncNotifier.emitSync` / `emitAckSync`（`core/services/transport/message_sync/`）
+
+**消费者（`MessageSyncNotifier.syncEvents`）**
+* 历史：`HistorySyncNotifier._listenSyncEvents`
+* 标签：`TagSyncNotifier._listenSyncEvents`
+* 设备：`DeviceSyncNotifier._listenSyncEvents`
+* 来源信息：`AppInfoSyncNotifier._listenSyncEvents`
+* 规则：`RuleSyncNotifier._listenSyncEvents`
+* 脚本模块：`ScriptModuleSyncNotifier._listenSyncEvents`
+* 脚本：`ScriptSyncNotifier._listenSyncEvents`
+
+**ACK 与游标推进**
+* 各处理器完成 → `MessageSyncNotifier.completeSync`：直连/补数来源且成功时产出 `pendingAckEvents` → `AckSyncConsumer._sendPendingAcks` 发 `.ackSync`；存储来源由 `SyncReceiveDispatcher.handleSyncAndWait` / `MessageSyncNotifier.emitSyncAndWait` 等待唤醒，`applyStorageSyncWithCursor` 写消费游标，存储侧随后发 ACK 并推进补数进度
+* 对端 ACK → `MessageSyncNotifier.ackSyncEvents` → `AckSyncConsumer._storeIncomingAcks`（写 `OperationSync` 游标）+ `HistorySyncNotifier._listenAckSyncEvents`（置 `History.sync`）
+* 补数进度：`SessionNotifier._onMissingData` / `StorageNotifier._syncMissingDataForDevices` → `MessageSyncNotifier.emitMissingDataBatch` → `missingDataBatchEvents` → `MissingDataSyncProgress._onBatchEvent`
+
+**出站**
+各业务服务写 `OperationRecord` → `SyncPushNotifier.pushRecord` / `sendMissingData` → `MessageSenderNotifier.sendToAll` / `sendToDevice` → `SessionNotifier.sendData` 或 `StorageNotifier.storeData`（写 `history/{devId}/{date}/{opId}`）。
