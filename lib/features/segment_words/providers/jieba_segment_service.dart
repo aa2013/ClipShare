@@ -40,8 +40,8 @@ class JiebaSegmentService {
   final _pendingRequests = <int, Completer<dynamic>>{};
 
   JiebaSegmentService({
-    required Future<String> Function() loadDocumentsPath,
-  }) : _loadDocumentsPath = loadDocumentsPath;
+    required this._loadDocumentsPath,
+  });
 
   /// 判断指定词典路径是否已在当前 worker 内初始化，用于避免重复展示初始化 loading。
   bool isInitializedFor(String dirPath) {

@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:clipshare/core/services/script/script_provider.dart';
-import 'package:clipshare/scripts/lua/script_template.dart';
 import 'package:clipshare/features/rules/widgets/lua_code_edit_view.dart';
 import 'package:clipshare/features/rules/widgets/script_test_panel.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/scripts/lua/script_template.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';

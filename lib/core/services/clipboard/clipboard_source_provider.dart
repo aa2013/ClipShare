@@ -30,10 +30,9 @@ class ClipboardSourceState {
   final Map<String, AppInfo> _installedApps;
 
   const ClipboardSourceState({
-    required Map<String, AppInfo> appInfos,
-    required Map<String, AppInfo> installedApps,
-  }) : _appInfos = appInfos,
-       _installedApps = installedApps;
+    required this._appInfos,
+    required this._installedApps,
+  });
 
   /// 来源列表（按名称排序）
   List<AppInfo> get appInfos {

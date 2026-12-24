@@ -21,10 +21,9 @@ class ShizukuPermissionHandler extends AbstractPermissionHandler {
 
   ShizukuPermissionHandler(
     this._androidChannel, {
-    required AppState Function() readAppState,
-    required void Function(bool ignore) setIgnoreShizuku,
-  })  : _readAppState = readAppState,
-        _setIgnoreShizuku = setIgnoreShizuku;
+    required this._readAppState,
+    required this._setIgnoreShizuku,
+  });
 
   @override
   Future<void> request(BuildContext context) async {

@@ -1,7 +1,5 @@
 import 'package:clipshare/features/settings/enums/settings_section.dart';
-import 'package:clipshare/features/settings/utils/settings_layout.dart';
 import 'package:clipshare/features/settings/utils/settings_section_view_factory.dart';
-import 'package:clipshare/features/settings/widgets/card/setting_group_label.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_search_highlight_scope.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
 import 'package:clipshare/shared/widgets/app_bar_back_button.dart';

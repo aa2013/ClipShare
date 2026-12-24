@@ -24,10 +24,9 @@ class TagState {
   final Map<String, int> _tagNameCount;
 
   const TagState({
-    required Map<int, Set<String>> tagsByHisId,
-    required Map<String, int> tagNameCount,
-  })  : _tagsByHisId = tagsByHisId,
-        _tagNameCount = tagNameCount;
+    required this._tagsByHisId,
+    required this._tagNameCount,
+  });
 
   /// 获取指定历史记录的全部标签名（无则返回空集合）
   Set<String> getTagList(int hisId) => _tagsByHisId[hisId] ?? const <String>{};

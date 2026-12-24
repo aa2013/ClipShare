@@ -69,14 +69,12 @@ class DeviceState {
   }
 
   const DeviceState({
-    required Map<String, Device> storedDevices,
-    required Map<String, BaseDeviceInfo> discoveryDevices,
+    required this._storedDevices,
+    required this._discoveryDevices,
     required this.registry,
     required this.self,
-    required String selfId,
-  }) : _storedDevices = storedDevices,
-       _discoveryDevices = discoveryDevices,
-       _selfId = selfId;
+    required this._selfId,
+  });
 
   DeviceState copyWith({
     Map<String, Device>? storedDevices,

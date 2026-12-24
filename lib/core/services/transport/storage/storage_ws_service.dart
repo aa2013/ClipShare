@@ -44,26 +44,18 @@ class StorageWsService {
   bool _disposed = false;
 
   StorageWsService({
-    required Uri Function() connectUriBuilder,
-    required bool Function() shouldKeepConnected,
+    required this._connectUriBuilder,
+    required this._shouldKeepConnected,
     Duration pingInterval = const Duration(seconds: 30),
     Duration? pingTimeout,
-    Duration reconnectDelay = const Duration(seconds: 5),
-    StorageWsConnectFactory connectFactory = WebSocketChannel.connect,
-    FutureOr<void> Function(WsMsgData message)? onMessage,
-    FutureOr<void> Function()? onConnected,
-    FutureOr<void> Function()? onDisconnected,
-    void Function(StorageWsStatus status)? onStatusChanged,
-  }) : _connectUriBuilder = connectUriBuilder,
-       _shouldKeepConnected = shouldKeepConnected,
-       _pingInterval = pingInterval,
-       _pingTimeout = pingTimeout ?? pingInterval + 5.s,
-       _reconnectDelay = reconnectDelay,
-       _connectFactory = connectFactory,
-       _onMessage = onMessage,
-       _onConnected = onConnected,
-       _onDisconnected = onDisconnected,
-       _onStatusChanged = onStatusChanged;
+    this._reconnectDelay = const Duration(seconds: 5),
+    this._connectFactory = WebSocketChannel.connect,
+    this._onMessage,
+    this._onConnected,
+    this._onDisconnected,
+    this._onStatusChanged,
+  }) : _pingInterval = pingInterval,
+       _pingTimeout = pingTimeout ?? pingInterval + 5.s;
 
   bool get running => _started;
 

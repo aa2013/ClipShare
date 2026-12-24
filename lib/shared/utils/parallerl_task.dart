@@ -179,11 +179,10 @@ class ParallelTask {
   bool get isCompleted => _completer.isCompleted;
 
   ParallelTask({
-    required List<FutureFunction> tasks,
+    required this._tasks,
     this.maxParallelCnt = 10,
     CancelToken? token,
   }) : assert(maxParallelCnt > 0),
-       _tasks = tasks,
        _token = token ?? CancelToken.none;
 
   /// 启动 worker；单个任务失败不会中断其他任务。

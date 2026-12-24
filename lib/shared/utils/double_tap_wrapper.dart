@@ -11,12 +11,10 @@ class DoubleTapWrapper {
   bool _readyDoubleClick = false;
 
   DoubleTapWrapper({
-    void Function(TapDownDetails? details)? onTap,
-    void Function(TapDownDetails? details)? onDoubleTap,
-    Duration doubleTapInterval = const Duration(milliseconds: 300),
-  }) : _doubleTapInterval = doubleTapInterval,
-       _onDoubleTap = onDoubleTap,
-       _onTap = onTap;
+    this._onTap,
+    this._onDoubleTap,
+    this._doubleTapInterval = const Duration(milliseconds: 300),
+  });
 
   /// 创建点击处理函数，可直接赋值给onTap
   VoidCallback get wrapperTap => () => _handleTap(null);

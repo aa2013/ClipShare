@@ -74,10 +74,9 @@ class DeviceConnectionQueue {
   bool _closed = false;
 
   DeviceConnectionQueue({
-    required DeviceConnectionProcessor processor,
-    Duration idleTtl = defaultIdleTtl,
-  }) : _processor = processor,
-       _idleTtl = idleTtl;
+    required this._processor,
+    this._idleTtl = defaultIdleTtl,
+  });
 
   /// 提交连接请求；同一 workerKey 的请求会按提交顺序串行完成。
   Future<bool> enqueue(DeviceConnectionRequest request) {

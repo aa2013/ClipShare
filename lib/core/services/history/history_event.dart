@@ -39,7 +39,7 @@ class HistoryDeltaEvent {
 
   const HistoryDeltaEvent({
     required this.history,
-    required OpMethod operation,
+    required this._operation,
     this.fromSync = false,
-  }) : _operation = operation;
+  });
 }

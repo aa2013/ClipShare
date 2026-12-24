@@ -228,9 +228,8 @@ dev_dependencies:
   # 唤醒锁平台接口测试替身
   wakelock_plus_platform_interface: ^1.6.0
 
-# super_native_extensions 使用 fork 分支（含 cargokit 的 Gradle 9 兼容修复）
-
 dependency_overrides:
+  # super_native_extensions 使用 fork 分支（含 cargokit 的 Gradle 9 兼容修复）
   super_native_extensions:
     git:
       url: https://github.com/aa2013/super_native_extensions

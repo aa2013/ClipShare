@@ -43,22 +43,20 @@ class SortedList<E> extends ListBase<E> {
   ///   [Comparable]，否则在首次比较元素时抛出 [ArgumentError]。
   /// * [capacity] 非负，传入时列表为有界，超出容量后丢弃排序末尾元素；
   ///   为空时列表无界。
-  /// * [deduplicate] 默认关闭；开启时 [add]/[addAll] 会排除与键集合中
+  /// * [_deduplicate] 默认关闭；开启时 [add]/[addAll] 会排除与键集合中
   ///   已有元素重复的项，使列表不出现重复键。
-  /// * [keyOf] 提取去重键，可选；为空时用元素自身作为键（依赖其
+  /// * [_keyOf] 提取去重键，可选；为空时用元素自身作为键（依赖其
   ///   hashCode 与 equals）。开启去重时生效：键只需稳定，即同一元素多次
   ///   取值应一致；多个元素取到同一键会被视为重复，[addAll] 按首次出现
   ///   顺序保留一个。
   SortedList({
     Comparator<E>? comparator,
     int? capacity,
-    bool deduplicate = false,
-    Object? Function(E e)? keyOf,
+    this._deduplicate = false,
+    this._keyOf,
   }) : _compare = comparator ?? _defaultComparator<E>(),
        _configuredCapacity = capacity,
-       _capacity = capacity,
-       _deduplicate = deduplicate,
-       _keyOf = keyOf {
+       _capacity = capacity {
     if (capacity != null && capacity < 0) {
       throw ArgumentError.value(
         capacity,
