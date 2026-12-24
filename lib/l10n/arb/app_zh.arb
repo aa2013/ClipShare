@@ -120,6 +120,14 @@
   "@aboutPageVersionItemName": {
     "description": "关于页中展示软件版本的条目名称"
   },
+  "checkBetaUpdate": "检测 Beta 更新",
+  "@checkBetaUpdate": {
+    "description": "关于页中开启 Beta 版本更新检测的开关名称"
+  },
+  "checkBetaUpdateDesc": "正式版已是最新时，检测是否有更新的 Beta 版本",
+  "@checkBetaUpdateDesc": {
+    "description": "关于页中 Beta 更新检测开关的说明文案"
+  },
   "aboutPageHelpItemName": "帮助",
   "@aboutPageHelpItemName": {
     "description": "关于页中打开帮助二级页的入口名称，也用作帮助二级页标题"

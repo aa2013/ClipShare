@@ -10,8 +10,10 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
+import 'package:clipshare/shared/models/app/update_log.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare/shared/widgets/app_version_label.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +25,12 @@ class AppUpdateDialog extends ConsumerStatefulWidget {
   final BuildContext hostContext;
   final Future<void> Function() onClose;
 
-  const AppUpdateDialog({super.key, required this.result, required this.hostContext, required this.onClose});
+  const AppUpdateDialog({
+    super.key,
+    required this.result,
+    required this.hostContext,
+    required this.onClose,
+  });
 
   @override
   ConsumerState<AppUpdateDialog> createState() => _AppUpdateDialogState();
@@ -81,13 +88,17 @@ class _AppUpdateDialogState extends ConsumerState<AppUpdateDialog> {
       if (!host.mounted || DialogManager.suppressTips?.call() == true) {
         return;
       }
-      dialogManager.open(host, AppUpdateDownloadDialog(
-        url: target.url,
-        path: target.path,
-        fileName: target.fileName,
-        installerType: type,
-        hostContext: host,
-      ), dismissible: false);
+      dialogManager.open(
+        host,
+        AppUpdateDownloadDialog(
+          url: target.url,
+          path: target.path,
+          fileName: target.fileName,
+          installerType: type,
+          hostContext: host,
+        ),
+        dismissible: false,
+      );
     } catch (error, stack) {
       logger.error('AppUpdateDialog', '$error', stack);
       if (mounted) {
@@ -99,9 +110,47 @@ class _AppUpdateDialogState extends ConsumerState<AppUpdateDialog> {
     }
   }
 
+  /// 依次渲染各版本的说明：首行版本号（Beta 版本追加 Beta 徽标）后接正文。
+  ///
+  /// Beta 徽标只挂在 [AppUpdateCheckResult.isBeta] 的首次检查结果上，
+  /// 与底栏、关于页共用同一徽标组件。
+  Widget _buildLogs(BuildContext context) {
+    final sp = context.cSpacings;
+    final colors = context.appColors;
+    final showBeta = widget.result.isBeta;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (index, log) in widget.result.logs.indexed) ...[
+          if (index > 0) SizedBox(height: sp.sp3),
+          _buildLogHead(context, log, showBeta),
+          SizedBox(height: sp.sp1),
+          Text(log.desc, style: TextStyle(fontSize: 13, color: colors.ink2)),
+        ],
+      ],
+    );
+  }
+
+  /// 单个版本的标题行：🏷️ 图标 + 版本号，Beta 结果追加 Beta 徽标。
+  Widget _buildLogHead(BuildContext context, UpdateLog log, bool showBeta) {
+    final sp = context.cSpacings;
+    final colors = context.appColors;
+    return Row(
+      children: [
+        Text(
+          '🏷️${log.version}',
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colors.ink),
+        ),
+        if (showBeta) ...[
+          SizedBox(width: sp.sp1),
+          const AppBetaBadge(),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final content = widget.result.logs.map((log) => '🏷️${log.version}\n${log.desc}\n').join('\n');
     return CDialogPanel(
       title: l10n.newVersionDialogTitle,
       maxWidth: dialogFormMaxWidth,
@@ -112,13 +161,13 @@ class _AppUpdateDialogState extends ConsumerState<AppUpdateDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Flexible(child: SingleChildScrollView(child: Text(content))),
+            Flexible(child: SingleChildScrollView(child: _buildLogs(context))),
             if (_types.isNotEmpty) AppUpdateInstallerSelector(types: _types, selectedType: _selectedType),
           ],
         ),
       ),
       actions: [
-        CButton(onPressed: _busy ? null : _ignoreVersion, label: l10n.newVersionDialogSkipText),
+        if (!widget.result.isBeta) CButton(onPressed: _busy ? null : _ignoreVersion, label: l10n.newVersionDialogSkipText),
         CButton(onPressed: _busy ? null : widget.onClose, label: l10n.dialogCancelText),
         CButton(onPressed: _busy ? null : _download, label: l10n.newVersionDialogOkText),
       ],

@@ -125,6 +125,14 @@
   "@aboutPageVersionItemName": {
     "description": "Label of the app version entry on the About page."
   },
+  "checkBetaUpdate": "Check for Beta Updates",
+  "@checkBetaUpdate": {
+    "description": "Label of the About page switch that enables checking for beta updates."
+  },
+  "checkBetaUpdateDesc": "Check for a newer beta build when the stable version is up to date.",
+  "@checkBetaUpdateDesc": {
+    "description": "Description of the About page beta update check switch."
+  },
   "aboutPageHelpItemName": "Help",
   "@aboutPageHelpItemName": {
     "description": "Entry on the About page that opens the help secondary page, and the title of that page."

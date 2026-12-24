@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clipshare/core/database/tables/app_info.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare/shared/widgets/memory_image_with_not_found.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +30,7 @@ class _AppIconState extends ConsumerState<AppIcon> {
   Key? appIconImageKey;
   AppInfo? appInfo;
   String? _iconRequestedAppId;
+  bool _iconRequestFailed = false;
   static const iconSize = 20.0;
 
   ClipboardSourceNotifier get _sourceNotifier => ref.read(clipboardSourceProvider.notifier);
@@ -47,7 +49,14 @@ class _AppIconState extends ConsumerState<AppIcon> {
       return;
     }
     _iconRequestedAppId = appInfo.appId;
-    unawaited(_sourceNotifier.ensureAppIcon(appInfo.appId));
+    _iconRequestFailed = false;
+    unawaited(_sourceNotifier.ensureAppIcon(appInfo.appId).then((bytes) {
+      // 请求在途期间展示 loading；确认加载失败（无字节产出）时回退占位图标
+      if (!mounted || bytes != null) {
+        return;
+      }
+      setState(() => _iconRequestFailed = true);
+    }));
   }
 
   @override
@@ -58,6 +67,7 @@ class _AppIconState extends ConsumerState<AppIcon> {
       appIconImage = null;
       appIconImageKey = null;
       _iconRequestedAppId = null;
+      _iconRequestFailed = false;
     }
   }
 
@@ -81,6 +91,10 @@ class _AppIconState extends ConsumerState<AppIcon> {
       return notFoundIcon;
     }
     _requestIconIfNeeded(appInfo);
+    // 图标仍在加载且尚未确认失败时展示 loading 占位
+    if (appInfo.iconB64.isEmpty && !_iconRequestFailed) {
+      return Loading(width: size);
+    }
     if (appInfo.iconB64 == this.appInfo?.iconB64 && appIconImage != null) {
       return appIconImage!;
     }

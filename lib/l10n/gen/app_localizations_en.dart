@@ -112,6 +112,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutPageVersionItemName => 'App Version';
 
   @override
+  String get checkBetaUpdate => 'Check for Beta Updates';
+
+  @override
+  String get checkBetaUpdateDesc =>
+      'Check for a newer beta build when the stable version is up to date.';
+
+  @override
   String get aboutPageHelpItemName => 'Help';
 
   @override

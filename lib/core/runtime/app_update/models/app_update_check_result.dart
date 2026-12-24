@@ -8,6 +8,7 @@ class AppUpdateCheckResult {
   final Object? error;
   final StackTrace? stackTrace;
   final bool forceCheck;
+  final bool isBeta;
 
   const AppUpdateCheckResult({
     required this.status,
@@ -15,5 +16,6 @@ class AppUpdateCheckResult {
     this.error,
     this.stackTrace,
     this.forceCheck = false,
+    this.isBeta = false,
   });
 }

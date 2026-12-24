@@ -275,6 +275,18 @@ abstract class AppLocalizations {
   /// **'App Version'**
   String get aboutPageVersionItemName;
 
+  /// Label of the About page switch that enables checking for beta updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for Beta Updates'**
+  String get checkBetaUpdate;
+
+  /// Description of the About page beta update check switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for a newer beta build when the stable version is up to date.'**
+  String get checkBetaUpdateDesc;
+
   /// Entry on the About page that opens the help secondary page, and the title of that page.
   ///
   /// In en, this message translates to:
