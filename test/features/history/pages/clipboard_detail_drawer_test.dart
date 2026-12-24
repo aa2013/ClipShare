@@ -3,6 +3,7 @@ import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
+import 'package:clipshare/core/services/history/history_recorder_provider.dart';
 import 'package:clipshare/core/services/script/script_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
@@ -124,6 +125,9 @@ class _HostFakes {
 
   final FakeHistoriesNotifier histories;
   final FakeSyncPushNotifier syncPush;
+
+  /// 写库用例下的历史记录器，保存经它转发增量事件。
+  HistoryRecorderNotifier? recorder;
 }
 
 /// 在 MultiDrawer 宿主内打开 [history] 的详情抽屉；[withDatabase] 时把记录写入内存库。
@@ -169,6 +173,13 @@ Future<_DrawerHost> _openDrawer(
   await container.read(tagProvider.future);
   await container.read(clipboardSourceProvider.future);
   await container.read(localDeviceInfoProvider.future);
+  if (db != null) {
+    // 数据库先于记录器就绪；记录器构建内同步读取数据库实例，未加载会卡住构建
+    await container.read(appDbProvider.future);
+    // 预热历史记录器，供保存用例订阅增量事件
+    await container.read(historyRecorderProvider.future);
+    fakes.recorder = container.read(historyRecorderProvider.notifier);
+  }
   setViewSize(tester, _wideSize);
   await tester.pumpWidget(
     UncontrolledProviderScope(
@@ -456,6 +467,8 @@ void main() {
       );
 
       await runTest(tester, () async {
+        // 保存经记录器转发增量，提前订阅更新事件
+        final eventFuture = host.fakes.recorder!.events.firstWhere((event) => event.isUpdate);
         await tester.tap(_editButton);
         await tester.pumpAndSettle();
         await tester.enterText(_input, 'changed');
@@ -474,7 +487,10 @@ void main() {
         final stored = await db.historyDao.getById(_recordId);
         expect(stored!.content, 'changed');
         expect(stored.size, 'changed'.length);
-        expect(host.fakes.histories.deltas.single.isUpdate, isTrue);
+        // 增量事件经记录器异步转发，用真实异步等待其到达
+        final delta = await tester.runAsync(() => eventFuture.timeout(const Duration(seconds: 5)));
+        expect(delta, isNotNull);
+        expect(delta!.history.content, 'changed');
         expect(host.fakes.syncPush.pushed.single.module, Module.history);
       });
     });

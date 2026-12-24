@@ -14,14 +14,12 @@ import 'package:clipshare/core/services/transport/file/sender/forward_send_chann
 import 'package:clipshare/core/services/transport/socket/direct/direct_provider.dart';
 import 'package:clipshare/core/services/transport/socket/discovery/discovery_provider.dart';
 import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
-import 'package:clipshare/core/settings/discovery/discovery_settings_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_server_status.dart';
 import 'package:clipshare/core/settings/forward/forward_settings.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
-import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -44,6 +42,9 @@ part 'forward_server_provider.g.dart';
 class ForwardServerNotifier extends _$ForwardServerNotifier {
   static const tag = 'ForwardServerNotifier';
   static const maxParallelCnt = 10;
+
+  /// 中转检测失败后等待控制连接恢复的确认时长。
+  static const _forwardCheckFailDelay = Duration(milliseconds: 500);
   ForwardSocketClient? _forwardClient;
   Future<void>? _forwardConnectFuture;
   Timer? _forwardReconnectTimer;
@@ -194,7 +195,7 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
             return;
           }
           final json = jsonDecode(data) as Map<String, dynamic>;
-          unawaited(_onForwardServerReceived(json));
+          unawaited(handleForwardMessage(json));
         },
         onDone: (self) => _onForwardClientClosed(self, 'forward control done'),
         onError: (error, self) => _onForwardClientClosed(self, 'forward control error: $error'),
@@ -286,12 +287,32 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
     _autoConnForwardServer = false;
     _forwardReconnectTimer?.cancel();
     _forwardReconnectTimer = null;
+    // 取消在途连接，避免旧连接在主动断开或重新连接后重新挂上控制通道
+    _forwardConnectTokenSource?.cancel();
     _forwardConnectTokenSource = null;
     _stopJudgeForwardClientAlive();
     final client = _forwardClient;
     _forwardClient = null;
+    var hadActiveConnection = client != null;
     if (client != null) {
       await client.close();
+    }
+    // 等待在途连接任务结束并清理，避免快速重连拿到被取消的旧 Future，且状态停留在 connecting
+    final connecting = _forwardConnectFuture;
+    if (connecting != null) {
+      hadActiveConnection = true;
+      try {
+        await connecting;
+      } catch (error) {
+        //连接任务取消或失败的异常在此吸收，状态统一按断开处理
+        logger.debug(tag, 'Discard forward connect task on disconnect: $error');
+      }
+      if (identical(_forwardConnectFuture, connecting)) {
+        _forwardConnectFuture = null;
+      }
+    }
+    //期间若已发起新一轮连接，状态由新连接自行推进，这里不再覆盖
+    if (hadActiveConnection && _forwardConnectFuture == null) {
       _updateForwardStatus(.disconnected);
     }
     await _disconnectForwardSockets();
@@ -309,16 +330,18 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
   ///断开所有通过中转服务器的连接
   Future<void> _disconnectForwardSockets() => _sessionNotifier.closeForwardSessions();
 
-  ///中转 监听消息处理
-  Future<void> _onForwardServerReceived(Map<String, dynamic> data) async {
+  /// 处理中转服务器推送消息；导航上下文未就绪时跳过依赖弹窗的提示，避免启动早期抛异常。
+  Future<void> handleForwardMessage(Map<String, dynamic> data) async {
     final ForwardMsgType type = .getValue(data['type']);
-    final context = navigatorKey.currentContext!;
+    final context = navigatorKey.currentContext;
     switch (type) {
       case .ping:
         _onForwardPing(this);
         break;
       case .fileSyncNotAllowed:
-        await _onForwardFileSyncNotAllowed(context);
+        if (context != null) {
+          await _onForwardFileSyncNotAllowed(context);
+        }
         break;
       case .check:
         await _onForwardCheck(this, context, data);
@@ -421,5 +444,18 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
     _forwardSendChannel.onReceiverConnected(fileId);
   }
 
-  void _invalidate(ProviderOrFamily providerOrFamily) => ref.invalidate(providerOrFamily);
+  /// 写入中转启用配置并等待配置重建完成，确保服务与界面读取到最新值。
+  Future<void> _setEnableForward(bool enabled) async {
+    await _configDao.addOrUpdate(.enableForward, enabled.toString());
+    final _ = await ref.refresh(forwardSettingsProvider.future);
+  }
+
+  /// 中转检测失败后延迟关闭中转：期间控制连接恢复则保留，仍断开时写库关闭并刷新配置。
+  Future<void> disableForwardAfterCheckFailure() async {
+    await Future.delayed(_forwardCheckFailDelay);
+    if (_forwardClient != null) {
+      return;
+    }
+    await _setEnableForward(false);
+  }
 }

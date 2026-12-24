@@ -11,7 +11,6 @@ import 'package:clipshare/core/services/transport/message_sync/sync_push_provide
 import 'package:clipshare/features/rules/pages/rule_list_view.dart';
 import 'package:clipshare/features/rules/pages/script_detail.dart';
 import 'package:clipshare/features/rules/pages/script_module_detail.dart';
-import 'package:clipshare/features/rules/providers/rules_page_tab_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
@@ -56,38 +55,32 @@ class RulesPage extends ConsumerWidget {
           _buildRuleList(context),
           Expanded(
             child: consumerWrapper((context, ref) {
-              final activeTab = ref.watch(rulesPageTabProvider);
-              if (activeTab == .scripts) {
-                final selectedScript = ref.watch(scriptsProvider.select((asyncValue) {
-                  return asyncValue.value?.selectedScript;
-                }));
-                if (selectedScript != null) {
-                  return Padding(
-                    padding: 5.insetR,
-                    child: const ScriptDetail(),
-                  );
-                }
-                return CEmpty(text: l10n.emptyData);
-              }
-              if (activeTab == .modules) {
-                final selectedLuaModuleItem = ref.watch(rulesExecutorProvider.select((asyncValue) {
-                  return asyncValue.value?.selectedLuaModuleItem;
-                }));
-                if (selectedLuaModuleItem != null) {
-                  return Padding(
-                    padding: 5.insetR,
-                    child: const ScriptModuleDetail(),
-                  );
-                }
-                return CEmpty(text: l10n.emptyData);
-              }
+              // 右侧详情跟随当前选中项，切换页签只切换左侧列表，不卸载详情。
               final selectedRuleItem = ref.watch(rulesExecutorProvider.select((asyncValue) {
                 return asyncValue.value?.selectedRuleItem;
-              }),);
+              }));
               if (selectedRuleItem != null) {
                 return Padding(
                   padding: 5.insetR,
                   child: const RuleDetail(),
+                );
+              }
+              final selectedLuaModuleItem = ref.watch(rulesExecutorProvider.select((asyncValue) {
+                return asyncValue.value?.selectedLuaModuleItem;
+              }));
+              if (selectedLuaModuleItem != null) {
+                return Padding(
+                  padding: 5.insetR,
+                  child: const ScriptModuleDetail(),
+                );
+              }
+              final selectedScript = ref.watch(scriptsProvider.select((asyncValue) {
+                return asyncValue.value?.selectedScript;
+              }));
+              if (selectedScript != null) {
+                return Padding(
+                  padding: 5.insetR,
+                  child: const ScriptDetail(),
                 );
               }
               return CEmpty(text: l10n.emptyData);
@@ -140,6 +133,31 @@ class RulesPage extends ConsumerWidget {
       final opRecordDao = ref.operationRecordDao;
       final syncPushNotifier = ref.read(syncPushProvider.notifier);
 
+      /// 选中规则或脚本模块前清理脚本选中项与脏标记；未保存的新建脚本草稿同步丢弃。
+      void clearSelectedScript() {
+        final selectedScript = ref.read(scriptsProvider).value?.selectedScript;
+        if (selectedScript == null) {
+          return;
+        }
+        if (selectedScript.isNewData) {
+          scriptsNotifier.discardDraftScript(selectedScript);
+        }
+        scriptsNotifier.updateSelectedScript(null);
+        scriptsNotifier.updateActiveItemChanged(false);
+      }
+
+      /// 切换选中项前丢弃未保存的新建规则/模块草稿，避免残留在列表中。
+      void discardNewRuleAndModuleDrafts() {
+        //如果是新规则，直接丢弃
+        if (ruleState.selectedRuleItem?.isNewData ?? false) {
+          ruleState.rules.removeWhere((e) => e.id == ruleState.selectedRuleItem?.id);
+        }
+        //如果是新的，直接丢弃
+        if (ruleState.selectedLuaModuleItem?.isNewData ?? false) {
+          ruleState.scriptModules.removeWhere((e) => e.moduleName == ruleState.selectedLuaModuleItem?.moduleName);
+        }
+      }
+
       return RuleListView(
         rules: ruleState.rules,
         scriptModules: ruleState.scriptModules,
@@ -162,15 +180,8 @@ class RulesPage extends ConsumerWidget {
           if (await _abortAskDialog(context, ref)) {
             return false;
           }
-          //如果是新规则，直接丢弃
-          if (ruleState.selectedRuleItem?.isNewData ?? false) {
-            ruleState.rules.removeWhere((e) =>
-            e.id == ruleState.selectedRuleItem?.id);
-          }
-          //如果是新的，直接丢弃
-          if (ruleState.selectedLuaModuleItem?.isNewData ?? false) {
-            ruleState.scriptModules.removeWhere((e) => e.moduleName == ruleState.selectedLuaModuleItem?.moduleName);
-          }
+          discardNewRuleAndModuleDrafts();
+          clearSelectedScript();
           rulesExecutor.updateSelectedRuleItem(item.copy());
           rulesExecutor.updateSelectedScriptModule(null);
           if (context.mounted && context.isCompactScreen) {
@@ -182,17 +193,8 @@ class RulesPage extends ConsumerWidget {
           if (await _abortAskDialog(context, ref)) {
             return;
           }
-          //如果是新规则，直接丢弃
-          if (ruleState.selectedRuleItem?.isNewData ?? false) {
-            ruleState.rules.removeWhere((e) =>
-            e.id == ruleState.selectedRuleItem?.id);
-          }
-          //如果是新的，直接丢弃
-          if (ruleState.selectedLuaModuleItem?.isNewData ?? false) {
-            ruleState.scriptModules.removeWhere((e) =>
-            e.moduleName ==
-                ruleState.selectedLuaModuleItem?.moduleName);
-          }
+          discardNewRuleAndModuleDrafts();
+          clearSelectedScript();
           ruleState.rules.add(newRule);
           rulesExecutor.updateSelectedRuleItem(newRule);
           rulesExecutor.updateSelectedScriptModule(null);
@@ -273,16 +275,8 @@ class RulesPage extends ConsumerWidget {
           if (await _abortAskDialog(context, ref)) {
             return false;
           }
-          //如果是新规则，直接丢弃
-          if (ruleState.selectedRuleItem?.isNewData ?? false) {
-            ruleState.rules.removeWhere((e) =>
-            e.id == ruleState.selectedRuleItem?.id);
-          }
-          //如果是新的，直接丢弃
-          if (ruleState.selectedLuaModuleItem?.isNewData ?? false) {
-            ruleState.scriptModules.removeWhere((e) =>
-            e.moduleName == ruleState.selectedLuaModuleItem?.moduleName);
-          }
+          discardNewRuleAndModuleDrafts();
+          clearSelectedScript();
           rulesExecutor.updateSelectedRuleItem(null);
           rulesExecutor.updateSelectedScriptModule(item.copy());
           if (context.mounted && context.isCompactScreen) {
@@ -294,17 +288,8 @@ class RulesPage extends ConsumerWidget {
           if (await _abortAskDialog(context, ref)) {
             return;
           }
-          //如果是新规则，直接丢弃
-          if (ruleState.selectedRuleItem?.isNewData ?? false) {
-            ruleState.rules.removeWhere((e) =>
-            e.id == ruleState.selectedRuleItem?.id);
-          }
-          //如果是新的，直接丢弃
-          if (ruleState.selectedLuaModuleItem?.isNewData ?? false) {
-            ruleState.scriptModules.removeWhere((e) =>
-            e.moduleName ==
-                ruleState.selectedLuaModuleItem?.moduleName);
-          }
+          discardNewRuleAndModuleDrafts();
+          clearSelectedScript();
           ruleState.scriptModules.add(value);
           rulesExecutor.updateSelectedRuleItem(null);
           rulesExecutor.updateSelectedScriptModule(value);
@@ -371,6 +356,7 @@ class RulesPage extends ConsumerWidget {
           if (await _abortAskDialog(context, ref)) {
             return false;
           }
+          discardNewRuleAndModuleDrafts();
           if ((selected?.isNewData ?? false) && selected!.id != item.id) {
             scriptsNotifier.discardDraftScript(selected);
           }
@@ -378,6 +364,7 @@ class RulesPage extends ConsumerWidget {
           scriptsNotifier.updateSelectedScript(item.copy());
           rulesExecutor.updateSelectedRuleItem(null);
           rulesExecutor.updateSelectedScriptModule(null);
+          rulesExecutor.updateActiveItemChanged(false);
           if (context.mounted && context.isCompactScreen) {
             unawaited(context.pushNamed(AppRoutes.scriptDetail.name));
           }
@@ -387,6 +374,7 @@ class RulesPage extends ConsumerWidget {
           if (await _abortAskDialog(context, ref)) {
             return;
           }
+          discardNewRuleAndModuleDrafts();
           final selected = ref.read(scriptsProvider).value?.selectedScript;
           if (selected?.isNewData ?? false) {
             scriptsNotifier.discardDraftScript(selected!);
@@ -395,6 +383,7 @@ class RulesPage extends ConsumerWidget {
           scriptsNotifier.addDraftScript(value);
           rulesExecutor.updateSelectedRuleItem(null);
           rulesExecutor.updateSelectedScriptModule(null);
+          rulesExecutor.updateActiveItemChanged(false);
           if (context.mounted && context.isCompactScreen) {
             unawaited(context.pushNamed(AppRoutes.scriptDetail.name));
           }

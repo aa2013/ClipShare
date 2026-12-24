@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/tables/operation_sync.dart';
 import 'package:clipshare/core/services/transport/message_sender/message_sender_provider.dart';
@@ -19,6 +20,8 @@ class AckSyncConsumer extends _$AckSyncConsumer {
 
   MessageSenderNotifier get _messageSender => ref.read(messageSenderProvider.notifier);
 
+  Future<AppDatabase> get _db => ref.read(appDbProvider.future);
+
   @override
   void build() {
     final syncNotifier = ref.read(messageSyncProvider.notifier);
@@ -28,13 +31,21 @@ class AckSyncConsumer extends _$AckSyncConsumer {
 
   Future<void> _sendPendingAcks(MessageSyncNotifier syncNotifier) async {
     await for (final event in syncNotifier.pendingAckEvents) {
+      final devId = event.sender.guid;
       try {
-        await _messageSender.sendToDevice(event.sender.guid, .ackSync, {
+        await _messageSender.sendToDevice(devId, .ackSync, {
           'id': event.opId,
           'module': event.module.moduleName,
         });
       } catch (err, stack) {
         logger.error(tag, err, stack);
+      }
+      // 已回传 socket ackSync 后清理同一远端操作残留的存储 ACK 队列
+      try {
+        final db = await _db;
+        await db.pendingStorageAckDao.removeByKey(event.opId, devId);
+      } catch (err, stack) {
+        logger.warn(tag, 'remove pending storage ack failed. opId=${event.opId}, targetDevId=$devId, err=$err, stack=$stack');
       }
     }
   }
@@ -42,7 +53,7 @@ class AckSyncConsumer extends _$AckSyncConsumer {
   Future<void> _storeIncomingAcks(MessageSyncNotifier syncNotifier) async {
     await for (final event in syncNotifier.ackSyncEvents) {
       try {
-        final db = await ref.read(appDbProvider.future);
+        final db = await _db;
         await db.operationSyncDao.add(
           newOperationSync(opId: event.opId, devId: event.sender.guid),
         );

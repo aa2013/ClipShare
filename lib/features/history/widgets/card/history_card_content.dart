@@ -6,24 +6,29 @@ import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/features/history/pages/preview_page.dart';
 import 'package:clipshare/features/history/widgets/display_sized_image.dart';
 import 'package:clipshare/routing/app_routes.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// 历史卡片图片预览参数：弹窗中仅查看单张，文件记录始终按单张处理。
+({bool onlyView, bool single}) historyImagePreviewParams({
+  required bool popup,
+  required bool isFile,
+}) {
+  return (onlyView: popup, single: popup || isFile);
+}
+
 ///历史记录中的卡片显示的内容
 class HistoryCardContent extends StatelessWidget {
   final History history;
-  final bool imgOnlyView;
-  final bool imgSingleView;
   final bool showOriginData;
   final bool filePathSelectable;
 
   const HistoryCardContent({
     super.key,
     required this.history,
-    this.imgOnlyView = false,
-    this.imgSingleView = false,
     this.showOriginData = false,
     this.filePathSelectable = false,
   });
@@ -67,12 +72,16 @@ class HistoryCardContent extends StatelessWidget {
           child: image,
         ),
         onTap: () {
+          final preview = historyImagePreviewParams(
+            popup: !context.isMainWindow,
+            isFile: history.isFile,
+          );
           context.pushNamed(
             AppRoutes.imagePreview.name,
             extra: PreviewRouteArgs(
               history: history,
-              onlyView: imgOnlyView,
-              single: imgSingleView || history.isFile,
+              onlyView: preview.onlyView,
+              single: preview.single,
             ),
           );
         },

@@ -122,6 +122,14 @@ void main() {
       items.map((item) => item.title),
       containsAll(['Theme', 'Gradient Effects', 'Frosted Glass Effects', 'Tray Menu Style']),
     );
+    final languageItem = items.firstWhere((item) => item.searchKeys.contains(SettingsSearchKey.language));
+    expect(
+      languageItem.searchAliases,
+      containsAll(['English', '简体中文', 'en_US', 'zh_CN', 'auto']),
+    );
+    expect(languageItem.matches('english'), isTrue);
+    expect(languageItem.matches('简体'), isTrue);
+    expect(languageItem.matches('en_US'), isTrue);
   });
 
   test('外观与偏好分区标题与副标题', () {

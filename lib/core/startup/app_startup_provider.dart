@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/android/android_external_file_receive_provider.dart';
 import 'package:clipshare/core/platform/android/android_notification_listener_provider.dart';
 import 'package:clipshare/core/platform/android/screenshot_detect_provider.dart';
@@ -18,6 +19,7 @@ import 'package:clipshare/core/scheduler/scheduler_provider.dart';
 import 'package:clipshare/core/services/clipboard/app_info_sync_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_service_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
+import 'package:clipshare/core/services/clipboard/ios_pip_provider.dart';
 import 'package:clipshare/core/services/device/device_connection_notify_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/device_sync_provider.dart';
@@ -63,6 +65,8 @@ import 'package:clipshare/core/settings/preference/preference_settings_provider.
 import 'package:clipshare/core/settings/quick_bar/quick_bar_config_provider.dart';
 import 'package:clipshare/core/settings/security/security_settings_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
+import 'package:clipshare/core/startup/update_download_cleanup.dart';
+import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -115,7 +119,6 @@ Future<void> appStartup(Ref ref) async {
     clipboardSourceProvider.future,
     rulesExecutorProvider.future,
     scriptsProvider.future,
-    clipboardProvider.future,
     historyRecorderProvider.future,
     permissionInfoProvider.future,
   ];
@@ -123,6 +126,15 @@ Future<void> appStartup(Ref ref) async {
   for (var provider in preloadFutures) {
     await ref.read(provider);
   }
+  // Android 10 以下固定使用 pre10 工作模式，需在剪贴板服务读取配置前写入默认工作模式
+  if (isAndroid) {
+    final localDeviceInfo = await ref.read(localDeviceInfoProvider.future);
+    await ensureLegacyWorkingMode(ref, localDeviceInfo.androidOsVersion);
+    // 恢复「不再提示 Shizuku 权限缺失」选择，授权恢复流程依赖该标记跳过重复弹窗
+    final ignoreShizuku = await ref.configDao.getConfigByKey(ConfigKey.ignoreShizuku, false);
+    appStateNotifier.updateIgnoreShizuku(ignoreShizuku);
+  }
+  await ref.read(clipboardProvider.future);
 
   // 数据同步接收先于传输服务订阅，避免启动期消息在无监听者时被丢弃
   ref.read(messageSyncProvider);
@@ -161,6 +173,9 @@ Future<void> appStartup(Ref ref) async {
   ref.read(networkChangeCoordinatorProvider);
 
   if (isDesktop) {
+    // 清理上次更新下载残留，避免更新包长期占用磁盘
+    final appPaths = await ref.read(appPathsProvider.future);
+    await clearUpdateDownloadDir(appPaths.updateDownloadFileDirPath);
     // 窗口服务管理，需先于托盘初始化
     ref.read(windowProvider);
     // 热键服务，注册热键需先于托盘
@@ -172,6 +187,9 @@ Future<void> appStartup(Ref ref) async {
   }
   if (isAndroid) {
     await _initAndroid(ref);
+  }
+  if (isIOS) {
+    await restoreIosPipOnStartup(ref);
   }
   // 启动预加载全部完成，标记为已初始化
   appStateNotifier.updateInitStatus(.initialized);
@@ -194,8 +212,9 @@ Future<void> _initWindowsManager(Ref ref) async {
   if (kReleaseMode) {
     window.minimumSize = const Size(mainWindowMinimumWidth * 1.0, 200).toNative();
   }
-  // 主窗口自绘标题栏，隐藏系统标题栏但保留缩放边框与阴影。
-  window.titleBarStyle = TitleBarStyle.hidden;
+  if (isUseCustomTitleBar) {
+    window.titleBarStyle = .hidden;
+  }
   final startMini = await ref.read(startMiniProvider.future);
   if (startMini) {
     return;

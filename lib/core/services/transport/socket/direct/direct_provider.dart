@@ -87,7 +87,7 @@ class DirectNotifier extends _$DirectNotifier {
     _server = await SecureSocketServer.bind(
       ip: '0.0.0.0',
       port: _discoverySettings.port,
-      baseInfo: _localBaseInfo,
+      loadLocalBaseInfo: () => _localBaseInfo,
       allowUnpairedConnection: allowUnpairedConnection,
       loadDevice: _loadDevice,
       onConnected: (ip, port) {

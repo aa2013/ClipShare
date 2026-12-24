@@ -1,17 +1,24 @@
+import 'dart:async';
+
+import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
 import 'package:clipshare/features/history/providers/history_script_override_provider.dart';
 import 'package:clipshare/features/history/utils/history_script_ui.dart';
 import 'package:clipshare/features/history/widgets/app_icon.dart';
 import 'package:clipshare/features/history/widgets/card/history_tag_row.dart';
+import 'package:clipshare/features/history/widgets/clipboard_source_head.dart';
 import 'package:clipshare/features/history/widgets/history_drawer_content.dart';
 import 'package:clipshare/features/history/widgets/history_menu.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
-/// 小屏历史详情底部面板：首行为来源图标、标签与「更多」动作入口，其下展示全内容。
+/// 小屏历史详情底部面板：首行为来源入口、标签、文件分享与「更多」动作入口，其下展示全内容。
 class HistoryDetailSheet extends ConsumerStatefulWidget {
   /// 面板的最大宽度：面板打开期间窗口变宽时限宽并在宿主内居中。
   static const double _maxWidth = 640;
@@ -44,6 +51,8 @@ class HistoryDetailSheet extends ConsumerStatefulWidget {
 }
 
 class _HistoryDetailSheetState extends ConsumerState<HistoryDetailSheet> {
+  static const tag = 'HistoryDetailSheet';
+
   /// 面板展示用快照，仅随面板内触发的动作更新。
   late History _history;
 
@@ -88,12 +97,23 @@ class _HistoryDetailSheetState extends ConsumerState<HistoryDetailSheet> {
     );
   }
 
-  /// 首行：来源图标与标签自由换行，「更多」固定在行末不被挤压。
-  ///
-  /// 来源仅在有值时以图标展示，名称走气泡提示；无来源不占位。
+  /// 首行：来源入口、标签、文件分享与「更多」固定在行末不被挤压。
   Widget _buildHead(BuildContext context) {
     final sp = context.cSpacings;
     final source = _history.source;
+    final Widget sourceEntry;
+    if (source == null) {
+      sourceEntry = CButton(
+        size: .sm,
+        leading: const Icon(Icons.add),
+        label: l10n.source,
+        onPressed: () {
+          unawaited(pickHistorySource(context, ref, _history, onAdded: _onSourceAdded));
+        },
+      );
+    } else {
+      sourceEntry = AppIcon(appId: source, iconSize: sp.iconSm);
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -102,11 +122,18 @@ class _HistoryDetailSheetState extends ConsumerState<HistoryDetailSheet> {
             hisId: _history.id,
             wrap: true,
             showAddButton: true,
-            leading: source == null
-                ? null
-                : AppIcon(appId: source, iconSize: sp.iconSm),
+            leading: sourceEntry,
           ),
         ),
+        if (_history.isFile) ...[
+          SizedBox(width: sp.sp2),
+          CIconButton(
+            size: .sm,
+            tooltip: l10n.shareFile,
+            icon: const Icon(Icons.share),
+            onPressed: _shareFile,
+          ),
+        ],
         SizedBox(width: sp.sp2),
         CIconButton(
           key: _moreButtonKey,
@@ -117,6 +144,31 @@ class _HistoryDetailSheetState extends ConsumerState<HistoryDetailSheet> {
         ),
       ],
     );
+  }
+
+  /// 来源新增后同步面板快照。
+  void _onSourceAdded(String appId) {
+    if (!mounted) {
+      return;
+    }
+    setState(() => _history = _history.copyWith(source: Value(appId)));
+  }
+
+  /// 来源清除后同步面板快照。
+  void _onSourceDeleted() {
+    if (!mounted) {
+      return;
+    }
+    setState(() => _history = _history.copyWith(source: const Value<String?>(null)));
+  }
+
+  /// 分享文件记录对应的本地文件。
+  Future<void> _shareFile() async {
+    try {
+      await Share.shareXFiles([XFile(_history.content)], text: l10n.shareFile);
+    } catch (err, stack) {
+      logger.error(tag, err, stack);
+    }
   }
 
   /// 「更多」菜单锚定在按钮上，与卡片右键菜单共用同一份菜单项。
@@ -146,6 +198,10 @@ class _HistoryDetailSheetState extends ConsumerState<HistoryDetailSheet> {
 
   /// 执行菜单动作，并用返回的记录刷新面板快照。
   Future<void> _onMenuSelected(HistoryCardMenuAction action) async {
+    if (action == .clearSource) {
+      unawaited(confirmClearHistorySource(context, ref, _history, onDeleted: _onSourceDeleted));
+      return;
+    }
     final updated = await widget.onMenuSelected(action, _history);
     if (updated != null && mounted) {
       setState(() => _history = updated);

@@ -32,4 +32,8 @@ enum PopupKind {
         return 'ClipShare';
     }
   }
+  /// 显示弹窗时是否应激活窗口。
+  ///
+  /// 历史弹窗需要不抢焦点地显示，避免打断当前应用输入；其余弹窗显示后直接聚焦。
+  bool get autoFocusOnShow => this != .history;
 }

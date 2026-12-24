@@ -179,8 +179,11 @@ class SessionNotifier extends _$SessionNotifier implements MessageSender {
     return true;
   }
 
-  /// 断开全部设备连接。
+  /// 断开全部设备连接；仅断开未配对连接时保留中转控制连接。
   void disconnectAllConnections([bool onlyNotPaired = false]) {
+    if (!onlyNotPaired) {
+      unawaited(_forwardServer.disConnectForwardServer());
+    }
     for (final session in sessions.snapshot()) {
       if (onlyNotPaired && session.isPaired) {
         continue;
@@ -593,6 +596,10 @@ class SessionNotifier extends _$SessionNotifier implements MessageSender {
     final session = sessions.get(device.guid);
     if (session == null) {
       throw DeviceNotConnectedException(device.guid);
+    }
+    if (session.version < minVersion) {
+      logger.warn(tag, 'skip send because device version is incompatible. devId=${device.guid}, msgType=${key.name}');
+      return;
     }
     if (onlyPaired && !session.isPaired) {
       logger.warn(tag, 'skip send because device is not paired. devId=${device.guid}, msgType=${key.name}');

@@ -16,6 +16,9 @@ class MessageSyncNotifier extends _$MessageSyncNotifier {
   final _pendingAckEvents = StreamController<MessageAckSyncEvent>.broadcast();
   final _missingDataBatchEvents = StreamController<MissingDataBatchEvent>.broadcast();
 
+  /// 等待业务处理结果的同步事件完成回执，按事件实例配对
+  final _syncCompletions = <MessageSyncEvent, Completer<bool>>{};
+
   /// 已解析出数据同步协议事件流
   Stream<MessageSyncEvent> get syncEvents => _syncEvents.stream;
 
@@ -31,6 +34,39 @@ class MessageSyncNotifier extends _$MessageSyncNotifier {
   Stream<MissingDataBatchEvent> get missingDataBatchEvents => _missingDataBatchEvents.stream;
 
   void emitSync(MessageSyncEvent event) => _syncEvents.add(event);
+
+  /// 投递同步事件并等待业务处理器返回落库结果；超时或销毁未完成时返回 null。
+  Future<bool?> emitSyncAndWait(
+    MessageSyncEvent event, {
+    Duration timeout = const Duration(seconds: 30),
+  }) async {
+    final completer = Completer<bool>();
+    _syncCompletions[event] = completer;
+    _syncEvents.add(event);
+    try {
+      return await completer.future.timeout(timeout);
+    } on TimeoutException {
+      logger.warn(tag, 'sync event process timed out. module=${event.module.name}, opId=${event.opId}');
+      return null;
+    } finally {
+      _syncCompletions.remove(event);
+    }
+  }
+
+  /// 业务处理器上报事件处理结果：优先唤醒 [emitSyncAndWait] 等待方；
+  /// 非等待路径仅对非存储来源且处理成功的事件产出 socket ACK。
+  void completeSync(MessageSyncEvent event, bool success) {
+    final completer = _syncCompletions[event];
+    if (completer != null) {
+      if (!completer.isCompleted) {
+        completer.complete(success);
+      }
+      return;
+    }
+    if (success && event.storageSync != true) {
+      emitPendingAckFor(event);
+    }
+  }
 
   void emitAckSync(MessageAckSyncEvent event) => _ackSyncEvents.add(event);
 
@@ -60,6 +96,12 @@ class MessageSyncNotifier extends _$MessageSyncNotifier {
   }
 
   void _dispose() {
+    for (final completer in _syncCompletions.values) {
+      if (!completer.isCompleted) {
+        completer.complete(false);
+      }
+    }
+    _syncCompletions.clear();
     Future.wait([
       _syncEvents.close(),
       _ackSyncEvents.close(),

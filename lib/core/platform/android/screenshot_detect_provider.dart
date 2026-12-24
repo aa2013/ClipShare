@@ -155,20 +155,36 @@ class ScreenshotDetectNotifier extends _$ScreenshotDetectNotifier {
         var retryCnt = 0;
         while (retryCnt < 5) {
           logger.debug(tag, 'retry ${retryCnt + 1} times..');
-          final exists = await File(path).exists();
-          //尝试直接判断保存的文件是否存在
+          final originFile = File(path);
+          final exists = await originFile.exists();
+          // 系统图片提供方可能已生成目标文件但尚未写完，读到完整内容后复制到缓存再入库。
           if (exists) {
-            _onScreenShotDetected(path);
-          } else {
-            //尝试提权复制
-            final result = await clipboardManager.executePrivilegedCommand('cp $path $newPath && echo 0');
-            if (result == '0') {
-              logger.debug(tag, 'attempt copy file via command success');
-              _onScreenShotDetected(path);
-              break;
-            } else {
-              logger.debug(tag, 'attempt copy file via command failed: $result');
+            try {
+              var attempts = 0;
+              var bytes = <int>[];
+              const maxAttempts = 2;
+              while (attempts++ < maxAttempts && (bytes = await originFile.readAsBytes()).isEmpty) {
+                if (attempts < maxAttempts) {
+                  await Future.delayed(1.s);
+                }
+              }
+              if (bytes.isNotEmpty) {
+                await File(newPath).writeAsBytes(bytes);
+                _onScreenShotDetected(newPath);
+                break;
+              }
+            } catch (err, stack) {
+              logger.error(tag, 'copy screenshot failed: $err', stack);
             }
+          }
+          //尝试提权复制
+          final result = await clipboardManager.executePrivilegedCommand('cp $path $newPath && echo 0');
+          if (result == '0') {
+            logger.debug(tag, 'attempt copy file via command success');
+            _onScreenShotDetected(newPath);
+            break;
+          } else {
+            logger.debug(tag, 'attempt copy file via command failed: $result');
           }
           await Future.delayed(2.s);
           retryCnt++;

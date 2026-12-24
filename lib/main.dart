@@ -9,6 +9,7 @@ import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart
 import 'package:clipshare/core/settings/app_paths/custom_path_resolver.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/windows_injector.dart';
+import 'package:clipshare/shared/widgets/base/startup_error_view.dart';
 import 'package:flutter/src/foundation/_features.dart' show isWindowingEnabled;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,28 +24,50 @@ Future<void> main(List<String> args) async {
       // 直接构造即注册为全局绑定实例，等价于 WidgetsFlutterBinding.ensureInitialized()。
       ClipShareWidgetsFlutterBinding();
       Window? mainWindow;
-      if (isDesktop) {
-        mainWindow = _resolveMainWindow();
-        if (isWindows) {
-          //解决 windows 下 win + v 无法写入到输入框的问题
-          WindowsInjector.instance.injectKeyData();
+      try {
+        if (isDesktop) {
+          mainWindow = _resolveMainWindow();
+          if (isWindows) {
+            //解决 windows 下 win + v 无法写入到输入框的问题
+            WindowsInjector.instance.injectKeyData();
+          }
         }
+        //路径配置必须先于 runApp 完成，启动期的 appDb/appPaths 会同步读取该全局配置
+        await initCustomPathConfig();
+        runApp(
+          ProviderScope(
+            // 主窗口句柄启动时解析一次，注入容器共享
+            overrides: [mainWindowProvider.overrideWithValue(mainWindow)],
+            child: const ClipShareApp(),
+          ),
+        );
+      } catch (err, stack) {
+        _showStartupError(err, stack, mainWindow);
       }
-      //路径配置必须先于 runApp 完成，启动期的 appDb/appPaths 会同步读取该全局配置
-      await initCustomPathConfig();
-      runApp(
-        ProviderScope(
-          // 主窗口句柄启动时解析一次，注入容器共享
-          overrides: [mainWindowProvider.overrideWithValue(mainWindow)],
-          child: const ClipShareApp(),
-        ),
-      );
     },
     (err, stack) {
       // 全局异常捕获
       logger.error('global-error', err, stack);
     },
   );
+}
+
+/// 启动初始化失败时记录日志并展示错误页；桌面端先显示可能仍处于隐藏状态的主窗口。
+void _showStartupError(Object err, StackTrace stack, Window? mainWindow) {
+  logger.error('startup-error', err, stack);
+  if (isDesktop) {
+    var window = mainWindow;
+    if (window == null) {
+      try {
+        window = _resolveMainWindow();
+      } catch (resolveErr, resolveStack) {
+        logger.error('startup-error', resolveErr, resolveStack);
+      }
+    }
+    window?.show();
+    window?.focus();
+  }
+  runApp(StartupErrorApp(error: err, stackTrace: stack));
 }
 
 /// 桌面端保持帧调度的绑定。

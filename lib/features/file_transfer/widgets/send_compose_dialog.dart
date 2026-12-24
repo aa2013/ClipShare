@@ -1,6 +1,8 @@
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
+import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
 import 'package:clipshare/features/file_transfer/widgets/device_selector.dart';
 import 'package:clipshare/features/file_transfer/widgets/pending_file_list.dart';
@@ -38,7 +40,13 @@ class SendComposeDialog extends ConsumerWidget {
     final compose = ref.watch(sendComposeProvider);
     final composeNotifier = ref.read(sendComposeProvider.notifier);
     final deviceState = ref.watch(deviceProvider).value;
-    final devices = deviceState?.onlineAndPairedList ?? const <Device>[];
+    final localDeviceInfo = ref.watch(localDeviceInfoProvider).value;
+    final devices = deviceState != null && localDeviceInfo != null
+        ? deviceState.getCompatibleOnlinePairedList(
+            selfVersion: localDeviceInfo.appVersion,
+            selfMinVersion: minVersion,
+          )
+        : const <Device>[];
     final canSubmit = compose.files.isNotEmpty && compose.selectedDevIds.isNotEmpty;
     return CDialogPanel(
       title: l10n.sendFiles,
@@ -109,5 +117,4 @@ class SendComposeDialog extends ConsumerWidget {
       ],
     );
   }
-
 }

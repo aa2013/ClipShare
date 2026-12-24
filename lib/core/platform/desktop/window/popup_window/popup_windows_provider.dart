@@ -5,6 +5,7 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:clipshare/core/constants/app_constants.dart';
+import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/desktop/window/popup_window/popup_window_slot.dart';
 import 'package:clipshare/core/platform/desktop/window/window_control_provider.dart';
@@ -62,7 +63,7 @@ class PopupWindows extends _$PopupWindows {
       // 偏好为不关闭：不隐藏弹窗，直接重新定位到光标处并置前，
       // 避免隐藏 active 弹窗触发前台窗口变化造成闪烁。
       _applyPosition(slot, preference);
-      slot.window?.focus();
+      _presentWindow(slot);
       return true;
     }
     if (slot == null) {
@@ -174,8 +175,10 @@ class PopupWindows extends _$PopupWindows {
       delegate: _PopupWindowDelegate(() => _handleCloseRequested(kind)),
     );
     final window = controller.nativeWindow;
-    // 弹窗默认隐藏系统标题栏；托盘菜单进一步移除原生非客户区边框。
-    window?.titleBarStyle = .hidden;
+    // 弹窗默认隐藏系统标题栏（macOS 保留系统标题栏）；托盘菜单进一步移除原生非客户区边框。
+    if (isUseCustomTitleBar) {
+      window?.titleBarStyle = .hidden;
+    }
     // 浮层只需要关闭，不提供最小化与最大化。
     window?.isMinimizable = false;
     window?.isMaximizable = false;
@@ -220,9 +223,19 @@ class PopupWindows extends _$PopupWindows {
       final windowControl = _windowControlOf(windowId);
       windowControl.setHistoryPopupPinned(false);
     }
-    slot.window?.show();
-    slot.window?.focus();
+    _presentWindow(slot);
     _publish();
+  }
+
+  /// 按弹窗类型显示并置前：历史弹窗不激活显示，其余弹窗显示后聚焦。
+  void _presentWindow(PopupWindowSlot slot) {
+    final window = slot.window;
+    if (slot.kind.autoFocusOnShow) {
+      window?.show();
+      window?.focus();
+      return;
+    }
+    window?.showInactive();
   }
 
   /// 按偏好隐藏指定弹窗：开启失焦自动关闭且未固定时才隐藏；

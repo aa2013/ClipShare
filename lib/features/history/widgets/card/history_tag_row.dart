@@ -45,7 +45,7 @@ class HistoryTagRow extends ConsumerWidget {
       addButton = CButton(
         size: .sm,
         leading: const Icon(Icons.add),
-        label: l10n.addTag,
+        label: l10n.tags,
         onPressed: openTagEdit,
       );
     } else {

@@ -147,7 +147,7 @@ class HistoryPopupSearchContent extends ConsumerWidget {
                 tags: search.tags,
                 sources: search.sources,
                 onChanged: searchNotifier.updateFilter,
-                onSearch: searchNotifier.search,
+                onContentChange: searchNotifier.setContent,
                 selectionEnabled: selectionController.enabled,
                 onToggleSelection: onToggleSelection,
                 showExport: false,

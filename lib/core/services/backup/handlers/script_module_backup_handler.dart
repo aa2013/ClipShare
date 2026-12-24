@@ -27,7 +27,7 @@ class ScriptModuleBackupHandler with BaseBackupHandler {
   Stream<Uint8List> loadData(Directory tempDir) async* {
     final modules = await _scriptModuleDao.getAllModules();
     for (var module in modules) {
-      yield m2.serialize(module.toJson());
+      yield m2.serialize(scriptModuleToSyncPayload(module));
     }
   }
 

@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:clipshare/core/constants/network_constants.dart';
+import 'package:clipshare/core/services/transport/socket/direct/direct_provider.dart';
 import 'package:clipshare/core/services/transport/socket/forward/forward_server_provider.dart';
 import 'package:clipshare/features/device/widgets/add_device_dialog.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/utils/parallerl_task.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +19,29 @@ class _FakeForwardServerNotifier extends ForwardServerNotifier {
 
   @override
   bool get connected => true;
+}
+
+/// 挂起连接请求并记录取消令牌的直连服务替身。
+class _PendingDirectNotifier extends DirectNotifier {
+  final completer = Completer<bool>();
+  CancelToken? token;
+
+  @override
+  void build() {}
+
+  @override
+  Future<bool> connect(
+    String host, {
+    String? sourceAddress,
+    int? port,
+    Function? onErr,
+    Map<String, dynamic> data = const {},
+    String? targetDevId,
+    CancelToken? cancelToken,
+  }) {
+    token = cancelToken;
+    return completer.future;
+  }
 }
 
 void main() {
@@ -85,5 +112,64 @@ void main() {
     await tester.tap(find.text(l10n.connect));
     await tester.pumpAndSettle();
     expect(find.text(l10n.pleaseInput), findsOneWidget);
+  });
+
+  testWidgets('连接进行中可取消并关闭弹窗', (tester) async {
+    final direct = _PendingDirectNotifier();
+    final container = ProviderContainer(
+      overrides: [
+        forwardServerProvider.overrideWith(_FakeForwardServerNotifier.new),
+        directProvider.overrideWith(() => direct),
+      ],
+    );
+    addTearDown(() {
+      if (!direct.completer.isCompleted) {
+        direct.completer.complete(false);
+      }
+      container.dispose();
+    });
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: CTheme.light(material: const CMaterialConfig(useBlur: false)),
+          home: Builder(
+            builder: (context) {
+              return Scaffold(
+                body: Center(
+                  child: CButton(
+                    label: 'open',
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const Scaffold(body: AddDeviceDialog()),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(CTextField).first, '192.168.1.2');
+    await tester.tap(find.text(l10n.connect));
+    await tester.pump();
+    expect(direct.token, isNotNull);
+    expect(direct.token!.isCanceled, isFalse);
+
+    final cancelButton = tester.widget<CButton>(
+      find.ancestor(of: find.text(l10n.dialogCancelText), matching: find.byType(CButton)),
+    );
+    expect(cancelButton.onPressed, isNotNull);
+    await tester.tap(find.text(l10n.dialogCancelText));
+    await tester.pumpAndSettle();
+
+    expect(direct.token!.isCanceled, isTrue);
+    expect(find.byType(AddDeviceDialog), findsNothing);
   });
 }

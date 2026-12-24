@@ -12,6 +12,8 @@ import 'package:clipshare/core/services/transport/file/file_transfer_provider.da
 import 'package:clipshare/core/services/transport/file/receiver/file_receiver_provider.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
+import 'package:clipshare/core/settings/clipboard/clipboard_settings.dart';
+import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/core/settings/notification/notification_settings.dart';
 import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
 import 'package:drift/native.dart';
@@ -63,6 +65,7 @@ void main() {
       appDbProvider.overrideWith((ref) async => db),
       deviceProvider.overrideWith(_TestDeviceNotifier.new),
       historyRecorderProvider.overrideWith(() => recorder),
+      clipboardSettingsProvider.overrideWith((ref) async => const ClipboardSettings()),
       notificationSettingsProvider.overrideWith((ref) async => const NotificationSettings()),
       appPathsProvider.overrideWith((ref) async => AppPaths(
             rootStorePath: tempDir.path,
@@ -79,6 +82,7 @@ void main() {
     ]);
     await container.read(appDbProvider.future);
     await container.read(deviceProvider.future);
+    await container.read(clipboardSettingsProvider.future);
     await container.read(notificationSettingsProvider.future);
     await container.read(historyRecorderProvider.future);
   });
@@ -126,10 +130,17 @@ void main() {
       final file = File('${tempDir.path}/files/$fileName');
       final histories = await db.select(db.histories).get();
       if (scenario.success) {
-        expect(tasks, isEmpty);
+        expect(tasks, hasLength(1));
+        expect(tasks.single.state, FileTransferState.done);
+        expect(tasks.single.transferredBytes, scenario.bytes.length);
         expect(await file.readAsBytes(), scenario.bytes);
         expect(histories, hasLength(1));
+        expect(histories.single.sync, isFalse);
         expect(recorder.received, hasLength(1));
+        expect(recorder.received.single.fromSync, isFalse);
+        expect(recorder.received.single.history.sync, isFalse);
+        final opRecords = await db.select(db.operationRecords).get();
+        expect(opRecords, isEmpty);
       } else {
         expect(tasks.single.state, FileTransferState.error);
         expect(tasks.single.transferredBytes, scenario.bytes.length);

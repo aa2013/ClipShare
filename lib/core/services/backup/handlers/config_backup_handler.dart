@@ -21,6 +21,19 @@ class ConfigBackupHandler with BaseBackupHandler {
 
   ConfigBackupHandler(this._db, this._snowflake);
 
+  /// 仍保留语义但更名后的旧配置 key 到当前配置 key 的映射。
+  static const _legacyKeyMapping = <String, ConfigKey>{
+    'showMoreItemsInRow': ConfigKey.historyGrid,
+  };
+
+  /// 对应功能已丢弃的旧配置 key，恢复时直接忽略。
+  static const _discardedLegacyKeys = <String>{
+    'sourceRecordViaDumpsys',
+    'stopListeningOnScreenClosed',
+  };
+
+  static final _currentKeyByName = ConfigKey.values.asNameMap();
+
   ConfigDao get _configDao => _db.configDao;
 
   @override
@@ -39,8 +52,15 @@ class ConfigBackupHandler with BaseBackupHandler {
     final map = m2.deserialize(bytes) as Map<dynamic, dynamic>;
     final config = Config.fromJson(map.cast<String, dynamic>());
     try {
+      if (_discardedLegacyKeys.contains(config.key)) {
+        return null;
+      }
+      final key = _legacyKeyMapping[config.key] ?? _currentKeyByName[config.key];
+      if (key == null) {
+        logger.warn(tag, 'skip unrecognized config key in backup: ${config.key}');
+        return null;
+      }
       final rid = _snowflake.nextId();
-      final key = ConfigKey.values.byName(config.key);
       scheduleRestoreWrite(() => _configDao.addOrUpdate(key, config.value), cancelToken, rid, onDone);
       return rid;
     } catch (err, stack) {

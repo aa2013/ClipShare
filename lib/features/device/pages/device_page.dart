@@ -16,6 +16,7 @@ import 'package:clipshare/core/services/transport/socket/session/session_provide
 import 'package:clipshare/core/services/transport/storage/storage_provider.dart';
 import 'package:clipshare/core/settings/device/device_paried_filter_status.dart';
 import 'package:clipshare/core/settings/device/device_settings_provider.dart';
+import 'package:clipshare/core/settings/forward/forward_server_config.dart';
 import 'package:clipshare/core/settings/forward/forward_server_status.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/features/device/widgets/network_address_dialog.dart';
@@ -33,13 +34,13 @@ import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/loading_dots.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../utils/device_grid.dart';
+import '../utils/device_protocol_label.dart';
 import '../utils/discovery_rotation_animation.dart';
 import '../widgets/add_device_dialog.dart';
 import '../widgets/device_card.dart';
@@ -62,6 +63,8 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
   DeviceNotifier get deviceNotifier => ref.read(deviceProvider.notifier);
   SessionNotifier get sessionNotifier => ref.read(sessionProvider.notifier);
   DeviceState get deviceState => ref.read(deviceProvider).requireValue;
+
+  ForwardServerConfig? get _forwardServerConfig => ref.read(forwardSettingsProvider).requireValue.serverConfig;
 
   @override
   void initState() {
@@ -472,9 +475,7 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
       _DeviceRenameDialog(
         device: device,
         onClose: () => dlgCtl?.close(),
-        onSave: (name) => deviceNotifier.addOrUpdate(
-          device.copyWith(customName: Value(name)),
-        ),
+        onSave: (name) => deviceNotifier.renameDevice(device, name),
       ),
     );
     await dlgCtl.future;
@@ -558,7 +559,11 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
     final state = deviceState;
     final protocol = state.registry.getProtocol(device.guid);
     final connected = protocol != null;
-    final resolvedProtocol = protocol ?? .direct;
+    final resolvedProtocol = resolveDeviceProtocol(
+      connectedProtocol: protocol,
+      device: device,
+      forwardServer: _forwardServerConfig,
+    );
     final baseInfo = BaseDeviceInfo.fromDevice(device);
     if (connected) {
       if (resolvedProtocol.isSocket) {
@@ -591,7 +596,11 @@ class _DevicePageState extends ConsumerState<DevicePage> with TickerProviderStat
     final state = deviceState;
     final protocol = state.registry.getProtocol(device.guid);
     final connected = protocol != null;
-    final resolvedProtocol = protocol ?? .direct;
+    final resolvedProtocol = resolveDeviceProtocol(
+      connectedProtocol: protocol,
+      device: device,
+      forwardServer: _forwardServerConfig,
+    );
     final baseInfo = BaseDeviceInfo.fromDevice(device);
     if (resolvedProtocol.isSocket) {
       await sessionNotifier.forgetDevice(baseInfo);

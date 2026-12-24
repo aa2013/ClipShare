@@ -4,6 +4,7 @@ import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
+import 'package:clipshare/core/services/clipboard/ios_pip_provider.dart';
 import 'package:clipshare/core/settings/float/float_window_settings_provider.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
@@ -14,11 +15,8 @@ import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/ui_constants.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:clipshare/shared/utils/file_util.dart';
-import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/widgets/base/dialog_footer_row.dart';
 import 'package:clipshare/shared/widgets/info_tip_button.dart';
-import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,7 +25,6 @@ import 'package:material_ui/material_ui.dart';
 class SettingsFloatWindowPage extends SettingsSectionView {
   const SettingsFloatWindowPage({super.key, super.embedded}) : super(section: .floatWindow);
 
-  static const tag = 'SettingsFloatWindowPage';
   static const _colorSyncDebounce = Duration(milliseconds: 32);
   static const _defaultHandleColor = Color(defaultHistoryFloatHandleColor);
 
@@ -198,13 +195,11 @@ class SettingsFloatWindowPage extends SettingsSectionView {
             onChanged: (checked) async {
               await HapticFeedback.mediumImpact();
               await configDao.addOrUpdate(.enablePIP, checked.toString());
+              final pipLauncher = ref.read(iosPipLauncherProvider);
               if (checked) {
-                final tempPath = await FileUtil.copyAssetToTemp(iosPIPDefaultVideoPath);
-                final result = await clipboardManager.startPIP(tempPath);
-                logger.debug(tag, 'start pip $result');
+                await pipLauncher.start();
               } else {
-                final result = await clipboardManager.stopPIP();
-                logger.debug(tag, 'stop pip $result');
+                await pipLauncher.stop();
               }
               final _ = await ref.refresh(floatWindowSettingsProvider.future);
               return true;

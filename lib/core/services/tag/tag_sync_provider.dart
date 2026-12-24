@@ -22,19 +22,19 @@ class TagSyncNotifier extends _$TagSyncNotifier {
     unawaited(_listenSyncEvents());
   }
 
+  /// 监听标签同步事件并上报处理结果；非存储来源应用成功后回传确认。
   Future<void> _listenSyncEvents() async {
     await for (final event in _syncNotifier.syncEvents) {
+      if (event is! HistoryTagSyncEvent) {
+        continue;
+      }
+      var success = false;
       try {
-        if (event is! HistoryTagSyncEvent) {
-          continue;
-        }
-        if (!await _apply(event)) {
-          continue;
-        }
-        _syncNotifier.emitPendingAckFor(event);
+        success = await _apply(event);
       } catch (err, stack) {
         logger.error(tag, err, stack);
       }
+      _syncNotifier.completeSync(event, success);
     }
   }
 

@@ -15,7 +15,7 @@ const double _filterDialogMaxHeight = 560;
 
 /// 打开历史高级筛选弹窗。
 ///
-/// 弹窗内维护草稿：条件变化只改本地副本，确认时通过 [onApply] 回写并触发 [onSearch]，
+/// 弹窗内维护草稿：条件变化只改本地副本，确认时通过 [onApply] 回写，
 /// 取消、Esc 或点击遮罩一律丢弃。
 void showHistoryFilterDialog(
   BuildContext context, {
@@ -24,7 +24,6 @@ void showHistoryFilterDialog(
   required List<String> tags,
   required List<AppInfo> sources,
   required ValueChanged<SearchFilter> onApply,
-  required VoidCallback onSearch,
 }) {
   dialogManager.open(
     context,
@@ -34,7 +33,6 @@ void showHistoryFilterDialog(
       tags: tags,
       sources: sources,
       onApply: onApply,
-      onSearch: onSearch,
     ),
   );
 }
@@ -46,7 +44,6 @@ class _HistoryFilterDialog extends StatefulWidget {
   final List<String> tags;
   final List<AppInfo> sources;
   final ValueChanged<SearchFilter> onApply;
-  final VoidCallback onSearch;
 
   const _HistoryFilterDialog({
     required this.value,
@@ -54,7 +51,6 @@ class _HistoryFilterDialog extends StatefulWidget {
     required this.tags,
     required this.sources,
     required this.onApply,
-    required this.onSearch,
   });
 
   @override
@@ -85,7 +81,6 @@ class _HistoryFilterDialogState extends State<_HistoryFilterDialog> {
   /// 提交草稿并关闭弹窗。
   void _apply() {
     widget.onApply(_draft);
-    widget.onSearch();
     Navigator.of(context).pop();
   }
 

@@ -26,6 +26,7 @@ Finder _findTooltip(String message) {
 void main() {
   testWidgets('工具栏按钮、搜索框回调与筛选弹窗', (tester) async {
     var filter = SearchFilter();
+    var applyCount = 0;
     var toggledSelection = 0;
     var toggledLayout = 0;
     var exported = 0;
@@ -36,8 +37,13 @@ void main() {
           devices: const [],
           tags: const [],
           sources: const [],
-          onChanged: (value) => filter = value,
-          onSearch: () {},
+          onChanged: (value) {
+            filter = value;
+            applyCount++;
+          },
+          onContentChange: (text, {immediate = false}) {
+            filter = filter.copyWith(content: text);
+          },
           onExport: () => exported++,
           selectionEnabled: false,
           onToggleSelection: () => toggledSelection++,
@@ -83,6 +89,8 @@ void main() {
     await tester.tap(find.text(l10n.confirm).last);
     await tester.pumpAndSettle();
     expect(find.text(l10n.dateRange), findsNothing);
+    // 确认仅回写草稿一次，查询由条件更新统一触发。
+    expect(applyCount, 1);
 
     await tester.enterText(find.byType(EditableText), 'abc');
     await tester.pump();

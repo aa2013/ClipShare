@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:clipshare/core/constants/default_settings_constants.dart';
+import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/history.dart';
@@ -25,6 +25,7 @@ import 'package:clipshare/features/history/providers/history_delete_provider.dar
 import 'package:clipshare/features/history/providers/history_provider.dart';
 import 'package:clipshare/features/history/providers/history_script_override_provider.dart';
 import 'package:clipshare/features/history/utils/history_card_anchor_registry.dart';
+import 'package:clipshare/features/history/utils/history_card_double_tap.dart';
 import 'package:clipshare/features/history/utils/history_card_layout.dart';
 import 'package:clipshare/features/history/widgets/history_detail_sheet.dart';
 import 'package:clipshare/features/history/widgets/history_menu.dart';
@@ -60,7 +61,6 @@ import 'card/history_card.dart';
 
 class ClipListView extends ConsumerStatefulWidget {
   final List<History> list;
-  final bool imageMode;
   final EdgeInsetsGeometry? padding;
 
   /// 下拉刷新指示器距列表视口顶部的偏移，供顶部被固定浮层占用时避开浮层。
@@ -78,7 +78,6 @@ class ClipListView extends ConsumerStatefulWidget {
     required this.onRefresh,
     this.onBackToTop,
     this.onExport,
-    this.imageMode = false,
     this.grid = false,
     this.padding,
     this.refreshEdgeOffset = 0,
@@ -332,17 +331,14 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   Widget _buildList(bool clickToPaste) {
     return LayoutBuilder(
       builder: (ctx, constraints) {
-        final isImageMode = widget.imageMode;
         final compact = context.isCompactScreen;
         final sp = context.cSpacings;
         // 小屏宽度不足以容纳多列，多列会挤压卡片内容，固定单列
-        final count = isImageMode
-            ? (!compact ? max(2, constraints.maxWidth ~/ 200.0) : 1)
-            : historyGridColumnCount(
-                compact: compact,
-                grid: widget.grid,
-                maxWidth: constraints.maxWidth,
-              );
+        final count = historyGridColumnCount(
+          compact: compact,
+          grid: widget.grid,
+          maxWidth: constraints.maxWidth,
+        );
         // 头部操作钮随平台取紧凑/触控尺寸，卡片高度上限按同一差额补偿，
         // 使两行正文在触控尺寸下仍能完整展示。
         final textCardMaxHeight = historyTextCardHeight(context);
@@ -360,9 +356,6 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
             physics: alwaysScrollPhysics,
             itemBuilder: (context, index) {
               final child = _renderItem(index, clickToPaste);
-              if (isImageMode) {
-                return child;
-              }
               return Container(
                 // 单列没有列间距，卡片直接对齐列表外边距
                 padding: EdgeInsets.symmetric(
@@ -386,14 +379,24 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     // 弹窗内不打开详情；未开启单击粘贴时由双击触发粘贴，
     // 开启后单击即粘贴，不再挂双击以免单击被判定延迟。
     final popup = !context.isMainWindow;
-    final enableDoubleTap = popup && !clickToPaste && !selectMode;
+    final doubleTapMode = resolveHistoryCardDoubleTapMode(
+      popup: popup,
+      desktopPlatform: isDesktop,
+      selectMode: selectMode,
+      clickToPaste: clickToPaste,
+    );
+    final onDoubleTap = switch (doubleTapMode) {
+      .none => null,
+      .copyAndPaste => () => unawaited(_copyAndPaste(history)),
+      .copyOrOpenFile => () => unawaited(_copyOrOpenFileOnDoubleTap(history)),
+    };
     final card = HistoryCard(
       key: ValueKey(history.id),
       history: history,
       selected: _selectionController.contains(history),
       selectMode: selectMode,
       onTap: () => onCardTap(history),
-      onDoubleTap: enableDoubleTap ? () => unawaited(_copyAndPaste(history)) : null,
+      onDoubleTap: onDoubleTap,
       onLongPress: () => onCardLongPress(history),
       onToggleSelected: () => onCardToggleSelected(history),
       onMenuSelected: (action) => onCardMenuSelected(action, history),
@@ -441,6 +444,33 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
     return applyHistoryScriptOverride(history, override);
   }
 
+  /// 文件记录直接打开，返回是否为文件记录。
+  bool _openIfFile(History displayHistory) {
+    if (!displayHistory.isFile) {
+      return false;
+    }
+    _openHistoryFile(displayHistory);
+    return true;
+  }
+
+  /// 打开历史文件记录的本地文件。
+  void _openHistoryFile(History history) {
+    final file = File(history.content);
+    unawaited(OpenFile.open(file.normalizePath));
+  }
+
+  /// 移动端主窗口卡片双击：文件记录直接打开，其他可复制内容写入剪贴板并提示结果。
+  Future<void> _copyOrOpenFileOnDoubleTap(History history) async {
+    final displayHistory = _resolveScriptDisplay(history);
+    if (_openIfFile(displayHistory)) {
+      return;
+    }
+    if (!displayHistory.canCopy) {
+      return;
+    }
+    await displayHistory.copyContent(context: context, showFeedback: true);
+  }
+
   /// 复制并粘贴到上一个窗口。
   ///
   /// 文件记录直接打开，不注入粘贴；文本与图片先写剪贴板再发送粘贴快捷键。
@@ -450,8 +480,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       return;
     }
     final displayHistory = _resolveScriptDisplay(history);
-    if (displayHistory.isFile) {
-      unawaited(OpenFile.open(File(displayHistory.content).normalizePath));
+    if (_openIfFile(displayHistory)) {
       return;
     }
     if (!displayHistory.canCopy) {
@@ -589,6 +618,8 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
       case .tagManager:
         onTagManagerMenuSelected(history);
         break;
+      case .clearSource:
+        break;
       case .modify:
         onModifyMenuSelected(history);
         break;
@@ -685,8 +716,7 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
   }
 
   void onOpenFileMenuSelected(History history) {
-    final file = File(history.content);
-    OpenFile.open(file.normalizePath);
+    _openHistoryFile(history);
   }
 
   Future<void> onOpenFileFolderMenuSelected(History history) async {

@@ -1,19 +1,13 @@
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/features/guide/models/guide_step.dart';
 import 'package:clipshare/features/guide/providers/guide_step_handler_provider.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'guide_bootstrap_provider.g.dart';
-
-/// 需要引导的最低 Android 版本。
-///
-/// Android 10 以下系统可以直接读取剪贴板，既不需要悬浮窗权限也不需要选择工作模式。
-const _minAndroidVersionForGuide = 10.0;
 
 /// 引导流程的初始上下文。
 class GuideBootstrap {
@@ -43,8 +37,7 @@ class GuideBootstrapNotifier extends _$GuideBootstrapNotifier {
     if (isAndroid) {
       final localDeviceInfo = await ref.watch(localDeviceInfoProvider.future);
       androidOsVersion = localDeviceInfo.androidOsVersion;
-      // todo 挪动到初始化完成后
-      // await _applyLegacyWorkingMode(androidOsVersion);
+      await _applyLegacyWorkingMode(androidOsVersion);
     } else {
       androidOsVersion = 0.0;
     }
@@ -60,7 +53,7 @@ class GuideBootstrapNotifier extends _$GuideBootstrapNotifier {
     if (!isAndroid) {
       return const [];
     }
-    final needsWorkMode = androidOsVersion >= _minAndroidVersionForGuide;
+    final needsWorkMode = androidOsVersion >= minAndroidVersionForWorkMode;
     return [
       if (needsWorkMode) .floatPermission,
       .storagePermission,
@@ -97,23 +90,12 @@ class GuideBootstrapNotifier extends _$GuideBootstrapNotifier {
     }
   }
 
-  /// Android 10 以下系统固定使用 pre10 环境监听剪贴板。
-  ///
-  /// 引导页不展示工作模式选择，这里补齐该系统版本的默认工作模式，
-  /// 避免配置停留在「未选择」状态。
+  /// 补齐 Android 10 以下默认工作模式
   Future<void> _applyLegacyWorkingMode(double androidOsVersion) async {
-    if (androidOsVersion >= _minAndroidVersionForGuide) {
-      return;
+    try {
+      await ensureLegacyWorkingMode(ref, androidOsVersion);
+    } catch (err, stack) {
+      logger.error(tag, err, stack);
     }
-    final settings = await ref.read(clipboardSettingsProvider.future);
-    if (settings.workingMode != EnvironmentType.none) {
-      return;
-    }
-    final db = await ref.read(appDbProvider.future);
-    await db.configDao.addOrUpdate(
-      .workingMode,
-      EnvironmentType.androidPre10.name,
-    );
-    ref.invalidate(clipboardSettingsProvider);
   }
 }

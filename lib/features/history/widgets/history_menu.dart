@@ -149,6 +149,12 @@ List<CMenuEntry> buildHistoryMenuEntries(
       icon: const Icon(Icons.tag),
       onTap: () => onSelected(.tagManager),
     ),
+    if (context.isCompactScreen && history.source != null)
+      CMenuEntry.item(
+        label: l10n.clearSource,
+        icon: const Icon(Icons.link_off),
+        onTap: () => onSelected(.clearSource),
+      ),
     if (isMainWindow && history.canModifyContent)
       CMenuEntry.item(
         label: l10n.modifyContent,
