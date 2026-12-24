@@ -35,11 +35,12 @@ Future<SecureSocketServer> _bindServer({
   required int port,
   required bool Function() allowUnpairedConnection,
   required Device? Function(String guid) loadDevice,
+  LocalSocketBaseInfo Function()? loadLocalBaseInfo,
 }) {
   return SecureSocketServer.bind(
     ip: InternetAddress.loopbackIPv4.address,
     port: port,
-    baseInfo: _baseInfo('server'),
+    loadLocalBaseInfo: loadLocalBaseInfo ?? () => _baseInfo('server'),
     allowUnpairedConnection: allowUnpairedConnection,
     loadDevice: loadDevice,
     onConnected: (_, __) {},
@@ -72,6 +73,37 @@ Device? _pairedDevice(String guid) => emptyDevice(
 
 /// 用真实本地 socket 执行完整握手，验证未配对设备准入策略。
 void main() {
+  test('运行时更新本机握手配置后新入站连接使用最新信息', () async {
+    final port = await _pickFreePort();
+    var currentBase = _baseInfo('server-old');
+    final server = await _bindServer(
+      port: port,
+      allowUnpairedConnection: () => true,
+      loadDevice: _noDevice,
+      loadLocalBaseInfo: () => currentBase,
+    );
+    addTearDown(server.close);
+
+    final first = await _connectClient(
+      port: port,
+      allowUnpairedConnection: () => true,
+      loadDevice: _noDevice,
+    );
+    addTearDown(first.close);
+    expect(first.isReady, isTrue);
+    expect(first.devInfo.guid, 'server-old');
+
+    currentBase = _baseInfo('server-new');
+    final second = await _connectClient(
+      port: port,
+      allowUnpairedConnection: () => true,
+      loadDevice: _noDevice,
+    );
+    addTearDown(second.close);
+    expect(second.isReady, isTrue);
+    expect(second.devInfo.guid, 'server-new');
+  });
+
   test('服务端关闭可被发现时拒绝未配对设备', () async {
     final port = await _pickFreePort();
     final server = await _bindServer(

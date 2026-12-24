@@ -1,7 +1,9 @@
+import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_general_page.dart';
 import 'package:clipshare/features/settings/pages/settings_section_content.dart';
 import 'package:clipshare/features/settings/utils/android_environment_resume_refresh.dart';
+import 'package:clipshare/features/settings/utils/permission_issue_count.dart';
 import 'package:clipshare/features/settings/utils/settings_layout.dart';
 import 'package:clipshare/features/settings/utils/settings_search_items.dart';
 import 'package:clipshare/features/settings/widgets/nav/settings_nav_rail.dart';
@@ -74,9 +76,12 @@ class _SettingsTabletPageState extends ConsumerState<SettingsTabletPage> with Wi
   @override
   Widget build(BuildContext context) {
     ref.watch(appLocalizationsProvider);
-    final sections = buildSettingsNavSections();
+    // iOS 大屏仅存在权限问题时展示通用页；其他平台无需统计权限问题数。
+    final generalPermissionIssueCount = isIOS ? countGeneralPermissionIssues(ref) : 0;
+    final sections = buildSettingsNavSections(generalPermissionIssueCount: generalPermissionIssueCount);
     // 权限等分区可从通用页或搜索结果进入：不在导航项里，但本平台可用时仍需渲染内容页。
-    if (!isSettingsSectionAvailable(_selectedSection, context.isCompactScreen)) {
+    final selectedVisible = _selectedSection != SettingsSection.general || sections.contains(SettingsSection.general);
+    if (!isSettingsSectionAvailable(_selectedSection, context.isCompactScreen) || !selectedVisible) {
       _selectedSection = .appearancePreference;
     }
     // 二级页打开时返回键 / Esc 先退回上一级，栈空时才关闭设置弹窗。

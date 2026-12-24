@@ -1,17 +1,22 @@
 import 'dart:async';
 
 import 'package:clipshare/core/database/dao/device_dao.dart';
+import 'package:clipshare/core/database/dao/operation_record_dao.dart';
 import 'package:clipshare/core/database/tables/device.dart';
+import 'package:clipshare/core/database/tables/operation_record.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
+import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/device/events/device_discovery_event.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
+import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-
 import 'device_pairing_confirm_result.dart';
 import 'device_registry.dart';
 import 'events/device_lifecycle_event.dart';
@@ -51,6 +56,23 @@ class DeviceState {
 
   ///在线且已配对列表
   List<Device> get onlineAndPairedList => pairedList.where((dev) => registry.getProtocol(dev.guid) != null).toList();
+
+  /// 在线、已配对且版本与本机兼容的设备列表，发送设备候选统一按此过滤。
+  List<Device> getCompatibleOnlinePairedList({
+    required AppVersion selfVersion,
+    required AppVersion selfMinVersion,
+  }) {
+    return onlineAndPairedList
+        .where(
+          (dev) => isDeviceVersionCompatible(
+            targetVersion: registry.getVersion(dev.guid),
+            targetMinVersion: registry.getMinVersion(dev.guid),
+            selfVersion: selfVersion,
+            selfMinVersion: selfMinVersion,
+          ),
+        )
+        .toList(growable: false);
+  }
 
   ///离线且已配对列表
   List<Device> get offlineAndPairedList => pairedList.where((dev) => registry.getProtocol(dev.guid) == null).toList();
@@ -132,6 +154,12 @@ class DeviceNotifier extends _$DeviceNotifier {
 
   DeviceDao get _deviceDao => ref.deviceDao;
 
+  OperationRecordDao get _opRecordDao => ref.operationRecordDao;
+
+  SyncPushNotifier get _syncPushNotifier => ref.read(syncPushProvider.notifier);
+
+  Snowflake get _idGenerator => ref.read(idProvider);
+
   BaseDeviceInfo get _baseDevInfo => ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
 
   Device get _self => ref.read(localDeviceInfoProvider).requireValue.self;
@@ -175,6 +203,25 @@ class DeviceNotifier extends _$DeviceNotifier {
       _updateState();
     }
     return success;
+  }
+
+  /// 更新设备自定义名称并生成同步操作记录，供其他设备更新展示名。
+  Future<bool> renameDevice(Device device, String customName) async {
+    final updated = device.copyWith(customName: Value(customName));
+    final success = await addOrUpdate(updated);
+    if (!success) {
+      return false;
+    }
+    final opRecord = newOperationRecord(
+      _idGenerator,
+      _baseDevInfo,
+      .device,
+      .update,
+      device.guid,
+    );
+    await _opRecordDao.add(opRecord);
+    await _syncPushNotifier.pushRecord(opRecord);
+    return true;
   }
 
   Future<bool> remove(String devId) async {
@@ -319,4 +366,21 @@ class _PairingSourceState {
 int _pairingPriority(TransportProtocol protocol) {
   if (protocol.isSocket) return 2;
   return 1;
+}
+
+/// 远端设备与本机版本是否兼容：
+/// 本机版本不低于远端最低要求版本，且远端版本不低于本机最低兼容版本。
+/// 任一端版本信息缺失时视为兼容。
+bool isDeviceVersionCompatible({
+  required AppVersion? targetVersion,
+  required AppVersion? targetMinVersion,
+  required AppVersion selfVersion,
+  required AppVersion selfMinVersion,
+}) {
+  final targetMin = targetMinVersion;
+  final targetMax = targetVersion;
+  if (targetMin == null || targetMax == null) {
+    return true;
+  }
+  return targetMin <= selfVersion && targetMax >= selfMinVersion;
 }

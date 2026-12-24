@@ -1,7 +1,9 @@
 import 'dart:math';
 
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
+import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/features/device/widgets/device_platform_icon.dart';
 import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
@@ -64,7 +66,13 @@ class SendDeviceChips extends ConsumerWidget {
     final colors = context.appColors;
     final sp = context.cSpacings;
     final deviceState = ref.watch(deviceProvider).value;
-    final devices = deviceState?.onlineAndPairedList ?? const <Device>[];
+    final localDeviceInfo = ref.watch(localDeviceInfoProvider).value;
+    final devices = deviceState != null && localDeviceInfo != null
+        ? deviceState.getCompatibleOnlinePairedList(
+            selfVersion: localDeviceInfo.appVersion,
+            selfMinVersion: minVersion,
+          )
+        : const <Device>[];
     if (devices.isEmpty) {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: sp.sp3),
@@ -105,16 +113,20 @@ class SendDeviceChips extends ConsumerWidget {
               leading: const Icon(Icons.add),
               label: l10n.more,
               trailing: overflowSelected ? const _OverflowDot() : null,
-              onTap: () => _openDevicePicker(context, ref, deviceState),
+              onTap: () => _openDevicePicker(context, ref, deviceState, devices),
             ),
         ],
       ),
     );
   }
 
-  /// 「更多」设备选择弹窗：复用通用选择器，确认后整体替换选中集合。
-  Future<void> _openDevicePicker(BuildContext context, WidgetRef ref, DeviceState? deviceState) async {
-    final devices = deviceState?.onlineAndPairedList ?? const <Device>[];
+  /// 「更多」设备选择弹窗：复用通用选择器展示兼容设备，确认后整体替换选中集合。
+  Future<void> _openDevicePicker(
+    BuildContext context,
+    WidgetRef ref,
+    DeviceState? deviceState,
+    List<Device> devices,
+  ) async {
     final selectedDevIds = ref.read(sendComposeProvider).selectedDevIds;
     final composeNotifier = ref.read(sendComposeProvider.notifier);
     List<String>? picked;

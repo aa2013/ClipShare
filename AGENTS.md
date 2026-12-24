@@ -382,6 +382,65 @@ unawaited(storageService.restart());
 * `placeholders` 属于结构元数据，只维护在 gen-l10n 模板 `app_en.arb` 的 `@key` 中；非模板语言 ARB 的 `@key` 只保留 `description`。
 * 新增或修改词条时，需同时补齐各语言 ARB 的文案与对应语言的 `description`，修改后执行 `flutter gen-l10n` 更新 `lib/l10n/gen/`。
 
+## 4.9 扩展目录与复用
+
+写工具方法前先查下方清单，目标类型已有扩展则复用；缺成员时追加到对应文件，不新建同类扩展、不重复实现。
+
+* 新增/删除/移动扩展文件或扩展声明时，同步更新本清单。
+* 归属沿用 4.5：`shared/extensions` 只放无业务语义的通用扩展；领域内扩展放领域目录的 `extensions/` 子目录，出现第二个消费域再下沉。
+* `MediaQuery.of(context)` / `Theme.of(context)` 这类长链调用一律走 context 扩展 getter（`ContextExtension`）；反复出现的长链调用主动补 getter。
+* 扩展测试放在 `test/` 下与 `lib/` 镜像的路径（现有 `test/shared/extensions`、`test/core/extensions`、`test/core/database/extensions`）。
+
+**`lib/shared/extensions/`**
+
+* `cancellable_extension.dart`：`CancellableStreamExt` / `CancellableFutureExt`，流与 Future 的令牌取消
+* `clipboard_listener_way_extension.dart`：`ClipboardListeningWayExt`，剪贴板监听方式（第三方枚举）的名称与图标
+* `color_extension.dart`：`ColorExtension`，颜色加深、变亮、混合
+* `context_extension.dart`：`ContextExtension`，屏幕尺寸与朝向、大屏/小屏判定、主题与明暗模式、弹窗窗口标识
+* `keyboard_key_extension.dart`：`PhysicalKeyboardKeyExt` / `HotKeyModifierExt` / `KeyboardKeyExt` / `HotKeyExt`，按键修饰键判定、键名显示、快捷键描述
+* `list_extension.dart`：`ListExt` / `ListEquals` / `IterableExt`，列表分片、分组、去重、逐项比较、插入分隔符
+* `number_extension.dart`：`NumberExt` / `IntExt` / `DoubleExt`，区间判断、时长与文件大小文案、EdgeInsets/Radius/Duration 简写
+* `platform_extension.dart`：`PlatformType`（extension type），平台名常量
+* `re_editor_extension.dart`：`CodePromptExtension` / `TextStyleExtension` / `CodeAutocompleteResultExt`，编辑器补全项展示与匹配高亮
+* `size_extension.dart`：`SizeExtension`，尺寸转 `宽x高` 文本
+* `string_extension.dart`：`StringExt` / `StringNilExt` / `CodeAutocompleteCharactersExtension`，路径规范化、IP/域名/端口等格式校验、正则匹配、忽略大小写比较、前后缀裁剪、MD5、打开链接
+* `target_platform_extension.dart`：`TargetPlatformExt`，Flutter 平台枚举转项目支持平台
+* `time_extension.dart`：`DateTimeExt`，日期格式化、相对时间文案、时间范围判断
+
+**`lib/core/extensions/`**
+
+* `context_extension.dart`：`ThemeContextExtension`，验证码输入框主题与主题切换（切换时同步系统栏样式）；同文件含系统栏透明沉浸的顶层入口函数
+* `database_extension.dart`：`AppDatabaseExt`，执行原生 SQL 查询
+* `file_extension.dart`：`DirectoryExt` / `FileExt`，路径规范化、文件名与扩展名解析、重名序号、文件 MD5、媒体文件判定、在系统文件管理器中打开、Windows 快捷方式查找与删除
+* `history_data_extension.dart`：`HistoryDataExtension`，历史记录的复制类型映射与复制到剪贴板
+* `paste_window_result_extension.dart`：`PasteWindowResultExtension`，粘贴窗口结果（第三方枚举）的名称
+* `ref_extension.dart`：`AppDbRefExtension` / `AppDbWidgetRefExtension`，经 `Ref` / `WidgetRef` 直取数据库实例与各表 DAO
+* `rule_extension.dart`：`RuleItemExt`，规则领域对象转数据库行对象
+
+**`lib/core/database/extensions/`**
+
+* `history_extension.dart`：`HistoryExt`，历史记录的类型判定、可修改判定、展示时间与大小、通知内容解析；同文件含排序比较器与去重键
+
+**`lib/core/services/transport/extensions/`**
+
+* `storage_config_extension.dart`：`S3ConfigExt` / `WebDAVConfigExt`，存储配置转对应存储客户端
+
+**`lib/features/settings/extensions/`**
+
+* `clipboard_env_type_extension.dart`：`ClipboardEnvTypeExtension`，剪贴板环境类型（第三方枚举）是否可切换监听方式
+* `theme_mode_extension.dart`：`ThemeModeExtension`，主题模式名称
+
+**与定义同文件、不在 `extensions/` 目录的扩展**
+
+* `core/database/tables/device.dart`：`DeviceExt`，设备展示名；同文件含空设备占位构造
+* `core/database/tables/app_info.dart`：`AppInfoExt`，来源应用图标解码与内容比较
+* `core/database/tables/rule.dart`：`RuleExt`，规则行对象拷贝与转领域对象；同文件含同步载荷转换与空规则占位
+* `core/database/tables/script.dart`：`ScriptExt`，脚本行对象拷贝与转领域对象；同文件含适用类型编解码、同步载荷转换与空脚本占位
+* `core/database/tables/script_module.dart`：`ScriptModuleExt`，脚本模块的运行时新建状态与拷贝；同文件含同步载荷转换与空模块占位
+* `core/database/app_database.dart`：`AppDatabaseSchema` / `AppDatabasex` / `Migratorx`，表与视图名称、字段是否存在查询、幂等加列（schema 迁移用）
+* `core/services/permission/permission_handler_facade.dart`：`PermissionFacadeActions`，权限状态查询与请求（非移动端一律按未授权）；同文件含打开应用系统设置页
+* `core/settings/forward/forward_server_status.dart`：`ForwardServerStatusExt`，中转状态的展示颜色与名称
+
 # 5. 测试说明
 
 执行测试遵循**最小必要原则**：

@@ -2355,7 +2355,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get useTrayFlashingForConnectionTitle => '设备连接或断开后使用托盘闪烁';
 
   @override
-  String get useTrayFlashingForConnectionDesc => '若启用则表示使用托盘闪烁的方式否则为默认的系统通知';
+  String get useTrayFlashingForConnectionDesc =>
+      '独立于系统通知开关，启用后设备连接或断开时额外闪烁托盘图标';
 
   @override
   String trayDevAliveTooltip(

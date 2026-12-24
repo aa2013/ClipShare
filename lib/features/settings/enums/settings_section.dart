@@ -131,10 +131,52 @@ class SettingsSearchItem {
   }
 }
 
-bool isSettingsSectionListVisible(SettingsSection section, bool isSmallScreen) {
-  // 通用页内容在小屏概览顶部内联展示，不再作为可跳转分区列入列表。
-  if (section == .general) {
+/// 判定宽屏导航中的「通用」分区是否可见。
+///
+/// 小屏概览顶部内联展示通用内容，不列入分区列表；桌面端没有移动端环境与权限卡；
+/// Android 大屏必须展示（承载固定的工作环境卡与监听方式）；
+/// iOS 大屏仅在存在权限问题时展示，权限全部正常时内容为空无需展示。
+bool resolveSettingsGeneralVisible({
+  required bool isSmallScreen,
+  required bool androidPlatform,
+  required bool iosPlatform,
+  required bool hasPermissionIssue,
+}) {
+  if (isSmallScreen) {
     return false;
+  }
+  if (androidPlatform) {
+    return true;
+  }
+  if (iosPlatform) {
+    return hasPermissionIssue;
+  }
+  return false;
+}
+
+/// 按当前运行平台判定「通用」分区是否可见。
+bool isSettingsGeneralVisible({
+  required bool isSmallScreen,
+  required bool hasPermissionIssue,
+}) {
+  return resolveSettingsGeneralVisible(
+    isSmallScreen: isSmallScreen,
+    androidPlatform: isAndroid,
+    iosPlatform: isIOS,
+    hasPermissionIssue: hasPermissionIssue,
+  );
+}
+
+bool isSettingsSectionListVisible(
+  SettingsSection section,
+  bool isSmallScreen, {
+  int generalPermissionIssueCount = 0,
+}) {
+  if (section == .general) {
+    return isSettingsGeneralVisible(
+      isSmallScreen: isSmallScreen,
+      hasPermissionIssue: generalPermissionIssueCount > 0,
+    );
   }
   if (section == .permission) {
     return false;
@@ -162,7 +204,15 @@ bool isSettingsSectionAvailable(SettingsSection section, bool isSmallScreen) {
   return true;
 }
 
-/// 宽屏设置导航项：通用页固定首位，其余按分区枚举顺序取当前平台可用项。
-List<SettingsSection> buildSettingsNavSections() {
-  return SettingsSection.values.where((section) => isSettingsSectionListVisible(section, false)).toList();
+/// 宽屏设置导航项：按当前平台取可用分区，Android 大屏通用页固定首位。
+List<SettingsSection> buildSettingsNavSections({int generalPermissionIssueCount = 0}) {
+  return SettingsSection.values
+      .where(
+        (section) => isSettingsSectionListVisible(
+          section,
+          false,
+          generalPermissionIssueCount: generalPermissionIssueCount,
+        ),
+      )
+      .toList();
 }

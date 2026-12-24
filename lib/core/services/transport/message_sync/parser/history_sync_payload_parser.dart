@@ -10,7 +10,7 @@ import 'sync_payload_context.dart';
 /// 解析历史记录同步载荷，通知正文统一提取为事件字段并保留入库内容。
 MessageSyncEvent? parseHistorySyncPayload(SyncPayloadContext context) {
   final raw = context.data;
-  if (raw.isEmpty) {
+  if (raw.isEmpty || context.method == .unknown) {
     return null;
   }
   final payload = Map<String, dynamic>.from(raw);
@@ -85,7 +85,7 @@ MessageSyncEvent? parseHistorySyncPayload(SyncPayloadContext context) {
 /// 解析历史记录来源同步载荷。
 MessageSyncEvent? parseHistorySourceSyncPayload(SyncPayloadContext context) {
   final payload = context.data;
-  if (payload.isEmpty) {
+  if (payload.isEmpty || (context.method != .update && context.method != .delete)) {
     return null;
   }
   final id = payload['id'];
@@ -107,7 +107,7 @@ MessageSyncEvent? parseHistorySourceSyncPayload(SyncPayloadContext context) {
 /// 解析历史记录置顶/取消置顶同步载荷
 MessageSyncEvent? parseHistoryTopSyncPayload(SyncPayloadContext context) {
   final raw = context.data;
-  if (raw.isEmpty) {
+  if (raw.isEmpty || context.method == .unknown) {
     return null;
   }
   final payload = Map<String, dynamic>.from(raw);

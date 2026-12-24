@@ -15,6 +15,9 @@ const betaInfo = BetaInfo(true, '2.0.0', 2026122401);
 // 历史记录分页大小
 const historyPageSize = 100;
 
+// Android 10 以下系统默认使用 pre10 剪贴板监听模式，不需要悬浮窗权限与工作模式引导
+const double minAndroidVersionForWorkMode = 10.0;
+
 //Android 历史记录悬浮窗把手默认颜色
 const int defaultHistoryFloatHandleColor = 0x17FFFFFF;
 

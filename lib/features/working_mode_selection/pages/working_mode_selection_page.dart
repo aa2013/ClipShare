@@ -44,14 +44,18 @@ class _WorkingModeSelectionPageState extends ConsumerState<WorkingModeSelectionP
     super.initState();
     _selected = ref.read(clipboardSettingsProvider).value?.workingMode;
     _appState = ref.read(appStateProvider.notifier);
-    WidgetsBinding.instance.addPostFrameCallback((_){
-      _appState.updateSelectingWorkingMode(true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _appState.updateSelectingWorkingMode(true);
+      }
     });
   }
 
+  /// dispose 处于 widget 树销毁阶段，禁止同步修改 provider；延迟到当前帧结束后复位。
   @override
   void dispose() {
-    _appState.updateSelectingWorkingMode(false);
+    final appState = _appState;
+    Future.microtask(() => appState.updateSelectingWorkingMode(false));
     super.dispose();
   }
 

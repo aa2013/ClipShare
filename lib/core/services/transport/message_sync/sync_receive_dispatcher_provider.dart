@@ -77,6 +77,29 @@ class SyncReceiveDispatcher extends _$SyncReceiveDispatcher {
   ///
   /// 载荷无法识别时不投递、不确认
   void handleSync(MessageData msg, {required SyncSource source}) {
+    final event = _parseSyncEvent(msg, source: source);
+    if (event != null) {
+      _syncNotifier.emitSync(event);
+    }
+  }
+
+  /// 解析 sync / missingData 载荷并投递事件，等待业务处理器落库完成后返回结果。
+  ///
+  /// 载荷无法识别、处理失败或等待超时均返回 false，调用方据此决定是否 ACK 与推进游标。
+  Future<bool> handleSyncAndWait(
+    MessageData msg, {
+    required SyncSource source,
+    Duration timeout = const Duration(seconds: 30),
+  }) async {
+    final event = _parseSyncEvent(msg, source: source);
+    if (event == null) {
+      return false;
+    }
+    return await _syncNotifier.emitSyncAndWait(event, timeout: timeout) ?? false;
+  }
+
+  /// 将同步消息解析为强类型事件；模块未知、未注册解析器或载荷非法时返回 null。
+  MessageSyncEvent? _parseSyncEvent(MessageData msg, {required SyncSource source}) {
     final payload = msg.data;
     final sender = msg.send;
     final device = '${sender.name}(${sender.guid})';
@@ -87,12 +110,12 @@ class SyncReceiveDispatcher extends _$SyncReceiveDispatcher {
         tag,
         'skip unrecognizable sync message. sender=$device, key=${msg.key.name}, module=${payload['module']}, opId=$opId',
       );
-      return;
+      return null;
     }
     final parser = _parsers[module];
     if (parser == null) {
       logger.warn(tag, 'skip sync message because module parser is not registered. module=${module.name}');
-      return;
+      return null;
     }
     final rawData = payload['data'];
     final event = parser(
@@ -107,9 +130,9 @@ class SyncReceiveDispatcher extends _$SyncReceiveDispatcher {
     );
     if (event == null) {
       logger.warn(tag, 'skip sync message because payload parse failed. module=${module.name}, opId=$opId');
-      return;
+      return null;
     }
-    _syncNotifier.emitSync(event);
+    return event;
   }
 
   /// 解析对端回传的 ack 消息并投递确认事件。

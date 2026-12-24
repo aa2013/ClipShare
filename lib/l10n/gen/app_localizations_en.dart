@@ -2455,7 +2455,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get useTrayFlashingForConnectionDesc =>
-      'Flash the tray instead of showing system notifications.';
+      'Works independently of system notifications; flashes the tray icon when a device connects or disconnects.';
 
   @override
   String trayDevAliveTooltip(

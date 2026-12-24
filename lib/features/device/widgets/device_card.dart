@@ -1,4 +1,5 @@
 import 'package:clipshare/core/database/tables/device.dart';
+import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
@@ -57,14 +58,14 @@ class DeviceCard extends StatelessWidget {
     this.isConnecting = false,
   });
 
-  /// 版本区间是否覆盖本机版本；缺少任一端版本时视为兼容。
+  /// 远端设备版本区间是否与本机兼容；缺少任一端版本时视为兼容。
   bool get isVersionCompatible {
-    final targetMin = minVersion;
-    final targetMax = targetVersion;
-    if (targetMin == null || targetMax == null) {
-      return true;
-    }
-    return targetMin <= selfVersion && targetMax >= selfVersion;
+    return isDeviceVersionCompatible(
+      targetVersion: targetVersion,
+      targetMinVersion: minVersion,
+      selfVersion: selfVersion,
+      selfMinVersion: selfMinVersion,
+    );
   }
 
   /// 本机版本低于双方下限时提示的下限版本。

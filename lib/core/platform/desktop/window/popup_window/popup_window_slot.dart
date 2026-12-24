@@ -43,4 +43,5 @@ class PopupWindowSlot {
   static bool shouldIgnoreBlur(PopupKind kind, bool focusedSinceShown) {
     return kind == .trayMenu && !focusedSinceShown;
   }
+
 }

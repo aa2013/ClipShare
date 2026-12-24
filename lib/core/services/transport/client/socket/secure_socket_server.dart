@@ -13,7 +13,7 @@ class SecureSocketServer {
   final String ip;
   final int port;
   late final ServerSocket _server;
-  late final LocalSocketBaseInfo _baseInfo;
+  late final LocalSocketBaseInfo Function() _loadLocalBaseInfo;
   late final bool Function() _allowUnpairedConnection;
   late final Device? Function(String guid) _loadDevice;
   late final void Function(String ip, int port) _onConnected;
@@ -45,7 +45,7 @@ class SecureSocketServer {
   static Future<SecureSocketServer> bind({
     required String ip,
     required int port,
-    required LocalSocketBaseInfo baseInfo,
+    required LocalSocketBaseInfo Function() loadLocalBaseInfo,
     required bool Function() allowUnpairedConnection,
     required Device? Function(String guid) loadDevice,
     required void Function(String ip, int port) onConnected,
@@ -58,7 +58,7 @@ class SecureSocketServer {
     void Function(SecureSocketClient client)? onClientReady,
   }) async {
     final server = SecureSocketServer._private(ip, port);
-    server._baseInfo = baseInfo;
+    server._loadLocalBaseInfo = loadLocalBaseInfo;
     server._allowUnpairedConnection = allowUnpairedConnection;
     server._loadDevice = loadDevice;
     server._server = await ServerSocket.bind(ip, port, shared: true);
@@ -99,7 +99,7 @@ class SecureSocketServer {
     late final SecureSocketClient client;
     client = SecureSocketClient.fromSocket(
       socket: socket,
-      localBaseInfo: _baseInfo,
+      localBaseInfo: _loadLocalBaseInfo(),
       allowUnpairedConnection: _allowUnpairedConnection,
       onMessage: _onMessage,
       loadDevice: _loadDevice,

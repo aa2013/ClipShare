@@ -22,6 +22,122 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_icon.dart';
 
+/// 打开来源选择弹窗，按历史所属设备列出来源库应用；选中后写入来源、通知列表刷新并回调 [onAdded]。
+Future<void> pickHistorySource(
+  BuildContext context,
+  WidgetRef ref,
+  History history, {
+  required ValueChanged<String> onAdded,
+}) async {
+  final devId = history.devId;
+  final deviceState = ref.read(deviceProvider).value;
+  final sourceState = ref.read(clipboardSourceProvider).value;
+  final sources = (sourceState?.appInfos ?? const <AppInfo>[])
+      .where((item) => item.devId == devId)
+      .toList();
+  final result = await showSourcePicker(
+    context,
+    sources: sources,
+    devices: deviceState?.selfFirstList ?? const [],
+    multiple: false,
+  );
+  if (result == null || result.isEmpty) {
+    return;
+  }
+  final appId = result.first;
+  final id = history.id;
+  final db = await ref.read(appDbProvider.future);
+  final self = ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
+  final syncPushNotifier = ref.read(syncPushProvider.notifier);
+  final success = await db.historyDao.updateHistorySourceAndNotify(
+    id,
+    appId,
+    ref.read(idProvider),
+    self,
+    syncPushNotifier,
+  );
+  if (!context.mounted) {
+    return;
+  }
+  if (success) {
+    // 同步更新列表内存中的来源并通知刷新
+    final updated = history.copyWith(source: Value(appId));
+    ref
+        .read(historiesProvider.notifier)
+        .addDelta(
+          HistoryDeltaEvent(
+            history: updated,
+            operation: .update,
+          ),
+        );
+    toast.success(context, l10n.updateSuccess);
+    onAdded(appId);
+  } else {
+    toast.warn(context, l10n.updateFailed);
+  }
+}
+
+/// 弹出清除来源确认框，确认后清除历史来源、清理未使用来源并回调 [onDeleted]。
+Future<void> confirmClearHistorySource(
+  BuildContext context,
+  WidgetRef ref,
+  History history, {
+  required VoidCallback onDeleted,
+}) async {
+  await dialogManager.tips(
+    context,
+    text: l10n.clearSourceConfirmText,
+    actions: DialogActions(
+      cancel: const DialogAction(),
+      confirm: DialogAction(
+        onPressed: () {
+          unawaited(_clearHistorySource(context, ref, history, onDeleted: onDeleted));
+        },
+      ),
+    ),
+  );
+}
+
+/// 清除历史来源并清理未使用来源信息。
+Future<void> _clearHistorySource(
+  BuildContext context,
+  WidgetRef ref,
+  History history, {
+  required VoidCallback onDeleted,
+}) async {
+  final id = history.id;
+  // await 间隙后 ref 可能随组件卸载失效，相关读取统一提前到首个 await 之前
+  final db = await ref.read(appDbProvider.future);
+  final self = ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
+  final syncPushNotifier = ref.read(syncPushProvider.notifier);
+  final histories = ref.read(historiesProvider.notifier);
+  final clipboardSource = ref.read(clipboardSourceProvider.notifier);
+  final success = await db.historyDao.clearHistorySourceAndNotify(
+    id,
+    ref.read(idProvider),
+    self,
+    syncPushNotifier,
+  );
+  if (success) {
+    histories.addDelta(
+      HistoryDeltaEvent(
+        history: history.copyWith(source: const Value<String?>(null)),
+        operation: .update,
+      ),
+    );
+    // 移除未使用的剪贴板来源信息
+    await clipboardSource.removeNotUsed();
+    if (context.mounted) {
+      toast.success(context, l10n.clearSuccess);
+    }
+    onDeleted();
+  } else {
+    if (context.mounted) {
+      toast.warn(context, l10n.clearFailed);
+    }
+  }
+}
+
 /// 历史详情抽屉的来源区：来源图标、名称与清除入口；无来源时展示添加入口。
 class ClipboardSourceHead extends ConsumerWidget {
   final History history;
@@ -96,107 +212,13 @@ class ClipboardSourceHead extends ConsumerWidget {
     );
   }
 
-  /// 打开来源选择弹窗，按当前条目所属设备列出来源库中的应用；选中后写入来源并通知列表刷新。
-  Future<void> _openSourceSelection(BuildContext context, WidgetRef ref) async {
-    final devId = history.devId;
-    final deviceState = ref.read(deviceProvider).value;
-    final sourceState = ref.read(clipboardSourceProvider).value;
-    final sources = (sourceState?.appInfos ?? const <AppInfo>[])
-        .where((item) => item.devId == devId)
-        .toList();
-    final result = await showSourcePicker(
-      context,
-      sources: sources,
-      devices: deviceState?.selfFirstList ?? const [],
-      multiple: false,
-    );
-    if (result == null || result.isEmpty) {
-      return;
-    }
-    final appId = result.first;
-    final id = history.id;
-    final db = await ref.read(appDbProvider.future);
-    final self = ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
-    final syncPushNotifier = ref.read(syncPushProvider.notifier);
-    final success = await db.historyDao.updateHistorySourceAndNotify(
-      id,
-      appId,
-      ref.read(idProvider),
-      self,
-      syncPushNotifier,
-    );
-    if (!context.mounted) {
-      return;
-    }
-    if (success) {
-      // 同步更新列表内存中的来源并通知刷新
-      final updated = history.copyWith(source: Value(appId));
-      ref
-          .read(historiesProvider.notifier)
-          .addDelta(
-            HistoryDeltaEvent(
-              history: updated,
-              operation: .update,
-            ),
-          );
-      toast.success(context, l10n.updateSuccess);
-      onAdded(appId);
-    } else {
-      toast.warn(context, l10n.updateFailed);
-    }
+  /// 打开来源选择弹窗，选中后更新历史来源并通知列表刷新。
+  Future<void> _openSourceSelection(BuildContext context, WidgetRef ref) {
+    return pickHistorySource(context, ref, history, onAdded: onAdded);
   }
 
-  /// 弹出清除来源确认框。
-  Future<void> _confirmClearSource(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
-    await dialogManager.tips(
-      context,
-      text: l10n.clearSourceConfirmText,
-      actions: DialogActions(
-        cancel: const DialogAction(),
-        confirm: DialogAction(
-          onPressed: () {
-            unawaited(_clearSource(context, ref));
-          },
-        ),
-      ),
-    );
-  }
-
-  /// 清除历史来源，成功后清理未使用来源信息并通知列表刷新。
-  Future<void> _clearSource(BuildContext context, WidgetRef ref) async {
-    final id = history.id;
-    final db = await ref.read(appDbProvider.future);
-    final self = ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
-    final syncPushNotifier = ref.read(syncPushProvider.notifier);
-    final success = await db.historyDao.clearHistorySourceAndNotify(
-      id,
-      ref.read(idProvider),
-      self,
-      syncPushNotifier,
-    );
-    if (success) {
-      ref
-          .read(historiesProvider.notifier)
-          .addDelta(
-            HistoryDeltaEvent(
-              history: history.copyWith(source: const Value<String?>(null)),
-              operation: .update,
-            ),
-          );
-      // 移除未使用的剪贴板来源信息
-      final clipboardSource = ref.read(clipboardSourceProvider.notifier);
-      await clipboardSource.removeNotUsed();
-      if (context.mounted) {
-        toast.success(context, l10n.clearSuccess);
-      }
-      onDeleted();
-    } else {
-      if (context.mounted) {
-        toast.warn(context, l10n.clearFailed);
-      }
-    }
+  /// 弹出清除来源确认框，确认后清除历史来源。
+  Future<void> _confirmClearSource(BuildContext context, WidgetRef ref) {
+    return confirmClearHistorySource(context, ref, history, onDeleted: onDeleted);
   }
 }

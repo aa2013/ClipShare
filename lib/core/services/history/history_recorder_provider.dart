@@ -42,6 +42,18 @@ import 'history_event.dart';
 
 part 'history_recorder_provider.g.dart';
 
+/// 同步新增历史的处理结果。
+enum SyncedHistoryAddResult {
+  /// 已写入本地历史
+  added,
+
+  /// 按规则忽略（如超出最大记录长度），调用方仍应确认同步
+  ignored,
+
+  /// 写库失败
+  failed,
+}
+
 @Riverpod(keepAlive: true)
 class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
   static const tag = 'HistoryRecorderNotifier';
@@ -66,6 +78,10 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
   MessageSenderNotifier get _messageSender => ref.read(messageSenderProvider.notifier);
 
   SyncPushNotifier get _syncPushNotifier => ref.read(syncPushProvider.notifier);
+
+  AndroidChannelNotifier get _androidChannel => ref.read(androidChannelProvider.notifier);
+
+  TagNotifier get _tagNotifier => ref.read(tagProvider.notifier);
 
   /// 下游订阅此 Stream 获取已处理的事件
   Stream<HistoryDeltaEvent> get events => _controller.stream;
@@ -95,6 +111,9 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
   Future<void> _maintainLatest() async {
     await for (final event in _deltaIn.stream) {
       if (event.isAdd && event.history.id > (_latest?.id ?? 0)) {
+        _latest = event.history;
+      } else if (event.isUpdate && event.history.id == _latest?.id) {
+        //更新命中 latest 时同步缓存内容，避免后续重复内容判断使用旧值
         _latest = event.history;
       } else if (event.isDelete && event.history.id == _latest?.id) {
         //删除命中 latest 时更新最新记录
@@ -265,12 +284,7 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
   ///添加数据库数据
   Future<HistoryDeltaEvent?> _addData(History history, RuleApplyResult? applyResult, bool shouldSync, [bool notify = true]) async {
     final HistoryContentType contentType = .parse(history.type);
-    if (_clipboardSettings.sendBroadcastOnAdd) {
-      final androidChannel = ref.read(androidChannelProvider.notifier);
-      final deviceState = await ref.read(deviceProvider.future);
-      final deviceName = deviceState.getStoredName(history.devId);
-      androidChannel.sendHistoryChangedBroadcast(contentType, history.content, history.devId, deviceName ?? unknownDeviceName);
-    }
+    await _broadcastHistoryAdded(history, contentType);
     var cnt = await _historyDao.add(history);
     if (cnt <= 0) {
       return null;
@@ -278,13 +292,7 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
     //todo
     // notifyHistoryWindow();
     if (!shouldSync) {
-      final source = history.source;
-      final sourceService = await ref.read(clipboardSourceProvider.future);
-      final appInfo = sourceService.getAppInfoByAppId(source);
-      // //若同步的数据有来源信息但是本地未缓存，则请求同步该来源信息
-      if (source != null && appInfo == null) {
-        await _messageSender.sendToDevice(history.devId, .reqAppInfo, {'appId': source});
-      }
+      await _requestMissingSource(history);
       return HistoryDeltaEvent(history: history, operation: .add);
     }
     final syncDisabled = applyResult?.isSyncDisabled ?? false;
@@ -313,8 +321,76 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
       }
     }
 
+    //记录不向外同步时（阻止同步/不通知），标签也仅保留本地，避免在对端产生无对应历史的孤儿标签
+    final notifyPeers = !syncDisabled && notify;
+    await _addHistoryTags(
+      history,
+      contentType,
+      ruleTags: applyResult?.tags ?? const <String>{},
+      notifyPeers: notifyPeers,
+    );
+    return HistoryDeltaEvent(history: history, operation: .add);
+  }
+
+  /// 记录一条仅本地的历史（如文件收发记录）：不生成同步操作记录、不推送同步，
+  /// 广播的变更事件标记为非同步来源，保留 Android 新增广播等本地副作用。
+  Future<void> recordLocal(History history) async {
+    final deltaEvent = await _addData(history, null, false);
+    if (deltaEvent == null) {
+      return;
+    }
+    emitDelta(deltaEvent);
+  }
+
+  /// 记录同步新增的历史：执行最大长度校验、Android 新增广播、缺失来源请求与默认标签，
+  /// 不生成同步操作记录与推送。
+  Future<SyncedHistoryAddResult> recordSyncedAdd(History history) async {
+    final contentType = HistoryContentType.parse(history.type);
+    if (contentType == .text && _checkExceedMaxLength(history.size)) {
+      return .ignored;
+    }
+    await _broadcastHistoryAdded(history, contentType);
+    final cnt = await _historyDao.add(history);
+    if (cnt <= 0) {
+      return .failed;
+    }
+    await _requestMissingSource(history);
+    await _addHistoryTags(history, contentType, ruleTags: const <String>{}, notifyPeers: false);
+    return .added;
+  }
+
+  /// 按配置向 Android 广播新增历史。
+  Future<void> _broadcastHistoryAdded(History history, HistoryContentType contentType) async {
+    if (!_clipboardSettings.sendBroadcastOnAdd) {
+      return;
+    }
+    final deviceState = await ref.read(deviceProvider.future);
+    final deviceName = deviceState.getStoredName(history.devId);
+    _androidChannel.sendHistoryChangedBroadcast(contentType, history.content, history.devId, deviceName ?? unknownDeviceName);
+  }
+
+  /// 记录携带来源但本地未缓存时，向来源设备请求该来源信息。
+  Future<void> _requestMissingSource(History history) async {
+    final source = history.source;
+    if (source == null) {
+      return;
+    }
+    final sourceService = await ref.read(clipboardSourceProvider.future);
+    final appInfo = sourceService.getAppInfoByAppId(source);
+    if (appInfo == null) {
+      await _messageSender.sendToDevice(history.devId, .reqAppInfo, {'appId': source});
+    }
+  }
+
+  /// 写入规则标签与短信/通知默认标签；[notifyPeers] 控制标签是否生成同步操作记录。
+  Future<void> _addHistoryTags(
+    History history,
+    HistoryContentType contentType, {
+    required Set<String> ruleTags,
+    required bool notifyPeers,
+  }) async {
     final tags = <String>{};
-    tags.addAll(applyResult?.tags ?? {});
+    tags.addAll(ruleTags);
     switch (contentType) {
       case .sms:
         tags.add(l10n.sms);
@@ -324,26 +400,24 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
         break;
       default:
     }
-    if (tags.isNotEmpty) {
-      final tagNotifier = ref.read(tagProvider.notifier);
-      //记录不向外同步时（阻止同步/不通知），标签也仅保留本地，避免在对端产生无对应历史的孤儿标签
-      final notifyPeers = !syncDisabled && notify;
-      for (var tagName in tags) {
-        try {
-          await tagNotifier.add(
-            HistoryTag(
-              id: _idGenerator.nextId(),
-              hisId: history.id,
-              tagName: tagName,
-            ),
-            notifyPeers: notifyPeers,
-          );
-        } catch (err, stack) {
-          logger.error(tag, 'add tag failed. hisId=${history.id}, tagName=$tagName', stack);
-        }
+    if (tags.isEmpty) {
+      return;
+    }
+    final tagNotifier = _tagNotifier;
+    for (var tagName in tags) {
+      try {
+        await tagNotifier.add(
+          HistoryTag(
+            id: _idGenerator.nextId(),
+            hisId: history.id,
+            tagName: tagName,
+          ),
+          notifyPeers: notifyPeers,
+        );
+      } catch (err, stack) {
+        logger.error(tag, 'add tag failed. hisId=${history.id}, tagName=$tagName', stack);
       }
     }
-    return HistoryDeltaEvent(history: history, operation: .add);
   }
 
   ///检查是否超出最大长度

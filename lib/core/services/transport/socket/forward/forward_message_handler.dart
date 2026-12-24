@@ -14,36 +14,31 @@ Future<void> _onForwardFileSyncNotAllowed(BuildContext context) async {
   );
 }
 
-///中转检测
-Future<void> _onForwardCheck(ForwardServerNotifier self, BuildContext context, Map<String, dynamic> data) async {
-  Future<void> disableForwardServerAfterDelay() async {
-    await Future.delayed(500.ms);
-    if (self._forwardClient != null) {
-      return;
-    }
-    await self._configDao.addOrUpdate(.enableForward, false.toString());
-    self._invalidate(discoverySettingsProvider);
-  }
-
+///中转检测；[context] 为空时仍执行检测失败关闭逻辑，但跳过界面提示。
+Future<void> _onForwardCheck(ForwardServerNotifier self, BuildContext? context, Map<String, dynamic> data) async {
   if (!data.containsKey('result')) {
-    await dialogManager.tips(
-      context,
-      text: '${l10n.forwardServerUnknownResult}:\n ${data.toString()}',
-      title: l10n.forwardServerConnectFailed,
-    );
-    unawaited(disableForwardServerAfterDelay());
+    if (context != null) {
+      await dialogManager.tips(
+        context,
+        text: '${l10n.forwardServerUnknownResult}:\n ${data.toString()}',
+        title: l10n.forwardServerConnectFailed,
+      );
+    }
+    unawaited(self.disableForwardAfterCheckFailure());
     return;
   }
   final result = data['result'];
   if (result == 'success') {
     return;
   }
-  unawaited(disableForwardServerAfterDelay());
-  await dialogManager.tips(
-    context,
-    text: result,
-    title: l10n.forwardServerConnectFailed,
-  );
+  unawaited(self.disableForwardAfterCheckFailure());
+  if (context != null) {
+    await dialogManager.tips(
+      context,
+      text: result,
+      title: l10n.forwardServerConnectFailed,
+    );
+  }
 }
 
 ///中转连接请求

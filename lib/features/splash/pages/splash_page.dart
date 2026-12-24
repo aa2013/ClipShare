@@ -7,8 +7,7 @@ import 'package:clipshare/features/file_transfer/providers/external_file_entry_p
 import 'package:clipshare/routing/app_routes.dart';
 import 'package:clipshare/shared/constants/assets.dart';
 import 'package:clipshare/shared/utils/log.dart';
-import 'package:clipshare_ui/clipshare_ui.dart';
-import 'package:flutter/services.dart';
+import 'package:clipshare/shared/widgets/base/startup_error_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,42 +106,13 @@ class _SplashPageState extends ConsumerState<SplashPage> {
     );
   }
 
-  /// 启动失败时保留当前错误展示，便于桌面端直接复制异常详情排查问题。
-  Widget _buildErrorWidget(dynamic err, dynamic stack) {
+  /// 启动失败时展示错误详情，便于桌面端直接复制异常详情排查问题。
+  Widget _buildErrorWidget(Object err, StackTrace stack) {
     if (isDesktop) {
       // 启动失败可能发生在窗口显示之前，先把主窗口拉起来，错误才可见。
       final windowService = ref.read(windowProvider.notifier);
       windowService.showApp();
     }
-    return Padding(
-      padding: const EdgeInsets.all(10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            children: [
-              Text('Initialization failed! Error: $err'),
-              CIconButton(
-                tooltip: 'Copy error detail',
-                size: .sm,
-                onPressed: () {
-                  Clipboard.setData(ClipboardData(text: '$err\n$stack'));
-                },
-                icon: const Icon(
-                  Icons.copy,
-                  color: Colors.blueGrey,
-                  size: 15,
-                ),
-              ),
-            ],
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              child: Text(stack.toString()),
-            ),
-          ),
-        ],
-      ),
-    );
+    return StartupErrorView(error: err, stackTrace: stack);
   }
 }

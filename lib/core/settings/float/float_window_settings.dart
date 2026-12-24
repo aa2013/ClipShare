@@ -28,7 +28,7 @@ class FloatWindowSettings {
     this.historyFloatHandleWidth = defaultHistoryFloatHandleWidth,
     this.historyFloatHandleColor = defaultHistoryFloatHandleColor,
     this.historyFloatHandleApplyAlphaToWholeHandle = false,
-    this.lockHistoryFloatLoc = false,
+    this.lockHistoryFloatLoc = true,
     this.enablePIP = false,
   });
 }

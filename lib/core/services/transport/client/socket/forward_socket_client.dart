@@ -93,6 +93,8 @@ class ForwardSocketClient {
     }
     try {
       if (cancelToken?.isCanceled ?? false) {
+        // 先监听被取消的 socket Future，避免 ConnectionTask 取消异常成为未处理异步错误
+        unawaited(task.socket.then<void>((_) {}, onError: (_) {}));
         task.cancel();
         throw SocketException('Forward Socket connection canceled: $ip:$port');
       }

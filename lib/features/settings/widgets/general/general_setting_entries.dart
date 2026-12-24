@@ -1,17 +1,14 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
-import 'package:clipshare/core/services/permission/permission_info_provider.dart';
-import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_server_status.dart';
 import 'package:clipshare/core/settings/forward/forward_settings.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
-import 'package:clipshare/core/settings/notification/notification_settings_provider.dart';
-import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:clipshare/features/settings/enums/settings_section.dart';
 import 'package:clipshare/features/settings/extensions/clipboard_env_type_extension.dart';
 import 'package:clipshare/features/settings/utils/forward_actions.dart';
 import 'package:clipshare/features/settings/utils/forward_presentation.dart';
+import 'package:clipshare/features/settings/utils/permission_issue_count.dart';
 import 'package:clipshare/features/settings/utils/settings_text_styles.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_card.dart';
 import 'package:clipshare/features/settings/widgets/card/setting_entry.dart';
@@ -33,7 +30,7 @@ List<SettingEntry> buildGeneralSettingEntries(
   required ValueChanged<SettingsSection> onSectionTap,
   bool showForwardStatus = false,
 }) {
-  final permissionIssueCount = _permissionIssueCount(ref);
+  final permissionIssueCount = countGeneralPermissionIssues(ref);
   return [
     // 权限异常提示行：仅在移动端存在缺失项时出现。
     SettingCard<int>(
@@ -161,57 +158,9 @@ Widget _buildForwardStatus(
   );
 }
 
-/// 统计当前平台需要处理的权限项数量，用于权限提示行的显隐与摘要。
-int _permissionIssueCount(WidgetRef ref) {
-  final permissionInfo = ref.watch(permissionInfoProvider).value;
-  if (permissionInfo == null) {
-    return 0;
-  }
-  final sourceRecord = ref.watch(clipboardSettingsProvider.select((state) => state.requireValue.sourceRecord));
-  final ignoreAccessibility = ref.watch(appStateProvider.select((state) => state.ignoreAccessibility));
-  final enableRecordNotification = ref.watch(notificationSettingsProvider.select((state) => state.requireValue.enableRecordNotification));
-  //短信权限只在启用短信规则后才有意义，规则状态实时订阅，避免使用旧的权限快照
-  final enableSmsRules = ref.watch(rulesExecutorProvider.select((state) => state.value?.enableSmsSync ?? false));
-  //iOS 相册权限只服务于保存图片到相册功能
-  final saveToPictures = ref.watch(syncSettingsProvider.select((state) => state.requireValue.saveToPictures));
-  var count = 0;
-  if (isAndroid) {
-    if (!permissionInfo.hasNotifyPermission) {
-      count++;
-    }
-    if (!permissionInfo.hasFloatWindowPermission) {
-      count++;
-    }
-    if (!permissionInfo.hasIgnoreBatteryPermission) {
-      count++;
-    }
-    if (enableSmsRules && !permissionInfo.hasSmsReadPermission) {
-      count++;
-    }
-    if (!permissionInfo.hasClipboardPermission) {
-      count++;
-    }
-    if (!permissionInfo.hasAccessibilityPermission && sourceRecord && !ignoreAccessibility) {
-      count++;
-    }
-    final hasNotificationRecordPermission = permissionInfo.hasNotificationRecordPermission;
-    if ((!hasNotificationRecordPermission && enableRecordNotification) || (hasNotificationRecordPermission && !enableRecordNotification)) {
-      count++;
-    }
-  } else if (isIOS) {
-    if (!permissionInfo.hasNotifyPermission) {
-      count++;
-    }
-    if (saveToPictures && !permissionInfo.hasIOSPhotosPermission) {
-      count++;
-    }
-  }
-  return count;
-}
-
 /// 权限提示行摘要：正常提示或待处理项数量。
 String _permissionSummaryText(WidgetRef ref) {
-  final count = _permissionIssueCount(ref);
+  final count = countGeneralPermissionIssues(ref);
   if (count == 0) {
     return isAndroid || isIOS ? l10n.settingsOverviewPermissionNormal : l10n.none;
   }

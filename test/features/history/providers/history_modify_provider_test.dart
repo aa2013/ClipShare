@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
+import 'package:clipshare/core/services/history/history_event.dart';
+import 'package:clipshare/core/services/history/history_recorder_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/features/history/providers/history_modify_provider.dart';
 import 'package:clipshare/features/history/providers/history_provider.dart';
@@ -46,8 +50,9 @@ void main() {
         syncPushProvider.overrideWith(() => syncPush),
       ],
     );
-    // 雪花 id 生成依赖本机信息就绪
+    // 雪花 id 生成与记录器刷新 latest 依赖本机信息、数据库就绪
     await container.read(localDeviceInfoProvider.future);
+    await container.read(appDbProvider.future);
     await db.historyDao.add(
       testHistory(id: _recordId, content: 'old content', size: 11),
     );
@@ -74,28 +79,40 @@ void main() {
     expect(stored.size, 8);
   });
 
-  test('登记并推送更新操作，通知列表刷新', () async {
+  test('登记并推送更新操作，经历史事件流通知更新并刷新 latest 缓存', () async {
+    await container.read(historyRecorderProvider.future);
+    final recorder = container.read(historyRecorderProvider.notifier);
     final origin = await storedRecord();
+    final eventFuture = recorder.events.firstWhere((event) => event.isUpdate);
 
     await notifier.modifyContent(origin, 'new text');
+    final delta = await eventFuture.timeout(const Duration(seconds: 5));
 
     final record = syncPush.pushed.single;
     expect(record.module, Module.history);
     expect(record.method, OpMethod.update);
     expect(record.data, '$_recordId');
     expect(await db.operationRecordDao.getById(record.id), isNotNull);
-    final delta = histories.deltas.single;
-    expect(delta.isUpdate, isTrue);
     expect(delta.history.content, 'new text');
+    expect(recorder.latest?.content, 'new text');
   });
 
   test('记录已不存在时返回 null，不登记操作也不推送', () async {
+    await container.read(historyRecorderProvider.future);
+    final recorder = container.read(historyRecorderProvider.notifier);
     final ghost = testHistory(id: 99);
 
     final result = await notifier.modifyContent(ghost, 'x');
 
     expect(result, isNull);
     expect(syncPush.pushed, isEmpty);
-    expect(histories.deltas, isEmpty);
+    // 未发生更新时不应有增量事件流入记录器事件流
+    HistoryDeltaEvent? event;
+    try {
+      event = await recorder.events.first.timeout(const Duration(milliseconds: 200));
+    } on TimeoutException {
+      event = null;
+    }
+    expect(event, isNull);
   });
 }

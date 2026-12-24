@@ -20,7 +20,7 @@ class CronSchedule extends Schedule {
       return null;
     }
     // easy_cron 以传入时间为基准向后查找，秒字段清零避免同一分钟内重复命中。
-    final base = DateTime(from.year, from.month, from.day, from.hour, from.minute, from.second);
+    final base = DateTime(from.year, from.month, from.day, from.hour, from.minute);
     return schedule.next(base).time;
   }
 

@@ -266,6 +266,16 @@ class AppDatabase extends _$AppDatabase {
   //endregion
 }
 
+/// 数据库表与视图名称的领域扩展。
+extension AppDatabaseSchema on AppDatabase {
+  /// 全部可查询对象名称：业务表在前、视图在后。
+  List<String> get allTableAndViewNames {
+    final tables = allTables.map((table) => table.actualTableName);
+    final views = allSchemaEntities.whereType<ViewInfo>().map((view) => view.entityName);
+    return [...tables, ...views];
+  }
+}
+
 extension AppDatabasex on GeneratedDatabase {
   /// 查询旧表字段是否存在，用于幂等执行历史 schema 迁移。
   Future<bool> hasColumn(String tableName, String columnName) async {
