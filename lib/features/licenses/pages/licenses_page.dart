@@ -35,8 +35,12 @@ class LicensesPage extends StatelessWidget {
                 value: item.url,
                 action: (url) {
                   return CIconButton(
+                    tooltip: l10n.openLink,
                     onPressed: () => url.askOpenUrl(context),
-                    icon: const Icon(Icons.link),
+                    icon: const Icon(
+                      Icons.open_in_new_rounded,
+                      color: Colors.blueGrey,
+                    ),
                   );
                 },
               ),

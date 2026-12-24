@@ -74,21 +74,51 @@ class SettingsHelpPage extends ConsumerWidget {
         icon: const SettingsIconTile(icon: Icons.help_outline_outlined),
         title: Text(l10n.aboutPageInstructionsItemName),
         value: null,
+        action: (_) => _buildRowAction(
+          icon: Icons.open_in_new_rounded,
+          tooltip: l10n.openLink,
+          onPressed: () => usageWeb.askOpenUrl(context),
+        ),
         onTap: () => usageWeb.askOpenUrl(context),
       ),
       SettingCard(
         icon: const SettingsIconTile(icon: Icons.quiz_outlined),
         title: Text(l10n.faq),
         value: null,
+        action: (_) => _buildRowAction(
+          icon: Icons.open_in_new_rounded,
+          tooltip: l10n.openLink,
+          onPressed: () => faqUrl.askOpenUrl(context),
+        ),
         onTap: () => faqUrl.askOpenUrl(context),
       ),
       SettingCard(
         icon: const SettingsIconTile(icon: MdiIcons.update),
         title: Text(l10n.aboutPageLogsItemName),
         value: null,
+        action: (_) => _buildRowAction(
+          icon: Icons.chevron_right_rounded,
+          onPressed: () => _openUpdateLogPage(context, ref),
+        ),
         onTap: () => _openUpdateLogPage(context, ref),
       ),
     ];
+  }
+
+  /// 行尾图标按钮：与整行点击复用同一跳转回调。
+  Widget _buildRowAction({
+    required IconData icon,
+    required VoidCallback onPressed,
+    String? tooltip,
+  }) {
+    return CIconButton(
+      tooltip: tooltip,
+      icon: Icon(
+        icon,
+        color: Colors.blueGrey,
+      ),
+      onPressed: onPressed,
+    );
   }
 
   /// 打开更新日志：小屏走独立路由，宽屏在设置弹窗右侧二级页栈内打开。
