@@ -174,6 +174,34 @@ void main() {
     ]);
   });
 
+  testWidgets('计算摘要与校验中展示对应文案，文件损坏计入可清除范围', (tester) async {
+    final notifier = _FakeFileTransferNotifier([
+      _task(id: 'send-hashing', direction: .send, fileName: 'big.iso', state: .hashing),
+      _task(id: 'receive-verifying', direction: .receive, fileName: 'movie.mkv', state: .verifying, transferredBytes: 2048),
+      _task(id: 'receive-corrupted', direction: .receive, fileName: 'bad.zip', state: .corrupted, transferredBytes: 2048),
+    ]);
+    await tester.pumpWidget(
+      _wrap(
+        const TransferQueueContent(),
+        notifier,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // 进度条前景/背景各渲染一份文本，文案会出现两处。
+    expect(find.text(l10n.transferCalculating), findsNWidgets(2));
+    // 接收向有损坏任务，清除钮在发送向不出现。
+    expect(find.text(l10n.clearFailedTransfers), findsNothing);
+
+    await tester.tap(find.text(l10n.transferQueueReceiveTab(2)));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.transferVerifying), findsNWidgets(2));
+    // 损坏文案出现在进度条两层与行尾。
+    expect(find.text(l10n.transferCorrupted), findsNWidgets(3));
+    expect(find.text(l10n.failed), findsNothing);
+    expect(find.text(l10n.clearFailedTransfers), findsOneWidget);
+  });
+
   testWidgets('弹窗底部动作是选择文件按钮并带图标', (tester) async {
     final notifier = _FakeFileTransferNotifier(const []);
     late BuildContext hostContext;

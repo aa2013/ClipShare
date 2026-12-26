@@ -40,6 +40,7 @@ class DirectSocketSendChannel extends _$DirectSocketSendChannel implements FileS
         size: task.totalSize,
         port: server.port,
         fileId: task.fileId,
+        md5: task.md5,
       );
       await _session.sendData(job.device, .file, msg.toJson());
       client = await clientReady.future.timeout(_clientConnectTimeout);

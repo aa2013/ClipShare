@@ -3556,6 +3556,24 @@ abstract class AppLocalizations {
   /// **'Canceled'**
   String get transferCanceled;
 
+  /// Status label shown while the sender computes the file MD5 before sending, in the progress bar and the status bar transfer popover.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating checksum'**
+  String get transferCalculating;
+
+  /// Status label shown while the receiver verifies the MD5 of a written file, in the progress bar and the status bar transfer popover.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying integrity'**
+  String get transferVerifying;
+
+  /// Failure status label used instead of Failed when a received file's MD5 does not match the sender's.
+  ///
+  /// In en, this message translates to:
+  /// **'File corrupted'**
+  String get transferCorrupted;
+
   /// Button label that clears failed and canceled transfer records.
   ///
   /// In en, this message translates to:

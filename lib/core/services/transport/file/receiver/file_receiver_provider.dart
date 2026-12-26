@@ -89,6 +89,7 @@ class FileReceiverNotifier extends _$FileReceiverNotifier {
     required String fileName,
     required String devId,
     required int fileId,
+    String? md5,
   }) async {
     final socket = await Socket.connect(ip, port);
     await _receiveSocket(
@@ -97,6 +98,7 @@ class FileReceiverNotifier extends _$FileReceiverNotifier {
       totalSize: size,
       devId: devId,
       fileId: fileId,
+      md5: md5,
     );
   }
 
@@ -109,6 +111,7 @@ class FileReceiverNotifier extends _$FileReceiverNotifier {
     required String devId,
     required int fileId,
     required String targetDevId,
+    String? md5,
   }) async {
     final socket = await Socket.connect(host, port);
     final ready = ForwardReceiverReadyMsg(
@@ -123,6 +126,7 @@ class FileReceiverNotifier extends _$FileReceiverNotifier {
       totalSize: size,
       devId: devId,
       fileId: fileId,
+      md5: md5,
     );
   }
 
@@ -167,7 +171,12 @@ class FileReceiverNotifier extends _$FileReceiverNotifier {
       if (!downloaded) {
         throw Exception('download storage file failed: $storageFilePath');
       }
+      await _verifyMd5(session, taskId, localPath, info.md5);
+      if (session.canceled) {
+        return;
+      }
       completed = true;
+      // 校验通过后才清理云端文件，文件损坏时保留云端副本
       await _removeStorageFile(client, infoPath);
       await _removeStorageFile(client, storageFilePath);
       await _completeReceive(
@@ -179,7 +188,7 @@ class FileReceiverNotifier extends _$FileReceiverNotifier {
       );
     } catch (err, stack) {
       if (!session.canceled) {
-        _board.failReceiveTask(taskId);
+        _failReceive(taskId, err);
         logger.error(tag, 'receive storage file failed. file=${info.fileName}, err=$err', stack);
       }
     } finally {
@@ -207,13 +216,14 @@ class FileReceiverNotifier extends _$FileReceiverNotifier {
 
   //region socket 流接收
 
-  /// 从 socket 接收文件流并落盘，仅在字节数匹配且写入完成后走成功收尾
+  /// 从 socket 接收文件流并落盘，仅在字节数匹配、摘要校验通过且写入完成后走成功收尾
   Future<void> _receiveSocket(
     Socket socket, {
     required String fileName,
     required int totalSize,
     required String devId,
     required int fileId,
+    String? md5,
   }) async {
     final startTime = DateTime.now();
     final localPath = await _resolveLocalPath(fileName);
@@ -257,6 +267,12 @@ class FileReceiverNotifier extends _$FileReceiverNotifier {
       if (session.canceled) {
         return;
       }
+      // 读回校验前先关闭落盘句柄；IOSink 重复 close 为幂等操作，finally 中仍会关闭
+      await sink.close();
+      await _verifyMd5(session, taskId, localPath, md5);
+      if (session.canceled) {
+        return;
+      }
       completed = true;
       await _completeReceive(
         taskId: taskId,
@@ -268,7 +284,7 @@ class FileReceiverNotifier extends _$FileReceiverNotifier {
       );
     } catch (err, stack) {
       if (!session.canceled) {
-        _board.failReceiveTask(taskId);
+        _failReceive(taskId, err);
         logger.error(tag, 'receive file failed. file=$fileName, err=$err', stack);
       }
     } finally {
@@ -284,6 +300,28 @@ class FileReceiverNotifier extends _$FileReceiverNotifier {
   //endregion
 
   //region 公共收尾
+
+  /// 按失败原因收口接收任务：摘要不一致为文件损坏，其余为传输失败
+  void _failReceive(String taskId, Object err) {
+    if (err is FileMd5MismatchException) {
+      _board.corruptReceiveTask(taskId);
+    } else {
+      _board.failReceiveTask(taskId);
+    }
+  }
+
+  /// 校验落盘文件的 MD5：未携带摘要时跳过，仅此前的字节数校验生效；
+  /// 携带时任务置为校验中，读回文件的摘要与 [md5] 不一致则抛出 [FileMd5MismatchException]
+  Future<void> _verifyMd5(_ReceiveSession session, String taskId, String localPath, String? md5) async {
+    if (md5 == null || md5.isEmpty) {
+      return;
+    }
+    _board.markReceiveVerifying(taskId);
+    final actual = await calcFileMd5(localPath, isUri: false, cancelToken: session.cancelSource.token);
+    if (actual != md5) {
+      throw FileMd5MismatchException(md5, actual);
+    }
+  }
 
   /// 登记接收任务到状态中枢
   String _registerTask({

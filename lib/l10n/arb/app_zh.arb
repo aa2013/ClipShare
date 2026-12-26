@@ -2320,6 +2320,18 @@
   "@transferCanceled": {
     "description": "文件传输任务的已取消状态文字"
   },
+  "transferCalculating": "正在计算校验值",
+  "@transferCalculating": {
+    "description": "发送端发送前计算文件 MD5 期间的状态文字，展示在进度条右值与底栏传输弹层"
+  },
+  "transferVerifying": "正在校验完整性",
+  "@transferVerifying": {
+    "description": "接收端文件落盘后比对 MD5 期间的状态文字，展示在进度条右值与底栏传输弹层"
+  },
+  "transferCorrupted": "文件损坏",
+  "@transferCorrupted": {
+    "description": "接收文件的 MD5 与发送端不一致时的失败状态文字，替代通用的失败文案"
+  },
   "clearFailedTransfers": "清除失败与已取消",
   "@clearFailedTransfers": {
     "description": "清除失败与已取消传输记录的按钮标签"

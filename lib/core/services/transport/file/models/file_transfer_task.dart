@@ -2,7 +2,7 @@ import 'package:clipshare/core/services/transport/file/enums/file_transfer_direc
 import 'package:clipshare/core/services/transport/file/enums/file_transfer_state.dart';
 
 /// 单文件传输任务，发送与接收共用
-class FileTransferTask {
+class FileTransferTask implements Comparable<FileTransferTask> {
   /// 任务 id（uuid），UI 终止操作的定位键
   final String id;
 
@@ -36,6 +36,10 @@ class FileTransferTask {
   /// 任务创建时间
   final DateTime startTime;
 
+  /// 源文件 MD5（十六进制）：发送任务派发通道前计算并随控制消息发给接收端，接收任务为 null。
+  /// 接收端缺失时只校验字节数
+  String? md5;
+
   /// 以下三项随传输进度原地更新
   int transferredBytes;
   double speed;
@@ -53,6 +57,7 @@ class FileTransferTask {
     required this.fileId,
     required this.groupKey,
     DateTime? startTime,
+    this.md5,
     this.transferredBytes = 0,
     this.speed = 0,
     this.state = .pending,
@@ -66,6 +71,19 @@ class FileTransferTask {
     return (transferredBytes / totalSize).clamp(0, 1);
   }
 
-  /// 是否可被用户终止
-  bool get cancellable => state == .pending || state == .transferring;
+  /// 是否可被用户终止：未结束的任务均可终止
+  bool get cancellable => !state.settled;
+
+  /// 展示名：只取协议文件名末段，避免长目录路径挤掉名称
+  String get displayName => fileName.split(RegExp(r'[/\\]')).last;
+
+  /// 展示排序：先按状态分组，同状态按设备名排序
+  @override
+  int compareTo(FileTransferTask other) {
+    final byState = state.sortWeight.compareTo(other.state.sortWeight);
+    if (byState != 0) {
+      return byState;
+    }
+    return devName.compareTo(other.devName);
+  }
 }

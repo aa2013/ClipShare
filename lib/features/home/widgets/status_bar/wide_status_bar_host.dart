@@ -3,16 +3,13 @@ import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/history/missing_data_sync_progress_provider.dart';
-import 'package:clipshare/core/services/transport/file/enums/file_transfer_state.dart';
 import 'package:clipshare/core/services/transport/file/file_transfer_provider.dart';
-import 'package:clipshare/features/file_transfer/utils/transfer_task_display.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_queue_dialog.dart';
 import 'package:clipshare/features/home/providers/home_page_index_provider.dart';
 import 'package:clipshare/features/home/utils/sync_progress_devices.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_bar.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_device.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfer.dart';
-import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,7 +34,7 @@ class WideStatusBarHost extends ConsumerWidget {
     final syncDevices = buildSyncProgressDevices(syncProgress, deviceState);
     final tasks = ref.watch(fileTransferProvider);
     final version = ref.watch(localDeviceInfoProvider).value?.appVersion;
-    final sortedTasks = [...tasks]..sort(compareTransferTask);
+    final sortedTasks = [...tasks]..sort();
     final board = ref.read(fileTransferProvider.notifier);
     return WideStatusBar(
       devices: devices,
@@ -51,11 +48,11 @@ class WideStatusBarHost extends ConsumerWidget {
         for (final task in sortedTasks)
           WideStatusTransfer(
             id: task.id,
-            name: transferTaskDisplayName(task),
+            name: task.displayName,
             percent: task.progress * 100,
             speed: task.speed,
             state: task.state,
-            stateLabel: _transferStateLabel(task.state),
+            stateLabel: task.state.stateLabel,
             cancellable: task.cancellable,
           ),
       ],
@@ -64,16 +61,6 @@ class WideStatusBarHost extends ConsumerWidget {
       onStopTransfer: board.cancelTask,
       onOpenTransferQueue: () => showTransferQueueDialog(context),
     );
-  }
-
-  /// 非传输中任务在弹层里的状态文案；传输中由速度文案承担。
-  String? _transferStateLabel(FileTransferState state) {
-    return switch (state) {
-      .pending => l10n.waitingTransfer,
-      .canceled => l10n.transferCanceled,
-      .error => l10n.failed,
-      .transferring || .done => null,
-    };
   }
 
   void _goPage(WidgetRef ref, int pageIndex) {

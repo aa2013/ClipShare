@@ -2456,6 +2456,18 @@
   "@transferCanceled": {
     "description": "Status label for a canceled transfer."
   },
+  "transferCalculating": "Calculating checksum",
+  "@transferCalculating": {
+    "description": "Status label shown while the sender computes the file MD5 before sending, in the progress bar and the status bar transfer popover."
+  },
+  "transferVerifying": "Verifying integrity",
+  "@transferVerifying": {
+    "description": "Status label shown while the receiver verifies the MD5 of a written file, in the progress bar and the status bar transfer popover."
+  },
+  "transferCorrupted": "File corrupted",
+  "@transferCorrupted": {
+    "description": "Failure status label used instead of Failed when a received file's MD5 does not match the sender's."
+  },
   "clearFailedTransfers": "Clear failed & canceled",
   "@clearFailedTransfers": {
     "description": "Button label that clears failed and canceled transfer records."

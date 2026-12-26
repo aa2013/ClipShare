@@ -1824,6 +1824,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transferCanceled => '已取消';
 
   @override
+  String get transferCalculating => '正在计算校验值';
+
+  @override
+  String get transferVerifying => '正在校验完整性';
+
+  @override
+  String get transferCorrupted => '文件损坏';
+
+  @override
   String get clearFailedTransfers => '清除失败与已取消';
 
   @override

@@ -5,6 +5,7 @@ import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
 import 'package:clipshare/shared/extensions/cancellable_extension.dart';
 import 'package:clipshare/shared/utils/parallerl_task.dart';
+import 'package:crypto/crypto.dart';
 import 'package:uri_file_reader/uri_file_reader.dart';
 
 /// 用户终止传输时由通道抛出，用于中断进行中的文件流
@@ -13,6 +14,35 @@ class FileTransferCanceledException implements Exception {
 
   @override
   String toString() => 'FileTransferCanceledException';
+}
+
+/// 落盘文件的 MD5 与发送端声明的摘要不一致时由接收流程抛出
+class FileMd5MismatchException implements Exception {
+  /// 发送端声明的摘要
+  final String expected;
+
+  /// 落盘文件实际算出的摘要
+  final String actual;
+
+  const FileMd5MismatchException(this.expected, this.actual);
+
+  @override
+  String toString() => 'FileMd5MismatchException(expected=$expected, actual=$actual)';
+}
+
+/// 收集流式摘要计算的最终结果
+class _DigestCollector implements Sink<Digest> {
+  Digest? _digest;
+
+  @override
+  void add(Digest data) {
+    _digest = data;
+  }
+
+  @override
+  void close() {}
+
+  Digest get digest => _digest!;
 }
 
 /// 单文件发送入参
@@ -53,6 +83,20 @@ Future<Stream<List<int>>> openSendSourceStream(String localPath, {required bool 
     return stream;
   }
   return File(localPath).openRead();
+}
+
+/// 流式计算文件 MD5（十六进制），[localPath] 与 [isUri] 含义同 [openSendSourceStream]。
+/// 分块读取，不把整个文件载入内存；[cancelToken] 触发时抛出 [FileTransferCanceledException]。
+Future<String> calcFileMd5(String localPath, {required bool isUri, required CancelToken cancelToken}) async {
+  final collector = _DigestCollector();
+  final digestSink = md5.startChunkedConversion(collector);
+  final source = await openSendSourceStream(localPath, isUri: isUri);
+  final tracked = trackFileStream(source, cancelToken: cancelToken);
+  await for (final chunk in tracked) {
+    digestSink.add(chunk);
+  }
+  digestSink.close();
+  return collector.digest.toString();
 }
 
 /// 为文件流附加进度统计与取消支持。

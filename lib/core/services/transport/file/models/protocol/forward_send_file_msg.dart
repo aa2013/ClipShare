@@ -21,12 +21,16 @@ class ForwardSendFileMsg {
   /// 发送端设备 id
   final String selfDevId;
 
+  /// 源文件 MD5（十六进制）；经中转服务器原样透传给接收端
+  final String? md5;
+
   const ForwardSendFileMsg({
     required this.fileName,
     required this.size,
     required this.fileId,
     required this.targetDevId,
     required this.selfDevId,
+    this.md5,
   });
 
   Map<String, dynamic> toJson() {
@@ -38,6 +42,7 @@ class ForwardSendFileMsg {
       'connType': ForwardConnType.sendFile.name,
       'self': selfDevId,
       'userId': '0',
+      if (md5 != null) 'md5': md5,
     };
   }
 

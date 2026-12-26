@@ -3,7 +3,6 @@ import 'package:clipshare/core/services/transport/file/file_transfer_provider.da
 import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
 import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
 import 'package:clipshare/features/file_transfer/utils/pending_file_picker.dart';
-import 'package:clipshare/features/file_transfer/utils/transfer_task_display.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_group_tile.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_task_card.dart';
 import 'package:clipshare/l10n/l10n.dart';
@@ -42,7 +41,7 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> {
     final tasks = ref.watch(fileTransferProvider);
     final direction = _direction;
     final showClearFab = tasks.any(
-      (task) => task.direction == direction && (task.state == .canceled || task.state == .error),
+      (task) => task.direction == direction && (task.state == .canceled || task.state.failed),
     );
     final showAddFab = !compose.overlayVisible && compose.files.isEmpty;
     final board = ref.read(fileTransferProvider.notifier);
@@ -147,8 +146,8 @@ class _FileTransferPageState extends ConsumerState<FileTransferPage> {
         groups.putIfAbsent('${task.devId}:$groupKey', () => []).add(task);
       }
     }
-    final groupEntries = groups.values.toList()..sort((a, b) => compareTransferTask(a.first, b.first));
-    looseTasks.sort(compareTransferTask);
+    final groupEntries = groups.values.toList()..sort((a, b) => a.first.compareTo(b.first));
+    looseTasks.sort();
     final board = ref.read(fileTransferProvider.notifier);
     final rows = <Widget>[
       for (final group in groupEntries)

@@ -3,12 +3,22 @@ import 'dart:io';
 
 import 'package:clipshare/core/services/transport/file/sender/file_send_channel.dart';
 import 'package:clipshare/shared/utils/parallerl_task.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Stream<List<int>> _byteStream(List<List<int>> chunks) async* {
   for (final chunk in chunks) {
     yield chunk;
   }
+}
+
+/// 写入临时文件并注册清理，返回文件路径
+Future<String> _createTempFile(String name, List<int> bytes) async {
+  final tempDir = await Directory.systemTemp.createTemp('clipshare_file_test');
+  final file = File('${tempDir.path}/$name');
+  await file.writeAsBytes(bytes);
+  addTearDown(() async => tempDir.delete(recursive: true));
+  return file.path;
 }
 
 void main() {
@@ -83,17 +93,40 @@ void main() {
 
   group('openSendSourceStream', () {
     test('reads local file as byte stream', () async {
-      final tempDir = await Directory.systemTemp.createTemp('clipshare_file_test');
-      final file = File('${tempDir.path}/a.bin');
-      await file.writeAsBytes([7, 8, 9]);
-      addTearDown(() async => tempDir.delete(recursive: true));
-
-      final stream = await openSendSourceStream(file.path, isUri: false);
+      final path = await _createTempFile('a.bin', [7, 8, 9]);
+      final stream = await openSendSourceStream(path, isUri: false);
       final bytes = <int>[];
       await for (final chunk in stream) {
         bytes.addAll(chunk);
       }
       expect(bytes, [7, 8, 9]);
+    });
+  });
+
+  group('calcFileMd5', () {
+    test('流式计算本地文件 MD5', () async {
+      final path = await _createTempFile('a.bin', [7, 8, 9]);
+
+      final digest = await calcFileMd5(path, isUri: false, cancelToken: CancelToken());
+      expect(digest, md5.convert([7, 8, 9]).toString());
+    });
+
+    test('空文件的摘要为 MD5 空值', () async {
+      final path = await _createTempFile('empty.bin', <int>[]);
+
+      final digest = await calcFileMd5(path, isUri: false, cancelToken: CancelToken());
+      expect(digest, md5.convert(<int>[]).toString());
+    });
+
+    test('令牌已取消时抛出取消异常', () async {
+      final path = await _createTempFile('a.bin', [7, 8, 9]);
+      final tokenSource = CancelTokenSource();
+      tokenSource.cancel();
+
+      await expectLater(
+        calcFileMd5(path, isUri: false, cancelToken: tokenSource.token),
+        throwsA(isA<FileTransferCanceledException>()),
+      );
     });
   });
 }

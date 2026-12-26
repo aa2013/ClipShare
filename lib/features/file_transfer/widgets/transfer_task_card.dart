@@ -1,5 +1,4 @@
 import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
-import 'package:clipshare/features/file_transfer/utils/transfer_task_display.dart';
 import 'package:clipshare/features/file_transfer/widgets/transfer_row_container.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -78,7 +77,7 @@ class TransferTaskCard extends StatelessWidget {
             value: task.progress * 100,
             left: '${task.transferredBytes.sizeStr} / ${task.totalSize.sizeStr}',
             right: _rightLabel,
-            error: task.state == .error,
+            error: task.state.failed,
           ),
         ],
       ),
@@ -93,16 +92,11 @@ class TransferTaskCard extends StatelessWidget {
     return l10n.transferQueueFrom(task.devName);
   }
 
-  /// 进度条右值：传输中展示实时速度，其余按状态展示文案
+  /// 进度条右值：有固定状态文案的状态直接展示，传输中展示实时速度
   String get _rightLabel {
-    if (task.state == .pending) {
-      return l10n.waitingTransfer;
-    }
-    if (task.state == .canceled) {
-      return l10n.transferCanceled;
-    }
-    if (task.state == .error) {
-      return l10n.failed;
+    final stateLabel = task.state.stateLabel;
+    if (stateLabel != null) {
+      return stateLabel;
     }
     if (task.speed <= 0) {
       return '';
@@ -116,6 +110,6 @@ class TransferTaskCard extends StatelessWidget {
     if (prefix != null && prefix.isNotEmpty && task.fileName.startsWith('$prefix/')) {
       return task.fileName.substring(prefix.length + 1);
     }
-    return transferTaskDisplayName(task);
+    return task.displayName;
   }
 }
