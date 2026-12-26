@@ -6,10 +6,6 @@ import 'package:material_ui/material_ui.dart';
 /// chip 内图标边长，与 chip 行的图标规格保持一致。
 const double inlineChoiceIconSize = 16;
 
-/// 选择弹窗使用透明路由遮罩：遮罩与模糊由 CPickerDialog 自身绘制，
-/// 避免路由遮罩与其叠加导致画面变暗。
-const Color _pickerBarrierColor = Colors.transparent;
-
 /// 内联多选 chip 组：最多内联展示 [maxInline] 个候选项，其余经「更多」弹窗选择。
 ///
 /// 受控组件：选中集合由宿主持有，点选 chip 与弹窗确认都通过 [onChanged] 整体回写。
@@ -135,6 +131,8 @@ class _InlineChoiceChipsState extends State<InlineChoiceChips> {
       context,
       CPickerDialog(
         open: true,
+        // 遮罩与模糊由路由过渡绘制，选择器不再叠加一层
+        scrim: false,
         title: widget.pickerTitle,
         options: _allOptions,
         selected: selected.toList(),
@@ -152,7 +150,6 @@ class _InlineChoiceChipsState extends State<InlineChoiceChips> {
         },
         onClose: () => controller.close(),
       ),
-      barrierColor: _pickerBarrierColor,
     );
     await controller.future;
     return result;

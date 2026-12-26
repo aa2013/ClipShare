@@ -1,6 +1,5 @@
 
 import 'dart:async';
-import 'dart:ui' as ui;
 
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
@@ -43,10 +42,10 @@ class DialogManager {
     return context.appColors.resolveScrim(true);
   }
 
-  /// 公共的弹窗进出场过渡：毛玻璃模糊 + 淡入淡出，各弹窗统一复用。
+  /// 公共的弹窗进出场过渡：遮罩模糊与面板淡入淡出共用同一进度，各弹窗统一复用。
   ///
-  /// 弹窗始终带背景模糊，不跟随「毛玻璃效果」全局开关。
-  /// 传入 [snapshot] 时对冻结的背景快照做静态模糊，不再实时读回整窗背景；
+  /// 弹窗始终带背景模糊，不跟随「毛玻璃效果」全局开关，强度取 `scrimSigma`。
+  /// 传入 [snapshot] 时绘制冻结的背景快照，不再实时读回整窗背景；
   /// 未传入时回退为实时 `BackdropFilter`。
   static Widget _dialogTransition(
     BuildContext context,
@@ -54,49 +53,30 @@ class DialogManager {
     Animation<double> secondaryAnimation,
     Widget child, {
     CBackdropSnapshotData? snapshot,
-    Color? barrierColor,
+    required Color barrierColor,
   }) {
-    final material = context.cMaterial;
     final curved = CurvedAnimation(
       parent: animation,
       curve: Curves.easeInOut,
       reverseCurve: Curves.easeInOut,
     );
-    final fade = FadeTransition(
-      opacity: curved,
-      child: child,
-    );
-    final sigma = material.dialogSigma * curved.value;
-    if (snapshot == null) {
-      return ClipRRect(
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(
-            sigmaX: sigma,
-            sigmaY: sigma,
-          ),
-          child: fade,
-        ),
-      );
-    }
-    // 快照遮罩在模糊后的快照上叠回遮罩色，与「背景色再模糊」的外观一致；
-    // 快照随进场淡入，按帧直接调制 alpha，避免用不透明度层包住整窗画面。
-    // The snapshot scrim puts the barrier tint back over the blurred frame and
-    // fades in with the transition; alpha is modulated per frame instead of
-    // wrapping the whole window in an opacity layer.
-    final tint = barrierColor ?? _resolveBarrierColor(context, null);
+    final Widget scrim = snapshot == null
+        ? CScrimBackdrop(
+            progress: curved.value,
+            sigma: context.cMaterial.scrimSigma,
+            tint: barrierColor,
+          )
+        : _DialogBackdropSnapshot(
+            snapshot: snapshot,
+            tint: barrierColor,
+            opacity: curved.value,
+          );
     return ClipRRect(
       child: Stack(
         fit: StackFit.expand,
         children: [
-          AnimatedBuilder(
-            animation: curved,
-            builder: (context, _) => _DialogBackdropSnapshot(
-              snapshot: snapshot,
-              tint: tint,
-              opacity: curved.value,
-            ),
-          ),
-          fade,
+          scrim,
+          FadeTransition(opacity: curved, child: child),
         ],
       ),
     );
@@ -108,16 +88,8 @@ class DialogManager {
   static RouteTransitionsBuilder _buildTransition(BuildContext context, Color barrierColor) {
     final snapshot = CBackdropSnapshotBoundary.captureBlurred(
       context,
-      sigma: context.cMaterial.dialogSigma,
+      sigma: context.cMaterial.scrimSigma,
     );
-    if (snapshot == null) {
-      return (context, animation, secondaryAnimation, child) => _dialogTransition(
-        context,
-        animation,
-        secondaryAnimation,
-        child,
-      );
-    }
     return (context, animation, secondaryAnimation, child) => _dialogTransition(
       context,
       animation,
@@ -131,6 +103,9 @@ class DialogManager {
   /// 打开弹窗路由：若背景中仍有瞬态浮层（菜单、弹层、下拉、提示）或浮层刚移除
   /// 尚未重绘出干净画面，先收起浮层并等待一帧，再捕获背景快照并推入路由，
   /// 避免浮层残影被冻结进遮罩快照。无瞬态浮层时同步推入路由，不增加额外帧。
+  ///
+  /// [barrierColor] 是遮罩色，由过渡内的遮罩绘制；路由自带的遮罩保持透明，
+  /// 只负责拦截指针与点击关闭。
   static Future<dynamic> _showDialogRoute(
     BuildContext context, {
     required bool dismissible,
@@ -156,7 +131,7 @@ class DialogManager {
     return showGeneralDialog(
       barrierDismissible: dismissible,
       barrierLabel: barrierLabel,
-      barrierColor: barrierColor,
+      barrierColor: Colors.transparent,
       context: context,
       transitionDuration: transitionDuration,
       transitionBuilder: transitionBuilder,
@@ -289,9 +264,8 @@ class DialogManager {
         onClose: () => dialog.close(),
         builder: builder,
       ),
-      // 遮罩由面板绘制并接管点击，路由遮罩保持透明；返回键交给路由页以便先播退场动画
+      // 遮罩由面板绘制并接管点击；返回键交给路由页以便先播退场动画
       dismissible: false,
-      barrierColor: Colors.transparent,
       routeTransition: false,
     );
     return dialog;
@@ -585,21 +559,11 @@ class _DialogBackdropSnapshotState extends State<_DialogBackdropSnapshot> {
 
   @override
   Widget build(BuildContext context) {
-    final opacity = widget.opacity.clamp(0.0, 1.0);
-    final snapshot = widget.snapshot;
-    // 快照与遮罩色层仅负责绘制；不拦截指针，点击才能落到下层 ModalBarrier 触发遮罩关闭。
-    return IgnorePointer(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CBackdropSnapshot(
-            image: snapshot.image,
-            pixelRatio: snapshot.pixelRatio,
-            opacity: opacity,
-          ),
-          ColoredBox(color: widget.tint.withValues(alpha: widget.tint.a * opacity)),
-        ],
-      ),
+    return CScrimBackdrop(
+      progress: widget.opacity,
+      sigma: context.cMaterial.scrimSigma,
+      tint: widget.tint,
+      snapshot: widget.snapshot,
     );
   }
 }

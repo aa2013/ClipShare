@@ -108,6 +108,8 @@ Future<List<BackupType>> _showBackupTypesDialog(BuildContext context) {
     context,
     CPickerDialog(
       open: true,
+      // 遮罩与模糊由路由过渡绘制，选择器不再叠加一层
+      scrim: false,
       title: l10n.selectBackupItems,
       options: [
         for (final item in types) CPickerOption(key: item.name, label: item.label),
@@ -127,7 +129,6 @@ Future<List<BackupType>> _showBackupTypesDialog(BuildContext context) {
         }
       },
     ),
-    barrierColor: Colors.transparent,
   );
   unawaited(controller.future.then((_) {
     if (!completer.isCompleted) {
@@ -243,6 +244,8 @@ Future<BackupSource?> _showBackupSourceDialog(BuildContext context, WidgetRef re
     context,
     CPickerDialog(
       open: true,
+      // 遮罩与模糊由路由过渡绘制，选择器不再叠加一层
+      scrim: false,
       title: l10n.selectBackupSource,
       options: [
         for (final item in BackupSource.values.where((item) => item != .unknown))
@@ -289,7 +292,6 @@ Future<BackupSource?> _showBackupSourceDialog(BuildContext context, WidgetRef re
         }
       },
     ),
-    barrierColor: Colors.transparent,
   );
   return completer.future;
 }

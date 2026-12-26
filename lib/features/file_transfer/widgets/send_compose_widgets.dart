@@ -135,6 +135,8 @@ class SendDeviceChips extends ConsumerWidget {
       context,
       CPickerDialog(
         open: true,
+        // 遮罩与模糊由路由过渡绘制，选择器不再叠加一层
+        scrim: false,
         title: l10n.pickDevices,
         groups: [
           CPickerGroup(
@@ -166,8 +168,6 @@ class SendDeviceChips extends ConsumerWidget {
         },
         onClose: () => dialog.close(),
       ),
-      // 遮罩与模糊由选择器自身绘制，透明路由遮罩避免叠加变暗。
-      barrierColor: Colors.transparent,
     );
     await dialog.future;
     if (!context.mounted || picked == null) {

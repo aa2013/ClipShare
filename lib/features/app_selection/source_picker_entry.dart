@@ -32,6 +32,8 @@ Future<List<String>?> showSourcePicker(
     context,
     CPickerDialog(
       open: true,
+      // 遮罩与模糊由路由过渡绘制，选择器不再叠加一层
+      scrim: false,
       title: l10n.pickSource,
       groups: groups,
       multiple: multiple,
@@ -47,8 +49,6 @@ Future<List<String>?> showSourcePicker(
       },
       onClose: () => dialog.close(),
     ),
-    // 遮罩与模糊由 CPickerDialog 自身绘制，透明路由遮罩避免叠加变暗
-    barrierColor: Colors.transparent,
   );
   await dialog.future;
   return result;

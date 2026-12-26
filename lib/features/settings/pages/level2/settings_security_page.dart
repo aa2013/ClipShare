@@ -188,6 +188,8 @@ class SettingsSecurityPage extends SettingsSectionView {
             context,
             CPickerDialog(
               open: true,
+              // 遮罩与模糊由路由过渡绘制，选择器不再叠加一层
+              scrim: false,
               title: l10n.securitySettingsReverificationTitle,
               options: _authBackEndTimeSelections,
               selected: [securitySettings.appRevalidateDuration.toString()],
@@ -206,7 +208,6 @@ class SettingsSecurityPage extends SettingsSectionView {
               },
               onClose: () => dialog.close(),
             ),
-            barrierColor: Colors.transparent,
           );
         },
         action: (v) {

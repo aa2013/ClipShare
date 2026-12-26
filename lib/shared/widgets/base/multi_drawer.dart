@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' as ui;
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
@@ -123,12 +122,14 @@ class _DrawerEntry {
 class _MultiDrawerState extends State<MultiDrawer> with TickerProviderStateMixin {
   MultiDrawerController get controller => widget.controller;
   static const defaultPadding = EdgeInsets.all(8);
-  static const defaultDuration = Duration(milliseconds: 200);
   late final AnimationController _overlayController;
   late final Animation<double> _overlayAnimation;
 
   /// 与控制器栈按序对齐的抽屉动画条目。
   final List<_DrawerEntry> _entries = [];
+
+  /// 遮罩是否显示中（含淡入）；淡出、复位与尚未显示时为 false。
+  var _overlayShown = false;
 
   /// 已出栈但尚未到帧末释放的动画条目。
   final List<_DrawerEntry> _pendingDispose = [];
@@ -145,16 +146,15 @@ class _MultiDrawerState extends State<MultiDrawer> with TickerProviderStateMixin
   /// to paint; new drawers stay hidden during the wait.
   var _waitingCleanFrame = false;
 
-  Duration get _drawerDuration => widget.duration ?? defaultDuration;
+  /// 抽屉滑入/滑出与遮罩过渡的时长：宿主传入值优先，缺省取主题浮层动效时长。
+  Duration get _drawerDuration => widget.duration ?? context.cMotion.overlay;
 
   @override
   void initState() {
     controller.addListener(onDrawerChanged);
     controller._state = this;
-    _overlayController = AnimationController(
-      duration: _drawerDuration,
-      vsync: this,
-    );
+    // 过渡时长依赖主题，首帧后才能读取；控制器先不设时长，启动动画时再传入
+    _overlayController = AnimationController(vsync: this);
     _overlayAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(
         parent: _overlayController,
@@ -165,6 +165,7 @@ class _MultiDrawerState extends State<MultiDrawer> with TickerProviderStateMixin
     _reconcileEntries(animateNew: false);
     if (_entries.isNotEmpty) {
       _overlayController.value = 1;
+      _overlayShown = true;
     }
 
     super.initState();
@@ -212,15 +213,12 @@ class _MultiDrawerState extends State<MultiDrawer> with TickerProviderStateMixin
 
   /// 为指定抽屉创建滑入/滑出动画条目。
   _DrawerEntry _createEntry(Widget drawer, {required bool animate}) {
-    final slideController = AnimationController(
-      duration: _drawerDuration,
-      vsync: this,
-    );
+    final slideController = AnimationController(vsync: this);
     final slideAnimation = Tween<double>(begin: -widget.width, end: 0).animate(
       CurvedAnimation(parent: slideController, curve: Curves.easeInOut),
     );
     if (animate) {
-      slideController.forward();
+      slideController.animateTo(1, duration: _drawerDuration);
     } else {
       slideController.value = 1;
     }
@@ -297,11 +295,13 @@ class _MultiDrawerState extends State<MultiDrawer> with TickerProviderStateMixin
     if (controller.isEmpty) {
       // 抽屉已全部移除，兜底清除可能残留的遮罩；再排空帧，让遮罩模糊占用的整页离屏纹理到期释放
       _overlayController.reset();
+      _overlayShown = false;
       _disposeBackdropSnapshot();
       drainFrames();
-    } else if (value.isPush && (controller.isRoot || _overlayController.isDismissed)) {
-      // 遮罩跟随栈：根抽屉出现，或遮罩已被关闭动画复位时，重新显示遮罩
-      _overlayController.forward();
+    } else if (value.isPush && (controller.isRoot || !_overlayShown)) {
+      // 遮罩跟随栈：根抽屉出现，或遮罩已收回、正在淡出时，重新显示遮罩
+      _overlayShown = true;
+      _overlayController.animateTo(1, duration: _drawerDuration);
       // 遮罩显示前冻结背景，后续用静态模糊替代实时读回。
       _disposeBackdropSnapshot();
       _backdropSnapshot = _captureBackdropSnapshot();
@@ -336,6 +336,8 @@ class _MultiDrawerState extends State<MultiDrawer> with TickerProviderStateMixin
         return;
       }
       final value = controller.value;
+      // 时长在等待关闭守卫前读取：守卫可能跨帧，届时宿主或许已卸载
+      final duration = _drawerDuration;
       final futureOr = value.onClosed?.call() ?? true;
       var allowClose = false;
       if (futureOr is Future<bool>) {
@@ -348,12 +350,13 @@ class _MultiDrawerState extends State<MultiDrawer> with TickerProviderStateMixin
       }
       final entry = _entries.last;
       final drawer = controller.current;
-      // 遮罩收回不播放动画：点击空白处时立即移除，避免遮罩淡出延迟
+      // 最后一个抽屉滑出时遮罩同步淡出，模糊与面板位移共用同一时长
       if (controller.length <= 1) {
-        _overlayController.reset();
+        _overlayShown = false;
+        _overlayController.animateBack(0, duration: duration);
       }
-      await entry.slideController.reverse();
-      return Future.delayed(_drawerDuration, () {
+      await entry.slideController.animateBack(0, duration: duration);
+      return Future.delayed(duration, () {
         // 按引用移除，避免误删关闭期间新 push 的抽屉
         controller.remove(drawer);
       });
@@ -373,53 +376,24 @@ class _MultiDrawerState extends State<MultiDrawer> with TickerProviderStateMixin
     // 抽屉遮罩固定启用，不受模糊开关影响；颜色与强度直接取主题 token。
     final material = context.cMaterial;
     final colors = context.appColors;
-    final scrimColor = colors.scrim;
-    final scrimSigma = material.scrimSigma;
     return Positioned.fill(
       child: Stack(
         children: [
           AnimatedBuilder(
             animation: _overlayController,
             builder: (context, child) {
-              final animation = _overlayAnimation;
-              final progress = animation.value;
-              Widget scrim = GestureDetector(
-                onTap: pop,
-                child: SizedBox.expand(
-                  child: ColoredBox(
-                    color: scrimColor.withValues(alpha: scrimColor.a * progress),
+              // 遮罩淡出或复位后不再拦截指针，让点击穿透到下层
+              return IgnorePointer(
+                ignoring: !_overlayShown,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: pop,
+                  child: CScrimBackdrop(
+                    progress: _overlayAnimation.value,
+                    sigma: material.scrimSigma,
+                    tint: colors.scrim,
+                    snapshot: _backdropSnapshot,
                   ),
-                ),
-              );
-              final snapshot = _backdropSnapshot;
-              if (snapshot == null) {
-                scrim = BackdropFilter(
-                  filter: ui.ImageFilter.blur(
-                    sigmaX: progress * scrimSigma,
-                    sigmaY: progress * scrimSigma,
-                  ),
-                  child: scrim,
-                );
-              } else {
-                // 有背景快照时绘制烘焙好的模糊图，不再实时读回整窗背景；
-                // 透明度由绘制参数调制，避免用不透明度层包住整窗画面。
-                scrim = Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CBackdropSnapshot(
-                      image: snapshot.image,
-                      pixelRatio: snapshot.pixelRatio,
-                      opacity: progress,
-                    ),
-                    scrim,
-                  ],
-                );
-              }
-              return ClipRect(
-                child: IgnorePointer(
-                  // 遮罩已复位（弹出最后一个抽屉后）时不再拦截指针，让点击穿透到下层
-                  ignoring: _overlayController.isDismissed,
-                  child: scrim,
                 ),
               );
             },
