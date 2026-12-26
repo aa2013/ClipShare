@@ -4,7 +4,6 @@ import 'package:clipshare/core/services/transport/file/file_transfer_provider.da
 import 'package:clipshare/core/services/transport/file/models/file_transfer_task.dart';
 import 'package:clipshare/features/file_transfer/providers/send_compose_provider.dart';
 import 'package:clipshare/features/file_transfer/utils/pending_file_picker.dart';
-import 'package:clipshare/features/file_transfer/utils/transfer_task_display.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
@@ -91,11 +90,11 @@ class _TransferQueueContentState extends ConsumerState<TransferQueueContent> {
     final tasks = ref.watch(fileTransferProvider);
     final sends = tasks.where((task) => task.direction == .send).toList();
     final receives = tasks.where((task) => task.direction == .receive).toList();
-    sends.sort(compareTransferTask);
-    receives.sort(compareTransferTask);
+    sends.sort();
+    receives.sort();
     final sendTab = _tabIndex == _sendTabIndex;
     final list = sendTab ? sends : receives;
-    final hasFailed = list.any((task) => task.state == .canceled || task.state == .error);
+    final hasFailed = list.any((task) => task.state == .canceled || task.state.failed);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -191,7 +190,7 @@ class TransferQueueRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      transferTaskDisplayName(task),
+                      task.displayName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -237,10 +236,11 @@ class TransferQueueRow extends StatelessWidget {
     return l10n.transferQueueFrom(task.devName);
   }
 
-  /// 进度条右值：排队中提示等待，传输中展示速度与剩余时间，其余由行尾文案自明。
+  /// 进度条右值：有固定状态文案的状态直接展示，传输中展示速度与剩余时间。
   String get _rightLabel {
-    if (task.state == .pending) {
-      return l10n.waitingTransfer;
+    final stateLabel = task.state.stateLabel;
+    if (stateLabel != null) {
+      return stateLabel;
     }
     if (task.state != .transferring || task.speed <= 0) {
       return '';
@@ -261,13 +261,7 @@ class TransferQueueRow extends StatelessWidget {
         icon: const Icon(Icons.stop_rounded),
       );
     }
-    final label = switch (task.state) {
-      .pending => l10n.waitingTransfer,
-      .canceled => l10n.transferCanceled,
-      .error => l10n.failed,
-      .done => null,
-      .transferring => null,
-    };
+    final label = task.state.stateLabel;
     if (task.state == .done) {
       return Icon(
         Icons.check_circle_outline,
@@ -282,7 +276,7 @@ class TransferQueueRow extends StatelessWidget {
       label,
       style: TextStyle(
         fontSize: 11,
-        color: task.state == .error ? colors.danger : colors.muted,
+        color: task.state.failed ? colors.danger : colors.muted,
       ),
     );
   }

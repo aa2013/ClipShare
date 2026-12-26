@@ -417,6 +417,8 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
     final fileName = data['fileName'] as String;
     final fileId = data['fileId'].toString().toInt();
     final senderDevId = data['sender'] as String;
+    // 经中转服务器透传的文件摘要
+    final md5 = data['md5'] as String?;
     final host = forwardServerHost;
     final port = forwardServerPort;
     if (host == null || port == null) {
@@ -432,6 +434,7 @@ class ForwardServerNotifier extends _$ForwardServerNotifier {
         devId: senderDevId,
         fileId: fileId,
         targetDevId: senderDevId,
+        md5: md5,
       );
     } catch (err, stack) {
       logger.debug(tag, 'receive file failed from forward. $err $stack');

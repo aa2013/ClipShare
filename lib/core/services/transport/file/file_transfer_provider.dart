@@ -141,7 +141,7 @@ class FileTransferNotifier extends _$FileTransferNotifier {
     });
   }
 
-  /// 执行单个发送任务并按结果收口状态
+  /// 执行单个发送任务：先计算源文件摘要再派发通道，并按结果收口状态
   Future<void> _runSendTask(FileTransferTask task) async {
     final device = _findOnlineDevice(task.devId);
     if (device == null) {
@@ -152,14 +152,17 @@ class FileTransferNotifier extends _$FileTransferNotifier {
     final source = CancelTokenSource();
     _cancelSources[task.id] = source;
     final token = source.token;
-    _updateTask(task.id, state: .transferring);
-    final job = FileSendJob(
-      device: device,
-      task: task,
-      cancelToken: token,
-      onProgress: (bytes) => _updateProgress(task.id, bytes),
-    );
+    // 摘要随控制消息先于文件流发出，必须读取源文件成功后才能通知接收端
+    _updateTask(task.id, state: .hashing);
     try {
+      task.md5 = await calcFileMd5(task.localPath, isUri: task.isUri, cancelToken: token);
+      _updateTask(task.id, state: .transferring);
+      final job = FileSendJob(
+        device: device,
+        task: task,
+        cancelToken: token,
+        onProgress: (bytes) => _updateProgress(task.id, bytes),
+      );
       await _sendByProtocol(job);
       if (token.isCanceled) {
         _updateTask(task.id, state: .canceled);
@@ -250,12 +253,12 @@ class FileTransferNotifier extends _$FileTransferNotifier {
     }
   }
 
-  /// 清除已取消与失败的任务；指定方向时仅清除该方向
+  /// 清除已取消与失败（含损坏）的任务；指定方向时仅清除该方向
   void clearFailed([FileTransferDirection? direction]) {
     final removedIds = _tasks.values
         .where(
           (task) =>
-              (task.state == .canceled || task.state == .error) &&
+              (task.state == .canceled || task.state.failed) &&
               (direction == null || task.direction == direction),
         )
         .map((task) => task.id)
@@ -313,6 +316,16 @@ class FileTransferNotifier extends _$FileTransferNotifier {
   /// 接收失败收口
   void failReceiveTask(String taskId) {
     _updateTask(taskId, state: .error);
+  }
+
+  /// 接收文件损坏收口（落盘文件与发送端摘要不一致）
+  void corruptReceiveTask(String taskId) {
+    _updateTask(taskId, state: .corrupted);
+  }
+
+  /// 接收进入完整性校验阶段（文件已落盘，比对摘要中）
+  void markReceiveVerifying(String taskId) {
+    _updateTask(taskId, state: .verifying);
   }
 
   /// 接收取消收口

@@ -82,7 +82,7 @@ class StorageSendChannel {
       if (!uploaded) {
         throw Exception('upload file failed: $storageFilePath');
       }
-      final info = StorageFileInfo(fileName: task.fileName, size: task.totalSize);
+      final info = StorageFileInfo(fileName: task.fileName, size: task.totalSize, md5: task.md5);
       final infoCreated = await client.createFile(infoFilePath, utf8.encode(jsonEncode(info)), createDir: true);
       if (!infoCreated) {
         await client.deleteFile(storageFilePath);

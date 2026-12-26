@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
@@ -23,6 +24,7 @@ import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/models/app/version.dart';
+import 'package:crypto/crypto.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,13 +86,17 @@ Device _device(String guid, {String? customName}) => emptyDevice(
     );
 
 void main() {
+  /// 夹具源文件大小，与任务声明的大小一致
+  const sourceSize = 100;
   late AppDatabase db;
+  late Directory tempDir;
   late _FakeDirectChannel directChannel;
   late DeviceRegistry registry;
   late ProviderContainer container;
   late FakeSyncPushNotifier syncPush;
 
   setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('clipshare-send-');
     db = AppDatabase(NativeDatabase.memory());
     directChannel = _FakeDirectChannel();
     syncPush = FakeSyncPushNotifier();
@@ -139,6 +145,7 @@ void main() {
   tearDown(() async {
     container.dispose();
     await db.close();
+    await tempDir.delete(recursive: true);
   });
 
   /// 等待异步调度链传播
@@ -147,11 +154,27 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 250));
   }
 
+  /// 等到通道收到 [count] 个发送任务后再等待调度链传播。
+  /// 派发通道前要异步读取源文件计算摘要，固定延时在机器负载高时可能赶不上
+  Future<void> settleUntilSent(int count) async {
+    final deadline = DateTime.now().add(const Duration(seconds: 5));
+    while (directChannel.sent.length < count) {
+      if (DateTime.now().isAfter(deadline)) {
+        fail('timeout waiting for $count sent jobs, got ${directChannel.sent.length}');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    await settle();
+  }
+
+  /// 生成 [sourceSize] 字节的真实源文件；发送前要读取文件计算摘要，假路径会导致任务失败
   PendingTransferFile pending(String name, {List<String> dirs = const []}) {
+    final file = File('${tempDir.path}/$name');
+    file.writeAsBytesSync(List.filled(sourceSize, 1));
     return PendingTransferFile(
-      filePath: '/tmp/$name',
+      filePath: file.path,
       fileName: name,
-      size: 100,
+      size: sourceSize,
       relativeDirs: dirs,
     );
   }
@@ -163,7 +186,7 @@ void main() {
       pending('a.png', dirs: ['photos']),
       pending('b.png'),
     ]);
-    await settle();
+    await settleUntilSent(1);
 
     final tasks = container.read(fileTransferProvider);
     expect(tasks.length, 2);
@@ -182,7 +205,7 @@ void main() {
       pending('a.txt'),
       pending('b.txt'),
     ]);
-    await settle();
+    await settleUntilSent(1);
 
     //第一个任务开始传输，第二个仍在排队
     expect(directChannel.sent.length, 1);
@@ -192,7 +215,7 @@ void main() {
 
     //释放第一个任务后第二个自动开始，完成任务先保留完成态展示
     directChannel.releaseAt(0);
-    await settle();
+    await settleUntilSent(2);
     expect(directChannel.sent.length, 2);
     tasks = container.read(fileTransferProvider);
     expect(tasks.firstWhere((task) => task.fileName == 'a.txt').state, FileTransferState.done);
@@ -211,7 +234,7 @@ void main() {
     registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
     final notifier = container.read(fileTransferProvider.notifier);
     await notifier.sendFiles(baseDev, [pending('a.txt'), pending('b.txt')]);
-    await settle();
+    await settleUntilSent(1);
 
     final pendingTask = container.read(fileTransferProvider).firstWhere((task) => task.fileName == 'b.txt');
     notifier.cancelTask(pendingTask.id);
@@ -227,7 +250,7 @@ void main() {
     registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
     final notifier = container.read(fileTransferProvider.notifier);
     await notifier.sendFiles(baseDev, [pending('a.txt')]);
-    await settle();
+    await settleUntilSent(1);
 
     final task = container.read(fileTransferProvider).firstWhere((task) => task.fileName == 'a.txt');
     notifier.cancelTask(task.id);
@@ -245,7 +268,7 @@ void main() {
       pending('a.png', dirs: ['photos']),
       pending('b.png', dirs: ['photos']),
     ]);
-    await settle();
+    await settleUntilSent(1);
 
     notifier.cancelGroup(.send, 'dev-1', 'photos');
     directChannel.releaseAt(0);
@@ -265,7 +288,7 @@ void main() {
     final notifier = container.read(fileTransferProvider.notifier);
     await notifier.sendFiles(BaseDeviceInfo.fromDevice(_device('dev-1')), [pending('a.txt')]);
     await notifier.sendFiles(BaseDeviceInfo.fromDevice(_device('dev-2')), [pending('b.txt')]);
-    await settle();
+    await settleUntilSent(2);
 
     //两个设备各有任务同时在传输
     expect(directChannel.sent.length, 2);
@@ -290,6 +313,7 @@ void main() {
     final baseDev = BaseDeviceInfo.fromDevice(_device('dev-1'));
     registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
     await container.read(fileTransferProvider.notifier).sendFiles(baseDev, [pending('local.txt')]);
+    await settleUntilSent(1);
     directChannel.releaseAt(0);
     await settle();
 
@@ -308,7 +332,7 @@ void main() {
     registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
     final notifier = container.read(fileTransferProvider.notifier);
     await notifier.sendFiles(baseDev, [pending('a.txt'), pending('b.txt')]);
-    await settle();
+    await settleUntilSent(1);
 
     notifier.clearFailed(.send);
     await settle();
@@ -331,9 +355,65 @@ void main() {
     registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
 
     await container.read(fileTransferProvider.notifier).sendFiles(baseDev, [pending('a.txt')]);
-    await settle();
+    await settleUntilSent(1);
 
     final task = container.read(fileTransferProvider).single;
     expect(task.devName, 'custom-dev-1');
+  });
+
+  test('发送前计算源文件摘要并随任务交给通道', () async {
+    final content = [1, 2, 3, 4];
+    final file = File('${tempDir.path}/hashed.txt');
+    file.writeAsBytesSync(content);
+    final baseDev = BaseDeviceInfo.fromDevice(_device('dev-1'));
+    registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
+    await container.read(fileTransferProvider.notifier).sendFiles(baseDev, [
+      PendingTransferFile(filePath: file.path, fileName: 'hashed.txt', size: content.length),
+    ]);
+    await settleUntilSent(1);
+
+    final job = directChannel.sent.single;
+    expect(job.task.md5, md5.convert(content).toString());
+    expect(job.task.state, FileTransferState.transferring);
+  });
+
+  test('源文件不可读时任务失败且不触达通道', () async {
+    final baseDev = BaseDeviceInfo.fromDevice(_device('dev-1'));
+    registry.addDevice(baseDev, TransportProtocol.direct, const AppVersion('1.0.0', '100'), const AppVersion('1.0.0', '100'));
+    await container.read(fileTransferProvider.notifier).sendFiles(baseDev, [
+      PendingTransferFile(filePath: '${tempDir.path}/missing.txt', fileName: 'missing.txt', size: sourceSize),
+    ]);
+    await settle();
+
+    expect(directChannel.sent, isEmpty);
+    expect(container.read(fileTransferProvider).single.state, FileTransferState.error);
+  });
+
+  test('接收任务的校验中与损坏态收口，损坏任务按方向清除', () async {
+    final notifier = container.read(fileTransferProvider.notifier);
+    final taskId = notifier.registerReceiveTask(
+      devId: 'dev-1',
+      devName: 'dev-1',
+      fileName: 'a.txt',
+      localPath: '/tmp/a.txt',
+      totalSize: sourceSize,
+      fileId: 1,
+    );
+    notifier.markReceiveVerifying(taskId);
+    await settle();
+    expect(container.read(fileTransferProvider).single.state, FileTransferState.verifying);
+
+    notifier.corruptReceiveTask(taskId);
+    await settle();
+    expect(container.read(fileTransferProvider).single.state, FileTransferState.corrupted);
+
+    //损坏的是接收任务，清除发送方向不影响它
+    notifier.clearFailed(.send);
+    await settle();
+    expect(container.read(fileTransferProvider).single.state, FileTransferState.corrupted);
+
+    notifier.clearFailed(.receive);
+    await settle();
+    expect(container.read(fileTransferProvider), isEmpty);
   });
 }

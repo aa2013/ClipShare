@@ -22,7 +22,7 @@ class _FolderNode {
 
   int get transferredSum => collectTasks().fold(0, (prev, task) => prev + task.transferredBytes);
 
-  bool get hasError => collectTasks().any((task) => task.state == .error);
+  bool get hasError => collectTasks().any((task) => task.state.failed);
 
   bool get hasCancellable => collectTasks().any((task) => task.cancellable);
 }
@@ -139,9 +139,9 @@ class _TransferGroupTileState extends State<TransferGroupTile> {
   }
 }
 
-/// 已结束（完成/取消/失败）的任务数，分组与子文件夹共用
+/// 已结束（完成/取消/失败/损坏）的任务数，分组与子文件夹共用
 int _settledCount(List<FileTransferTask> tasks) {
-  return tasks.where((task) => task.state != .pending && task.state != .transferring).length;
+  return tasks.where((task) => task.state.settled).length;
 }
 
 class _FolderChildren extends StatelessWidget {

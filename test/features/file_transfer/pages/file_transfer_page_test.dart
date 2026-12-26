@@ -166,6 +166,26 @@ void main() {
     expect(find.byIcon(Icons.clear_all_outlined), findsNothing);
   });
 
+  testWidgets('文件损坏任务展示损坏文案而不是通用失败，且可清除', (tester) async {
+    final notifier = _FakeFileTransferNotifier([
+      _task(
+        id: 'receive-corrupted',
+        direction: .receive,
+        fileName: 'bad.zip',
+        state: .corrupted,
+      ),
+    ]);
+    await tester.pumpWidget(_wrap(notifier));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(l10n.transferQueueReceiveTab(1)));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.transferCorrupted), findsWidgets);
+    expect(find.text(l10n.failed), findsNothing);
+    await tester.tap(find.byIcon(Icons.clear_all_outlined));
+    expect(notifier.clearedDirections, [FileTransferDirection.receive]);
+  });
+
   testWidgets('同顶层目录的任务折叠为分组行，展开后逐层展示文件', (tester) async {
     final notifier = _FakeFileTransferNotifier([
       _task(

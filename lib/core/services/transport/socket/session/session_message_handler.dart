@@ -52,6 +52,7 @@ Future<void> _onReceiveFile(Ref ref, SecureSocketClient client, MessageData msg)
       fileName: data.fileName,
       devId: msg.send.guid,
       fileId: data.fileId,
+      md5: data.md5,
     );
   } catch (err, stack) {
     logger.debug(

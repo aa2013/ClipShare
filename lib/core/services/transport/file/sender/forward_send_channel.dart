@@ -48,6 +48,7 @@ class ForwardSendChannel extends _$ForwardSendChannel implements FileSendChannel
         fileId: task.fileId,
         targetDevId: task.devId,
         selfDevId: _localDeviceInfo.baseDeviceInfo.guid,
+        md5: task.md5,
       );
       client.add(msg.encodePacket());
       await _waitReceiverReady(task.fileId);

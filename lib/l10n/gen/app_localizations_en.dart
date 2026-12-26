@@ -1902,6 +1902,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transferCanceled => 'Canceled';
 
   @override
+  String get transferCalculating => 'Calculating checksum';
+
+  @override
+  String get transferVerifying => 'Verifying integrity';
+
+  @override
+  String get transferCorrupted => 'File corrupted';
+
+  @override
   String get clearFailedTransfers => 'Clear failed & canceled';
 
   @override
