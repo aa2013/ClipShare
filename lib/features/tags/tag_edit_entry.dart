@@ -7,9 +7,6 @@ import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 选择弹窗自带遮罩与模糊，路由遮罩保持透明避免叠加变暗。
-const Color _pickerBarrierColor = Colors.transparent;
-
 const String _tag = 'TagEditEntry';
 
 /// 打开标签选择弹窗：平铺多选、搜索创建，确定后按差集保存。
@@ -45,6 +42,8 @@ Future<void> showTagEdit(BuildContext context, WidgetRef ref, int hisId) async {
       context,
       CPickerDialog(
         open: true,
+        // 遮罩与模糊由路由过渡绘制，选择器不再叠加一层
+        scrim: false,
         title: l10n.addTag,
         options: options,
         selected: state.selected.toList(),
@@ -68,7 +67,6 @@ Future<void> showTagEdit(BuildContext context, WidgetRef ref, int hisId) async {
         },
         onClose: () => dialog.close(),
       ),
-      barrierColor: _pickerBarrierColor,
     );
     await dialog.future;
   } finally {

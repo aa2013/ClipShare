@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/widgets/layouts/dialog_frame_layout.dart';
@@ -333,10 +335,35 @@ void main() {
       await dialogManager.tips(state.context, text: 'barrier');
       await tester.pumpAndSettle();
 
+      // 遮罩色由过渡内的共用遮罩绘制，路由自带遮罩保持透明
       final barrier = tester.widget<ModalBarrier>(
         find.byType(ModalBarrier).last,
       );
-      expect(barrier.color, const Color(0x1A000000));
+      expect(barrier.color, isNull);
+      final scrim = tester.widget<CScrimBackdrop>(find.byType(CScrimBackdrop));
+      expect(scrim.tint, const Color(0x1A000000));
+      expect(scrim.progress, 1);
+
+      await closeRemaining(tester);
+    });
+
+    testWidgets('遮罩模糊强度取 scrimSigma 并随过渡进度插值', (tester) async {
+      final state = await pumpHost(tester);
+      await dialogManager.tips(state.context, text: 'blur progress');
+      // 进场进行到一半：模糊强度处于 0 与满值之间
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final entering = tester.widget<CScrimBackdrop>(find.byType(CScrimBackdrop));
+      expect(entering.progress, inExclusiveRange(0, 1));
+      expect(entering.sigma, CMaterialConfig.standard.scrimSigma);
+      final enteringBlur = tester.widget<BackdropFilter>(find.byType(BackdropFilter)).filter;
+      final fullBlur = ImageFilter.blur(sigmaX: entering.sigma, sigmaY: entering.sigma);
+      expect(enteringBlur, isNot(fullBlur));
+      expect(enteringBlur, isNot(ImageFilter.blur(sigmaX: 0, sigmaY: 0)));
+
+      await tester.pumpAndSettle();
+      expect(tester.widget<CScrimBackdrop>(find.byType(CScrimBackdrop)).progress, 1);
+      expect(tester.widget<BackdropFilter>(find.byType(BackdropFilter)).filter, fullBlur);
 
       await closeRemaining(tester);
     });
@@ -374,11 +401,40 @@ void main() {
       await dialogManager.tips(state.context, text: 'degraded');
       await tester.pumpAndSettle();
 
-      final barrier = tester.widget<ModalBarrier>(
-        find.byType(ModalBarrier).last,
-      );
-      expect(barrier.color, const Color(0x1A000000));
+      final scrim = tester.widget<CScrimBackdrop>(find.byType(CScrimBackdrop));
+      expect(scrim.tint, const Color(0x1A000000));
+      expect(scrim.sigma, CMaterialConfig.degraded.scrimSigma);
       expect(find.byType(BackdropFilter), findsOneWidget);
+
+      await closeRemaining(tester);
+    });
+
+    testWidgets('scrim 关闭的内嵌选择弹窗不叠加第二层遮罩，空白处点击仍走 onClose', (tester) async {
+      final state = await pumpHost(tester);
+      late final DialogController dialog;
+      dialog = dialogManager.open(
+        state.context,
+        CPickerDialog(
+          open: true,
+          title: 'Picker',
+          options: const [CPickerOption(key: 'a', label: 'A')],
+          scrim: false,
+          onCommit: (keys) async => true,
+          onClose: () => dialog.close(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // 只有路由过渡绘制的一层遮罩
+      expect(find.byType(CScrimBackdrop), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(find.descendant(of: find.byType(CPickerDialog), matching: find.byType(CScrimBackdrop)), findsNothing);
+
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      expect(dialog.closed, isTrue);
+      expect(find.text('Picker'), findsNothing);
 
       await closeRemaining(tester);
     });
@@ -410,7 +466,6 @@ void main() {
         of: find.byType(CDialog),
         matching: find.byType(BackdropFilter),
       ), findsOneWidget);
-
       await closeRemaining(tester);
     });
 

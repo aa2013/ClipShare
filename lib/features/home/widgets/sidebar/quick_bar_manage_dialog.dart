@@ -154,6 +154,8 @@ class _QuickBarManageDialogState extends ConsumerState<QuickBarManageDialog> {
       context,
       CPickerDialog(
         open: true,
+        // 遮罩与模糊由路由过渡绘制，选择器不再叠加一层
+        scrim: false,
         title: l10n.sidebarQuickAccessAddTitle,
         groups: _buildAddGroups(),
         searchHint: l10n.search,
@@ -173,7 +175,6 @@ class _QuickBarManageDialogState extends ConsumerState<QuickBarManageDialog> {
         },
         onClose: () => controller.close(),
       ),
-      barrierColor: Colors.transparent,
     );
   }
 
