@@ -8,6 +8,7 @@ import 'package:clipshare/core/platform/desktop/hotkey/hot_key_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/main_window_visibility_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/popup_window/popup_windows_provider.dart';
+import 'package:clipshare/core/platform/desktop/window/window_control_provider.dart';
 import 'package:clipshare/core/settings/preference/preference_settings_provider.dart';
 import 'package:clipshare/shared/extensions/size_extension.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -28,6 +29,9 @@ class WindowNotifier extends _$WindowNotifier {
   MainWindowVisibility get _windowVisibility => ref.read(mainWindowVisibilityProvider.notifier);
 
   PopupWindows get _popupWindows => ref.read(popupWindowsProvider.notifier);
+
+  /// 主窗口窗体控制；全屏状态经它同步给标题栏布局。
+  WindowControlNotifier get _windowControl => ref.read(windowControlProvider(null).notifier);
 
   Window? get _window => ref.read(mainWindowProvider);
 
@@ -82,6 +86,10 @@ class WindowNotifier extends _$WindowNotifier {
         _windowVisibility.update(visible: true);
       case WindowResizedEvent():
         unawaited(_saveWindowSize(event.newSize.toSize()));
+      case WindowEnteredFullScreenEvent():
+        _windowControl.setFullScreen(true);
+      case WindowExitedFullScreenEvent():
+        _windowControl.setFullScreen(false);
       default:
     }
   }

@@ -212,7 +212,10 @@ Future<void> _initWindowsManager(Ref ref) async {
   if (kReleaseMode) {
     window.minimumSize = const Size(mainWindowMinimumWidth * 1.0, 200).toNative();
   }
-  if (isUseCustomTitleBar) {
+  if (isMacOS) {
+    // 外框尺寸设置之后切换标题栏形态：内容区随之增减一个标题栏高度，外框保持不变。
+    window.setContentUnderTitleBar(true);
+  } else if (isUseCustomTitleBar){
     window.titleBarStyle = .hidden;
   }
   final startMini = await ref.read(startMiniProvider.future);

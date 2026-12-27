@@ -8,6 +8,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   hotkey_manager_windows
   irondash_engine_context
   local_auth_windows
+  no_screenshot
   smart_auth
   super_native_extensions
   url_launcher_windows

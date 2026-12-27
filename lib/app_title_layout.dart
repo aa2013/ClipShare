@@ -77,6 +77,10 @@ class AppTitleBarLayout extends ConsumerWidget {
     }
     return Column(
       children: [
+        // MacOS 沉浸标题栏：让出交通灯占用的条带，内容从其下方开始。
+        // 该条带仍是原生标题栏视图（仅背景透明），拖动与双击缩放由系统处理。
+        if (isMacOS && !windowControl.fullScreen)
+          const SizedBox(height: macOSTitleBarHeight, width: double.infinity),
         if (isUseCustomTitleBar)
           SizedBox(
             height: AppTitleBarLayout.windowsTitleBarHeight,
