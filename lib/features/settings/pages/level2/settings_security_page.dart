@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:clipshare/core/extensions/ref_extension.dart';
+import 'package:clipshare/core/services/clipboard/clipboard_service_provider.dart';
+import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/core/settings/device/device_settings_provider.dart';
 import 'package:clipshare/core/settings/security/security_settings_provider.dart';
 import 'package:clipshare/features/auth/providers/app_lock_provider.dart';
@@ -102,9 +104,47 @@ class SettingsSecurityPage extends SettingsSectionView {
   @override
   List<SettingEntry> buildSettingEntries(BuildContext context, WidgetRef ref) {
     final securitySettings = ref.watch(securitySettingsProvider).requireValue;
+    final sensitiveFilterEnabled =
+        ref.watch(clipboardSettingsProvider).value?.enableSensitiveContentFilter ?? true;
     final configDao = ref.configDao;
     final appPassword = securitySettings.appPassword;
     return [
+      SettingCard<bool>(
+        searchKeys: const [
+          .enableSensitiveContentFilterTitle,
+          .enableSensitiveContentFilterDesc,
+          .enableSensitiveContentFilterTips,
+        ],
+        title: Row(
+          children: [
+            Flexible(
+              child: Text(
+                l10n.enableSensitiveContentFilterTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 5),
+            InfoTipButton(
+              text: l10n.enableSensitiveContentFilterTips,
+              selectable: true,
+            ),
+          ],
+        ),
+        description: Text(l10n.enableSensitiveContentFilterDesc),
+        value: sensitiveFilterEnabled,
+        action: (v) {
+          return CSwitch(
+            value: v,
+            onChanged: (checked) async {
+              await HapticFeedback.mediumImpact();
+              final clipboardService = ref.read(clipboardProvider.notifier);
+              await clipboardService.setSensitiveContentFilter(checked);
+              return true;
+            },
+          );
+        },
+      ),
       SettingCard(
         searchKeys: const [
           .securitySettingsEnableSecurityTitle,

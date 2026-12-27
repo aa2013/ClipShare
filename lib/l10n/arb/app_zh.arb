@@ -4247,5 +4247,17 @@
   "scriptTestContentPlaceholder": "输入测试内容",
   "@scriptTestContentPlaceholder": {
     "description": "脚本测试面板中测试内容输入框的占位提示"
+  },
+  "enableSensitiveContentFilterTitle": "敏感内容拦截",
+  "@enableSensitiveContentFilterTitle": {
+    "description": "跳过记录敏感凭据与密码管理器内容的开关标题"
+  },
+  "enableSensitiveContentFilterDesc": "跳过记录私钥、API 令牌、JWT 及密码管理器复制的内容",
+  "@enableSensitiveContentFilterDesc": {
+    "description": "敏感内容拦截开关说明"
+  },
+  "enableSensitiveContentFilterTips": "开启后，ClipShare 会自动跳过记录高置信度凭据（PEM/PGP 私钥、GitHub/OpenAI/AWS/Slack/Bearer 令牌、JWT）以及常见密码管理器（1Password、Bitwarden、KeePassXC 等）复制的内容。需要时可随时关闭。",
+  "@enableSensitiveContentFilterTips": {
+    "description": "敏感内容拦截说明弹窗文案"
   }
 }

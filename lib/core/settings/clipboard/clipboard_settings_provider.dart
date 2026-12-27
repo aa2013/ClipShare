@@ -21,6 +21,10 @@ Future<ClipboardSettings> clipboardSettings(Ref ref) async {
       false,
     ),
     isExcludeFormat: await configDao.getConfigByKey(.excludeFormat, true),
+    enableSensitiveContentFilter: await configDao.getConfigByKey(
+      .enableSensitiveContentFilter,
+      true,
+    ),
     recordMaxLength: await configDao.getConfigByKey(
       .recordMaxLength,
       200000,

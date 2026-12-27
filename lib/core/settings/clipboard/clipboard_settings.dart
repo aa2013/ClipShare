@@ -10,6 +10,9 @@ class ClipboardSettings {
   ///Windows 过滤排除格式
   final bool isExcludeFormat;
 
+  ///拦截敏感凭据与密码管理器内容
+  final bool enableSensitiveContentFilter;
+
   ///记录最大长度，超出丢弃
   final int recordMaxLength;
 
@@ -23,6 +26,7 @@ class ClipboardSettings {
     this.sourceRecord = false,
     this.sendBroadcastOnAdd = false,
     this.isExcludeFormat = true,
+    this.enableSensitiveContentFilter = true,
     this.recordMaxLength = 200000,
     this.workingMode = EnvironmentType.none,
     this.listeningWay = ClipboardListeningWay.logs,

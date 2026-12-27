@@ -205,6 +205,42 @@ class SettingsClipboardPage extends SettingsSectionView {
         },
         show: (v) => isWindows,
       ),
+      SettingCard<bool>(
+        searchKeys: const [
+          .enableSensitiveContentFilterTitle,
+          .enableSensitiveContentFilterDesc,
+          .enableSensitiveContentFilterTips,
+        ],
+        title: Row(
+          children: [
+            Flexible(
+              child: Text(
+                l10n.enableSensitiveContentFilterTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 5),
+            InfoTipButton(
+              text: l10n.enableSensitiveContentFilterTips,
+              selectable: true,
+            ),
+          ],
+        ),
+        description: Text(l10n.enableSensitiveContentFilterDesc),
+        value: clipboardSettings.enableSensitiveContentFilter,
+        action: (v) {
+          return CSwitch(
+            value: v,
+            onChanged: (checked) async {
+              await HapticFeedback.mediumImpact();
+              final clipboardService = ref.read(clipboardProvider.notifier);
+              await clipboardService.setSensitiveContentFilter(checked);
+              return true;
+            },
+          );
+        },
+      ),
       SettingCard(
         searchKeys: const [
           .recordMaxLength,

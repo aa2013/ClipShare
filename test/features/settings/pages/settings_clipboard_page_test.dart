@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// 记录隐私格式排除保存调用，隔离原生与配置写入。
 class _FakeClipboardNotifier extends ClipboardNotifier {
   final saved = <bool>[];
+  final savedSensitive = <bool>[];
 
   @override
   Future<void> build() async {}
@@ -23,6 +24,11 @@ class _FakeClipboardNotifier extends ClipboardNotifier {
   @override
   Future<void> setExcludeFormat(bool enabled) async {
     saved.add(enabled);
+  }
+
+  @override
+  Future<void> setSensitiveContentFilter(bool enabled) async {
+    savedSensitive.add(enabled);
   }
 }
 
@@ -55,9 +61,41 @@ void main() {
         return const SizedBox();
       })),
     ));
-    expect(cards, hasLength(4));
+    expect(cards, hasLength(5));
     final keys = cards.expand((card) => card.searchKeys).toList();
     expect(keys, contains(SettingsSearchKey.clipboardSettingsSourceRecordTitle));
+    expect(keys, contains(SettingsSearchKey.enableSensitiveContentFilterTitle));
+  });
+
+  testWidgets('敏感内容拦截开关委托剪贴板服务保存', (tester) async {
+    final fakeClipboard = _FakeClipboardNotifier();
+    final pageContainer = ProviderContainer(overrides: [
+      appDbProvider.overrideWith((ref) async => database),
+      clipboardProvider.overrideWith(() => fakeClipboard),
+    ]);
+    addTearDown(pageContainer.dispose);
+    await tester.runAsync(() async {
+      await pageContainer.read(appDbProvider.future);
+      await pageContainer.read(clipboardSettingsProvider.future);
+    });
+
+    late SettingCard<bool> sensitiveCard;
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: pageContainer,
+      child: MaterialApp(home: Consumer(builder: (context, ref, child) {
+        final cards = const SettingsClipboardPage().buildSettingEntries(context, ref).cast<SettingCard>();
+        sensitiveCard = cards.firstWhere(
+          (card) => card.searchKeys.contains(SettingsSearchKey.enableSensitiveContentFilterTitle),
+        ) as SettingCard<bool>;
+        return const SizedBox();
+      })),
+    ));
+
+    final switchWidget = sensitiveCard.action!(true) as CSwitch;
+    await tester.runAsync(() async {
+      await switchWidget.onChanged!(false);
+    });
+    expect(fakeClipboard.savedSensitive, [false]);
   });
 
   testWidgets('隐私格式排除开关委托剪贴板服务保存，不在页面重复写库', (tester) async {

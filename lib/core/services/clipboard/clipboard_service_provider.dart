@@ -28,6 +28,7 @@ import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare/shared/utils/sensitive_content_detector.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
@@ -140,6 +141,12 @@ class ClipboardNotifier extends _$ClipboardNotifier with ClipboardListener {
     final _ = await ref.refresh(clipboardSettingsProvider.future);
   }
 
+  /// 设置敏感内容拦截开关，写入配置并等待配置重建完成。
+  Future<void> setSensitiveContentFilter(bool enabled) async {
+    await _configDao.addOrUpdate(.enableSensitiveContentFilter, enabled.toString());
+    final _ = await ref.refresh(clipboardSettingsProvider.future);
+  }
+
   @override
   Future<void> onClipboardChanged(
     ClipboardContentType type,
@@ -147,7 +154,22 @@ class ClipboardNotifier extends _$ClipboardNotifier with ClipboardListener {
     ClipboardSource? source,
   ) async {
     final HistoryContentType contentType = .parse(type.name);
-    logger.debug(tag, 'onChange ${content.substring(0, min(content.length, 200))}');
+    if (_clipboardSettings.enableSensitiveContentFilter) {
+      final isTextLike = contentType == .text || contentType == .richText || contentType == .sms;
+      final check = SensitiveContentDetector.check(
+        content: isTextLike ? content : '',
+        sourceAppId: source?.id,
+        sourceAppName: source?.name,
+      );
+      if (check.isSensitive) {
+        logger.info(tag, 'skipped sensitive clipboard content: ${check.reason.name}');
+        return;
+      }
+    }
+    logger.debug(
+      tag,
+      'onChange ${SensitiveContentDetector.redactForLog(content, maxPreview: min(content.length, 200))}',
+    );
     var size = content.length;
     if (contentType == .image || contentType == .file) {
       final file = File(content);

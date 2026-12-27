@@ -3460,4 +3460,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scriptTestContentPlaceholder => 'Enter test content';
+
+  @override
+  String get enableSensitiveContentFilterTitle => 'Filter sensitive content';
+
+  @override
+  String get enableSensitiveContentFilterDesc =>
+      'Skip recording private keys, API tokens, JWTs, and password manager copies';
+
+  @override
+  String get enableSensitiveContentFilterTips =>
+      'When enabled, ClipShare skips recording high-confidence secrets (PEM/PGP private keys, GitHub/OpenAI/AWS/Slack/Bearer tokens, JWTs) and copies from known password managers (1Password, Bitwarden, KeePassXC, etc.). You can disable this anytime.';
 }

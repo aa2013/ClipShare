@@ -91,4 +91,5 @@ enum ConfigKey {
   scheduler,
   quickBarConfig,
   debugCompactScreen,
+  enableSensitiveContentFilter,
 }

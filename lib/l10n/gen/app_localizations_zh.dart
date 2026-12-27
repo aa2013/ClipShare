@@ -3328,4 +3328,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scriptTestContentPlaceholder => '输入测试内容';
+
+  @override
+  String get enableSensitiveContentFilterTitle => '敏感内容拦截';
+
+  @override
+  String get enableSensitiveContentFilterDesc =>
+      '跳过记录私钥、API 令牌、JWT 及密码管理器复制的内容';
+
+  @override
+  String get enableSensitiveContentFilterTips =>
+      '开启后，ClipShare 会自动跳过记录高置信度凭据（PEM/PGP 私钥、GitHub/OpenAI/AWS/Slack/Bearer 令牌、JWT）以及常见密码管理器（1Password、Bitwarden、KeePassXC 等）复制的内容。需要时可随时关闭。';
 }
