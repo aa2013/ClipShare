@@ -117,27 +117,27 @@ class SettingsAppearancePreferencePage extends SettingsSectionView {
           onChanged: (checked) => _setMaterialEffect(ref, .useBlurEffect, checked),
         ),
       ),
-      // 托盘仅桌面端存在，托盘菜单样式行只在桌面端展示。
-      if (isDesktop)
-        SettingCard<TrayMenuStyle>(
-          icon: const SettingsIconTile(icon: Icons.format_list_bulleted_rounded),
-          searchKeys: const [.commonSettingsTrayMenuStyle],
-          title: Text(l10n.commonSettingsTrayMenuStyle),
-          value: preference.trayMenuStyle,
-          tappable: false,
-          action: (v) => CSelect<TrayMenuStyle>(
-            value: v,
-            options: [
-              for (final style in TrayMenuStyle.values)
-                CSelectOption(
-                  value: style,
-                  label: style.label,
-                  icon: Icon(_trayMenuStyleIcon(style)),
-                ),
-            ],
-            onChanged: (style) => _setTrayMenuStyle(ref, style),
-          ),
+      // 托盘菜单样式仅 Windows 支持：应用主题菜单依赖弹窗窗口，其余平台一律系统菜单。
+      SettingCard<TrayMenuStyle>(
+        icon: const SettingsIconTile(icon: Icons.format_list_bulleted_rounded),
+        searchKeys: const [.commonSettingsTrayMenuStyle],
+        title: Text(l10n.commonSettingsTrayMenuStyle),
+        value: preference.trayMenuStyle,
+        tappable: false,
+        action: (v) => CSelect<TrayMenuStyle>(
+          value: v,
+          options: [
+            for (final style in TrayMenuStyle.values)
+              CSelectOption(
+                value: style,
+                label: style.label,
+                icon: Icon(_trayMenuStyleIcon(style)),
+              ),
+          ],
+          onChanged: (style) => _setTrayMenuStyle(ref, style),
         ),
+        show: (v) => isWindows,
+      ),
       SettingCard<AppLanguage>(
         icon: const SettingsIconTile(icon: Icons.public),
         searchKeys: const [.language, .selectLanguage],
