@@ -6478,6 +6478,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter test content'**
   String get scriptTestContentPlaceholder;
+
+  /// Fallback text shown when an image preview cannot be decoded.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load image'**
+  String get imageLoadFailed;
 }
 
 class _AppLocalizationsDelegate

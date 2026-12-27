@@ -62,6 +62,7 @@ class HistoryCardHeader extends ConsumerWidget {
         //来源设备
         CChip(
           leading: const Icon(Icons.devices_rounded),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           selected: true,
           child: consumerWrapper((context, ref) => _buildDeviceChip(history, context, ref)),
         ),
@@ -119,7 +120,7 @@ Widget _buildDeviceChip(History history, BuildContext context, WidgetRef ref) {
   final devName = deviceState.requireValue.getStoredName(devId);
   return Text(
     devName ?? unknownDeviceName,
-    style: const TextStyle(fontSize: 12),
+    style: const TextStyle(fontSize: 11.5),
   );
 }
 

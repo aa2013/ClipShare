@@ -3460,4 +3460,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scriptTestContentPlaceholder => 'Enter test content';
+
+  @override
+  String get imageLoadFailed => 'Failed to load image';
 }

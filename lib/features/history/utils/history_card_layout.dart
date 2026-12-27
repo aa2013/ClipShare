@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 const double historyCardMultiColumnGap = 2.0;
 
 /// 文本卡片的桌面基准高度上限。
-const double historyTextCardBaseMaxHeight = 120.0;
+const double historyTextCardBaseMaxHeight = 132.0;
 
 /// 文本卡片的最小高度。
 const double historyTextCardMinHeight = 80.0;
@@ -18,10 +18,13 @@ const double historyCompactIconButtonSize = 28.0;
 /// 历史列表文本列的最小列宽。
 const double historyTextColumnMinWidth = 240.0;
 
-/// 当前平台文本卡片槽位的固定高度上限。
+/// 当前平台文本卡片槽位的固定高度上限（随系统文字缩放比例弹性增高）。
 double historyTextCardHeight(BuildContext context) {
   final controls = context.cControls;
-  return historyTextCardBaseMaxHeight +
+  final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.0);
+  const baseFixed = 44.0;
+  const scalable = historyTextCardBaseMaxHeight - baseFixed;
+  return (baseFixed + scalable * textScale).ceilToDouble() +
       (controls.iconButtonSm - historyCompactIconButtonSize);
 }
 

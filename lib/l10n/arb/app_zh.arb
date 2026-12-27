@@ -4247,5 +4247,9 @@
   "scriptTestContentPlaceholder": "输入测试内容",
   "@scriptTestContentPlaceholder": {
     "description": "脚本测试面板中测试内容输入框的占位提示"
+  },
+  "imageLoadFailed": "图片加载失败",
+  "@imageLoadFailed": {
+    "description": "图片预览解码失败时的占位提示"
   }
 }

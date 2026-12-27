@@ -4468,5 +4468,9 @@
   "scriptTestContentPlaceholder": "Enter test content",
   "@scriptTestContentPlaceholder": {
     "description": "Placeholder for the test content input in the script test panel."
+  },
+  "imageLoadFailed": "Failed to load image",
+  "@imageLoadFailed": {
+    "description": "Fallback text shown when an image preview cannot be decoded."
   }
 }

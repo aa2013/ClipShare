@@ -228,7 +228,9 @@ class _HistoryCardState extends ConsumerState<HistoryCard> with TickerProviderSt
           onReturnPressed: widget.onReturnPressed,
           actionAnchorKey: widget.actionAnchorKey,
         ),
+        const SizedBox(height: 4),
         buildContent(context, history),
+        const SizedBox(height: 4),
         HistoryCardFooter(history: history, temporary: temporary),
       ],
     );
@@ -240,6 +242,7 @@ class _HistoryCardState extends ConsumerState<HistoryCard> with TickerProviderSt
         //todo glass 应该是可空参数，若空则根据主题来决定
         return CCard(
           tone: .glass,
+          customPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           color: color,
           onTap: leftTapWrapper.wrapperTap,
           onLongPress: () {

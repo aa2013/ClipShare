@@ -13,6 +13,7 @@ class DisplaySizedImage extends StatelessWidget {
     required this.image,
     this.width,
     this.fit,
+    this.errorBuilder,
   });
 
   final ImageProvider<Object> image;
@@ -21,6 +22,8 @@ class DisplaySizedImage extends StatelessWidget {
   final double? width;
 
   final BoxFit? fit;
+
+  final ImageErrorWidgetBuilder? errorBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -32,12 +35,18 @@ class DisplaySizedImage extends StatelessWidget {
         final decodeWidth = _physicalPixels(displayWidth, dpr);
         final decodeHeight = _physicalPixels(displayHeight, dpr);
         if (decodeWidth == null && decodeHeight == null) {
-          return Image(image: image, width: width, fit: fit);
+          return Image(
+            image: image,
+            width: width,
+            fit: fit,
+            errorBuilder: errorBuilder,
+          );
         }
         return Image(
           image: ResizeImage(image, width: decodeWidth, height: decodeHeight, policy: ResizeImagePolicy.fit),
           width: width,
           fit: fit,
+          errorBuilder: errorBuilder,
         );
       },
     );

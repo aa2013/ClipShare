@@ -3328,4 +3328,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scriptTestContentPlaceholder => '输入测试内容';
+
+  @override
+  String get imageLoadFailed => '图片加载失败';
 }
