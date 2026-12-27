@@ -181,10 +181,9 @@ packages:
   clipshare_clipboard_listener:
     dependency: "direct main"
     description:
-      name: clipshare_clipboard_listener
-      sha256: ac09295bbcd9ba85671dafc75e1607de90450f7bf81ef63e13319b9fa4c14848
-      url: "https://pub.dev"
-    source: hosted
+      path: "../clipboard_listener"
+      relative: true
+    source: path
     version: "1.4.5"
   clipshare_ui:
     dependency: "direct main"
