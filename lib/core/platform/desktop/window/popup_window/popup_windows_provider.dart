@@ -176,7 +176,10 @@ class PopupWindows extends _$PopupWindows {
     );
     final window = controller.nativeWindow;
     // 弹窗默认隐藏系统标题栏（macOS 保留系统标题栏）；托盘菜单进一步移除原生非客户区边框。
-    if (isUseCustomTitleBar) {
+    if (isMacOS) {
+      window?.setContentUnderTitleBar(true);
+    }
+    else if (isUseCustomTitleBar) {
       window?.titleBarStyle = .hidden;
     }
     // 浮层只需要关闭，不提供最小化与最大化。
@@ -437,6 +440,16 @@ class PopupWindows extends _$PopupWindows {
           }
         case WindowBlurredEvent():
           _handleBlurred(kind);
+        case WindowEnteredFullScreenEvent():
+          final windowId = _slots[kind]?.window?.id;
+          if (windowId != null) {
+            _windowControlOf(windowId).setFullScreen(true);
+          }
+        case WindowExitedFullScreenEvent():
+          final windowId = _slots[kind]?.window?.id;
+          if (windowId != null) {
+            _windowControlOf(windowId).setFullScreen(false);
+          }
         default:
       }
     });

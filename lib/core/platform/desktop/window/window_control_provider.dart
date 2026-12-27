@@ -45,7 +45,16 @@ class WindowControlNotifier extends _$WindowControlNotifier {
       minimizable: window.isMinimizable,
       maximizable: window.isMaximizable,
       resizable: window.isResizable,
+      fullScreen: window.isFullScreen,
     );
+  }
+
+  /// 同步系统全屏状态；窗口进入/退出全屏本身由原生驱动，这里只跟着刷新。
+  void setFullScreen(bool fullScreen) {
+    if (state.fullScreen == fullScreen) {
+      return;
+    }
+    state = state.copyWith(fullScreen: fullScreen);
   }
 
   /// 注册窗体控制按钮点击监听

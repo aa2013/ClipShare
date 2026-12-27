@@ -21,6 +21,9 @@ class WindowControlState {
   /// 历史弹窗是否固定（固定后失焦不自动关闭）。
   final bool historyPopupPinned;
 
+  /// 是否处于系统全屏；全屏没有标题栏，沉浸标题栏的顶部让位随之取消。
+  final bool fullScreen;
+
   const WindowControlState({
     this.maxWindow = false,
     this.maximizable = false,
@@ -29,6 +32,7 @@ class WindowControlState {
     this.resizable = false,
     this.alwaysOnTop = false,
     this.historyPopupPinned = false,
+    this.fullScreen = false,
   });
 
   WindowControlState copyWith({
@@ -39,6 +43,7 @@ class WindowControlState {
     bool? resizable,
     bool? alwaysOnTop,
     bool? historyPopupPinned,
+    bool? fullScreen,
   }) {
     return WindowControlState(
       maxWindow: maxWindow ?? this.maxWindow,
@@ -48,6 +53,7 @@ class WindowControlState {
       resizable: resizable ?? this.resizable,
       alwaysOnTop: alwaysOnTop ?? this.alwaysOnTop,
       historyPopupPinned: historyPopupPinned ?? this.historyPopupPinned,
+      fullScreen: fullScreen ?? this.fullScreen,
     );
   }
 }

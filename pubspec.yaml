@@ -48,7 +48,9 @@ dependencies:
   # 日志
   logger: ^2.0.2+1
   # 检测网络变化
-  connectivity_plus: ^7.3.2
+  # 7.1.0+ 的 macOS 源码引用 macOS 26 SDK 才有的 NWPath.isUltraConstrained，
+  # 低于 Xcode 26.1.1 时编译报错（#available 挡不住缺失符号），故锁定 7.0.0
+  connectivity_plus: 7.0.0
   # 本机信息
   device_info_plus: ^13.3.0
   # 包信息
@@ -120,7 +122,8 @@ dependencies:
   # 类 json 的二进制序列化
   msgpack_dart: ^1.0.1
   # 唤醒
-  wakelock_plus: ^1.8.2
+  # 1.8.1+ 要求 dbus ^0.8.0，与 connectivity_plus 7.0.0 依赖的 nm 0.5.0（dbus ^0.7.0）冲突
+  wakelock_plus: 1.8.0
   # 二维码生成
   qr_flutter: ^4.1.0
   # 二维码扫描

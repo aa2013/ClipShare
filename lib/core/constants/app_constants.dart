@@ -40,7 +40,10 @@ const String windowsDevAppUserModelId = '$windowsAppUserModelId.dev';
 //数据广播Action
 const kOnHistoryChangedBroadcastAction = '$appPkg.ACTION_ON_HISTORY_CHANGED';
 
-const double macOSSafeAreaHeight = 25;
+/// macOS 沉浸标题栏顶部让给系统交通灯并作为拖拽热区的高度。
+///
+/// 系统不通过 MediaQuery 上报标题栏高度，按标准窗口实测值固定。
+const double macOSTitleBarHeight = 28;
 
 const androidRootStoragePath = '/storage/emulated/0';
 const androidDownloadPath = '$androidRootStoragePath/Download';
