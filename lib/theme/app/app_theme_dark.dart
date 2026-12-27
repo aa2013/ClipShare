@@ -28,4 +28,10 @@ const darkPinTheme = PinTheme(
 
 final darkThemeData = CTheme.dark(
   config: _themeConfig,
-).copyWith(pageTransitionsTheme: _pageTransitionsTheme);
+).copyWith(
+  pageTransitionsTheme: _pageTransitionsTheme,
+  tooltipTheme: _buildTooltipTheme(
+    _themeConfig.darkColors,
+    _themeConfig.darkShadows,
+  ),
+);

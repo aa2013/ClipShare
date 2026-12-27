@@ -27,4 +27,10 @@ const lightPinTheme = PinTheme(
 
 final lightThemeData = CTheme.light(
   config: _themeConfig,
-).copyWith(pageTransitionsTheme: _pageTransitionsTheme);
+).copyWith(
+  pageTransitionsTheme: _pageTransitionsTheme,
+  tooltipTheme: _buildTooltipTheme(
+    _themeConfig.lightColors,
+    _themeConfig.lightShadows,
+  ),
+);

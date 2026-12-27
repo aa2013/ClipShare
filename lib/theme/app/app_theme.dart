@@ -12,10 +12,36 @@ part 'app_theme_dark.dart';
 /// Segoe UI 后中文观感变化。todo 应该跟随语言和配置变化（自定义字体？）
 const _windowsFontFamily = 'Microsoft YaHei';
 
-/// CTheme 公共配置：Windows 强制微软雅黑，其他平台沿用 CTheme 默认字体。
+/// CTheme 公共配置：Windows 强制微软雅黑，并提高浮层/气泡 glassBg 不透明度以保障 Tooltip 可读性。
 final _themeConfig = CThemeConfig.standard.copyWith(
   fontFamily: isWindows ? _windowsFontFamily : null,
+  lightColors: AppColors.light.copyWith(
+    glassBg: const Color(0xE0F7FAFD),
+  ),
+  darkColors: AppColors.dark.copyWith(
+    glassBg: const Color(0xE0161E26),
+  ),
 );
+
+/// Material 原生 Tooltip 样式与高不透明度 CTooltip 保持一致。
+TooltipThemeData _buildTooltipTheme(AppColors colors, CShadows shadows) {
+  return TooltipThemeData(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    textStyle: TextStyle(
+      fontSize: 12,
+      color: colors.ink,
+      height: 1.35,
+    ),
+    decoration: BoxDecoration(
+      color: colors.glassBg,
+      borderRadius: CRadii.standard.borderMd,
+      border: Border.all(
+        color: colors.line.withValues(alpha: 0.7),
+      ),
+      boxShadow: shadows.pop,
+    ),
+  );
+}
 
 /// 主窗口页面过渡：新页自右侧整页线性滑入，返回时整页线性滑出，被覆盖页保持不动。
 class AppPageTransitionsBuilder extends PageTransitionsBuilder {
