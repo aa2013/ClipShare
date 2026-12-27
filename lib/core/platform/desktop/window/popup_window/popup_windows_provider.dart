@@ -230,12 +230,18 @@ class PopupWindows extends _$PopupWindows {
   /// 按弹窗类型显示并置前：历史弹窗不激活显示，其余弹窗显示后聚焦。
   void _presentWindow(PopupWindowSlot slot) {
     final window = slot.window;
-    if (slot.kind.autoFocusOnShow) {
-      window?.show();
-      window?.focus();
+    if (window == null) {
       return;
     }
-    window?.showInactive();
+    if (slot.kind.autoFocusOnShow) {
+      window.show();
+      window.focus();
+    } else {
+      window.showInactive();
+    }
+    // Linux GTK3 后端的 keep-above 只对已映射窗口生效，创建期（未映射）设置的
+    // 置顶会被窗口管理器静默丢弃且 map 后无补发，显示后需重设一次。
+    window.isAlwaysOnTop = true;
   }
 
   /// 按偏好隐藏指定弹窗：开启失焦自动关闭且未固定时才隐藏；
