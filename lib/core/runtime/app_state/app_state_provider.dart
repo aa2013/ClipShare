@@ -38,7 +38,10 @@ class AppStateNotifier extends _$AppStateNotifier {
     _forwardStatusListener.cancel();
   }
 
-  void _onNetworkChanged(ConnectivityResult result) {
+  /// 网络变化回调：connectivity_plus 6+ 上报当前全部活跃网络接口（取首个为代表），
+  /// 空列表等价于无网络（ConnectivityResult.none）
+  void _onNetworkChanged(List<ConnectivityResult> results) {
+    final result = results.isEmpty ? ConnectivityResult.none : results.first;
     _networkChangedTimer?.cancel();
     _networkChangedTimer = Timer(1500.ms, () {
       logger.debug(tag, 'Network changed -> ${result.name}');

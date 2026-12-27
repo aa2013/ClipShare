@@ -108,10 +108,12 @@ class FileUtil {
 
   ///选择目录并校验其是否可写，以便调用方区分取消选择和不可写目录。
   static Future<WritableDirectoryPickResult> pickWritableDirectory() async {
-    final directory = await FilePicker.platform.getDirectoryPath(lockParentWindow: true);
-    if (directory == null) {
+    // pickDirectory 在桌面端返回 file:// URI（Android 为 content:// 树 URI）
+    final uri = await FilePicker.pickDirectory(windowsOptions: const WindowsOptions(lockParentWindow: true));
+    if (uri == null) {
       return const WritableDirectoryPickResult.cancelled();
     }
+    final directory = uri.toFilePath();
     if (!testWriteable(directory)) {
       return const WritableDirectoryPickResult.unwritable();
     }
@@ -161,12 +163,7 @@ class FileUtil {
     String fileName,
     String content,
   ) async {
-    String? outputPath = await FilePicker.platform.saveFile(
-      dialogTitle: title,
-      fileName: fileName,
-      bytes: utf8.encode(content),
-    );
-    return outputPath;
+    return exportFileBytes(title, fileName, utf8.encode(content));
   }
 
   ///导出文件
@@ -175,12 +172,12 @@ class FileUtil {
     String fileName,
     Uint8List bytes,
   ) async {
-    String? outputPath = await FilePicker.platform.saveFile(
+    final uri = await FilePicker.saveFile(
       dialogTitle: title,
       fileName: fileName,
       bytes: bytes,
     );
-    return outputPath;
+    return uri?.toFilePath();
   }
 
   ///获取文件夹下的所有文件
@@ -194,9 +191,9 @@ class FileUtil {
 
   ///选择文件
   static Future<List<PlatformFile>> pickFiles() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(allowMultiple: true);
-    if (result == null) return [];
-    return result.files;
+    // 上游 13.x 取消选择返回空列表（旧版返回 null 的 FilePickerResult）
+    final files = await FilePicker.pickFiles();
+    return files;
   }
 
   static Future<void> extractZipFile(File zipFile, Directory destDir) async {

@@ -68,7 +68,7 @@ class NotifyNotifier extends _$NotifyNotifier {
     );
 
     await _notification.initialize(
-      settings,
+      settings: settings,
       onDidReceiveNotificationResponse: (NotificationResponse response) async {
         final raw = response.payload;
         NotificationPayload? payload;
@@ -208,10 +208,10 @@ class NotifyNotifier extends _$NotifyNotifier {
       notifyId = _notifyId;
       _notifyId++;
       await _notification.show(
-        notifyId,
-        title,
-        content,
-        notificationDetails,
+        id: notifyId,
+        title: title,
+        body: content,
+        notificationDetails: notificationDetails,
         payload: payload == null ? null : jsonEncode(payload.toJson()),
       );
     }
@@ -246,7 +246,7 @@ class NotifyNotifier extends _$NotifyNotifier {
     if (isAndroid) {
       _androidChannel.cancelNotify(notifyId);
     } else {
-      _notification.cancel(notifyId);
+      _notification.cancel(id: notifyId);
     }
     _notifyIds[key]!.remove(notifyId);
     _payloadById.remove(notifyId);
@@ -267,7 +267,7 @@ class NotifyNotifier extends _$NotifyNotifier {
       if (isAndroid) {
         _androidChannel.cancelNotify(id);
       } else {
-        _notification.cancel(id);
+        _notification.cancel(id: id);
       }
       _payloadById.remove(id);
     }
@@ -282,7 +282,7 @@ class NotifyNotifier extends _$NotifyNotifier {
       if (isAndroid) {
         _androidChannel.cancelNotify(id);
       } else {
-        _notification.cancel(id);
+        _notification.cancel(id: id);
       }
       _payloadById.remove(id);
     }

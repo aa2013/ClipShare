@@ -64,6 +64,14 @@ add_subdirectory("runner")
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# 部分插件源码为 UTF-8 编码，MSVC 默认按系统代码页(936)解码会报 C4819 并被 /WX 升级为错误；
+# 仅对这类插件单独指定 /utf-8，其余插件保持默认代码页
+foreach(_utf8_plugin connectivity_plus_plugin no_screenshot_plugin)
+  if(TARGET ${_utf8_plugin})
+    target_compile_options(${_utf8_plugin} PRIVATE /utf-8)
+  endif()
+endforeach()
+
 
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can

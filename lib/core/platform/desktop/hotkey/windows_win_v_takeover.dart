@@ -17,10 +17,9 @@ Future<bool> isWinVDisabled() async {
   if (!isWindows) {
     return false;
   }
-  final key = Registry.openPath(RegistryHive.currentUser, path: _advancedRegistryPath);
+  final key = CURRENT_USER.open(_advancedRegistryPath);
   try {
-    final value = key.getStringValue(_disabledHotkeysValueName) ?? '';
-    return _containsWinVDisabledHotkey(value);
+    return _containsWinVDisabledHotkey(key.getString(_disabledHotkeysValueName) ?? '');
   } finally {
     key.close();
   }
@@ -33,17 +32,16 @@ Future<bool> takeOverWinV() async {
   if (!isWindows) {
     return false;
   }
-  final key = Registry.openPath(
-    RegistryHive.currentUser,
-    path: _advancedRegistryPath,
-    desiredAccessRights: AccessRights.allAccess,
+  final key = CURRENT_USER.open(
+    _advancedRegistryPath,
+    config: const RegistryOpenConfig(access: RegistryAccess.all),
   );
   try {
-    final value = key.getStringValue(_disabledHotkeysValueName) ?? '';
+    final value = key.getString(_disabledHotkeysValueName) ?? '';
     if (_containsWinVDisabledHotkey(value)) {
       return false;
     }
-    key.createValue(RegistryValue.string(_disabledHotkeysValueName, '$value$_winVDisabledHotkey'));
+    key.setValue(_disabledHotkeysValueName, RegistryValue.string('$value$_winVDisabledHotkey'));
     return true;
   } finally {
     key.close();
@@ -57,21 +55,20 @@ Future<bool> restoreWinV() async {
   if (!isWindows) {
     return false;
   }
-  final key = Registry.openPath(
-    RegistryHive.currentUser,
-    path: _advancedRegistryPath,
-    desiredAccessRights: AccessRights.allAccess,
+  final key = CURRENT_USER.open(
+    _advancedRegistryPath,
+    config: const RegistryOpenConfig(access: RegistryAccess.all),
   );
   try {
-    final value = key.getStringValue(_disabledHotkeysValueName) ?? '';
+    final value = key.getString(_disabledHotkeysValueName) ?? '';
     if (!_containsWinVDisabledHotkey(value)) {
       return false;
     }
     final restored = _removeWinVDisabledHotkey(value);
     if (restored.isEmpty) {
-      key.deleteValue(_disabledHotkeysValueName);
+      key.removeValue(_disabledHotkeysValueName);
     } else {
-      key.createValue(RegistryValue.string(_disabledHotkeysValueName, restored));
+      key.setValue(_disabledHotkeysValueName, RegistryValue.string(restored));
     }
     return true;
   } finally {
