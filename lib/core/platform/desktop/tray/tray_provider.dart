@@ -51,7 +51,11 @@ class TrayNotifier extends _$TrayNotifier {
   PopupWindows get _popupWindows => ref.read(popupWindowsProvider.notifier);
 
   /// 托盘菜单样式；偏好未加载完成时回退系统菜单。
-  TrayMenuStyle get _style => _menuStyle ?? TrayMenuStyle.system;
+  TrayMenuStyle get _style => _menuStyle ?? .system;
+
+  /// 应用主题菜单样式仅 Windows 支持：Linux 托盘宿主摘掉系统菜单后
+  /// 无法可靠触发应用菜单窗口，其余平台一律收敛为系统菜单。
+  TrayMenuStyle _supportedStyle(TrayMenuStyle style) => isWindows ? style : .system;
 
   bool _initialized = false;
   bool _flashing = false;
@@ -123,11 +127,11 @@ class TrayNotifier extends _$TrayNotifier {
     _initialized = true;
   }
 
-  /// 读取托盘菜单样式偏好；读取失败时回退系统菜单。
+  /// 读取托盘菜单样式偏好；读取失败或平台不支持时回退系统菜单。
   Future<TrayMenuStyle> _readMenuStyle() async {
     try {
       final preference = await ref.read(preferenceSettingsProvider.future);
-      return preference.trayMenuStyle;
+      return _supportedStyle(preference.trayMenuStyle);
     } catch (err, stack) {
       logger.error(tag, err, stack);
       return TrayMenuStyle.system;
@@ -140,7 +144,7 @@ class TrayNotifier extends _$TrayNotifier {
       if (next.isLoading || next.hasError) {
         return;
       }
-      final style = next.requireValue.trayMenuStyle;
+      final style = _supportedStyle(next.requireValue.trayMenuStyle);
       if (style == _menuStyle) {
         return;
       }
@@ -228,7 +232,7 @@ class TrayNotifier extends _$TrayNotifier {
   }
 
   /// 双击托盘图标显示主窗口；Linux 的单击已被托盘宿主菜单占用，保持仅菜单行为。
-  /// 应用主题菜单样式下，右键托盘改为弹出应用菜单窗口。
+  /// 应用主题菜单样式下，右键托盘改为弹出应用菜单窗口（仅 Windows 支持）。
   void _onTrayIconEvent(TrayIconEvent event) {
     if (event is TrayIconDoubleClickedEvent && !isLinux) {
       showWindow();
