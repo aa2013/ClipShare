@@ -181,10 +181,11 @@ packages:
   clipshare_clipboard_listener:
     dependency: "direct main"
     description:
-      path: "../clipshare_clipboard_listener"
-      relative: true
-    source: path
-    version: "1.4.6"
+      name: clipshare_clipboard_listener
+      sha256: ea8e0e7c3c8d505d6a33d32bb489f82df86b661b892590b16c68ea982ef46350
+      url: "https://pub.flutter-io.cn"
+    source: hosted
+    version: "1.4.7"
   clipshare_ui:
     dependency: "direct main"
     description:

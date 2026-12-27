@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
-import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
+import 'package:clipshare/core/platform/desktop/window/window_provider.dart';
 import 'package:clipshare/core/runtime/app_state/app_state.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';

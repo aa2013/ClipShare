@@ -1,5 +1,4 @@
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/popup_window/popup_windows_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/window_control_clicked_listener.dart';
 import 'package:clipshare/core/platform/desktop/window/window_control_state.dart';

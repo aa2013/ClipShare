@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/features/history/enums/history_card_menu_action.dart';
@@ -125,7 +126,7 @@ class _HistoryDetailSheetState extends ConsumerState<HistoryDetailSheet> {
             leading: sourceEntry,
           ),
         ),
-        if (_history.isFile) ...[
+        if (_history.isFile && isMobile) ...[
           SizedBox(width: sp.sp2),
           CIconButton(
             size: .sm,

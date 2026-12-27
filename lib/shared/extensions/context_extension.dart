@@ -1,6 +1,7 @@
 // ignore_for_file: implementation_imports, invalid_use_of_internal_member
 
 import 'package:clipshare/shared/constants/ui_constants.dart';
+import 'package:clipshare/shared/utils/main_window_holder.dart';
 import 'package:flutter/src/foundation/_features.dart' show isWindowingEnabled;
 import 'package:flutter/src/widgets/_window.dart' as fw;
 import 'package:material_ui/material_ui.dart';
@@ -50,7 +51,10 @@ extension ContextExtension on BuildContext {
   ///当前主题默认文本样式
   TextStyle get defaultTextStyle => DefaultTextStyle.of(this).style;
 
-  /// 当前上下文所属弹窗窗口的原生控制器；主窗口由原生入口创建没有 `WindowScope`，返回 null。
+  /// 当前上下文所属弹窗窗口的原生控制器；主窗口返回 null。
+  ///
+  /// 主窗口同样由 Dart 创建并处于 `WindowScope` 之下，因此不能仅按
+  /// `WindowScope` 是否存在区分子窗口，需与启动期创建的主窗口控制器比对实例。
   ///
   /// 未开启 windowing（如 widget 测试、未启用该特性的平台）时 `WindowScope` 查询会直接抛错，
   /// 先按没有弹窗窗口处理。
@@ -58,7 +62,11 @@ extension ContextExtension on BuildContext {
     if (!isWindowingEnabled) {
       return null;
     }
-    return fw.WindowScope.maybeOf(this);
+    final controller = fw.WindowScope.maybeOf(this);
+    if (controller == null || identical(controller, MainWindowHolder.controller)) {
+      return null;
+    }
+    return controller;
   }
 
   /// 当前上下文所属弹窗窗口的 id；主窗口返回 null。

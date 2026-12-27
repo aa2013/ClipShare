@@ -1,21 +1,26 @@
-import 'dart:convert';
 import 'dart:io';
 
+import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/extensions/history_extension.dart';
-import 'package:clipshare/core/database/tables/history.dart';
-import 'package:clipshare/core/extensions/file_extension.dart';
+import 'package:clipshare/core/platform/desktop/window/window_provider.dart';
+import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/utils/in_app_drag_tracker.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:super_drag_and_drop/super_drag_and_drop.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart';
+import 'package:nativeapi_flutter/windowing.dart';
 
-/// 使历史卡片可作为原生拖拽源，拖出到资源管理器或文本输入框。
+/// 使历史卡片可作为原生拖拽源，拖出到文件管理器或文本输入框。
 ///
-/// 图片/文件按文件拖出；文本默认拖出纯文本，按住 Ctrl 时拖出为虚拟 txt 文件。
-/// Windows 与部分目标控件会优先消费虚拟文件格式，若同时注册纯文本与虚拟文件，
-/// 可能导致输入框拿不到纯文本，因此文本仅在按住 Ctrl 时才注册虚拟文件。
-class HistoryNativeDragItemWrapper extends StatelessWidget {
+/// 图片/文件按文件路径拖出，文本按纯文本拖出。
+///
+/// 原生拖放目标按窗口注册，多窗口下必须显式传入所属窗口，否则交给组件
+/// 按焦点自行挑选时可能落到别的窗口。
+class HistoryNativeDragItemWrapper extends ConsumerWidget {
+  /// 待拖出的历史记录。
   final History history;
+
+  /// 卡片内容。
   final Widget child;
 
   const HistoryNativeDragItemWrapper({
@@ -25,78 +30,49 @@ class HistoryNativeDragItemWrapper extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final String fileName;
-    // 必须声明为 final：非 final 的可空局部变量在跨 await 后会失去类型提升
-    final File? file;
-    if (history.isImage || history.isFile) {
-      final contentFile = File(history.content);
-      file = contentFile;
-      fileName = contentFile.fileName;
-    } else {
-      file = null;
-      fileName = 'clipshare-${history.id}.txt';
+  Widget build(BuildContext context, WidgetRef ref) {
+    final window = _windowOf(context, ref);
+    if (window == null) {
+      return child;
     }
-    return DragItemWidget(
-      allowedOperations: () => [DropOperation.copy],
-      dragItemProvider: (request) async {
-        DragItem? item;
-        if (file == null) {
-          item = DragItem(
-            suggestedName: fileName,
-            localData: {'type': 'clipshare-history-text'},
-          );
-          final content = history.isNotification
-              ? (history.notificationContent ?? '')
-              : history.content;
-          if (_shouldDragTextAsVirtualFile(item)) {
-            item.addVirtualFile(
-              format: Formats.plainTextFile,
-              provider: (sinkProvider, progress) {
-                final bytes = utf8.encode(content);
-                final sink = sinkProvider(fileSize: bytes.length);
-                sink.add(bytes);
-                sink.close();
-              },
-            );
-          } else {
-            item.add(Formats.plainText(content));
-          }
-        } else {
-          final File localFile = file;
-          // 本地文件已被删除时取消拖拽
-          if (!await localFile.exists()) {
-            return null;
-          }
-          item = DragItem(
-            suggestedName: fileName,
-            localData: {
-              'type': 'clipshare-history-${history.type.toLowerCase()}',
-            },
-          );
-          item.add(Formats.fileUri(localFile.uri));
-          if (history.isImage) {
-            item.add(Formats.png.lazy(localFile.readAsBytes));
-          }
-        }
-        return item;
-      },
-      child: DraggableWidget(
-        onDragConfiguration: (configuration, session) {
-          InAppDragTracker.begin(session);
-          return configuration;
-        },
-        child: child,
-      ),
+    final file = _sourceFile;
+    // 本地文件已被删除时不可拖出，退化为普通内容。
+    if (file != null && !file.existsSync()) {
+      return child;
+    }
+    return DragOutArea(
+      window: window,
+      filePaths: file == null ? const [] : [file.path],
+      text: file == null ? _dragText : null,
+      operation: DragOperation.copy,
+      onDragStarted: InAppDragTracker.begin,
+      onDragEnded: (_) => InAppDragTracker.end(),
+      child: child,
     );
   }
 
-  /// 判断文本历史是否按文件形式拖出；按键修饰代表用户明确想要生成 txt 文件。
-  ///
-  /// Windows 和部分目标控件会优先消费虚拟文件格式，若同时注册纯文本和虚拟文件，
-  /// 可能导致输入框拿不到纯文本，甚至触发虚拟文件流后卡死。
-  bool _shouldDragTextAsVirtualFile(DragItem item) {
-    final keyboard = HardwareKeyboard.instance;
-    return item.virtualFileSupported && keyboard.isControlPressed;
+  /// 拖出所用的源文件；文本类历史没有对应文件。
+  File? get _sourceFile {
+    if (!history.isImage && !history.isFile) {
+      return null;
+    }
+    return File(history.content);
+  }
+
+  /// 文本类历史的拖出内容；通知类优先取通知正文。
+  String get _dragText {
+    if (history.isNotification) {
+      return history.notificationContent ?? '';
+    }
+    return history.content;
+  }
+
+  /// 卡片所在窗口：弹窗取自身原生窗口，主窗口取启动期注入的句柄。
+  Window? _windowOf(BuildContext context, WidgetRef ref) {
+    final controller = context.popupWindowController;
+    if (controller == null) {
+      return ref.read(mainWindowProvider);
+    }
+    return nativeWindowOf(controller);
   }
 }

@@ -4,16 +4,20 @@ import 'dart:async';
 
 import 'package:clipshare/app.dart';
 import 'package:clipshare/core/constants/app_constants.dart';
+import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
-import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
+import 'package:clipshare/core/platform/desktop/window/window_provider.dart';
 import 'package:clipshare/core/settings/app_paths/custom_path_resolver.dart';
 import 'package:clipshare/shared/utils/log.dart';
+import 'package:clipshare/shared/utils/main_window_holder.dart';
 import 'package:clipshare/shared/utils/windows_injector.dart';
 import 'package:clipshare/shared/widgets/base/startup_error_view.dart';
 import 'package:flutter/src/foundation/_features.dart' show isWindowingEnabled;
+import 'package:flutter/src/widgets/_window.dart' as fw;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nativeapi_flutter/nativeapi_flutter.dart';
+import 'package:nativeapi_flutter/windowing.dart';
 
 Future<void> main(List<String> args) async {
   // 在 WidgetsFlutterBinding.ensureInitialized() 之前：stable 没有
@@ -26,7 +30,9 @@ Future<void> main(List<String> args) async {
       Window? mainWindow;
       try {
         if (isDesktop) {
-          mainWindow = _resolveMainWindow();
+          // 桌面主窗口由 Dart 建立：macOS 引擎只允许在没有任何 FlutterViewController
+          // 时启用多视图，弹窗共用同一引擎，故启动期不能存在原生窗口控制器。
+          mainWindow = _createMainWindow();
           if (isWindows) {
             //解决 windows 下 win + v 无法写入到输入框的问题
             WindowsInjector.instance.injectKeyData();
@@ -34,13 +40,16 @@ Future<void> main(List<String> args) async {
         }
         //路径配置必须先于 runApp 完成，启动期的 appDb/appPaths 会同步读取该全局配置
         await initCustomPathConfig();
-        runApp(
-          ProviderScope(
-            // 主窗口句柄启动时解析一次，注入容器共享
-            overrides: [mainWindowProvider.overrideWithValue(mainWindow)],
-            child: const ClipShareApp(),
-          ),
+        final app = ProviderScope(
+          // 主窗口句柄启动时创建一次，注入容器共享
+          overrides: [mainWindowProvider.overrideWithValue(mainWindow)],
+          child: _buildWindowRoot(const ClipShareApp()),
         );
+        if (isDesktop) {
+          runWidget(app);
+        } else {
+          runApp(app);
+        }
       } catch (err, stack) {
         _showStartupError(err, stack, mainWindow);
       }
@@ -52,22 +61,55 @@ Future<void> main(List<String> args) async {
   );
 }
 
+/// 把 [app] 挂到主窗口视图上；移动端没有独立窗口控制器，直接渲染。
+///
+/// 多视图下不存在隐式视图，`runApp` 会因取不到隐式视图而抛错，必须用 `runWidget`。
+/// [fw.Window] 必须是根组件：它自带视图引导，而 `ViewAnchor` 的子组件需要依附
+/// 外层视图渲染，在根位置没有外层视图可依附。
+Widget _buildWindowRoot(Widget app) {
+  final controller = MainWindowHolder.controller;
+  if (!isDesktop || controller == null) {
+    return app;
+  }
+  return fw.Window(controller: controller, child: app);
+}
+
+/// 创建主窗口，显示时机由启动流程决定。
+///
+/// 窗口创建时引擎尚未首帧渲染，此时改动可见性会让 Metal 层在无有效尺寸的
+/// 视图上建立渲染目标，因此这里只做尺寸与标题栏准备，显隐交给
+/// `_initWindowsManager` 读配置后统一处理。
+Window? _createMainWindow() {
+  final controller = fw.WindowController(
+    size: defaultWindowSize,
+    title: appName,
+    delegate: MainWindowDelegate(),
+  );
+  MainWindowHolder.controller = controller;
+  final window = controller.nativeWindow;
+  if (window == null) {
+    logger.error('startup', 'main window handle not found');
+    return null;
+  }
+  if (isUseCustomTitleBar) {
+    window.titleBarStyle = TitleBarStyle.hidden;
+  }
+  return window;
+}
+
 /// 启动初始化失败时记录日志并展示错误页；桌面端先显示可能仍处于隐藏状态的主窗口。
 void _showStartupError(Object err, StackTrace stack, Window? mainWindow) {
   logger.error('startup-error', err, stack);
-  if (isDesktop) {
-    var window = mainWindow;
-    if (window == null) {
-      try {
-        window = _resolveMainWindow();
-      } catch (resolveErr, resolveStack) {
-        logger.error('startup-error', resolveErr, resolveStack);
-      }
-    }
-    window?.show();
-    window?.focus();
+  final errorApp = StartupErrorApp(error: err, stackTrace: stack);
+  final controller = MainWindowHolder.controller;
+  if (!isDesktop || controller == null) {
+    runApp(errorApp);
+    return;
   }
-  runApp(StartupErrorApp(error: err, stackTrace: stack));
+  final window = mainWindow;
+  window?.show();
+  window?.focus();
+  runWidget(fw.Window(controller: controller, child: errorApp));
 }
 
 /// 桌面端保持帧调度的绑定。
@@ -96,21 +138,4 @@ class ClipShareWidgetsFlutterBinding extends WidgetsFlutterBinding {
     }
     super.scheduleFrame();
   }
-}
-
-/// 解析 runner 创建的主窗口。
-///
-/// 正常启动时主窗口是唯一窗口；热重启时弹窗可能仍存在且处于前台，
-/// `getCurrent` 会返回弹窗，因此按窗口标题回退查找主窗口。
-Window? _resolveMainWindow() {
-  final current = WindowManager.instance.getCurrent();
-  if (current?.title == appName) {
-    return current;
-  }
-  for (final window in WindowManager.instance.getAll()) {
-    if (window.title == appName) {
-      return window;
-    }
-  }
-  return current;
 }

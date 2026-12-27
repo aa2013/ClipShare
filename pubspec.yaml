@@ -101,8 +101,7 @@ dependencies:
   # 月份选择
   month_picker_dialog: ^5.1.2
   # 剪贴板监听
-  clipshare_clipboard_listener:
-    path: ../clipboard_listener
+  clipshare_clipboard_listener: ^1.4.7
   # 主题切换动画（fork 已迁移到 material_ui）
   animated_theme_switcher:
     git:

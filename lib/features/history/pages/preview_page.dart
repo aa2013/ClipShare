@@ -255,7 +255,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                 ),
               ),
             ),
-            if (!isLinux)
+            if (isMobile)
               CIconButton(
                 size: .sm,
                 onPressed: () {

@@ -11,7 +11,6 @@ import 'package:clipshare/core/platform/channels/android/android_channel_provide
 import 'package:clipshare/core/platform/channels/clip/clip_channel_provider.dart';
 import 'package:clipshare/core/platform/desktop/hotkey/hot_key_provider.dart';
 import 'package:clipshare/core/platform/desktop/tray/tray_provider.dart';
-import 'package:clipshare/core/platform/desktop/window/main_window_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/window_provider.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/runtime/network/network_change_coordinator_provider.dart';
@@ -69,6 +68,7 @@ import 'package:clipshare/core/startup/update_download_cleanup.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:flutter_riverpod/misc.dart';
 import 'package:nativeapi_flutter/nativeapi_flutter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -206,6 +206,9 @@ Future<void> _initWindowsManager(Ref ref) async {
     return;
   }
   final preferenceSettings = await ref.read(preferenceSettingsProvider.future);
+  // 主窗口由 Dart 创建，视图尺寸改由引擎随窗口几何同步；首帧光栅化期间改动
+  // 客户区会让 Metal 渲染目标与描述符尺寸不一致，因此等首帧完成后再调整。
+  await WidgetsBinding.instance.endOfFrame;
   // 偏好中的 windowSize 是窗口外框尺寸。
   window.setSize(preferenceSettings.windowSize.toNative(), false);
   window.center();
@@ -220,6 +223,8 @@ Future<void> _initWindowsManager(Ref ref) async {
   }
   final startMini = await ref.read(startMiniProvider.future);
   if (startMini) {
+    // 引擎首帧会自动显示窗口，最小化启动需显式收回，保持托盘常驻。
+    window.hide();
     return;
   }
   final windowService = ref.read(windowProvider.notifier);
