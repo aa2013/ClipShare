@@ -444,11 +444,15 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
   StorageClient? storageClient;
   //若为存储服务，显示文件列表然后下载到临时目录执行解压，显示下载进度弹窗
   if (backupSource == .local) {
-    final result = await FilePicker.platform.pickFiles();
-    if (result == null) {
+    final files = await FilePicker.pickFiles();
+    if (files.isEmpty) {
       return;
     }
-    localFilePath = result.files[0].path!;
+    final filePath = files.first.path;
+    if (filePath == null) {
+      return;
+    }
+    localFilePath = filePath;
   } else {
     final forwardSettings = ref.read(forwardSettingsProvider).requireValue;
     if (backupSource == .webdav) {

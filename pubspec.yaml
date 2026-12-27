@@ -36,7 +36,7 @@ dependencies:
   # 仅用于定位旧 sqflite 默认数据库目录，数据库读写由 Drift 承接。
   sqflite: ^2.4.2
   # 开机启动
-  launch_at_startup: ^0.5.1
+  launch_at_startup: ^0.6.0
   # 加密
   crypto: ^3.0.3
   encrypt: ^5.0.3
@@ -48,11 +48,11 @@ dependencies:
   # 日志
   logger: ^2.0.2+1
   # 检测网络变化
-  connectivity_plus: ^5.0.2
+  connectivity_plus: ^7.3.2
   # 本机信息
-  device_info_plus: ^11.5.0
+  device_info_plus: ^13.3.0
   # 包信息
-  package_info_plus: ^8.0.2
+  package_info_plus: ^10.2.2
   # 链接可点击
   flutter_linkify: ^6.0.0
   # 打开链接
@@ -62,9 +62,9 @@ dependencies:
   # 快捷键
   hotkey_manager: ^0.2.2
   # Windows 注册表
-  win32_registry: ^2.1.0
+  win32_registry: ^3.0.3
   # Windows 原生 API（弹窗 WS_EX_NOACTIVATE）
-  win32: ^5.15.0
+  win32: ^6.0.1
   ffi: ^2.2.0
   # 提供一种平台无关的方式以一致的方式访问设备的文件位置系统
   path_provider: ^2.1.2
@@ -76,11 +76,8 @@ dependencies:
       url: https://github.com/postflow/open_file_plus
   # markdown 渲染
   flutter_markdown: ^0.6.22+1
-  # 文件选择
-  file_picker:
-    git:
-      url: https://github.com/aa2013/flutter_file_picker
-      ref: modify-android-saf-intent
+  # 文件选择（上游 monorepo 13.x；Android SAF 修改由 overrides 覆盖 android_file_picker 提供本地包）
+  file_picker: ^13.6.3
   # 权限请求
   # 14.0.0 要求尚未接入项目的 AGP 9/Kotlin 2.3.20，当前 Android 工具链使用 13.0.1。
   permission_handler_android: ^13.0.1
@@ -96,13 +93,13 @@ dependencies:
   local_auth: ^2.2.0
   # 接受其他应用的分享操作
   share_handler: ^0.0.21
-  share_plus: ^10.0.2
+  share_plus: ^13.3.1
   # 图表库
   graphic: ^2.5.0
   # 月份选择
   month_picker_dialog: ^5.1.2
   # 剪贴板监听
-  clipshare_clipboard_listener: ^1.4.3
+  clipshare_clipboard_listener: ^1.4.4
   # 主题切换动画（fork 已迁移到 material_ui）
   animated_theme_switcher:
     git:
@@ -122,11 +119,11 @@ dependencies:
   # 类 json 的二进制序列化
   msgpack_dart: ^1.0.1
   # 唤醒
-  wakelock_plus: ^1.2.10
+  wakelock_plus: ^1.8.2
   # 二维码生成
   qr_flutter: ^4.1.0
   # 二维码扫描
-  qr_code_scanner_plus: 2.0.10+1
+  qr_code_scanner_plus: ^2.5.0
   # 截屏检测（Android/IOS）
   flutter_screenshot_detect:
     git:
@@ -139,22 +136,21 @@ dependencies:
   # http request
   dio: ^5.8.0+1
   # 系统通知
-  flutter_local_notifications: ^19.2.1
-  # 禁止截屏, pub.dev 上的版本在 macos 上会提示缺少 podfile，但是GitHub上的主分支是正常的，所以暂时 fork 一份
-  no_screenshot:
-    git: https://github.com/aa2013/no_screenshot.git
+  flutter_local_notifications: ^23.2.0
+  # 禁止截屏
+  no_screenshot: ^2.0.1
   # Android uri读取
-  uri_file_reader: ^1.0.3
+  uri_file_reader: ^1.0.4
   # 分词 (去除了分词文件减小压缩包体积，改为下载或导入)
   jieba_flutter:
     git:
       url: https://github.com/aa2013/jieba_flutter.git
       ref: 87be14a040e2138740b85f7afeac800f9ca822fe
-  # 获取已安装的app（仅 Android）
+  # 获取已安装的app（仅 Android，迁 built-in Kotlin：build.gradle 移除 KGP 声明）
   get_apps:
     git:
       url: https://github.com/aa2013/get_apps.git
-      ref: fix/on-demand-app-icon
+      ref: aa2013
   # 通知信息监听（仅 Android）
   notification_listener_service:
     git:
@@ -174,7 +170,7 @@ dependencies:
       url: https://github.com/aa2013/minio-dart
       ref: feat-cancelable
   # Android/IOS deviceId generator
-  persistent_device_id: ^1.1.0
+  persistent_device_id: ^2.0.0
   # 滑动操作
   flutter_slidable: ^4.0.3
   # 扩展的浮动按钮
@@ -185,6 +181,7 @@ dependencies:
   flutter_embed_lua:
     git:
       url: https://github.com/aa2013/flutter_embed_lua
+      ref: ffcc9d08
   # 可拖拉的切分视图
   multi_split_view: ^3.6.1
   # 原生拖拽
@@ -199,7 +196,7 @@ dependencies:
   pointycastle: ^3.9.1
   material_ui: ^1.0.1
   cupertino_ui: ^1.1.8
-  clipshare_ui: ^1.3.2
+  clipshare_ui: ^1.4.0
   nativeapi_flutter: ^0.6.3
   # nativeapi 裸绑定，其 Image 被 nativeapi_flutter 隐藏，托盘图标需要直接使用
   nativeapi: ^0.6.3

@@ -25,7 +25,7 @@ import 'package:clipshare/shared/extensions/size_extension.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:launch_at_startup/launch_at_startup.dart';
+import 'package:launch_at_startup/legacy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nativeapi_flutter/nativeapi_flutter.dart';
 import 'package:package_info_plus/package_info_plus.dart';
