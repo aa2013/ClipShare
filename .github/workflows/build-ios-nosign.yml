@@ -9,11 +9,25 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
 
     steps:
-      - name: Verify Xcode
+      - name: Select Xcode
+        shell: bash
         run: |
+          # 镜像默认选中的 Xcode 较旧，不包含部分依赖使用的新 SDK 符号，改为选择镜像内已安装的最新正式版
+          # Beta 版不参与选择；版本号按数字段排序，避免字符串排序把 16.x 排到 26.x 之后
+          SELECTED_VERSION=$(ls -d /Applications/Xcode_*.app \
+                              | grep -vi beta \
+                              | sed -E 's|.*/Xcode_(.*)\.app$|\1|' \
+                              | sort -t. -k1,1n -k2,2n -k3,3n \
+                              | tail -1)
+          if [ -z "$SELECTED_VERSION" ]; then
+            echo "No stable Xcode found under /Applications"
+            exit 1
+          fi
+          echo "Selecting Xcode $SELECTED_VERSION"
+          sudo xcode-select -s "/Applications/Xcode_$SELECTED_VERSION.app"
           xcode-select -p
           xcodebuild -version
       - name: Checkout repository
