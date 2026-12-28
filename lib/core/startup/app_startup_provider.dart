@@ -221,13 +221,12 @@ Future<void> _initWindowsManager(Ref ref) async {
   } else if (isUseCustomTitleBar){
     window.titleBarStyle = .hidden;
   }
+  final windowService = ref.read(windowProvider.notifier);
   final startMini = await ref.read(startMiniProvider.future);
   if (startMini) {
-    // 引擎首帧会自动显示窗口，最小化启动需显式收回，保持托盘常驻。
-    window.hide();
+    windowService.hideApp();
     return;
   }
-  final windowService = ref.read(windowProvider.notifier);
   windowService.showApp();
 }
 

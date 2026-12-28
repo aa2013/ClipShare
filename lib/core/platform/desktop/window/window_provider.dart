@@ -7,6 +7,7 @@ import 'dart:ui';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/platform/desktop/hotkey/hot_key_provider.dart';
+import 'package:clipshare/core/platform/desktop/window/main_window_show_gate.dart';
 import 'package:clipshare/core/platform/desktop/window/main_window_visibility_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/popup_window/popup_windows_provider.dart';
 import 'package:clipshare/core/platform/desktop/window/window_control_provider.dart';
@@ -141,6 +142,7 @@ class WindowNotifier extends _$WindowNotifier {
 
   /// 隐藏主窗口到托盘，并同步可见性以停掉后台 Ticker。
   void hideApp() {
+    mainWindowShowGate.release();
     final window = _window;
     window?.hide();
     if (isMacOS) {
@@ -151,6 +153,7 @@ class WindowNotifier extends _$WindowNotifier {
 
   /// 显示主窗口并前置激活，同时恢复 macOS 任务栏显示。
   void showApp() async {
+    mainWindowShowGate.release();
     final window = _window;
     if (window == null) {
       return;

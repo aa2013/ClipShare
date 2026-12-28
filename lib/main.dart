@@ -6,6 +6,7 @@ import 'package:clipshare/app.dart';
 import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
+import 'package:clipshare/core/platform/desktop/window/main_window_show_gate.dart';
 import 'package:clipshare/core/platform/desktop/window/window_provider.dart';
 import 'package:clipshare/core/settings/app_paths/custom_path_resolver.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -33,6 +34,8 @@ Future<void> main(List<String> args) async {
           // 桌面主窗口由 Dart 建立：macOS 引擎只允许在没有任何 FlutterViewController
           // 时启用多视图，弹窗共用同一引擎，故启动期不能存在原生窗口控制器。
           mainWindow = _createMainWindow();
+          // 先于首帧挂上前置门控，拦截引擎首帧后的自动显示
+          mainWindowShowGate.install(mainWindow?.id);
           if (isWindows) {
             //解决 windows 下 win + v 无法写入到输入框的问题
             WindowsInjector.instance.injectKeyData();
@@ -107,6 +110,7 @@ void _showStartupError(Object err, StackTrace stack, Window? mainWindow) {
     return;
   }
   final window = mainWindow;
+  mainWindowShowGate.release();
   window?.show();
   window?.focus();
   runWidget(fw.Window(controller: controller, child: errorApp));
