@@ -3,9 +3,6 @@ import 'package:clipshare/shared/widgets/external_drop_region.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nativeapi_flutter/nativeapi_flutter.dart';
-import 'package:super_drag_and_drop/super_drag_and_drop.dart' show DropOperation;
-
-import '../../helpers/fake_drag_session.dart';
 
 void main() {
   /// 构建外部拖入区，返回内部的 DropRegion 以便直接触发其回调。
@@ -61,9 +58,8 @@ void main() {
       activeChanges: activeChanges,
       droppedPaths: droppedPaths,
     );
-    final session = FakeDragSession();
-    addTearDown(session.dispose);
-    InAppDragTracker.begin(session);
+    addTearDown(InAppDragTracker.end);
+    InAppDragTracker.begin();
 
     region.onDragEntered?.call(Offset.zero);
     region.onDropped!(
@@ -76,7 +72,7 @@ void main() {
     expect(activeChanges, [false, false]);
     expect(droppedPaths, isEmpty);
 
-    session.complete(DropOperation.copy);
+    InAppDragTracker.end();
     expect(InAppDragTracker.isActive, isFalse);
   });
 }

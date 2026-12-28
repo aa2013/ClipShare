@@ -5,10 +5,8 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   clipshare_clipboard_listener
   hotkey_manager_linux
-  irondash_engine_context
   no_screenshot
   smart_auth
-  super_native_extensions
   url_launcher_linux
 )
 

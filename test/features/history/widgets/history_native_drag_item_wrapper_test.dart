@@ -1,36 +1,35 @@
+import 'package:clipshare/core/platform/desktop/window/window_provider.dart';
 import 'package:clipshare/features/history/widgets/card/history_native_drag_item_wrapper.dart';
 import 'package:clipshare/shared/utils/in_app_drag_tracker.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:super_drag_and_drop/super_drag_and_drop.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart';
 
-import '../../../helpers/fake_drag_session.dart';
 import '../../../helpers/history_notifier_fakes.dart';
 
 void main() {
-  testWidgets('拖拽配置生成时登记应用内拖拽会话', (tester) async {
+  testWidgets('拖拽开始与结束时登记应用内拖拽状态', (tester) async {
     await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: HistoryNativeDragItemWrapper(
-          history: testHistory(),
-          child: const SizedBox(width: 100, height: 50),
+      ProviderScope(
+        overrides: [mainWindowProvider.overrideWithValue(Window.borrowed(0))],
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: HistoryNativeDragItemWrapper(
+            history: testHistory(),
+            child: const SizedBox(width: 100, height: 50),
+          ),
         ),
       ),
     );
-    final draggable = tester.widget<DraggableWidget>(find.byType(DraggableWidget));
-    final session = FakeDragSession();
-    addTearDown(session.dispose);
-    final configuration = DragConfiguration(
-      items: const [],
-      allowedOperations: const [DropOperation.copy],
-    );
+    final area = tester.widget<DragOutArea>(find.byType(DragOutArea));
+    expect(area.text, testHistory().content);
 
-    final result = draggable.onDragConfiguration!(configuration, session);
+    addTearDown(InAppDragTracker.end);
+    area.onDragStarted!();
     expect(InAppDragTracker.isActive, isTrue);
-    expect(result, same(configuration));
 
-    session.complete(DropOperation.copy);
+    area.onDragEnded!(DragOperation.copy);
     expect(InAppDragTracker.isActive, isFalse);
   });
 }

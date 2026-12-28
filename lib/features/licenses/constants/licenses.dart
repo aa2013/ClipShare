@@ -13,7 +13,6 @@ class LicenseInfo {
 
 /// 第三方库许可证列表，展示时按名称排序。
 final licenseInfos = <LicenseInfo>[
-  const LicenseInfo(name: 'super_drag_and_drop', license: 'MIT', url: 'https://pub.dev/packages/super_drag_and_drop'),
   const LicenseInfo(name: 'win32_registry', license: 'BSD-3-Clause', url: 'https://pub.dev/packages/win32_registry'),
   const LicenseInfo(name: 'simple_icons', license: 'unknown', url: 'https://pub.dev/packages/simple_icons'),
   const LicenseInfo(name: 'flutter_embed_lua', license: 'BSD-3-Clause', url: 'https://github.com/aa2013/flutter_embed_lua'),

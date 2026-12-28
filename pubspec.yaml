@@ -187,12 +187,6 @@ dependencies:
       ref: ffcc9d08
   # 可拖拉的切分视图
   multi_split_view: ^3.6.1
-  # 原生拖拽
-  super_drag_and_drop:
-    git:
-      url: https://github.com/aa2013/super_native_extensions
-      ref: super_drag_and_drop_0_9_1
-      path: super_drag_and_drop
   synchronized: ^3.4.0+1
   collection: ^1.19.1
   intl: ^0.20.3
@@ -203,8 +197,6 @@ dependencies:
   nativeapi_flutter: ^0.6.3
   # nativeapi 裸绑定，其 Image 被 nativeapi_flutter 隐藏，托盘图标需要直接使用
   nativeapi: ^0.6.3
-  # 剪贴板原生数据（图片等）读取
-  super_clipboard: ^0.9.1
   # Android 本地认证结果码
   local_auth_android: ^1.0.56
   # 规则/日志等编辑区语法高亮
@@ -228,14 +220,6 @@ dev_dependencies:
   # 唤醒锁平台接口测试替身
   wakelock_plus_platform_interface: ^1.6.0
 
-dependency_overrides:
-  # super_native_extensions 使用 fork 分支（含 cargokit 的 Gradle 9 兼容修复）
-  super_native_extensions:
-    git:
-      url: https://github.com/aa2013/super_native_extensions
-      ref: super_drag_and_drop_0_9_1
-      path: super_native_extensions
-      
 flutter_launcher_icons:
   ios: true
   android: "launcher_icon"

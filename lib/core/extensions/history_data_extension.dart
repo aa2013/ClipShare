@@ -10,9 +10,7 @@ import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:super_clipboard/super_clipboard.dart';
-
-import 'file_extension.dart';
+import 'package:nativeapi/nativeapi.dart' as native;
 
 extension HistoryDataExtension on History {
   static const String tag = 'HistoryDataExtension';
@@ -29,7 +27,8 @@ extension HistoryDataExtension on History {
       case .image:
         return ClipboardContentType.image;
       case .file:
-        return isDesktop || extracted.isNotNullAndEmpty ? ClipboardContentType.file : null;
+        // 文件复制依赖原生写入剪贴板文件列表，仅桌面端支持。
+        return isDesktop ? ClipboardContentType.file : null;
       default:
         return extracted.isNotNullAndEmpty ? ClipboardContentType.text : null;
     }
@@ -50,27 +49,15 @@ extension HistoryDataExtension on History {
     final content = extracted ?? this.content;
     bool copyResult;
     if (type == ClipboardContentType.file) {
-      final superClipboard = SystemClipboard.instance;
       final file = File(content);
-      if (superClipboard == null) {
-        copyResult = false;
-        logger.warn(tag, 'copy file failed: superClipboard is null');
-      } else if (!await file.exists()) {
+      if (!await file.exists()) {
         logger.warn(tag, 'copy file failed: $content, file not exists');
         copyResult = false;
       } else {
-        final item = DataWriterItem(
-          suggestedName: file.fileName,
-        );
-        item.add(
-          Formats.fileUri(file.uri),
-        );
-        try {
-          await superClipboard.write([item]);
-          copyResult = true;
-        } catch (err, stack) {
-          logger.error(tag, err, stack);
-          copyResult = false;
+        // 以绝对路径写入系统剪贴板的文件列表，供文件管理器等目标粘贴。
+        copyResult = native.Clipboard.instance.writeFilePaths([file.absolute.path]);
+        if (!copyResult) {
+          logger.warn(tag, 'copy file failed: $content');
         }
       }
     } else {
