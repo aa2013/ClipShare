@@ -115,9 +115,16 @@ class WindowNotifier extends _$WindowNotifier {
     Application.instance.removeListener(listenerId);
   }
 
-  /// 主窗口原生事件：可见性同步、尺寸记忆与全屏状态同步。
+  /// 主窗口原生事件：关闭拦截、可见性同步、尺寸记忆与全屏状态同步。
   void _handleWindowEvent(WindowEvent event) {
     switch (event) {
+      case WindowCloseRequestedEvent():
+        // 临时分支：主窗口由 runner 持有时没有 Dart delegate 可转交关闭请求，
+        // 只能在此拦截，否则系统关闭会直接销毁窗口。
+        if (useRunnerMainWindow) {
+          event.request.cancel();
+          _handleCloseRequested();
+        }
       case WindowFocusedEvent():
         _windowVisibility.update(visible: true);
       case WindowMinimizedEvent():
@@ -134,7 +141,7 @@ class WindowNotifier extends _$WindowNotifier {
     }
   }
 
-  /// 系统关闭按钮只隐藏主窗口；退出流程先摘掉关闭拦截，再销毁窗口。
+  /// 系统关闭按钮只隐藏主窗口；退出流程先摘掉关闭拦截，再销毁或关闭窗口。
   void _handleCloseRequested() {
     hideApp();
     logger.debug(tag, 'main window close intercepted and hidden to tray');
@@ -168,11 +175,19 @@ class WindowNotifier extends _$WindowNotifier {
 
   /// 安全退出应用。
   Future<void> exitApp() async {
-    // 先摘掉关闭拦截，否则 destroy 会再次被拦成隐藏。
+    // 先摘掉关闭拦截，否则 destroy/close 会再次被拦成隐藏。
     _removeListener();
     // 释放全部热键并按用户设置恢复 Win+V，须在退出进程前完成
     await _hotKeyService.releaseBeforeExit();
     _popupWindows.destroyAll();
+    if (useRunnerMainWindow) {
+      // 临时分支：主窗口由 runner 持有，只能走系统关闭，进程随后由 exit 收尾。
+      final window = _window;
+      window?.hide();
+      window?.close();
+      exit(0);
+      return;
+    }
     // 主窗口由 Dart 侧控制器持有，必须显式销毁原生窗口。
     final controller = MainWindowHolder.controller;
     if (controller != null && !controller.isDestroyed) {

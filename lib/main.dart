@@ -30,7 +30,10 @@ Future<void> main(List<String> args) async {
       ClipShareWidgetsFlutterBinding();
       Window? mainWindow;
       try {
-        if (isDesktop) {
+        if (useRunnerMainWindow) {
+          // 临时分支：主窗口由 runner 建立，这里只解析它的原生句柄。
+          mainWindow = _resolveRunnerMainWindow();
+        } else if (isDesktop) {
           // 桌面主窗口由 Dart 建立：macOS 引擎只允许在没有任何 FlutterViewController
           // 时启用多视图，弹窗共用同一引擎，故启动期不能存在原生窗口控制器。
           mainWindow = _createMainWindow();
@@ -48,7 +51,10 @@ Future<void> main(List<String> args) async {
           overrides: [mainWindowProvider.overrideWithValue(mainWindow)],
           child: _buildWindowRoot(const ClipShareApp()),
         );
-        if (isDesktop) {
+        if (useRunnerMainWindow) {
+          // 临时分支：根组件挂到 runner 的隐式视图上。
+          runApp(app);
+        } else if (isDesktop) {
           runWidget(app);
         } else {
           runApp(app);
@@ -75,6 +81,23 @@ Widget _buildWindowRoot(Widget app) {
     return app;
   }
   return fw.Window(controller: controller, child: app);
+}
+
+/// 解析 runner 建立的主窗口，供 [useRunnerMainWindow] 的临时分支使用。
+///
+/// 正常启动时主窗口是唯一窗口；热重启时弹窗可能仍存在且处于前台，
+/// `getCurrent` 会返回弹窗，因此按窗口标题回退查找主窗口。
+Window? _resolveRunnerMainWindow() {
+  final current = WindowManager.instance.getCurrent();
+  if (current?.title == appName) {
+    return current;
+  }
+  for (final window in WindowManager.instance.getAll()) {
+    if (window.title == appName) {
+      return window;
+    }
+  }
+  return current;
 }
 
 /// 创建主窗口，显示时机由启动流程决定。
@@ -104,6 +127,13 @@ Window? _createMainWindow() {
 void _showStartupError(Object err, StackTrace stack, Window? mainWindow) {
   logger.error('startup-error', err, stack);
   final errorApp = StartupErrorApp(error: err, stackTrace: stack);
+  if (useRunnerMainWindow) {
+    // 临时分支：主窗口由 runner 建立，错误页挂到 runner 的隐式视图上。
+    mainWindow?.show();
+    mainWindow?.focus();
+    runApp(errorApp);
+    return;
+  }
   final controller = MainWindowHolder.controller;
   if (!isDesktop || controller == null) {
     runApp(errorApp);
