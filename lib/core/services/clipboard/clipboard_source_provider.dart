@@ -77,6 +77,9 @@ class ClipboardSourceNotifier extends _$ClipboardSourceNotifier {
   static const tag = 'ClipboardSourceNotifier';
   static const _appIconSize = 96;
 
+  /// 单次原生图标请求的等待上限：超时视为加载失败，避免永久停在 loading。
+  static const _appIconTimeout = Duration(seconds: 10);
+
   final _getAppsHelper = GetApps();
   final _iconLoadFutures = <String, Future<Uint8List?>>{};
   final _readyCompleter = Completer<void>();
@@ -217,14 +220,15 @@ class ClipboardSourceNotifier extends _$ClipboardSourceNotifier {
       if (app.iconB64.isNotEmpty) {
         return app.iconBytes;
       }
-      final bytes = await _getAppsHelper.getAppIcon(appId, size: _appIconSize);
+      final bytes = await _getAppsHelper.getAppIcon(appId, size: _appIconSize).timeout(_appIconTimeout);
       if (bytes.isEmpty) {
         return null;
       }
       final current = _current;
       final currentApp = current._installedApps[appId];
+      // 已安装列表被重新枚举后可能已不含该应用，此时仍把字节交还调用方展示
       if (currentApp == null) {
-        return null;
+        return bytes;
       }
       final installed = Map<String, AppInfo>.of(current._installedApps);
       installed[appId] = currentApp.copyWith(iconB64: base64Encode(bytes));
