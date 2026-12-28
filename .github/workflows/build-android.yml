@@ -51,20 +51,12 @@ jobs:
           ANDROID_KEY_PROPERTIES_BASE64: ${{ secrets.ANDROID_KEY_PROPERTIES_BASE64 }}
           ANDROID_JKS_BASE64: ${{ secrets.ANDROID_JKS_BASE64 }}
           
-      - name: Debug Android SDK location
-        shell: pwsh
-        run: |
-          Write-Host "ANDROID_SDK_ROOT=$env:ANDROID_SDK_ROOT"
-          Write-Host "ANDROID_HOME=$env:ANDROID_HOME"
-          Write-Host "Listing C:\Android"
-          Get-ChildItem C:\Android -Force
-
       - name: Build APK
         shell: pwsh
+        working-directory: scripts
         run: |
-          cd scripts
           ./build_apk.bat
-          cd ..
+          exit $LASTEXITCODE
 
       - name: Prepare APK artifact
         shell: pwsh

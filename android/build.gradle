@@ -41,6 +41,26 @@ subprojects {
     project.evaluationDependsOn(':app')
 }
 
+// 各 Android 子项目的 NDK 版本统一到 :app 的 flutter.ndkVersion。
+// 子项目只用到 native 构建时才真正读取 ndkVersion，纯 Dart/Java 插件赋同值无副作用。
+subprojects { project ->
+    def unifyNdkVersion = {
+        def androidExtension = project.extensions.findByName('android')
+        if (androidExtension == null) {
+            return
+        }
+        def appNdkVersion = rootProject.project(':app').android.ndkVersion
+        if (appNdkVersion != androidExtension.ndkVersion) {
+            androidExtension.ndkVersion = appNdkVersion
+        }
+    }
+    if (project.state.executed) {
+        unifyNdkVersion()
+    } else {
+        project.afterEvaluate { unifyNdkVersion() }
+    }
+}
+
 // 第三方插件仍使用 Java 8 source/target，JDK 17 会为该兼容配置输出过时提示；保留兼容目标并关闭提示。
 subprojects {
     tasks.withType(JavaCompile).configureEach {
