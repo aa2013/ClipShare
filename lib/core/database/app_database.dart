@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:clipshare/core/database/app_tables.dart';
 import 'package:clipshare/core/database/dao/app_info_dao.dart';
@@ -13,13 +14,25 @@ import 'package:clipshare/core/database/dao/rule_dao.dart';
 import 'package:clipshare/core/database/dao/script_dao.dart';
 import 'package:clipshare/core/database/dao/script_module_dao.dart';
 import 'package:clipshare/core/database/dao/user_dao.dart';
+import 'package:clipshare/l10n/app_language.dart';
+import 'package:clipshare/l10n/gen/app_localizations.dart';
+import 'package:clipshare/scripts/lua/builtin_rules.dart';
+import 'package:clipshare/shared/enums/config_key.dart';
+import 'package:clipshare/shared/enums/rule/rule_content_type.dart';
 import 'package:clipshare/shared/enums/rule/rule_script_language.dart';
+import 'package:clipshare/shared/enums/rule/rule_trigger.dart';
+import 'package:clipshare/shared/enums/support_platform.dart';
+import 'package:clipshare/shared/extensions/time_extension.dart';
 import 'package:clipshare/shared/models/history/module.dart';
 import 'package:clipshare/shared/models/history/op_method.dart';
+import 'package:clipshare/shared/utils/log.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
 part 'app_database.g.dart';
+
+/// 数据库层日志标签。
+const String _tag = 'AppDatabase';
 
 /// Drift 行对象 JSON 序列化器，确保项目枚举在 toJson/fromJson 中使用稳定字符串。
 class AppDriftValueSerializer extends ValueSerializer {
@@ -109,6 +122,8 @@ class AppDatabase extends _$AppDatabase {
     return MigrationStrategy(
       onCreate: (m) async {
         await m.createAll();
+        //新装同样需要内置规则，否则新用户拿不到默认规则
+        await seedBuiltinRules();
       },
       onUpgrade: (m, from, to) async {
         //老版本迁移（dbVersion<=10）
@@ -128,12 +143,81 @@ class AppDatabase extends _$AppDatabase {
             )
           ''');
         }
+        if (from < 12) {
+          await seedBuiltinRules();
+        }
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON');
       },
     );
   }
+
+  //region 内置规则
+
+  /// 写入内置规则
+  Future<void> seedBuiltinRules() async {
+    try {
+      await _seedSensitiveFilterRule();
+    } catch (err, stack) {
+      logger.error(_tag, 'seed builtin rules failed: $err', stack);
+    }
+  }
+
+  /// 写入内置「敏感内容过滤」规则，规则名按用户当前生效语言写入。
+  Future<void> _seedSensitiveFilterRule() async {
+    final name = await _resolveBuiltinRuleName();
+    final nextOrder = await _nextRuleOrder();
+    await into(rules).insert(
+      RulesCompanion.insert(
+        id: const Value(builtinSensitiveFilterRuleId),
+        name: name,
+        platforms: _allPlatformNames,
+        sources: '',
+        trigger: RuleTrigger.onCopy.name,
+        type: RuleContentType.script.name,
+        regexWhiteBlackMode: const Value(null),
+        regexMain: '',
+        regexAllowExtractData: false,
+        regexExtractedContent: '',
+        regexAllowAddTag: false,
+        regexTags: '',
+        regexIsSyncDisabled: false,
+        regexIsFinalRule: false,
+        scriptLanguage: RuleScriptLanguage.lua.name,
+        scriptContent: luaBuiltinSensitiveFilterRule,
+        version: DateTime.now().yyyyMMddHHmmss,
+        enabled: true,
+        order: nextOrder,
+      ),
+      mode: InsertMode.insertOrIgnore,
+    );
+  }
+
+  /// 内置规则适用全部平台，平台名以逗号拼接，与规则表的存储格式一致。
+  String get _allPlatformNames {
+    final names = SupportPlatForm.values.map((item) => item.name).toList()..sort();
+    return names.join(',');
+  }
+
+  /// 计算新规则的排序值：接在现有规则之后，保持既有规则顺序不变。
+  Future<int> _nextRuleOrder() async {
+    final result = await customSelect('SELECT COUNT(*) + 1 AS nextOrder FROM Rule').getSingle();
+    return result.read<int>('nextOrder');
+  }
+
+  /// 读取内置规则名：优先使用配置中的应用语言，未配置时按系统语言兜底。
+  Future<String> _resolveBuiltinRuleName() async {
+    final result = await customSelect(
+      'SELECT value FROM config WHERE key = ?',
+      variables: [Variable.withString(ConfigKey.appLanguage.name)],
+    ).getSingleOrNull();
+    final language = AppLanguage.fromStorageValue(result?.read<String?>('value'));
+    final locale = language.resolveLocale(PlatformDispatcher.instance.locale);
+    return lookupAppLocalizations(locale).builtinSensitiveFilterRuleName;
+  }
+
+  //endregion
 
   //region floor 历史迁移脚本：v10及以前
 

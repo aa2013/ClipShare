@@ -90,6 +90,11 @@ const Map<String, List<CodePrompt>> luaCustomRelatedPrompts = {
       desc: .codePromptParamsContentSource,
     ),
     FieldPrompt(
+      word: 'sourceName',
+      type: 'string?',
+      desc: .codePromptParamsContentSourceName,
+    ),
+    FieldPrompt(
       word: 'title',
       type: 'string?',
       desc: .codePromptParamsContentNotificationTitle,

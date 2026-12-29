@@ -1955,6 +1955,12 @@ abstract class AppLocalizations {
   /// **'Link'**
   String get defaultLinkTagName;
 
+  /// Name of the built-in rule that drops or stops syncing copied credentials and tokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensitive content filter'**
+  String get builtinSensitiveFilterRuleName;
+
   /// Fallback label for an unrecognized history content type.
   ///
   /// In en, this message translates to:
@@ -4657,6 +4663,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Source, such as a local path or app package name'**
   String get codePromptParamsContentSource;
+
+  /// Autocomplete hint for params.sourceName, the display name of the source app.
+  ///
+  /// In en, this message translates to:
+  /// **'Source display name, such as the app name'**
+  String get codePromptParamsContentSourceName;
 
   /// Autocomplete hint for params.type, the content kind.
   ///

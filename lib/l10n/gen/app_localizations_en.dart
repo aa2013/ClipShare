@@ -1034,6 +1034,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get defaultLinkTagName => 'Link';
 
   @override
+  String get builtinSensitiveFilterRuleName => 'Sensitive content filter';
+
+  @override
   String get unknownHistoryContentType => 'Unknown';
 
   @override
@@ -2500,6 +2503,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get codePromptParamsContentSource =>
       'Source, such as a local path or app package name';
+
+  @override
+  String get codePromptParamsContentSourceName =>
+      'Source display name, such as the app name';
 
   @override
   String get codePromptParamsContentType => 'Content type';

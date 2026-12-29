@@ -51,10 +51,14 @@ class RuleDao extends DatabaseAccessor<AppDatabase> with _$RuleDaoMixin {
     return (select(rules)..orderBy([(tbl) => OrderingTerm.asc(tbl.order)])).get();
   }
 
-  /// 统计规则数量。
-  Future<int?> count() async {
+  /// 统计规则数量；[excludeIds] 用于排除内置规则等固定条目。
+  Future<int?> count({Iterable<int> excludeIds = const []}) async {
     final countExp = countAll();
-    final row = await (selectOnly(rules)..addColumns([countExp])).getSingle();
+    final query = selectOnly(rules)..addColumns([countExp]);
+    if (excludeIds.isNotEmpty) {
+      query.where(rules.id.isNotIn(excludeIds.toList()));
+    }
+    final row = await query.getSingle();
     return row.read<int>(countExp);
   }
 

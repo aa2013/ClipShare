@@ -990,6 +990,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get defaultLinkTagName => '链接';
 
   @override
+  String get builtinSensitiveFilterRuleName => '敏感内容过滤';
+
+  @override
   String get unknownHistoryContentType => '未知';
 
   @override
@@ -2399,6 +2402,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get codePromptParamsContentSource => '内容来源，可能是本机路径或者是App包名';
+
+  @override
+  String get codePromptParamsContentSourceName => '来源应用名称';
 
   @override
   String get codePromptParamsContentType => '内容类型';

@@ -1335,6 +1335,10 @@
   "@defaultLinkTagName": {
     "description": "Default tag name applied to link rules."
   },
+  "builtinSensitiveFilterRuleName": "Sensitive content filter",
+  "@builtinSensitiveFilterRuleName": {
+    "description": "Name of the built-in rule that drops or stops syncing copied credentials and tokens."
+  },
   "unknownHistoryContentType": "Unknown",
   "@unknownHistoryContentType": {
     "description": "Fallback label for an unrecognized history content type."
@@ -3213,6 +3217,10 @@
   "codePromptParamsContentSource": "Source, such as a local path or app package name",
   "@codePromptParamsContentSource": {
     "description": "Autocomplete hint for params.source, a local path or app package name."
+  },
+  "codePromptParamsContentSourceName": "Source display name, such as the app name",
+  "@codePromptParamsContentSourceName": {
+    "description": "Autocomplete hint for params.sourceName, the display name of the source app."
   },
   "codePromptParamsContentType": "Content type",
   "@codePromptParamsContentType": {

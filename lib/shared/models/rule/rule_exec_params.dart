@@ -46,6 +46,7 @@ class RuleExecParams {
       'title': title,
       'content': content,
       'source': source?.id,
+      'sourceName': source?.name,
       'tags': tags?.toList(),
       'preventSync': preventSync,
       'extracted': extracted,

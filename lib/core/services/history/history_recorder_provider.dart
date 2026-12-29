@@ -36,6 +36,7 @@ import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:clipshare_clipboard_listener/models/clipboard_source.dart';
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'history_event.dart';
@@ -221,10 +222,10 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
     var content = history.content;
     var applyResult = await _rulesExecutor.apply(type, content, source);
     if (applyResult.result?.isDropped ?? false) {
-      //截取最大长度
-      final logContent = '${content.substringMinLen(0, 20)}...';
-      //丢弃
-      logger.info(tag, 'content: $logContent，dropped');
+      if (!kReleaseMode) {
+        final logContent = '${content.substringMinLen(0, 20)}...';
+        logger.info(tag, 'content: $logContent，dropped');
+      }
       return (null, null);
     }
     final extracted = applyResult.result?.extractedContent;

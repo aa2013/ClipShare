@@ -1,22 +1,29 @@
 -- @output template.dart
 -- @const luaTemplateRule
 
--- 内容
+-- 返回结果结构，字段含义见注释
+-- Returned result structure, see comments for each field
 local content = params.content
--- 返回结果
 return {
-  -- 通知的标题(仅当类型为通知时有效)
+  -- 通知标题，仅通知类型有效
+  -- Notification title, only used by notification content
   title = params.title,
-  -- 内容/通知的内容
+  -- 内容或通知内容
+  -- Content or notification content
   content = content,
   -- 提取出的内容
-  extractedContent = params.extractedContent,
-  -- 标签
+  -- Extracted content
+  extractedContent = params.extracted,
+  -- 标签列表
+  -- Tag list
   tags = params.tags or {},
   -- 是否阻止同步
-  isSyncDisabled = params.isSyncDisabled or false,
-  -- 是否丢弃
+  -- Whether syncing is blocked
+  isSyncDisabled = params.preventSync or false,
+  -- 是否丢弃本次内容
+  -- Whether to drop this content
   isDropped = false,
-  -- 是否最终规则
+  -- 是否作为最终规则终止后续处理
+  -- Whether to stop processing further rules
   isFinalRule = false,
 }

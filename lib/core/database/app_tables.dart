@@ -4,7 +4,18 @@ import 'package:clipshare/shared/models/history/op_method.dart';
 import 'package:drift/drift.dart';
 
 /// 数据库物理结构版本
-const int dbSchemaVersion = 11;
+const int dbSchemaVersion = 12;
+
+/// 内置「默认链接标签」规则的固定 id。
+///
+/// 旧标签规则迁移时按该 id 复写同一条规则，保证多设备升级后指向同一记录。
+const int builtinDefaultTagRuleId = 2061101839524896768;
+
+/// 内置「敏感内容过滤」规则的固定 id。
+///
+/// 内置规则以固定 id 落库，迁移时用 `INSERT OR IGNORE` 保证只写入一次，
+/// 用户删除后不会因再次升级而复活。取值需与 [builtinDefaultTagRuleId] 区分。
+const int builtinSensitiveFilterRuleId = 2061101839524896769;
 
 /// 历史列表和清理页的默认分页大小。
 const int historyPageSize = 100;

@@ -1108,6 +1108,10 @@
   "@defaultLinkTagName": {
     "description": "链接类规则使用的默认标签名称"
   },
+  "builtinSensitiveFilterRuleName": "敏感内容过滤",
+  "@builtinSensitiveFilterRuleName": {
+    "description": "内置规则的名称，该规则丢弃或阻止同步复制的凭据与令牌"
+  },
   "unknownHistoryContentType": "未知",
   "@unknownHistoryContentType": {
     "description": "历史记录筛选或标记中的未知内容类型"
@@ -3035,6 +3039,10 @@
   "codePromptParamsContentSource": "内容来源，可能是本机路径或者是App包名",
   "@codePromptParamsContentSource": {
     "description": "脚本补全中 params.source 字段的说明，为本机路径或应用包名"
+  },
+  "codePromptParamsContentSourceName": "来源应用名称",
+  "@codePromptParamsContentSourceName": {
+    "description": "脚本补全中 params.sourceName 字段的说明，为来源应用的展示名称"
   },
   "codePromptParamsContentType": "内容类型",
   "@codePromptParamsContentType": {

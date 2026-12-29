@@ -7,6 +7,7 @@ import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/default_settings_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
+import 'package:clipshare/core/database/app_tables.dart';
 import 'package:clipshare/core/database/dao/operation_record_dao.dart';
 import 'package:clipshare/core/database/dao/rule_dao.dart';
 import 'package:clipshare/core/database/dao/script_module_dao.dart';
@@ -787,7 +788,9 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
           rule.id.toString(),
           jsonEncode(params),
         );
-        logger.debug(tag, 'run result: $result');
+        if (!kReleaseMode) {
+          logger.debug(tag, 'run result: $result');
+        }
         final map = jsonDecode(result);
         return RuleExecResult.success(RuleApplyResult.fromJson(map));
       } else {
@@ -920,13 +923,15 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
 
   ///迁移 1.5.0 以前的规则到现版本
   Future<void> _migrateRules() async {
-    final dbRulesCnt = ((await _ruleDao.count()) ?? 0);
+    //内置规则不属于用户数据，统计时排除，避免挡住旧规则迁移
+    final dbRulesCnt = ((await _ruleDao.count(excludeIds: [builtinSensitiveFilterRuleId])) ?? 0);
     if (dbRulesCnt != 0) {
       return;
     }
     final cfg = ref.configDao;
     var rules = <Rule>[];
-    int order = 1;
+    //迁移出的规则接在已有规则之后（如内置规则），避免 order 撞号
+    int order = ((await _ruleDao.count()) ?? 0) + 1;
     final version = DateTime.now().yyyyMMddHHmmss;
     final allPlatforms = (SupportPlatForm.values.map((e) => e.name).toList()..sort()).join(',');
 
@@ -943,7 +948,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
           final isDefaultTag = name == l10n.defaultLinkTagName;
           rules.add(
             Rule(
-              id: isDefaultTag ? 2061101839524896768 : _idGenerator.nextId(),
+              id: isDefaultTag ? builtinDefaultTagRuleId : _idGenerator.nextId(),
               name: name,
               platforms: allPlatforms,
               sources: '',
