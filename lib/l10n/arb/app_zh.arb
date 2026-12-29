@@ -4255,5 +4255,65 @@
   "scriptTestContentPlaceholder": "输入测试内容",
   "@scriptTestContentPlaceholder": {
     "description": "脚本测试面板中测试内容输入框的占位提示"
+  },
+  "settingsSectionModelResources": "模型与资源",
+  "@settingsSectionModelResources": {
+    "description": "管理分词词典等本地模型文件的设置分区标题"
+  },
+  "settingsSectionModelResourcesSubtitle": "分词等本地模型文件",
+  "@settingsSectionModelResourcesSubtitle": {
+    "description": "设置概览与导航中模型与资源分区的副标题"
+  },
+  "modelResourceJiebaTitle": "文本分词",
+  "@modelResourceJiebaTitle": {
+    "description": "模型与资源设置页中 Jieba 分词资源的展示名称"
+  },
+  "modelResourceJiebaDescription": "文本分词使用的 Jieba 词典文件",
+  "@modelResourceJiebaDescription": {
+    "description": "模型与资源设置页展开分词面板时展示的资源说明"
+  },
+  "modelResourceInstalled": "已安装",
+  "@modelResourceInstalled": {
+    "description": "必需模型文件全部存在时展示的状态标签文案"
+  },
+  "modelResourceNotInstalled": "未安装",
+  "@modelResourceNotInstalled": {
+    "description": "必需模型文件缺失时展示的状态标签文案"
+  },
+  "modelResourceDownloadInstall": "下载安装",
+  "@modelResourceDownloadInstall": {
+    "description": "下载并安装模型资源压缩包的操作按钮"
+  },
+  "modelResourceImportLocal": "从本地导入",
+  "@modelResourceImportLocal": {
+    "description": "选择本地模型文件导入到资源目录的操作按钮"
+  },
+  "modelResourceRecheck": "重新检测",
+  "@modelResourceRecheck": {
+    "description": "重新检查模型文件是否存在的操作按钮"
+  },
+  "modelResourceFileMissing": "缺失",
+  "@modelResourceFileMissing": {
+    "description": "必需模型文件不存在时展示在其名称旁的标记"
+  },
+  "modelResourceImportNoMatch": "未选择有效文件",
+  "@modelResourceImportNoMatch": {
+    "description": "选择的本地文件与必需文件名不匹配时的提示"
+  },
+  "modelResourceClearConfirm": "确认清除「{name}」已安装的文件吗？",
+  "@modelResourceClearConfirm": {
+    "description": "清除模型资源已安装文件前的确认弹窗文案，{name} 为资源名称"
+  },
+  "modelResourceInstallSuccess": "模型文件安装成功！",
+  "@modelResourceInstallSuccess": {
+    "description": "模型资源安装完成后的成功提示"
+  },
+  "modelResourceClear": "清除",
+  "@modelResourceClear": {
+    "description": "清除模型资源已安装文件的操作按钮"
+  },
+  "modelResourceChecking": "检测中",
+  "@modelResourceChecking": {
+    "description": "正在检查模型资源文件时展示的状态标签文案"
   }
 }

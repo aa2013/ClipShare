@@ -1,19 +1,17 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:clipshare/core/constants/app_constants.dart';
-import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/constants/url_constants.dart';
-import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
+import 'package:clipshare/core/services/model_resource/enums/model_resource_id.dart';
+import 'package:clipshare/core/services/model_resource/model_resource_provider.dart';
 import 'package:clipshare/features/segment_words/providers/jieba_segment_provider.dart';
 import 'package:clipshare/features/segment_words/providers/jieba_segment_service.dart';
+import 'package:clipshare/features/segment_words/utils/jieba_install.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
-import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
 import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
@@ -44,11 +42,9 @@ class SegmentWordsRouteArgs {
 /// 返回 true 表示可以进入分词页；false 表示当前无法分词（已给出提示）。
 Future<bool> ensureJiebaSegmentReady(BuildContext context, WidgetRef ref) async {
   final service = ref.read(jiebaSegmentServiceProvider);
-  final dirPath = await service.getJiebaSegmentFileDirPath();
-  final dictFilePath = '$dirPath/dict.txt'.normalizePath;
-  final probEmitFilePath = '$dirPath/prob_emit.txt'.normalizePath;
-  final hasDict = await File(dictFilePath).exists() && await File(probEmitFilePath).exists();
-  if (!hasDict) {
+  final status = await ref.read(modelResourceStatusProvider(ModelResourceId.jieba).future);
+  final dirPath = status.dirPath;
+  if (!status.installed) {
     if (context.mounted) {
       _showJiebaInstallDialog(context, ref, dirPath);
     }
@@ -84,7 +80,7 @@ void _showJiebaInstallDialog(BuildContext context, WidgetRef ref, String dirPath
     actions: DialogActions(
       confirm: DialogAction(
         text: l10n.installJiebaDictFile,
-        onPressed: () => unawaited(_downloadJiebaFiles(context, ref)),
+        onPressed: () => unawaited(downloadAndInstallJieba(context, ref)),
       ),
       neutral: DialogAction(
         text: l10n.downloadFromGithub,
@@ -92,44 +88,6 @@ void _showJiebaInstallDialog(BuildContext context, WidgetRef ref, String dirPath
       ),
       cancel: const DialogAction(),
     ),
-  );
-}
-
-/// 下载 jieba.zip 并解压到词典目录，完成后提示用户。
-Future<void> _downloadJiebaFiles(BuildContext context, WidgetRef ref) async {
-  final appPaths = await ref.read(appPathsProvider.future);
-  final service = ref.read(jiebaSegmentServiceProvider);
-  const fileName = 'jieba.zip';
-  final downPath = isAndroid
-      ? '$androidDownloadPath/ClipShare/$fileName'
-      : '${appPaths.documentsPath}/temp/$fileName';
-  if (!context.mounted) {
-    return;
-  }
-  dialogManager.downloading(
-    context,
-    url: jiebaDownloadUrl,
-    filePath: downPath,
-    content: const Text(fileName),
-    onFinished: (success) async {
-      if (!success) {
-        if (context.mounted) {
-          toast.error(context, l10n.downloadFailed);
-        }
-        return;
-      }
-      try {
-        final dirPath = await service.getJiebaSegmentFileDirPath();
-        await FileUtil.extractZipFile(File(downPath), Directory(dirPath));
-        if (context.mounted) {
-          toast.success(context, l10n.jiebaFileInstallSuccess);
-        }
-        await File(downPath).delete();
-      } catch (err, stack) {
-        logger.error(_tag, err, stack);
-      }
-    },
-    onError: (error, stack) => logger.error(_tag, error, stack),
   );
 }
 

@@ -1,9 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:isolate';
 
-import 'package:clipshare/shared/extensions/string_extension.dart';
-import 'package:clipshare/shared/utils/file_util.dart';
+import 'package:clipshare/core/services/model_resource/enums/model_resource_id.dart';
+import 'package:clipshare/core/services/model_resource/model_resource_service.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:jieba_flutter/analysis/jieba_segmenter.dart';
 import 'package:jieba_flutter/analysis/seg_token.dart';
@@ -26,8 +25,8 @@ const _keyStack = 'stack';
 class JiebaSegmentService {
   static const _tag = 'JiebaSegmentService';
 
-  /// 文档目录懒加载回调，用于词典缺失或不可写时回退到文档目录。
-  final Future<String> Function() _loadDocumentsPath;
+  /// 模型资源服务，统一解析词典目录与检查必需文件。
+  final ModelResourceService _resourceService;
 
   Isolate? _worker;
   ReceivePort? _receivePort;
@@ -40,7 +39,7 @@ class JiebaSegmentService {
   final _pendingRequests = <int, Completer<dynamic>>{};
 
   JiebaSegmentService({
-    required this._loadDocumentsPath,
+    required this._resourceService,
   });
 
   /// 判断指定词典路径是否已在当前 worker 内初始化，用于避免重复展示初始化 loading。
@@ -228,21 +227,14 @@ class JiebaSegmentService {
     _disposeWorker();
   }
 
-  /// 获取分词文件的存储位置。
-  ///
-  /// Windows 优先使用可执行文件所在目录（便携版），不可写时回退到文档目录；
-  /// 其他平台统一使用文档目录。
-  Future<String> getJiebaSegmentFileDirPath() async {
-    late String dirPath;
-    if (Platform.isWindows) {
-      dirPath = Directory(Platform.resolvedExecutable).parent.path;
-      if (!FileUtil.testWriteable(dirPath)) {
-        dirPath = await _loadDocumentsPath();
-      }
-    } else {
-      dirPath = await _loadDocumentsPath();
-    }
-    return '$dirPath/jieba'.normalizePath;
+  /// 重置已加载的词典状态：释放当前 worker，下次分词按最新词典文件重新初始化。
+  void reset() {
+    _disposeWorker();
+  }
+
+  /// 获取分词词典的存储目录。
+  Future<String> getSegmentFileDirPath() {
+    return _resourceService.resolveDirPath(ModelResourceId.jieba);
   }
 }
 

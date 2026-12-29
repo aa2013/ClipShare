@@ -1,7 +1,6 @@
-import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
+import 'package:clipshare/core/services/model_resource/model_resource_provider.dart';
+import 'package:clipshare/features/segment_words/providers/jieba_segment_service.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-
-import 'jieba_segment_service.dart';
 
 part 'jieba_segment_provider.g.dart';
 
@@ -11,7 +10,7 @@ part 'jieba_segment_provider.g.dart';
 @Riverpod(keepAlive: true)
 JiebaSegmentService jiebaSegmentService(Ref ref) {
   final service = JiebaSegmentService(
-    loadDocumentsPath: () async => (await ref.read(appPathsProvider.future)).documentsPath,
+    resourceService: ref.watch(modelResourceServiceProvider),
   );
   ref.onDispose(service.dispose);
   return service;

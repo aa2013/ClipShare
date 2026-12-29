@@ -22,6 +22,22 @@ extension DirectoryExt on Directory {
     }
   }
 
+  /// 在系统文件管理器中打开当前目录；目录不存在时先创建。
+  ///
+  /// 打开失败或平台调用异常时返回 false。
+  Future<bool> openPath() async {
+    try {
+      if (!await exists()) {
+        await create(recursive: true);
+      }
+      final result = await OpenFile.open(this.path);
+      return result.type == ResultType.done;
+    } catch (err, stack) {
+      logger.error(tag, err, stack);
+      return false;
+    }
+  }
+
   Future<bool> existsTargetFileShortcut(String realPath) async {
     if (!isWindows) return false;
     realPath = realPath.normalizePath;

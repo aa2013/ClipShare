@@ -23,6 +23,7 @@ enum SettingsSection {
   backup(icon: Icons.settings_backup_restore_rounded),
   statistics(icon: Icons.bar_chart_rounded),
   log(icon: Icons.bug_report_outlined),
+  modelResources(icon: Icons.folder_outlined),
   aboutLog(icon: Icons.info_outline);
 
   final IconData icon;
@@ -67,6 +68,7 @@ enum SettingsSection {
     .backup => l10n.backupRestore,
     .statistics => l10n.statisticsSettingsGroupName,
     .log => l10n.logSettingsGroupName,
+    .modelResources => l10n.settingsSectionModelResources,
     .aboutLog => l10n.about,
   };
 
@@ -88,6 +90,7 @@ enum SettingsSection {
     .backup => l10n.settingsSectionBackupSubtitle,
     .statistics => l10n.settingsSectionStatisticsSubtitle,
     .log => '',
+    .modelResources => l10n.settingsSectionModelResourcesSubtitle,
     .aboutLog => l10n.settingsSectionAboutLogSubtitle,
   };
 }

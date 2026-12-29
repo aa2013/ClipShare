@@ -184,6 +184,8 @@ enum SettingsSearchKey {
   syncSettingsAutoCopyScreenShotDesc,
   syncOutDateSettingTitle,
   syncOutDateSettingDesc,
+  modelResourceJiebaTitle,
+  modelResourceJiebaDescription,
   ;
 
   /// 当前语言下的文本。
@@ -365,5 +367,7 @@ enum SettingsSearchKey {
     .syncSettingsAutoCopyScreenShotDesc => l10n.syncSettingsAutoCopyScreenShotDesc,
     .syncOutDateSettingTitle => l10n.syncOutDateSettingTitle,
     .syncOutDateSettingDesc => l10n.syncOutDateSettingDesc,
+    .modelResourceJiebaTitle => l10n.modelResourceJiebaTitle,
+    .modelResourceJiebaDescription => l10n.modelResourceJiebaDescription,
   };
 }

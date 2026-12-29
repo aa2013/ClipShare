@@ -9,6 +9,7 @@ import 'package:clipshare/features/settings/pages/level2/settings_float_window_p
 import 'package:clipshare/features/settings/pages/level2/settings_forward_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_hot_key_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_log_page.dart';
+import 'package:clipshare/features/settings/pages/level2/settings_model_resources_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_notification_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_permission_page.dart';
 import 'package:clipshare/features/settings/pages/level2/settings_security_page.dart';
@@ -50,6 +51,8 @@ SettingsSectionView? buildSettingsSectionView(
       return SettingsAboutPage(embedded: embedded);
     case .log:
       return SettingsLogPage(embedded: embedded);
+    case .modelResources:
+      return SettingsModelResourcesPage(embedded: embedded);
     default:
       return null;
   }

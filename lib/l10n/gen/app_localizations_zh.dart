@@ -3334,4 +3334,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scriptTestContentPlaceholder => '输入测试内容';
+
+  @override
+  String get settingsSectionModelResources => '模型与资源';
+
+  @override
+  String get settingsSectionModelResourcesSubtitle => '分词等本地模型文件';
+
+  @override
+  String get modelResourceJiebaTitle => '文本分词';
+
+  @override
+  String get modelResourceJiebaDescription => '文本分词使用的 Jieba 词典文件';
+
+  @override
+  String get modelResourceInstalled => '已安装';
+
+  @override
+  String get modelResourceNotInstalled => '未安装';
+
+  @override
+  String get modelResourceDownloadInstall => '下载安装';
+
+  @override
+  String get modelResourceImportLocal => '从本地导入';
+
+  @override
+  String get modelResourceRecheck => '重新检测';
+
+  @override
+  String get modelResourceFileMissing => '缺失';
+
+  @override
+  String get modelResourceImportNoMatch => '未选择有效文件';
+
+  @override
+  String modelResourceClearConfirm(String name) {
+    return '确认清除「$name」已安装的文件吗？';
+  }
+
+  @override
+  String get modelResourceInstallSuccess => '模型文件安装成功！';
+
+  @override
+  String get modelResourceClear => '清除';
+
+  @override
+  String get modelResourceChecking => '检测中';
 }

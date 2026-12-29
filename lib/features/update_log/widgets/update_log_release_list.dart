@@ -66,7 +66,11 @@ class _UpdateLogReleaseListState extends State<UpdateLogReleaseList> {
           });
         },
         icon: const Icon(Icons.update),
-        title: release.version,
+        title: Text(
+          release.version,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         child: Padding(
           padding: EdgeInsets.only(top: sp.sp2),
           child: Column(

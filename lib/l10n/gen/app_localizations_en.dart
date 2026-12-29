@@ -3467,4 +3467,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scriptTestContentPlaceholder => 'Enter test content';
+
+  @override
+  String get settingsSectionModelResources => 'Model Resources';
+
+  @override
+  String get settingsSectionModelResourcesSubtitle => 'Local model files';
+
+  @override
+  String get modelResourceJiebaTitle => 'Text Segmentation';
+
+  @override
+  String get modelResourceJiebaDescription =>
+      'Jieba dictionary files used for text segmentation';
+
+  @override
+  String get modelResourceInstalled => 'Installed';
+
+  @override
+  String get modelResourceNotInstalled => 'Not installed';
+
+  @override
+  String get modelResourceDownloadInstall => 'Download & Install';
+
+  @override
+  String get modelResourceImportLocal => 'Import from Local';
+
+  @override
+  String get modelResourceRecheck => 'Recheck';
+
+  @override
+  String get modelResourceFileMissing => 'Missing';
+
+  @override
+  String get modelResourceImportNoMatch => 'No matching files selected';
+
+  @override
+  String modelResourceClearConfirm(String name) {
+    return 'Remove all installed files for \"$name\"?';
+  }
+
+  @override
+  String get modelResourceInstallSuccess => 'Model files installed';
+
+  @override
+  String get modelResourceClear => 'Clear';
+
+  @override
+  String get modelResourceChecking => 'Checking';
 }

@@ -4476,5 +4476,70 @@
   "scriptTestContentPlaceholder": "Enter test content",
   "@scriptTestContentPlaceholder": {
     "description": "Placeholder for the test content input in the script test panel."
+  },
+  "settingsSectionModelResources": "Model Resources",
+  "@settingsSectionModelResources": {
+    "description": "Title of the settings section that manages local model files such as tokenizer dictionaries."
+  },
+  "settingsSectionModelResourcesSubtitle": "Local model files",
+  "@settingsSectionModelResourcesSubtitle": {
+    "description": "Subtitle of the model resources settings section, shown in the settings overview and navigation."
+  },
+  "modelResourceJiebaTitle": "Text Segmentation",
+  "@modelResourceJiebaTitle": {
+    "description": "Display name of the Jieba tokenizer resource in the model resources settings page."
+  },
+  "modelResourceJiebaDescription": "Jieba dictionary files used for text segmentation",
+  "@modelResourceJiebaDescription": {
+    "description": "Description of the Jieba tokenizer resource shown when its panel is expanded."
+  },
+  "modelResourceInstalled": "Installed",
+  "@modelResourceInstalled": {
+    "description": "Status tag text shown when all required model files are present."
+  },
+  "modelResourceNotInstalled": "Not installed",
+  "@modelResourceNotInstalled": {
+    "description": "Status tag text shown when one or more required model files are missing."
+  },
+  "modelResourceDownloadInstall": "Download & Install",
+  "@modelResourceDownloadInstall": {
+    "description": "Action button that downloads and installs the model resource archive."
+  },
+  "modelResourceImportLocal": "Import from Local",
+  "@modelResourceImportLocal": {
+    "description": "Action button that lets the user pick local model files to import."
+  },
+  "modelResourceRecheck": "Recheck",
+  "@modelResourceRecheck": {
+    "description": "Action button that rechecks whether the model files exist."
+  },
+  "modelResourceFileMissing": "Missing",
+  "@modelResourceFileMissing": {
+    "description": "Label shown next to a required model file that does not exist."
+  },
+  "modelResourceImportNoMatch": "No matching files selected",
+  "@modelResourceImportNoMatch": {
+    "description": "Toast shown when the picked local files do not match any required model file name."
+  },
+  "modelResourceClearConfirm": "Remove all installed files for \"{name}\"?",
+  "@modelResourceClearConfirm": {
+    "description": "Confirmation dialog text before removing installed files of a model resource, with {name} being the resource name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelResourceInstallSuccess": "Model files installed",
+  "@modelResourceInstallSuccess": {
+    "description": "Success toast shown after a model resource is installed."
+  },
+  "modelResourceClear": "Clear",
+  "@modelResourceClear": {
+    "description": "Action button that removes installed model resource files."
+  },
+  "modelResourceChecking": "Checking",
+  "@modelResourceChecking": {
+    "description": "Status tag text shown while the model resource files are being checked."
   }
 }

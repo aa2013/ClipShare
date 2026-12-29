@@ -6490,6 +6490,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter test content'**
   String get scriptTestContentPlaceholder;
+
+  /// Title of the settings section that manages local model files such as tokenizer dictionaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Model Resources'**
+  String get settingsSectionModelResources;
+
+  /// Subtitle of the model resources settings section, shown in the settings overview and navigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Local model files'**
+  String get settingsSectionModelResourcesSubtitle;
+
+  /// Display name of the Jieba tokenizer resource in the model resources settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Text Segmentation'**
+  String get modelResourceJiebaTitle;
+
+  /// Description of the Jieba tokenizer resource shown when its panel is expanded.
+  ///
+  /// In en, this message translates to:
+  /// **'Jieba dictionary files used for text segmentation'**
+  String get modelResourceJiebaDescription;
+
+  /// Status tag text shown when all required model files are present.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get modelResourceInstalled;
+
+  /// Status tag text shown when one or more required model files are missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get modelResourceNotInstalled;
+
+  /// Action button that downloads and installs the model resource archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Download & Install'**
+  String get modelResourceDownloadInstall;
+
+  /// Action button that lets the user pick local model files to import.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from Local'**
+  String get modelResourceImportLocal;
+
+  /// Action button that rechecks whether the model files exist.
+  ///
+  /// In en, this message translates to:
+  /// **'Recheck'**
+  String get modelResourceRecheck;
+
+  /// Label shown next to a required model file that does not exist.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get modelResourceFileMissing;
+
+  /// Toast shown when the picked local files do not match any required model file name.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching files selected'**
+  String get modelResourceImportNoMatch;
+
+  /// Confirmation dialog text before removing installed files of a model resource, with {name} being the resource name.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all installed files for \"{name}\"?'**
+  String modelResourceClearConfirm(String name);
+
+  /// Success toast shown after a model resource is installed.
+  ///
+  /// In en, this message translates to:
+  /// **'Model files installed'**
+  String get modelResourceInstallSuccess;
+
+  /// Action button that removes installed model resource files.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get modelResourceClear;
+
+  /// Status tag text shown while the model resource files are being checked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking'**
+  String get modelResourceChecking;
 }
 
 class _AppLocalizationsDelegate
