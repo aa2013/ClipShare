@@ -66,7 +66,8 @@ include(flutter/generated_plugins.cmake)
 
 # 部分插件源码为 UTF-8 编码，MSVC 默认按系统代码页(936)解码会报 C4819 并被 /WX 升级为错误；
 # 仅对这类插件单独指定 /utf-8，其余插件保持默认代码页
-foreach(_utf8_plugin connectivity_plus_plugin no_screenshot_plugin)
+# flutter_onnxruntime_plugin：ONNX Runtime 1.28.0 的 C API 头文件含 —、®、™ 等非 ASCII 字符
+foreach(_utf8_plugin connectivity_plus_plugin no_screenshot_plugin flutter_onnxruntime_plugin)
   if(TARGET ${_utf8_plugin})
     target_compile_options(${_utf8_plugin} PRIVATE /utf-8)
   endif()
