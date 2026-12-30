@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
 
+import 'package:clipshare/core/services/script/script_executor.dart';
 import 'package:clipshare/scripts/lua/global_function.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:ffi/ffi.dart';
@@ -77,16 +78,18 @@ void main() {
   late LuaRuntime lua;
 
   /// 加载用户脚本并同步执行，返回执行结果字符串。
-  String runScript(String code, {required String runId, required String hash}) {
+  ///
+  /// [budget] 为指令预算，<=0 表示不设上限。
+  String runScript(String code, {required String runId, required String hash, int budget = 100000}) {
     final loaded = lua.run(
       "return __load_user_sandbox_method('${CryptoUtil.base64EncodeStr('script')}', "
       "'${CryptoUtil.base64EncodeStr(hash)}', "
       "'${CryptoUtil.base64EncodeStr(code)}', "
-      "'${CryptoUtil.base64EncodeStr(runId)}')",
+      "'${CryptoUtil.base64EncodeStr(runId)}', 100000)",
     );
     expect(loaded, 'OK');
     lua.run(
-      "return run_user_sandbox_method('task-$hash', '$hash', '${CryptoUtil.base64EncodeStr('{}')}')",
+      "return run_user_sandbox_method('task-$hash', '$hash', '${CryptoUtil.base64EncodeStr('{}')}', $budget)",
     );
     return _results['task-$hash'] ?? '';
   }
@@ -156,5 +159,100 @@ void main() {
     final entries = _logs.where((item) => item.message == 'via-print').toList();
     expect(entries, hasLength(1));
     expect(entries.single.runId, 'run-p');
+  });
+
+  group('指令预算守卫', () {
+    /// 取指定运行最后一次（执行阶段）的预算上报。
+    ///
+    /// 加载构造函数与执行函数各上报一次，这里只关心执行阶段那条。
+    ({String runId, String level, String name, String message})? lastBudgetLog(String runId) {
+      final matched = _logs.where((item) => item.runId == runId && item.message.startsWith('instruction budget used:'));
+      return matched.isEmpty ? null : matched.last;
+    }
+
+    test('Dart 侧错误前缀与 Lua 侧一致', () {
+      // 前缀是跨语言的字符串契约，改动任一侧都会让超限识别失效
+      expect(lua.run('return luaScriptBudgetError'), luaScriptBudgetError);
+    });
+
+    test('死循环被预算中止', () {
+      final result = runScript('while true do end', runId: 'run-loop', hash: 'loop', budget: 20000);
+
+      expect(result, contains(luaScriptBudgetError));
+      final exceeded = _logs.where((item) => item.message.contains('(exceeded)'));
+      expect(exceeded, isNotEmpty);
+      expect(exceeded.every((item) => item.runId == 'run-loop'), isTrue);
+    });
+
+    test('pcall 无法吞掉预算错误绕过守卫', () {
+      const code = '''
+while true do
+  pcall(function()
+    local n = 0
+    for i = 1, 100000 do n = n + i end
+  end)
+end
+''';
+      final result = runScript(code, runId: '', hash: 'pcall-loop', budget: 20000);
+
+      expect(result, contains(luaScriptBudgetError));
+    });
+
+    test('xpcall 无法吞掉预算错误绕过守卫', () {
+      const code = '''
+while true do
+  xpcall(function()
+    local n = 0
+    for i = 1, 100000 do n = n + i end
+  end, function(e) return e end)
+end
+''';
+      final result = runScript(code, runId: '', hash: 'xpcall-loop', budget: 20000);
+
+      expect(result, contains(luaScriptBudgetError));
+    });
+
+    test('协程内死循环同样受预算约束', () {
+      const code = '''
+local co = coroutine.create(function() while true do end end)
+while true do coroutine.resume(co) end
+''';
+      final result = runScript(code, runId: '', hash: 'co-loop', budget: 20000);
+
+      expect(result, contains(luaScriptBudgetError));
+    });
+
+    test('正常代码不受预算影响并上报消耗', () {
+      final result = runScript(
+        'local s = 0\nfor i = 1, 100 do s = s + i end\nreturn { content = tostring(s) }',
+        runId: 'run-ok',
+        hash: 'ok',
+        budget: 20000,
+      );
+
+      expect(result, contains('5050'));
+      final reported = lastBudgetLog('run-ok');
+      expect(reported, isNotNull);
+      expect(reported!.message, contains('/20000'));
+      expect(reported.message, isNot(contains('exceeded')));
+    });
+
+    test('不设上限时仍上报消耗', () {
+      runScript('local s = 0\nfor i = 1, 10 do s = s + i end\nreturn { content = tostring(s) }',
+          runId: 'run-nolimit', hash: 'nolimit', budget: 0);
+
+      final reported = lastBudgetLog('run-nolimit');
+      expect(reported, isNotNull);
+      expect(reported!.message, contains('/unlimited'));
+      expect(reported.message, isNot(contains('exceeded')));
+    });
+
+    test('测试执行的预算上报归集到该运行', () {
+      runScript('return { content = "t" }', runId: 'run-budget', hash: 'hb', budget: 20000);
+
+      final entries = _logs.where((item) => item.message.startsWith('instruction budget used:')).toList();
+      expect(entries, isNotEmpty);
+      expect(entries.every((item) => item.runId == 'run-budget'), isTrue);
+    });
   });
 }

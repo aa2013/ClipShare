@@ -331,7 +331,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
   }) {
     final funcHash = hash ?? code.toMd5();
     final msg = _lua.run(
-      "return __load_user_sandbox_method('${_encodeLuaArg(funcName)}', '${_encodeLuaArg(funcHash)}', '${_encodeLuaArg(code)}', '${_encodeLuaArg(runId)}')",
+      "return __load_user_sandbox_method('${_encodeLuaArg(funcName)}', '${_encodeLuaArg(funcHash)}', '${_encodeLuaArg(code)}', '${_encodeLuaArg(runId)}', $luaLoadInstructionBudget)",
     );
     final result = msg == 'OK';
     return (result, funcHash, result ? null : msg);
@@ -383,31 +383,35 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
 
   /// 执行已加载的用户 Lua 函数，返回沙箱原始结果字符串。
   ///
-  /// 参数 JSON 经 base64 传入，避免历史内容中的引号或换行破坏 Lua 源码。
+  /// 参数 JSON 经 base64 传入，避免历史内容中的引号或换行破坏 Lua 源码；
+  /// [budget] 为单次执行的指令预算，<=0 表示不设上限。
   Future<String> invokeLuaUserFunc(
     String hash,
     Map<String, dynamic> params, {
     Duration timeout = scriptExecTimeout,
+    int budget = scriptInstructionBudget,
   }) {
     return _runUserLuaFunc(
       hash,
       jsonEncode(params),
       timeout: timeout,
+      budget: budget,
     );
   }
 
-  /// 通过已注册的沙箱函数执行用户 Lua 代码，统一处理异步回调与超时。
+  /// 通过已注册的沙箱函数执行用户 Lua 代码，统一处理异步回调、指令预算与超时。
   Future<String> _runUserLuaFunc(
     String hash,
     String paramsJson, {
     Duration timeout = scriptExecTimeout,
+    int budget = scriptInstructionBudget,
   }) async {
     final taskId = _idGenerator.nextIdStr();
     final completer = Completer<String>();
     _luaCallbacks[taskId] = completer;
     final encodedParams = _encodeLuaArg(paramsJson);
     final result = _lua.run(
-      "return run_user_sandbox_method('$taskId', '$hash', __base64Decode('$encodedParams'))",
+      "return run_user_sandbox_method('$taskId', '$hash', __base64Decode('$encodedParams'), $budget)",
     );
     logger.debug(tag, 'run lua user func result: $result');
     if (result.containsIgnoreCase('error') && !completer.isCompleted) {
@@ -441,6 +445,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
     required String funcName,
     required String paramsJson,
     Duration timeout = scriptExecTimeout,
+    int budget = scriptInstructionBudget,
   }) async {
     final funcHash = 'test_${_idGenerator.nextIdStr()}';
     final (success, hash, errorMsg) = loadLuaUserFunc(
@@ -463,6 +468,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
         hash,
         paramsJson,
         timeout: timeout,
+        budget: budget,
       );
       return (
         error: null,
@@ -502,7 +508,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
 
   String loadLuaModules(ScriptModule lib, {bool reloadAllUserFn = false}) {
     final msg = _lua.run(
-      "return __load_lua_module('${_encodeLuaArg(lib.moduleName)}', '${_encodeLuaArg(lib.source)}')",
+      "return __load_lua_module('${_encodeLuaArg(lib.moduleName)}', '${_encodeLuaArg(lib.source)}', $luaLoadInstructionBudget)",
     );
     if (msg == 'OK' && reloadAllUserFn) {
       _loadAllLuaUserFn();
@@ -776,7 +782,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
 
   String compileModule(String code) {
     return _lua.run(
-      "return __compile_lua_module('${_encodeLuaArg(code)}', '${_encodeLuaArg(l10n.scriptModuleCompileReturnTableRequired)}')",
+      "return __compile_lua_module('${_encodeLuaArg(code)}', '${_encodeLuaArg(l10n.scriptModuleCompileReturnTableRequired)}', $luaLoadInstructionBudget)",
     );
   }
 
@@ -790,9 +796,11 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
         if (language != .lua) {
           return RuleExecResult.error('not support language: $language');
         }
+        // 规则会阻塞采集入库，预算收紧到远低于用户主动触发的脚本
         final result = await _runUserLuaFunc(
           rule.id.toString(),
           jsonEncode(params),
+          budget: ruleInstructionBudget,
         );
         if (!kReleaseMode) {
           logger.debug(tag, 'run result: $result');
