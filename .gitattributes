@@ -1,0 +1,7 @@
+# Flutter 插件注册文件由工具链生成，内容固定为 LF。
+# Windows 下 core.autocrlf=true 会要求工作区使用 CRLF，
+# 导致每次 flutter pub get / flutter test 后这些文件被反复标记为已修改。
+# 在此固定为 LF，使生成结果与仓库约定一致。
+linux/flutter/generated_* text eol=lf
+macos/Flutter/GeneratedPluginRegistrant.swift text eol=lf
+windows/flutter/generated_* text eol=lf
