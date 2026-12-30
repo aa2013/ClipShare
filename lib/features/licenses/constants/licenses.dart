@@ -75,4 +75,6 @@ final licenseInfos = <LicenseInfo>[
   const LicenseInfo(name: 'easy_cron', license: 'MIT', url: 'https://pub.dev/packages/easy_cron'),
   const LicenseInfo(name: 'sqlite3_flutter_libs', license: 'MIT', url: 'https://pub.dev/packages/sqlite3_flutter_libs'),
   const LicenseInfo(name: 'syncfusion_flutter_xlsio', license: 'unknown', url: 'https://pub.dev/packages/syncfusion_flutter_xlsio'),
+  const LicenseInfo(name: 'ppocr_onnx', license: 'MIT', url: 'https://github.com/aa2013/ppocr_onnx'),
+  const LicenseInfo(name: 'flutter_onnxruntime', license: 'MIT', url: 'https://pub.dev/packages/flutter_onnxruntime'),
 ]..sort((a, b) => a.name.compareTo(b.name));

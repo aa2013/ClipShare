@@ -33,6 +33,14 @@ class SettingsModelResourcesPage extends SettingsSectionView {
         ],
         searchId: 'modelResource-jieba',
       ),
+      const SettingsSearchItem(
+        section: .modelResources,
+        searchKeys: [
+          .modelResourcePpocrTitle,
+          .modelResourcePpocrDescription,
+        ],
+        searchId: 'modelResource-ppocr',
+      ),
     ];
   }
 }

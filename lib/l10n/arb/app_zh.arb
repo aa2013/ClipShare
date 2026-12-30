@@ -4260,7 +4260,7 @@
   "@settingsSectionModelResources": {
     "description": "管理分词词典等本地模型文件的设置分区标题"
   },
-  "settingsSectionModelResourcesSubtitle": "分词等本地模型文件",
+  "settingsSectionModelResourcesSubtitle": "分词词典、OCR 模型等本地模型文件",
   "@settingsSectionModelResourcesSubtitle": {
     "description": "设置概览与导航中模型与资源分区的副标题"
   },
@@ -4315,5 +4315,25 @@
   "modelResourceChecking": "检测中",
   "@modelResourceChecking": {
     "description": "正在检查模型资源文件时展示的状态标签文案"
+  },
+  "modelResourcePpocrTitle": "文字识别（OCR）",
+  "@modelResourcePpocrTitle": {
+    "description": "模型与资源设置页中本地 OCR 模型资源的展示名称"
+  },
+  "modelResourceInstallPath": "安装路径：",
+  "@modelResourceInstallPath": {
+    "description": "模型资源面板中目录行的标签，位于复制按钮与路径之前"
+  },
+  "modelResourcePpocrDescription": "从图片中识别文字的 PP-OCRv6 检测与识别模型",
+  "@modelResourcePpocrDescription": {
+    "description": "模型与资源设置页展开 OCR 面板时展示的资源说明"
+  },
+  "modelResourcePpocrNotice": "默认安装 tiny 模型，已能满足常规截图取字。需要更高识别精度时可从 HuggingFace 获取更大的模型替换本目录文件，模型越大占用内存越多，识别时耗时也会明显增加。",
+  "@modelResourcePpocrNotice": {
+    "description": "OCR 资源面板中的模型选择提示，说明默认 tiny 模型与替换更大模型的内存代价"
+  },
+  "modelResourceManualDownload": "手动下载",
+  "@modelResourceManualDownload": {
+    "description": "模型资源面板中跳转手动下载页的操作按钮"
   }
 }

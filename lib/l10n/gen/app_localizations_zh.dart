@@ -3339,7 +3339,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSectionModelResources => '模型与资源';
 
   @override
-  String get settingsSectionModelResourcesSubtitle => '分词等本地模型文件';
+  String get settingsSectionModelResourcesSubtitle => '分词词典、OCR 模型等本地模型文件';
 
   @override
   String get modelResourceJiebaTitle => '文本分词';
@@ -3381,4 +3381,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get modelResourceChecking => '检测中';
+
+  @override
+  String get modelResourcePpocrTitle => '文字识别（OCR）';
+
+  @override
+  String get modelResourceInstallPath => '安装路径：';
+
+  @override
+  String get modelResourcePpocrDescription => '从图片中识别文字的 PP-OCRv6 检测与识别模型';
+
+  @override
+  String get modelResourcePpocrNotice =>
+      '默认安装 tiny 模型，已能满足常规截图取字。需要更高识别精度时可从 HuggingFace 获取更大的模型替换本目录文件，模型越大占用内存越多，识别时耗时也会明显增加。';
+
+  @override
+  String get modelResourceManualDownload => '手动下载';
 }

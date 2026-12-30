@@ -3472,7 +3472,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionModelResources => 'Model Resources';
 
   @override
-  String get settingsSectionModelResourcesSubtitle => 'Local model files';
+  String get settingsSectionModelResourcesSubtitle =>
+      'Segmentation dictionaries, OCR models';
 
   @override
   String get modelResourceJiebaTitle => 'Text Segmentation';
@@ -3515,4 +3516,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modelResourceChecking => 'Checking';
+
+  @override
+  String get modelResourcePpocrTitle => 'Text Recognition (OCR)';
+
+  @override
+  String get modelResourceInstallPath => 'Install path:';
+
+  @override
+  String get modelResourcePpocrDescription =>
+      'PP-OCRv6 detection and recognition models that read text from images';
+
+  @override
+  String get modelResourcePpocrNotice =>
+      'The tiny model is installed by default and handles everyday screenshot text. For higher accuracy, download a larger model from HuggingFace and replace the files in this directory; larger models use more memory and take noticeably longer per recognition.';
+
+  @override
+  String get modelResourceManualDownload => 'Manual download';
 }

@@ -186,6 +186,8 @@ enum SettingsSearchKey {
   syncOutDateSettingDesc,
   modelResourceJiebaTitle,
   modelResourceJiebaDescription,
+  modelResourcePpocrTitle,
+  modelResourcePpocrDescription,
   ;
 
   /// 当前语言下的文本。
@@ -369,5 +371,7 @@ enum SettingsSearchKey {
     .syncOutDateSettingDesc => l10n.syncOutDateSettingDesc,
     .modelResourceJiebaTitle => l10n.modelResourceJiebaTitle,
     .modelResourceJiebaDescription => l10n.modelResourceJiebaDescription,
+    .modelResourcePpocrTitle => l10n.modelResourcePpocrTitle,
+    .modelResourcePpocrDescription => l10n.modelResourcePpocrDescription,
   };
 }

@@ -6500,7 +6500,7 @@ abstract class AppLocalizations {
   /// Subtitle of the model resources settings section, shown in the settings overview and navigation.
   ///
   /// In en, this message translates to:
-  /// **'Local model files'**
+  /// **'Segmentation dictionaries, OCR models'**
   String get settingsSectionModelResourcesSubtitle;
 
   /// Display name of the Jieba tokenizer resource in the model resources settings page.
@@ -6580,6 +6580,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checking'**
   String get modelResourceChecking;
+
+  /// Display name of the local OCR model resource in the model resources settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Text Recognition (OCR)'**
+  String get modelResourcePpocrTitle;
+
+  /// Label of the directory row in a model resource panel, placed before the copy button and path.
+  ///
+  /// In en, this message translates to:
+  /// **'Install path:'**
+  String get modelResourceInstallPath;
+
+  /// Description of the OCR model resource shown when its panel is expanded.
+  ///
+  /// In en, this message translates to:
+  /// **'PP-OCRv6 detection and recognition models that read text from images'**
+  String get modelResourcePpocrDescription;
+
+  /// Model choice notice in the OCR resource panel, explaining the default tiny model and the memory cost of larger models.
+  ///
+  /// In en, this message translates to:
+  /// **'The tiny model is installed by default and handles everyday screenshot text. For higher accuracy, download a larger model from HuggingFace and replace the files in this directory; larger models use more memory and take noticeably longer per recognition.'**
+  String get modelResourcePpocrNotice;
+
+  /// Action button that opens the manual download page of a model resource.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual download'**
+  String get modelResourceManualDownload;
 }
 
 class _AppLocalizationsDelegate

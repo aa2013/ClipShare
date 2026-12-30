@@ -6,7 +6,6 @@ import 'package:clipshare/core/services/model_resource/enums/model_resource_id.d
 import 'package:clipshare/core/services/model_resource/model_resource_provider.dart';
 import 'package:clipshare/features/segment_words/providers/jieba_segment_provider.dart';
 import 'package:clipshare/features/segment_words/providers/jieba_segment_service.dart';
-import 'package:clipshare/features/segment_words/utils/jieba_install.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';

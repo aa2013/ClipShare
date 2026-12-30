@@ -2,15 +2,17 @@ import 'dart:io';
 
 import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/core/services/model_resource/enums/model_resource_id.dart';
+import 'package:clipshare/core/services/model_resource/model_resource_install.dart';
 import 'package:clipshare/core/services/model_resource/model_resource_provider.dart';
 import 'package:clipshare/core/services/model_resource/model_resource_service.dart';
 import 'package:clipshare/core/services/model_resource/models/model_resource_status.dart';
+import 'package:clipshare/core/services/ocr/ocr_provider.dart';
 import 'package:clipshare/features/history/widgets/copy_icon_button.dart';
 import 'package:clipshare/features/segment_words/providers/jieba_segment_provider.dart';
-import 'package:clipshare/features/segment_words/utils/jieba_install.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
+import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/dialog_actions.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -56,10 +58,13 @@ class _ModelResourcePanelState extends ConsumerState<ModelResourcePanel> {
     final _ = await ref.refresh(modelResourceStatusProvider(widget.resource).future);
   }
 
-  /// 资源文件变更后重置对应服务持有的已加载词典，避免继续使用旧文件。
-  void _resetLoadedResource() {
-    if (widget.resource == ModelResourceId.jieba) {
-      ref.read(jiebaSegmentServiceProvider).reset();
+  /// 资源文件变更后重置对应服务已加载的模型，避免继续使用旧文件。
+  Future<void> _resetLoadedResource() async {
+    switch (widget.resource) {
+      case .jieba:
+        ref.read(jiebaSegmentServiceProvider).reset();
+      case .ppocr:
+        await ref.read(ocrServiceProvider).reset();
     }
   }
 
@@ -79,17 +84,22 @@ class _ModelResourcePanelState extends ConsumerState<ModelResourcePanel> {
     }
   }
 
-  /// 下载并安装资源；仅 Jieba 提供在线压缩包。
+  /// 下载并安装资源压缩包；安装成功后重置已加载的模型并刷新状态。
   Future<void> _install() async {
     if (_busy) {
       return;
     }
     setState(() => _busy = true);
     try {
-      if (widget.resource == ModelResourceId.jieba) {
-        await downloadAndInstallJieba(context, ref);
+      final installed = await downloadAndInstallModelResource(context, ref, widget.resource);
+      if (!installed) {
+        return;
       }
+      await _resetLoadedResource();
       await _refreshStatus();
+      if (mounted) {
+        toast.success(context, l10n.modelResourceInstallSuccess);
+      }
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -115,7 +125,7 @@ class _ModelResourcePanelState extends ConsumerState<ModelResourcePanel> {
         }
         return;
       }
-      _resetLoadedResource();
+      await _resetLoadedResource();
       await _refreshStatus();
       if (mounted) {
         toast.success(context, l10n.modelResourceInstallSuccess);
@@ -150,7 +160,7 @@ class _ModelResourcePanelState extends ConsumerState<ModelResourcePanel> {
               return;
             }
             if (success) {
-              _resetLoadedResource();
+              await _resetLoadedResource();
               await _refreshStatus();
               if (mounted) {
                 toast.success(context, l10n.clearSuccess);
@@ -281,6 +291,10 @@ class _ModelResourcePanelState extends ConsumerState<ModelResourcePanel> {
           _buildFileRow(context, file),
           if (file != status.files.last) SizedBox(height: sp.sp1),
         ],
+        if (widget.resource.notice case final notice?) ...[
+          SizedBox(height: sp.sp2),
+          _buildNotice(context, notice),
+        ],
         SizedBox(height: sp.sp3),
         Wrap(
           spacing: sp.sp2,
@@ -298,6 +312,13 @@ class _ModelResourcePanelState extends ConsumerState<ModelResourcePanel> {
               onPressed: _busy ? null : _importLocal,
               label: l10n.modelResourceImportLocal,
             ),
+            if (widget.resource.manualDownloadUrl case final manualUrl?)
+              CButton(
+                size: .sm,
+                tone: CButtonTone.plain,
+                onPressed: _busy ? null : () => manualUrl.askOpenUrl(context),
+                label: l10n.modelResourceManualDownload,
+              ),
             CButton(
               size: .sm,
               tone: CButtonTone.plain,
@@ -317,12 +338,32 @@ class _ModelResourcePanelState extends ConsumerState<ModelResourcePanel> {
     );
   }
 
-  /// 目录行：复制按钮 + 可点击路径文本，点击路径打开目录。
+  /// 资源提示块：以浅色底说明模型选择与资源代价。
+  Widget _buildNotice(BuildContext context, String notice) {
+    final sp = context.cSpacings;
+    final colors = context.appColors;
+    final radii = context.cRadii;
+    return Container(
+      padding: EdgeInsets.all(sp.sp2),
+      decoration: BoxDecoration(color: colors.infoSoft, borderRadius: radii.borderSm),
+      child: Text(
+        notice,
+        style: context.textTheme.bodySmall?.copyWith(color: colors.ink2, height: CTextTheme.lhSnug),
+      ),
+    );
+  }
+
+  /// 目录行：安装路径标签 + 复制按钮 + 可点击路径文本，点击路径打开目录。
   Widget _buildPathRow(BuildContext context, String dirPath) {
     final sp = context.cSpacings;
     final colors = context.appColors;
     return Row(
       children: [
+        Text(
+          l10n.modelResourceInstallPath,
+          style: context.textTheme.bodySmall?.copyWith(color: colors.muted, height: CTextTheme.lhSnug),
+        ),
+        SizedBox(width: sp.sp1),
         CopyIconButton(
           onClick: () => _copyPath(dirPath),
           tooltip: l10n.copyPath,

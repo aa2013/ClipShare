@@ -11,6 +11,12 @@ enum ModelResourceId {
     requiredFiles: ['dict.txt', 'prob_emit.txt'],
     downloadUrl: jiebaDownloadUrl,
     manualDownloadUrl: jiebaGithubUrl,
+  ),
+  ppocr(
+    dirName: 'ppocr',
+    requiredFiles: ['ppocr_det.onnx', 'ppocr_rec.onnx', 'ppocr_dict.txt'],
+    downloadUrl: ppocrModelDownloadUrl,
+    manualDownloadUrl: ppocrModelCollectionUrl,
   );
 
   /// 资源在模型根目录下的子目录名。
@@ -35,10 +41,18 @@ enum ModelResourceId {
   /// 资源展示名称。
   String get title => switch (this) {
     .jieba => l10n.modelResourceJiebaTitle,
+    .ppocr => l10n.modelResourcePpocrTitle,
   };
 
   /// 资源用途说明。
   String get description => switch (this) {
     .jieba => l10n.modelResourceJiebaDescription,
+    .ppocr => l10n.modelResourcePpocrDescription,
+  };
+
+  /// 安装提示；为空表示无需额外说明。
+  String? get notice => switch (this) {
+    .jieba => null,
+    .ppocr => l10n.modelResourcePpocrNotice,
   };
 }

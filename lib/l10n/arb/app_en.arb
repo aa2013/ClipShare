@@ -4481,7 +4481,7 @@
   "@settingsSectionModelResources": {
     "description": "Title of the settings section that manages local model files such as tokenizer dictionaries."
   },
-  "settingsSectionModelResourcesSubtitle": "Local model files",
+  "settingsSectionModelResourcesSubtitle": "Segmentation dictionaries, OCR models",
   "@settingsSectionModelResourcesSubtitle": {
     "description": "Subtitle of the model resources settings section, shown in the settings overview and navigation."
   },
@@ -4541,5 +4541,25 @@
   "modelResourceChecking": "Checking",
   "@modelResourceChecking": {
     "description": "Status tag text shown while the model resource files are being checked."
+  },
+  "modelResourcePpocrTitle": "Text Recognition (OCR)",
+  "@modelResourcePpocrTitle": {
+    "description": "Display name of the local OCR model resource in the model resources settings page."
+  },
+  "modelResourceInstallPath": "Install path:",
+  "@modelResourceInstallPath": {
+    "description": "Label of the directory row in a model resource panel, placed before the copy button and path."
+  },
+  "modelResourcePpocrDescription": "PP-OCRv6 detection and recognition models that read text from images",
+  "@modelResourcePpocrDescription": {
+    "description": "Description of the OCR model resource shown when its panel is expanded."
+  },
+  "modelResourcePpocrNotice": "The tiny model is installed by default and handles everyday screenshot text. For higher accuracy, download a larger model from HuggingFace and replace the files in this directory; larger models use more memory and take noticeably longer per recognition.",
+  "@modelResourcePpocrNotice": {
+    "description": "Model choice notice in the OCR resource panel, explaining the default tiny model and the memory cost of larger models."
+  },
+  "modelResourceManualDownload": "Manual download",
+  "@modelResourceManualDownload": {
+    "description": "Action button that opens the manual download page of a model resource."
   }
 }

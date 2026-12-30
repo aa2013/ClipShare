@@ -3,6 +3,11 @@ const defaultNotificationServer = 'ws://notify.clipshare.coclyun.top';
 const jiebaDownloadUrl = 'https://download.clipshare.coclyun.top/others/jieba.zip';
 const jiebaGithubUrl = 'https://github.com/w568w/jieba_flutter/tree/master/assets';
 
+// OCR 模型（PP-OCRv6 tiny，应用内一键安装）
+const ppocrModelDownloadUrl = 'https://download.clipshare.coclyun.top/others/ppocr_v6_tiny.zip';
+// PP-OCRv6 模型集合页，供用户自行获取更大模型
+const ppocrModelCollectionUrl = 'https://huggingface.co/collections/PaddlePaddle/pp-ocrv6';
+
 //使用说明网页
 const usageWeb = 'https://clipshare.coclyun.top/usages/android.html';
 
