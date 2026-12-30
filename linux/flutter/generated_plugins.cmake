@@ -4,6 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   clipshare_clipboard_listener
+  flutter_onnxruntime
   hotkey_manager_linux
   no_screenshot
   smart_auth

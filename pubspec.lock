@@ -46,10 +46,10 @@ packages:
     dependency: "direct main"
     description:
       name: archive
-      sha256: cb6a278ef2dbb298455e1a713bda08524a175630ec643a242c399c932a0a1f7d
+      sha256: "391f231752160a87b9952569cbc03a4001a7bd8782fa9429ea6c4bde077af9b9"
       url: "https://pub.dev"
     source: hosted
-    version: "3.6.1"
+    version: "4.8.3"
   args:
     dependency: transitive
     description:
@@ -178,6 +178,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.4.2"
+  clipper2:
+    dependency: transitive
+    description:
+      name: clipper2
+      sha256: eddedb18c8ad4beaa35e77e0493c1797ef728d8d594223e684c42f9a4bb2df13
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.0.3"
   clipshare_clipboard_listener:
     dependency: "direct main"
     description:
@@ -189,11 +197,10 @@ packages:
   clipshare_ui:
     dependency: "direct main"
     description:
-      name: clipshare_ui
-      sha256: "47310c0cf3e38a388c612feadca9fd9a1e728c3ec8ad2972b961b583fef3e638"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.4.0"
+      path: "../clipshare_ui"
+      relative: true
+    source: path
+    version: "1.5.0"
   clock:
     dependency: transitive
     description:
@@ -573,6 +580,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.0+7447"
+  flutter_onnxruntime:
+    dependency: transitive
+    description:
+      name: flutter_onnxruntime
+      sha256: "90559bd5bfb8c45164dd23a2df92eea2577b6df27385a2046032b44d17be4a8b"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.10.0"
   flutter_plugin_android_lifecycle:
     dependency: transitive
     description:
@@ -749,10 +764,10 @@ packages:
     dependency: transitive
     description:
       name: image
-      sha256: f31d52537dc417fdcde36088fdf11d191026fd5e4fae742491ebd40e5a8bea7d
+      sha256: c2ea4b4c72d9d54359278cc843848c9b622fb82d0e596043b7ab6018490d56e5
       url: "https://pub.dev"
     source: hosted
-    version: "4.3.0"
+    version: "4.15.1"
   intl:
     dependency: "direct main"
     description:
@@ -1285,6 +1300,21 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.5.3"
+  posix:
+    dependency: transitive
+    description:
+      name: posix
+      sha256: "613646d076944f3acc125830af935b48d4b8a57a388691547bbfd25b434f4d63"
+      url: "https://pub.dev"
+    source: hosted
+    version: "6.5.4"
+  ppocr_onnx:
+    dependency: "direct main"
+    description:
+      path: "../ppocr_onnx"
+      relative: true
+    source: path
+    version: "1.0.0"
   process:
     dependency: transitive
     description:
@@ -1638,26 +1668,26 @@ packages:
     dependency: transitive
     description:
       name: syncfusion_flutter_core
-      sha256: bee87cdfe527b31705190162e3bd27bf468d591ae7c68182244bdfd94e21f737
+      sha256: f054f5636c618dbf1a155409d0b5f3e70f8e9beb7ac7a8fdc870653968875e7d
       url: "https://pub.dev"
     source: hosted
-    version: "29.2.11"
+    version: "33.2.15"
   syncfusion_flutter_xlsio:
     dependency: "direct main"
     description:
       name: syncfusion_flutter_xlsio
-      sha256: "71d6d34cb39c626c82c1066f085f9087adc9b39507f2acbfeb653c2a4ea0916b"
+      sha256: "580bf556217c7fa01c6dd88a139dafefbf9ef2bab6290fe25505dbba6ced694e"
       url: "https://pub.dev"
     source: hosted
-    version: "29.2.11"
+    version: "33.2.13"
   syncfusion_officecore:
     dependency: transitive
     description:
       name: syncfusion_officecore
-      sha256: "2c5f64d307d39f3c1e7c1ed2de07f04bc93365d590cee03e2f0307acb47ccc47"
+      sha256: "15409ebaae30e5cca39c25cb979019e2fe9c6da9b3b46d5a1d62494ea608faf5"
       url: "https://pub.dev"
     source: hosted
-    version: "29.2.11"
+    version: "33.2.15"
   synchronized:
     dependency: "direct main"
     description:
@@ -1743,10 +1773,10 @@ packages:
     dependency: transitive
     description:
       name: url_launcher_android
-      sha256: b8073b1e5173d63afe1a18985a75896d72f759d3bc1817eb1ae8d26e8527cceb
+      sha256: "354293f20fde990bcab1781d316f25d9b288abe9d0f05eefc544cda9e9a383cc"
       url: "https://pub.dev"
     source: hosted
-    version: "6.3.35"
+    version: "6.3.36"
   url_launcher_ios:
     dependency: transitive
     description:
@@ -1943,4 +1973,4 @@ packages:
     version: "0.0.13"
 sdks:
   dart: ">=3.14.0 <4.0.0"
-  flutter: ">=3.50.3"
+  flutter: ">=3.50.0"
