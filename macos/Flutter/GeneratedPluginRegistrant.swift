@@ -7,6 +7,7 @@ import Foundation
 
 import clipshare_clipboard_listener
 import connectivity_plus
+import desktop_click_outside
 import device_info_plus
 import file_picker_darwin
 import flutter_local_notifications
@@ -23,6 +24,7 @@ import wakelock_plus
 func RegisterGeneratedPlugins(registry: FlutterPluginRegistry) {
   ClipshareClipboardListenerPlugin.register(with: registry.registrar(forPlugin: "ClipshareClipboardListenerPlugin"))
   ConnectivityPlusPlugin.register(with: registry.registrar(forPlugin: "ConnectivityPlusPlugin"))
+  DesktopClickOutsidePlugin.register(with: registry.registrar(forPlugin: "DesktopClickOutsidePlugin"))
   DeviceInfoPlusMacosPlugin.register(with: registry.registrar(forPlugin: "DeviceInfoPlusMacosPlugin"))
   FilePickerPlugin.register(with: registry.registrar(forPlugin: "FilePickerPlugin"))
   FlutterLocalNotificationsPlugin.register(with: registry.registrar(forPlugin: "FlutterLocalNotificationsPlugin"))

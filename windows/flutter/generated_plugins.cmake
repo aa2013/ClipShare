@@ -5,6 +5,7 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   clipshare_clipboard_listener
   connectivity_plus
+  desktop_click_outside
   hotkey_manager_windows
   local_auth_windows
   no_screenshot

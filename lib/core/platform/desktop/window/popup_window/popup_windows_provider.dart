@@ -14,6 +14,8 @@ import 'package:clipshare/core/settings/preference/preference_settings_provider.
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/enums/popup_window/popup_kind.dart';
 import 'package:clipshare/shared/extensions/size_extension.dart';
+import 'package:clipshare/shared/utils/log.dart';
+import 'package:desktop_click_outside/desktop_click_outside.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/src/widgets/_window.dart' as fw;
 import 'package:nativeapi_flutter/nativeapi_flutter.dart';
@@ -28,10 +30,18 @@ part 'popup_windows_provider.g.dart';
 /// 点击原生关闭按钮同样收敛为隐藏，只有应用退出才销毁窗口。
 @Riverpod(keepAlive: true)
 class PopupWindows extends _$PopupWindows {
+  static const tag = 'PopupWindows';
+
   /// 槽位表同时是状态的来源；[state] 只负责通知宿主重建。
   final Map<PopupKind, PopupWindowSlot> _slots = {};
 
   PreferenceSettings? get _preference => ref.read(preferenceSettingsProvider).value;
+
+  /// 外部点击监听订阅；null 表示未订阅。
+  StreamSubscription<void>? _outsideClickSubscription;
+
+  /// 外部点击监听是否已启动，避免重复请求原生侧。
+  bool _outsideClickWatching = false;
 
   /// 指定窗口的窗体控制能力。
   WindowControlNotifier _windowControlOf(WindowId windowId) {
@@ -85,6 +95,7 @@ class PopupWindows extends _$PopupWindows {
     final slots = _slots.values.toList(growable: false);
     _slots.clear();
     state = const {};
+    _stopOutsideClickWatch();
     for (final slot in slots) {
       _removeWindowListener(slot);
       if (!slot.controller.isDestroyed) {
@@ -212,6 +223,7 @@ class PopupWindows extends _$PopupWindows {
       window?.blur();
     }
     window?.hide();
+    _syncOutsideClickWatch();
     unawaited(_saveHistoryPosition(slot));
     _publish();
   }
@@ -227,6 +239,7 @@ class PopupWindows extends _$PopupWindows {
       windowControl.setHistoryPopupPinned(false);
     }
     _presentWindow(slot);
+    _syncOutsideClickWatch();
     _publish();
   }
 
@@ -245,6 +258,57 @@ class PopupWindows extends _$PopupWindows {
     // Linux GTK3 后端的 keep-above 只对已映射窗口生效，创建期（未映射）设置的
     // 置顶会被窗口管理器静默丢弃且 map 后无补发，显示后需重设一次。
     window.isAlwaysOnTop = true;
+  }
+
+  /// 启动全局外部点击监听（跨应用捕获鼠标按下）。
+  ///
+  /// 插件以「点击不属于本进程其它弹窗窗口」为判定，宽限为零：
+  /// 弹窗由热键唤起，不存在打开它的那次点击被误判为外部的风险。
+  void _startOutsideClickWatch() {
+    if (_outsideClickWatching) {
+      return;
+    }
+    _outsideClickWatching = true;
+    _outsideClickSubscription ??= DesktopClickOutside.instance.onClickOutside.listen((_) => _handleOutsideClick());
+    unawaited(_runOutsideClickCommand(DesktopClickOutside.instance.startWatching(gracePeriod: Duration.zero), 'start'));
+  }
+
+  /// 停止全局外部点击监听，释放订阅与原生监听。
+  void _stopOutsideClickWatch() {
+    if (!_outsideClickWatching) {
+      return;
+    }
+    _outsideClickWatching = false;
+    unawaited(_outsideClickSubscription?.cancel());
+    _outsideClickSubscription = null;
+    unawaited(_runOutsideClickCommand(DesktopClickOutside.instance.stopWatching(), 'stop'));
+  }
+
+  /// 平台不支持或原生调用失败时只记录日志，不打断弹窗显示流程。
+  Future<void> _runOutsideClickCommand(Future<void> command, String action) async {
+    try {
+      await command;
+    } catch (err) {
+      logger.warn(PopupWindows.tag, '$action outside click watch failed: $err');
+    }
+  }
+
+  /// 有弹窗显示且需要外部点击监听时保持监听，否则停止。
+  void _syncOutsideClickWatch() {
+    final needed = _slots.values.any((slot) => slot.visible && slot.kind.usesOutsideClickWatch);
+    if (needed) {
+      _startOutsideClickWatch();
+      return;
+    }
+    _stopOutsideClickWatch();
+  }
+
+  /// 外部点击落在弹窗之外：对需要该策略的可见弹窗按偏好尝试关闭。
+  void _handleOutsideClick() {
+    final targets = _slots.values.where((slot) => slot.visible && slot.kind.usesOutsideClickWatch).toList(growable: false);
+    for (final slot in targets) {
+      _hideIfAutoClose(slot);
+    }
   }
 
   /// 按偏好隐藏指定弹窗：开启失焦自动关闭且未固定时才隐藏；
@@ -311,6 +375,7 @@ class PopupWindows extends _$PopupWindows {
     for (final slot in _slots.values) {
       if (slot.window?.id == windowId) {
         slot.visible = false;
+        _syncOutsideClickWatch();
         _publish();
         return;
       }
@@ -501,6 +566,7 @@ class PopupWindows extends _$PopupWindows {
 
   /// 宿主销毁时释放原生窗口。
   void _disposeWindows() {
+    _stopOutsideClickWatch();
     for (final slot in _slots.values) {
       _removeWindowListener(slot);
       if (!slot.controller.isDestroyed) {

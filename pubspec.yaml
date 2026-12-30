@@ -102,6 +102,8 @@ dependencies:
   month_picker_dialog: ^5.1.2
   # 剪贴板监听
   clipshare_clipboard_listener: ^1.4.7
+  # 弹窗外部点击监听：不激活显示的弹窗收不到原生失焦事件，需全局监听鼠标按下
+  desktop_click_outside: ^0.0.1
   # 主题切换动画（fork 已迁移到 material_ui）
   animated_theme_switcher:
     git:

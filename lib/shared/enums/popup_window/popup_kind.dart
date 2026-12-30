@@ -32,8 +32,15 @@ enum PopupKind {
         return 'ClipShare';
     }
   }
+
   /// 显示弹窗时是否应激活窗口。
   ///
   /// 历史弹窗需要不抢焦点地显示，避免打断当前应用输入；其余弹窗显示后直接聚焦。
   bool get autoFocusOnShow => this != .history;
+
+  /// 失焦关闭是否由全局外部点击监听驱动。
+  ///
+  /// 不激活显示的弹窗不是系统焦点窗口，收不到原生失焦事件，
+  /// 只能靠全局监听鼠标按下后判定点击落在弹窗之外。
+  bool get usesOutsideClickWatch => !autoFocusOnShow;
 }

@@ -4,6 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   clipshare_clipboard_listener
+  desktop_click_outside
   hotkey_manager_linux
   no_screenshot
   smart_auth
