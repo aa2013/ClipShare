@@ -121,10 +121,12 @@ void _cleanupLuaCallback(Pointer<lua_State> L, int callbackRef) {
 
 //region Lua 栈值读取
 
+/// 读取字符串参数；数字按 Lua 语义转成字符串，其余类型与空指针一律报错。
 String _readLuaString(Pointer<lua_State> L, int index) {
   final lua = LuaRuntime.lua;
 
-  if (lua.lua_type(L, index) != LUA_TSTRING) {
+  final type = lua.lua_type(L, index);
+  if (type != LUA_TSTRING && type != LUA_TNUMBER) {
     throw ArgumentError('Expected string at argument $index');
   }
 
@@ -144,26 +146,6 @@ int _readLuaInt(Pointer<lua_State> L, int index) {
   }
 
   return lua.lua_tointegerx(L, index, nullptr);
-}
-
-double _readLuaDouble(Pointer<lua_State> L, int index) {
-  final lua = LuaRuntime.lua;
-
-  if (lua.lua_type(L, index) != LUA_TNUMBER) {
-    throw ArgumentError('Expected number at argument $index');
-  }
-
-  return lua.lua_tonumberx(L, index, nullptr);
-}
-
-bool _readLuaBool(Pointer<lua_State> L, int index) {
-  final lua = LuaRuntime.lua;
-
-  if (lua.lua_type(L, index) != LUA_TBOOLEAN) {
-    throw ArgumentError('Expected boolean at argument $index');
-  }
-
-  return lua.lua_toboolean(L, index) != 0;
 }
 
 bool _isLuaNil(Pointer<lua_State> L, int index) {
@@ -207,15 +189,10 @@ int _delay(Pointer<lua_State> L) {
 
 int _log(Pointer<lua_State> L) {
   try {
-    final bindings = LuaRuntime.lua;
-
-    final isTest = bindings.lua_toboolean(L, 1) == 1;
-    final levelPtr = bindings.lua_tolstring(L, 2, nullptr);
-    final level = levelPtr.cast<Utf8>().toDartString();
-    final tagNamePtr = bindings.lua_tolstring(L, 3, nullptr);
-    final tagName = tagNamePtr.cast<Utf8>().toDartString();
-    final msgPtr = bindings.lua_tolstring(L, 4, nullptr);
-    final msg = msgPtr.cast<Utf8>().toDartString();
+    final runId = _readLuaString(L, 1);
+    final level = _readLuaString(L, 2);
+    final tagName = _readLuaString(L, 3);
+    final msg = _readLuaString(L, 4);
     var logFunc = logger.debug;
     if (level == 'info') {
       logFunc = logger.info;
@@ -224,10 +201,10 @@ int _log(Pointer<lua_State> L) {
     } else if (level == 'error') {
       logFunc = logger.error;
     }
-    if (isTest) {
-      RulesExecutorNotifier._testOutputs.add(
-        '[$level] | ${DateTime.now().format()} | [$tagName] | $msg',
-      );
+    // 测试执行的输出按 runId 归集，避免并发测试互相串台
+    if (runId.isNotEmpty) {
+      final outputs = RulesExecutorNotifier._testOutputs.putIfAbsent(runId, () => <String>[]);
+      outputs.add('[$level] | ${DateTime.now().format()} | [$tagName] | $msg');
     } else {
       logFunc('Lua', '$tagName | $msg');
     }
@@ -239,12 +216,8 @@ int _log(Pointer<lua_State> L) {
 
 int _notify(Pointer<lua_State> L) {
   try {
-    final bindings = LuaRuntime.lua;
-
-    final titlePtr = bindings.lua_tolstring(L, 1, nullptr);
-    final title = titlePtr.cast<Utf8>().toDartString();
-    final contentPtr = bindings.lua_tolstring(L, 2, nullptr);
-    final content = contentPtr.cast<Utf8>().toDartString();
+    final title = _readLuaString(L, 1);
+    final content = _readLuaString(L, 2);
     final notifier = _refContainer.read(notifyProvider.notifier);
     notifier.notify(
       title: title,
@@ -259,21 +232,35 @@ int _notify(Pointer<lua_State> L) {
 
 //region 摘要
 
+/// 以 UTF-8 字节长度压栈，避免非 ASCII 文本被截断；空串不分配零长度内存。
+void _pushUtf8String(Pointer<lua_State> L, String value) {
+  final lua = LuaRuntime.lua;
+  final bytes = utf8.encode(value);
+  if (bytes.isEmpty) {
+    final empty = ''.toNativeUtf8();
+    lua.lua_pushstring(L, empty.cast());
+    calloc.free(empty);
+    return;
+  }
+  final ptr = malloc<Uint8>(bytes.length);
+  try {
+    ptr.asTypedList(bytes.length).setAll(0, bytes);
+    lua.lua_pushlstring(L, ptr.cast(), bytes.length);
+  } finally {
+    malloc.free(ptr);
+  }
+}
+
+/// 读取首个字符串参数，把 [compute] 的结果压栈并返回 1，供单入参单出参的回调共用。
+int _pushStringResult(Pointer<lua_State> L, String Function(String input) compute) {
+  final content = _readLuaString(L, 1);
+  _pushUtf8String(L, compute(content));
+  return 1;
+}
+
 int _calcMd5(Pointer<lua_State> L) {
   try {
-    final bindings = LuaRuntime.lua;
-
-    final contentPtr = bindings.lua_tolstring(L, 1, nullptr);
-    final content = contentPtr.cast<Utf8>().toDartString();
-    final result = CryptoUtil.toMD5(content);
-    final resultPtr = result.toNativeUtf8();
-    bindings.lua_pushlstring(
-      L,
-      resultPtr.cast(),
-      result.length,
-    );
-    malloc.free(resultPtr);
-    return 1;
+    return _pushStringResult(L, CryptoUtil.toMD5);
   } catch (err, stack) {
     return _raiseLuaCallbackError(L, err, stack);
   }
@@ -281,19 +268,7 @@ int _calcMd5(Pointer<lua_State> L) {
 
 int _calcSHA1(Pointer<lua_State> L) {
   try {
-    final bindings = LuaRuntime.lua;
-
-    final contentPtr = bindings.lua_tolstring(L, 1, nullptr);
-    final content = contentPtr.cast<Utf8>().toDartString();
-    final result = CryptoUtil.toSHA1(content);
-    final resultPtr = result.toNativeUtf8();
-    bindings.lua_pushlstring(
-      L,
-      resultPtr.cast(),
-      result.length,
-    );
-    malloc.free(resultPtr);
-    return 1;
+    return _pushStringResult(L, CryptoUtil.toSHA1);
   } catch (err, stack) {
     return _raiseLuaCallbackError(L, err, stack);
   }
@@ -301,19 +276,7 @@ int _calcSHA1(Pointer<lua_State> L) {
 
 int _calcSHA256(Pointer<lua_State> L) {
   try {
-    final bindings = LuaRuntime.lua;
-
-    final contentPtr = bindings.lua_tolstring(L, 1, nullptr);
-    final content = contentPtr.cast<Utf8>().toDartString();
-    final result = CryptoUtil.toSHA256(content);
-    final resultPtr = result.toNativeUtf8();
-    bindings.lua_pushlstring(
-      L,
-      resultPtr.cast(),
-      result.length,
-    );
-    malloc.free(resultPtr);
-    return 1;
+    return _pushStringResult(L, CryptoUtil.toSHA256);
   } catch (err, stack) {
     return _raiseLuaCallbackError(L, err, stack);
   }
@@ -321,42 +284,16 @@ int _calcSHA256(Pointer<lua_State> L) {
 
 int _base64Encode(Pointer<lua_State> L) {
   try {
-    final bindings = LuaRuntime.lua;
-
-    final contentPtr = bindings.lua_tolstring(L, 1, nullptr);
-    final content = contentPtr.cast<Utf8>().toDartString();
-    final result = CryptoUtil.base64EncodeStr(content);
-    final resultPtr = result.toNativeUtf8();
-    bindings.lua_pushlstring(
-      L,
-      resultPtr.cast(),
-      result.length,
-    );
-    malloc.free(resultPtr);
-    return 1;
+    return _pushStringResult(L, CryptoUtil.base64EncodeStr);
   } catch (err, stack) {
     return _raiseLuaCallbackError(L, err, stack);
   }
 }
 
-/// 解码 base64 文本并按 UTF-8 字节长度压入 Lua，避免非 ASCII 字符被截断。
+/// 解码 base64 文本并压栈。
 int _base64Decode(Pointer<lua_State> L) {
   try {
-    final bindings = LuaRuntime.lua;
-
-    final contentPtr = bindings.lua_tolstring(L, 1, nullptr);
-    final content = contentPtr.cast<Utf8>().toDartString();
-    final result = CryptoUtil.base64DecodeStr(content);
-    final bytes = utf8.encode(result);
-    final resultPtr = malloc<Uint8>(bytes.length);
-    resultPtr.asTypedList(bytes.length).setAll(0, bytes);
-    bindings.lua_pushlstring(
-      L,
-      resultPtr.cast(),
-      bytes.length,
-    );
-    malloc.free(resultPtr);
-    return 1;
+    return _pushStringResult(L, CryptoUtil.base64DecodeStr);
   } catch (err, stack) {
     return _raiseLuaCallbackError(L, err, stack);
   }
@@ -368,19 +305,10 @@ int _base64Decode(Pointer<lua_State> L) {
 
 int _androidSendHistoryChangedBroadcast(Pointer<lua_State> L) {
   try {
-    final bindings = LuaRuntime.lua;
-    final typePtr = bindings.lua_tolstring(L, 1, nullptr);
-    final type = typePtr.cast<Utf8>().toDartString();
-
-    final contentPtr = bindings.lua_tolstring(L, 2, nullptr);
-    final content = contentPtr.cast<Utf8>().toDartString();
-
-    final fromDevIdPtr = bindings.lua_tolstring(L, 3, nullptr);
-    final fromDevId = fromDevIdPtr.cast<Utf8>().toDartString();
-
-    final fromDevNamePtr = bindings.lua_tolstring(L, 4, nullptr);
-    final fromDevName = fromDevNamePtr.cast<Utf8>().toDartString();
-
+    final type = _readLuaString(L, 1);
+    final content = _readLuaString(L, 2);
+    final fromDevId = _readLuaString(L, 3);
+    final fromDevName = _readLuaString(L, 4);
     final androidChannel = _refContainer.read(androidChannelProvider.notifier);
     final HistoryContentType contentType = .parse(type);
     if (contentType == .unknown) {
@@ -400,9 +328,7 @@ int _androidSendHistoryChangedBroadcast(Pointer<lua_State> L) {
 
 int _androidToast(Pointer<lua_State> L) {
   try {
-    final bindings = LuaRuntime.lua;
-    final contentPtr = bindings.lua_tolstring(L, 1, nullptr);
-    final content = contentPtr.cast<Utf8>().toDartString();
+    final content = _readLuaString(L, 1);
     final androidChannel = _refContainer.read(androidChannelProvider.notifier);
     androidChannel.toast(content);
     return 0;
@@ -415,112 +341,86 @@ int _androidToast(Pointer<lua_State> L) {
 
 //region 正则
 
-// 正则匹配
-int _regexMatch(Pointer<lua_State> L) {
-  final bindings = LuaRuntime.lua;
-
-  final contentPtr = bindings.lua_tolstring(L, 1, nullptr);
-  final content = contentPtr.cast<Utf8>().toDartString();
-  final regExpContentPtr = bindings.lua_tolstring(L, 2, nullptr);
-  final regExpContent = regExpContentPtr.cast<Utf8>().toDartString();
-  final caseSensitive = bindings.lua_toboolean(L, 3) == 1;
-  final multiLines = bindings.lua_toboolean(L, 4) == 1;
-  final dotAll = bindings.lua_toboolean(L, 5) == 1;
-
-  // 构建正则
-  final regExp = RegExp(
-    regExpContent,
-    caseSensitive: caseSensitive,
-    multiLine: multiLines,
-    dotAll: dotAll,
-  );
-  final matches = regExp.allMatches(content);
-  bindings.lua_createtable(L, 0, 0);
-  int index = 1;
-  for (var match in matches) {
-    final groupStr = match.group(0);
-    if (groupStr == null) {
-      continue;
-    }
-    final ptr = groupStr.toNativeUtf8();
-
-    bindings.lua_pushinteger(L, index);
-    bindings.lua_pushstring(L, ptr.cast());
-    bindings.lua_settable(L, -3);
-
-    malloc.free(ptr);
-    index++;
-  }
-  return 1;
+/// 读取可选布尔参数；nil 等非布尔值按 false 处理，与 Lua 调用省略参数的习惯一致。
+bool _readLuaBoolOrFalse(Pointer<lua_State> L, int index) {
+  return LuaRuntime.lua.lua_toboolean(L, index) != 0;
 }
 
-// 正则匹配获得捕获组
-int _regexMatchGroups(Pointer<lua_State> L) {
-  final bindings = LuaRuntime.lua;
-
-  final contentPtr = bindings.lua_tolstring(L, 1, nullptr);
-  final regExpPtr = bindings.lua_tolstring(L, 2, nullptr);
-
-  if (contentPtr == nullptr || regExpPtr == nullptr) {
-    bindings.lua_createtable(L, 0, 0);
-    return 1;
-  }
-
-  final content = contentPtr.cast<Utf8>().toDartString();
-  final regExpStr = regExpPtr.cast<Utf8>().toDartString();
-
-  final caseSensitive = bindings.lua_toboolean(L, 3) == 1;
-  final multiLines = bindings.lua_toboolean(L, 4) == 1;
-  final dotAll = bindings.lua_toboolean(L, 5) == 1;
-
-  final regExp = RegExp(
-    regExpStr,
-    caseSensitive: caseSensitive,
-    multiLine: multiLines,
-    dotAll: dotAll,
+/// 按参数构造正则；非法正则抛出的 FormatException 由调用方转换为沙箱错误。
+RegExp _buildLuaRegExp(Pointer<lua_State> L, String pattern) {
+  return RegExp(
+    pattern,
+    caseSensitive: _readLuaBoolOrFalse(L, 3),
+    multiLine: _readLuaBoolOrFalse(L, 4),
+    dotAll: _readLuaBoolOrFalse(L, 5),
   );
+}
 
-  final matches = regExp.allMatches(content);
-
-  // 创建 result table
-  bindings.lua_createtable(L, 0, 0);
-  final resultIndex = bindings.lua_gettop(L);
-
-  int matchIndex = 1;
-
+/// 匹配结果表：键为从 1 开始的序号，值为匹配文本或各捕获组。
+void _pushMatchTables(Pointer<lua_State> L, Iterable<RegExpMatch> matches, {required bool groupsOnly}) {
+  final lua = LuaRuntime.lua;
+  lua.lua_createtable(L, 0, 0);
+  var index = 1;
   for (final match in matches) {
-    final groupCount = match.groupCount;
-    if (groupCount == 0) {
-      continue;
+    if (groupsOnly) {
+      final groupCount = match.groupCount;
+      if (groupCount == 0) {
+        continue;
+      }
+      lua.lua_createtable(L, 0, 0);
+      for (var i = 1; i <= groupCount; i++) {
+        final groupStr = match.group(i);
+        if (groupStr == null) {
+          continue;
+        }
+        _pushLuaStringEntry(L, i, groupStr);
+      }
+      lua.lua_pushinteger(L, index);
+      lua.lua_pushvalue(L, -2);
+      lua.lua_settable(L, -4);
+      lua.lua_settop(L, -2);
+    } else {
+      final groupStr = match.group(0);
+      if (groupStr == null) {
+        continue;
+      }
+      _pushLuaStringEntry(L, index, groupStr);
     }
-    // 子 table（当前 match）
-    bindings.lua_createtable(L, 0, 0);
-
-    for (int i = 1; i <= match.groupCount; i++) {
-      final groupStr = match.group(i);
-      if (groupStr == null) continue;
-
-      final ptr = groupStr.toNativeUtf8();
-
-      bindings.lua_pushinteger(L, i);
-      bindings.lua_pushstring(L, ptr.cast());
-      bindings.lua_settable(L, -3);
-
-      malloc.free(ptr);
-    }
-
-    // result[matchIndex] = 当前 match table
-    bindings.lua_pushinteger(L, matchIndex);
-    bindings.lua_pushvalue(L, -2); // 复制子 table
-    bindings.lua_settable(L, resultIndex);
-
-    // 等价 lua_pop(L, 1)
-    bindings.lua_settop(L, -2);
-
-    matchIndex++;
+    index++;
   }
+}
 
-  return 1;
+/// 将字符串以 UTF-8 字节长度写入表 index=key 处，避免非 ASCII 文本被截断。
+void _pushLuaStringEntry(Pointer<lua_State> L, int key, String value) {
+  final lua = LuaRuntime.lua;
+  lua.lua_pushinteger(L, key);
+  _pushUtf8String(L, value);
+  lua.lua_settable(L, -3);
+}
+
+/// 正则匹配，返回匹配文本列表。
+int _regexMatch(Pointer<lua_State> L) {
+  try {
+    final content = _readLuaString(L, 1);
+    final regExp = _buildLuaRegExp(L, _readLuaString(L, 2));
+    _pushMatchTables(L, regExp.allMatches(content), groupsOnly: false);
+    return 1;
+  } catch (err, stack) {
+    // 非法正则等错误交由 Lua 侧抛错，避免异常穿过 FFI 边界
+    return _raiseLuaCallbackError(L, err, stack);
+  }
+}
+
+/// 正则匹配获取捕获组，返回每次匹配的捕获组列表。
+int _regexMatchGroups(Pointer<lua_State> L) {
+  try {
+    final content = _readLuaString(L, 1);
+    final regExp = _buildLuaRegExp(L, _readLuaString(L, 2));
+    _pushMatchTables(L, regExp.allMatches(content), groupsOnly: true);
+    return 1;
+  } catch (err, stack) {
+    return _raiseLuaCallbackError(L, err, stack);
+  }
 }
 
 //endregion

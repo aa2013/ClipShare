@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/dao/history_dao.dart';
@@ -223,7 +224,7 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
     var applyResult = await _rulesExecutor.apply(type, content, source);
     if (applyResult.result?.isDropped ?? false) {
       if (!kReleaseMode) {
-        final logContent = '${content.substringMinLen(0, 20)}...';
+        final logContent = '${content.substringMinLen(0, logContentPreviewLength)}...';
         logger.info(tag, 'content: $logContent，dropped');
       }
       return (null, null);

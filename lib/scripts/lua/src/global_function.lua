@@ -60,8 +60,9 @@ function __init_global_runtime(devIdB64, devNameB64, versionNumber, versionNameB
   return 'OK'
 end
 
--- 构造用户沙箱作用域；isTest 与 funcName 仅用于日志标记。
-local function create_user_sandbox_scope(isTest, funcName)
+-- 构造用户沙箱作用域；日志标记由此闭包固定。
+-- runId 非空表示测试执行，宿主按该 id 归集输出；为空表示生产执行，直接写日志。
+local function create_user_sandbox_scope(runId, funcName)
   -- @include luaSandboxEnv
   return scope
 end
@@ -96,12 +97,13 @@ function run_user_sandbox_method(taskId, script_hash, paramsJson)
   return awaiter
 end
 
--- 加载用户沙箱函数；名称、hash 与代码经 base64 传入，避免拼接破坏 Lua 源码。
-function __load_user_sandbox_method(funcNameB64, funcHashB64, codeB64, isTest)
+-- 加载用户沙箱函数；名称、hash、代码与运行标识经 base64 传入，避免拼接破坏 Lua 源码。
+function __load_user_sandbox_method(funcNameB64, funcHashB64, codeB64, runIdB64)
   local funcName = __base64Decode(funcNameB64)
   local funcHash = __base64Decode(funcHashB64)
   local code = __base64Decode(codeB64)
-  local scope = create_user_sandbox_scope(isTest, funcName)
+  local runId = __base64Decode(runIdB64)
+  local scope = create_user_sandbox_scope(runId, funcName)
   local env = setmetatable({}, {
       __index = scope,
       __newindex = sandboxGlobalAccessError
@@ -112,7 +114,7 @@ function __load_user_sandbox_method(funcNameB64, funcHashB64, codeB64, isTest)
   end
 
   __userscripts_map[funcHash] = func()
-  __log(isTest, 'debug', funcName, 'loaded fun: ' .. funcHash)
+  __log(runId, 'debug', funcName, 'loaded fun: ' .. funcHash)
   return 'OK'
 end
 
@@ -120,7 +122,7 @@ end
 function __load_lua_module(moduleNameB64, codeB64)
   local moduleName = __base64Decode(moduleNameB64)
   local code = __base64Decode(codeB64)
-  local scope = create_user_sandbox_scope(false, 'module: ' .. moduleName)
+  local scope = create_user_sandbox_scope('', 'module: ' .. moduleName)
   local env = setmetatable({}, {
       __index = scope,
       __newindex = sandboxGlobalAccessError
@@ -134,7 +136,7 @@ function __load_lua_module(moduleNameB64, codeB64)
       return result
   end
   __customModules[moduleName] = table_readonly(result)
-  __log(false, 'debug', 'module: ' .. moduleName, 'loaded module')
+  __log('', 'debug', 'module: ' .. moduleName, 'loaded module')
   return 'OK'
 end
 
@@ -142,7 +144,7 @@ end
 function __compile_lua_module(codeB64, typeErrorMsgB64)
   local code = __base64Decode(codeB64)
   local typeErrorMsg = __base64Decode(typeErrorMsgB64)
-  local scope = create_user_sandbox_scope(false, 'compile module')
+  local scope = create_user_sandbox_scope('', 'compile module')
   local env = setmetatable({}, {
       __index = scope,
       __newindex = sandboxGlobalAccessError

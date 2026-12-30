@@ -1,8 +1,8 @@
 ---@meta
 -- 仅供 Lua 编辑器解析；宿主函数、模板参数和包含片段变量不在此执行。
 
----@type boolean
-isTest = false
+---@type string
+runId = ''
 ---@type string
 funcName = ''
 
@@ -15,11 +15,11 @@ params = {}
 ---@type table<string, any>
 __customModules = {}
 
----@param isTest boolean
+---@param runId string
 ---@param level string
 ---@param name string
 ---@param message string
-function __log(isTest, level, name, message) end
+function __log(runId, level, name, message) end
 
 ---@param url string
 ---@param options string

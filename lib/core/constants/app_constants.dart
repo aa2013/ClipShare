@@ -15,6 +15,9 @@ const betaInfo = BetaInfo(true, '2.0.0', 2026122802);
 // 历史记录分页大小
 const historyPageSize = 100;
 
+// 日志中内容片段的截取长度，避免明文内容整体落盘
+const logContentPreviewLength = 20;
+
 // Android 10 以下系统默认使用 pre10 剪贴板监听模式，不需要悬浮窗权限与工作模式引导
 const double minAndroidVersionForWorkMode = 10.0;
 

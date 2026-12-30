@@ -12,10 +12,10 @@ local function to_string(...)
   return table.concat(result, ", ")
 end
 local log = {
-  debug = function(...) __log(isTest, 'debug', funcName, to_string(...)) end,
-  warn = function(...) __log(isTest, 'warn', funcName, to_string(...)) end,
-  info = function(...) __log(isTest, 'info', funcName, to_string(...)) end,
-  error = function(...) __log(isTest, 'error', funcName, to_string(...)) end,
+  debug = function(...) __log(runId, 'debug', funcName, to_string(...)) end,
+  warn = function(...) __log(runId, 'warn', funcName, to_string(...)) end,
+  info = function(...) __log(runId, 'info', funcName, to_string(...)) end,
+  error = function(...) __log(runId, 'error', funcName, to_string(...)) end,
 }
 local scope = {
   assert = assert,

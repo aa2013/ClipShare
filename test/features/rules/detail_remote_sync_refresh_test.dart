@@ -58,7 +58,7 @@ class _DetailRulesExecutor extends RulesExecutorNotifier {
     String funcName,
     String code, {
     String? hash,
-    bool isTest = false,
+    String runId = '',
   }) {
     return (true, hash ?? funcName, null);
   }

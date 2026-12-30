@@ -69,7 +69,9 @@ part 'rules_provider.g.dart';
 @Riverpod(keepAlive: true)
 class RulesExecutorNotifier extends _$RulesExecutorNotifier {
   static const String tag = 'RulesExecutorNotifier';
-  static final List<String> _testOutputs = [];
+
+  /// 测试执行的 Lua 输出，按运行标识归集，避免并发测试互相串台。
+  static final Map<String, List<String>> _testOutputs = {};
 
   RuleDao get _ruleDao => ref.ruleDao;
 
@@ -318,15 +320,18 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
     }
   }
 
+  /// 加载用户 Lua 函数到沙箱。
+  ///
+  /// [runId] 非空时该函数的日志归集到对应测试运行，为空时写入正式日志。
   (bool success, String hash, String? error) loadLuaUserFunc(
     String funcName,
     String code, {
     String? hash,
-    bool isTest = false,
+    String runId = '',
   }) {
     final funcHash = hash ?? code.toMd5();
     final msg = _lua.run(
-      "return __load_user_sandbox_method('${_encodeLuaArg(funcName)}', '${_encodeLuaArg(funcHash)}', '${_encodeLuaArg(code)}', $isTest)",
+      "return __load_user_sandbox_method('${_encodeLuaArg(funcName)}', '${_encodeLuaArg(funcHash)}', '${_encodeLuaArg(code)}', '${_encodeLuaArg(runId)}')",
     );
     final result = msg == 'OK';
     return (result, funcHash, result ? null : msg);
@@ -442,7 +447,7 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
       funcName,
       '-- test\n$code',
       hash: funcHash,
-      isTest: true,
+      runId: funcHash,
     );
     if (!success) {
       return (
@@ -451,7 +456,8 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
         outputs: const <String>[],
       );
     }
-    _testOutputs.clear();
+    // 加载阶段可能已按同一 runId 写入日志，取回该列表继续追加执行期输出
+    final outputs = _testOutputs.putIfAbsent(hash, () => <String>[]);
     try {
       final result = await _runUserLuaFunc(
         hash,
@@ -461,11 +467,11 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
       return (
         error: null,
         result: result,
-        outputs: List<String>.from(_testOutputs),
+        outputs: List<String>.from(outputs),
       );
     } finally {
       removeLuaUserFun(hash);
-      _testOutputs.clear();
+      _testOutputs.remove(hash);
     }
   }
 
@@ -868,9 +874,11 @@ class RulesExecutorNotifier extends _$RulesExecutorNotifier {
       }
       execResult ??= await _apply(rule, params);
       if (!execResult.success) {
+        // 仅记录片段与长度，避免明文内容整体落盘
+        final preview = content.substringMinLen(0, logContentPreviewLength);
         logger.warn(
           tag,
-          'apply rule failed! content = $content, rule = ${rule.name}',
+          'apply rule failed! rule = ${rule.name}, contentLen = ${content.length}, preview = $preview',
         );
         if (isRegexWhiteMode) {
           //白名单规则执行失败按未通过计入判定，避免坏规则导致内容被整体放行

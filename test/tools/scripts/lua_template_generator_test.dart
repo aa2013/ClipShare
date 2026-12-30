@@ -8,9 +8,9 @@ void main() {
     test('expands shared snippets and restores runtime parameters', () {
       final result = generator.expandTemplate('wrapper', {
         'wrapper': 'function run()\n  -- @include env\nend\n',
-        'env': 'local enabled = __TPL_isTest__\n',
+        'env': 'local runId = __TPL_runId__\n',
       });
-      expect(result, 'function run()\n  local enabled = {{isTest}}\n\nend\n');
+      expect(result, 'function run()\n  local runId = {{runId}}\n\nend\n');
     });
 
     test('rejects missing includes', () {
