@@ -55,3 +55,4 @@ test/app/handlers/storage/remote_storage_integration.config.json
 .zcode
 # 本地依赖覆盖（联调期间覆盖 clipshare_ui 等包）
 pubspec_overrides.yaml
+/.openidea/

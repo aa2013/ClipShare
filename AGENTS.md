@@ -6,6 +6,18 @@
 
 > todo
 
+## 2.1 本地依赖覆盖
+
+fork 了 `pubspec.yaml` 中的某个插件并在本地开发时，用 `pubspec_overrides.yaml` 的 `dependency_overrides` 指向本地路径做覆盖，不要直接修改 `pubspec.yaml` 里的依赖声明。
+
+```yaml
+dependency_overrides:
+  clipshare_ui:
+    path: ../clipshare_ui
+```
+
+`pubspec_overrides.yaml` 已被 `.gitignore` 忽略，属本机配置。
+
 # 3. 开发原则
 
 
