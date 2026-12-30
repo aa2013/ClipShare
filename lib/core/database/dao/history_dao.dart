@@ -228,24 +228,28 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
     );
   }
 
-  /// 更新历史记录的文字识别结果。
-  Future<int?> updateHistoryOcrText(int id, String ocrText) {
+  /// 更新历史记录的文字识别结果与布局。
+  ///
+  /// [ocrData] 为 null 时按「无布局」写入，与 [ocrText] 同步更新，
+  /// 避免文本与坐标来自两次不同识别互相错配。
+  Future<int?> updateHistoryOcrText(int id, String ocrText, {String? ocrData}) {
     return (update(histories)..where((tbl) => tbl.id.equals(id))).write(
-      HistoriesCompanion(ocrText: Value(ocrText)),
+      HistoriesCompanion(ocrText: Value(ocrText), ocrData: Value(ocrData)),
     );
   }
 
-  /// 更新历史记录的文字识别结果并通知设备。
+  /// 更新历史记录的文字识别结果与布局并通知设备。
   Future<bool> updateHistoryOcrTextAndNotify(
     int id,
     String ocrText,
     Snowflake snowflake,
     BaseDeviceInfo baseDeviceInfo,
-    SyncPushNotifier syncPushNotifier,
-  ) {
+    SyncPushNotifier syncPushNotifier, {
+    String? ocrData,
+  }) {
     return _updateHistoryColumnAndNotify(
       id,
-      HistoriesCompanion(ocrText: Value(ocrText)),
+      HistoriesCompanion(ocrText: Value(ocrText), ocrData: Value(ocrData)),
       .historyOcr,
       .update,
       snowflake,
@@ -486,6 +490,7 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
       updateTime: Value(history.updateTime),
       source: Value(history.source),
       ocrText: Value(history.ocrText),
+      ocrData: Value(history.ocrData),
     );
   }
 }

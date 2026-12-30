@@ -201,10 +201,11 @@ class HistorySyncNotifier extends _$HistorySyncNotifier {
       await _showMobileNotification(event);
     }
     history = history.copyWith(sync: true);
-    // 文字识别结果只由采集端产生，对端没有该值时不代表要求清空，保留本地结果
+    // 文字识别结果只由采集端产生，对端没有该值时不代表要求清空，保留本地结果；
+    // 布局与文本同属一次识别，一起保留才不会出现有文本无坐标的错配。
     final localOcrText = local?.ocrText;
     if (history.ocrText == null && localOcrText != null) {
-      history = history.copyWith(ocrText: Value(localOcrText));
+      history = history.copyWith(ocrText: Value(localOcrText), ocrData: Value(local?.ocrData));
     }
     if (method == .add) {
       final result = await _recorder.recordSyncedAdd(history);
@@ -354,16 +355,18 @@ class HistorySyncNotifier extends _$HistorySyncNotifier {
     return true;
   }
 
-  /// 处理历史记录文字识别结果事件：只写 ocrText 单列，不识别图片也不触发规则。
+  /// 处理历史记录文字识别结果事件：只写 ocrText 与 ocrData 两列，不识别图片也不触发规则。
   ///
   /// 空值或记录不存在时按幂等确认，避免对端反复补推；该字段只增只改不删除。
+  /// 布局与文本同属一次识别，收到文本时一并覆盖，缺失布局则清空，
+  /// 防止旧坐标系残留到新识别结果上导致高亮错位。
   Future<bool> _applyHistoryOcrEvent(HistoryOcrSyncEvent event) async {
     final text = event.ocrText;
     if (text == null || text.isEmpty) {
       return true;
     }
     final id = event.historyId;
-    final affectedRows = await _historyDao.updateHistoryOcrText(id, text);
+    final affectedRows = await _historyDao.updateHistoryOcrText(id, text, ocrData: event.ocrData);
     if ((affectedRows ?? 0) <= 0) {
       return true;
     }

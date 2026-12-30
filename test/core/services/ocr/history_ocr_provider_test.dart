@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
@@ -49,12 +50,60 @@ class _FakeOcrService extends OcrService {
     if (err != null) {
       throw err;
     }
+    if (text.isEmpty) {
+      return const OcrResult(lines: <OcrLine>[], detectMillis: 0, recognizeMillis: 0);
+    }
     return OcrResult(
-      lines: text.isEmpty ? const [] : [OcrLine(text: text, confidence: 1, polygon: const [])],
+      // 带诊断信息与字符框，才能覆盖文字布局的写回路径
+      lines: <OcrLine>[
+        OcrLine(
+          text: text,
+          confidence: 1,
+          polygon: const <Offset>[
+            Offset(0, 0),
+            Offset(100, 0),
+            Offset(100, 20),
+            Offset(0, 20),
+          ],
+          chars: <OcrChar>[
+            OcrChar(
+              text: text,
+              confidence: 1,
+              polygon: const <Offset>[
+                Offset(0, 0),
+                Offset(100, 0),
+                Offset(100, 20),
+                Offset(0, 20),
+              ],
+            ),
+          ],
+        ),
+      ],
       detectMillis: 0,
       recognizeMillis: 0,
+      diagnostics: OcrDiagnostics(
+        accurate: false,
+        width: 200,
+        height: 300,
+        branchCount: 1,
+        regionCount: 1,
+        lineCount: 1,
+        detection: _emptyTiming(),
+        recognition: _emptyTiming(),
+      ),
     );
   }
+}
+
+/// 空耗时快照，识别替身不产生真实计时。
+OcrStageTiming _emptyTiming() {
+  return OcrStageTiming(
+    totalMicros: 0,
+    steps: const <OcrStep, int>{},
+    inferenceCount: 0,
+    maxInferenceMicros: 0,
+    outputElements: 0,
+  );
 }
 
 class _FakeHistoryRecorder extends HistoryRecorderNotifier {
@@ -173,6 +222,11 @@ void main() {
     expect(ocrService.recognized, hasLength(1));
     final saved = await db.historyDao.getById(1);
     expect(saved?.ocrText, '识别文本');
+    // 布局与文本同批写入，预览页才能按字符选字
+    expect(saved?.ocrData, isNotNull);
+    expect(saved!.ocrLayout.lines.single.text, '识别文本');
+    expect(saved.ocrLayout.width, 200);
+    expect(saved.ocrLayout.height, 300);
     expect(syncPush.pushed.single.module, Module.historyOcr);
     expect(recorder.deltas.single.isUpdate, isTrue);
   });

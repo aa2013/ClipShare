@@ -195,8 +195,7 @@ dependencies:
   cupertino_ui: ^1.1.8
   clipshare_ui: ^1.4.0
   # 本地 OCR（PP-OCR 检测与识别）
-  ppocr_onnx:
-    path: ../ppocr_onnx
+  ppocr_onnx: ^1.0.0
   nativeapi_flutter: ^0.6.3
   # nativeapi 裸绑定，其 Image 被 nativeapi_flutter 隐藏，托盘图标需要直接使用
   nativeapi: ^0.6.3

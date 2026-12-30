@@ -3,11 +3,14 @@ import 'dart:io';
 
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
+import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/history.dart';
 import 'package:clipshare/core/extensions/context_extension.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/core/platform/channels/android/android_channel_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
+import 'package:clipshare/core/services/history/history_event.dart';
+import 'package:clipshare/core/services/history/history_recorder_provider.dart';
 import 'package:clipshare/core/services/permission/permission_helper.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/app_paths/image_save_path.dart';
@@ -17,19 +20,24 @@ import 'package:clipshare/features/history/widgets/history_ocr_indicator.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
+import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/utils/dialog.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/toast.dart';
+import 'package:clipshare/shared/widgets/base/custom_keyboard_listener.dart';
 import 'package:clipshare/shared/widgets/loading/loading.dart';
 import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_image_gallery_saver/flutter_image_gallery_saver.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hotkey_manager/hotkey_manager.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:open_file_plus/open_file_plus.dart';
+import 'package:ppocr_onnx/ppocr_onnx.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// 预览页路由参数，go_router 通过 extra 携带历史记录与展示配置。
@@ -70,8 +78,8 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
   static const tag = 'PreviewPage';
   final TransformationController _controller = TransformationController();
 
-  /// 是否处于放大状态，通过变换矩阵第二行是否仍等于单位矩阵判断。
-  bool get isImageZoomed => _controller.value.getRow(2) != Matrix4.identity().getRow(2);
+  /// 非单位缩放时把单指拖动保留给图片平移。
+  bool get isImageZoomed => _controller.value.getMaxScaleOnAxis() > 1.0;
 
   int _current = 1;
   int _total = 1;
@@ -83,6 +91,31 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
   PageController? _pageController;
   final List<History> _images = [];
 
+  /// 当前图片的文字布局，为空表示该图暂不支持选字。
+  ///
+  /// 布局随识别结果变化：预览页打开时读库，识别完成后经事件流刷新。
+  List<OcrLine> _ocrLines = const <OcrLine>[];
+
+  /// 布局内容与所属记录共同构成版本，同行数的坐标或文字替换仍需刷新。
+  int? _ocrLayoutHistoryId;
+  String? _ocrLayoutData;
+
+  /// 当前选中的文字，供右键菜单与 Ctrl/Cmd+C 使用。
+  OcrTextSelection? _textSelection;
+
+  /// 布局版本变化时替换 key，使旧组件与宿主选区在同一帧丢弃。
+  GlobalKey<OcrOverlayViewerState> _overlayKey = GlobalKey();
+
+  /// 单指或鼠标实际占用选字手势时，暂停图片平移与翻页。
+  bool _selectionDragging = false;
+
+  /// 查询期间收到的增量优先于查询快照，避免识别或同步结果被旧行覆盖。
+  final Map<int, History> _initialHistoryUpdates = {};
+  bool _loadingImages = true;
+  StreamSubscription<HistoryDeltaEvent>? _historySubscription;
+
+  HistoryRecorderNotifier get _historyRecorder => ref.read(historyRecorderProvider.notifier);
+
   /// 触点计数：PageView 与 InteractiveViewer 共享手势，双指操作时
   /// 需禁用 PageView 翻页，让位给图片缩放。
   int _pointerCnt = 0;
@@ -93,17 +126,60 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
   /// 进入预览前的应用主题亮度，用于离开时恢复原系统栏样式。
   bool _wasDarkTheme = false;
 
+  /// 先订阅记录增量，再启动查询，覆盖首帧前的识别与同步写回。
   @override
   void initState() {
     super.initState();
+    _controller.addListener(_onImageTransformChanged);
+    _historySubscription = _historyRecorder.events.listen(_onHistoryDelta);
     if (widget.single) {
       _images.add(widget.history);
       _current = 1;
       _total = 1;
       _initFinished = true;
       _pageController = PageController(initialPage: 0);
+      _applyOcrLayout(widget.history);
+      unawaited(_loadSingleImage());
     } else {
-      _loadAllImages();
+      unawaited(_loadAllImages());
+    }
+  }
+
+  /// 缓存任意已加载图片的增量；仅当前图片立即应用文字布局。
+  void _onHistoryDelta(HistoryDeltaEvent event) {
+    if (!mounted || event.isDelete) {
+      return;
+    }
+    final history = event.history;
+    if (_loadingImages) {
+      _initialHistoryUpdates[history.id] = history;
+    }
+    final index = _images.indexWhere((item) => item.id == history.id);
+    if (index < 0) {
+      return;
+    }
+    setState(() => _images[index] = history);
+    _applyOcrLayout(history);
+  }
+
+  /// 单张预览也读取最新行，路由参数不作为识别结果的永久快照。
+  Future<void> _loadSingleImage() async {
+    final db = await ref.read(appDbProvider.future);
+    final queried = await db.historyDao.getById(widget.history.id);
+    if (!mounted) {
+      return;
+    }
+    final history = _initialHistoryUpdates[widget.history.id] ?? queried ?? _images.first;
+    _initialHistoryUpdates.clear();
+    _loadingImages = false;
+    setState(() => _images[0] = history);
+    _applyOcrLayout(history);
+  }
+
+  /// 变换矩阵同时影响翻页权限。
+  void _onImageTransformChanged() {
+    if (mounted) {
+      setState(() {});
     }
   }
 
@@ -126,50 +202,107 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
     if (!mounted) {
       return;
     }
-    _images.addAll(images);
+    _images.addAll(images.map((history) => _initialHistoryUpdates[history.id] ?? history));
+    if (_images.isEmpty) {
+      _images.add(_initialHistoryUpdates[widget.history.id] ?? widget.history);
+    }
+    _initialHistoryUpdates.clear();
+    _loadingImages = false;
     _total = _images.length;
-    final i = images.indexWhere((item) => item.id == widget.history.id);
+    final i = _images.indexWhere((item) => item.id == widget.history.id);
     final index = i < 0 ? 0 : i;
     _current = index + 1;
     _pageController = PageController(initialPage: index);
     _initFinished = true;
     setState(() {});
+    _applyOcrLayout(_currentImage);
+  }
+
+  /// 按记录 id 与完整布局内容应用当前图，连同宿主和文字层的旧选区一起清空。
+  void _applyOcrLayout(History history) {
+    if (history.id != _currentImage.id) {
+      return;
+    }
+    final data = history.ocrData;
+    if (_ocrLayoutHistoryId == history.id && _ocrLayoutData == data) {
+      return;
+    }
+    final lines = history.ocrLayout.toOcrLines();
+    setState(() {
+      _resetSelectionState();
+      _ocrLayoutHistoryId = history.id;
+      _ocrLayoutData = data;
+      _ocrLines = lines;
+    });
+  }
+
+  /// 丢弃宿主选区与文字层状态；替换 key 不会在父组件构建中调用子组件 setState。
+  void _resetSelectionState() {
+    _overlayKey = GlobalKey();
+    _textSelection = null;
+    _selectionDragging = false;
   }
 
   bool get _canPre => _current > 1;
 
   bool get _canNext => _current < _total;
 
-  void _loadPreImage() {
-    if (!_canPre) return;
-    _current--;
-    _pageController?.previousPage(
-      duration: 200.ms,
-      curve: Curves.ease,
-    );
-    setState(() {});
+  /// 按相邻页偏移导航，页码与文字布局统一由 PageView 的切页通知更新。
+  void _loadAdjacentImage(int direction) {
+    final target = _current - 1 + direction;
+    if (target < 0 || target >= _total) {
+      return;
+    }
+    _pageController?.animateToPage(target, duration: 200.ms, curve: Curves.ease);
   }
 
-  void _loadNextImage() {
-    if (!_canNext) return;
-    _current++;
-    _pageController?.nextPage(
-      duration: 200.ms,
-      curve: Curves.ease,
-    );
-    setState(() {});
-  }
-
+  /// 渲染单张图片：当前页有文字布局时叠上选字层，否则只显示图片。
+  ///
+  /// 布局只属于当前记录，非当前页一律按普通图片渲染：PageView 会保留邻页，
+  /// 若把当前图的坐标发给邻页，翻页过程中就会看到错位的高亮。
+  /// 缩放平移由外层 [InteractiveViewer] 统一施加，保证文字层与图片始终对齐。
   Widget renderImageItem(int idx, BoxConstraints ct) {
-    final file = File(_images[idx].content);
-    if (file.existsSync()) {
-      return Image.file(
-        file,
+    final history = _images[idx];
+    final file = File(history.content);
+    if (!file.existsSync()) {
+      return CEmpty(text: l10n.previewPageNoSuchFile);
+    }
+    final image = FileImage(file);
+    final isCurrent = idx == _current - 1 && history.id == _ocrLayoutHistoryId;
+    if (!isCurrent || _ocrLines.isEmpty) {
+      return Image(
+        image: image,
         width: ct.maxWidth,
         height: ct.maxHeight,
       );
     }
-    return CEmpty(text: l10n.previewPageNoSuchFile);
+    return OcrOverlayViewer(
+      key: _overlayKey,
+      image: image,
+      lines: _ocrLines,
+      selectionEnabled: true,
+      // 预览图只用选区高亮表示可复制文字，悬浮不叠色。
+      showHoverHighlight: false,
+      onSelected: (line) {
+        if (line == null) {
+          _toggleInfo();
+        }
+      },
+      onSelectionDragChanged: (active) {
+        // recognizer 保持注册，仅改变宿主的手势权限；多指取消后仍可缩放。
+        if (mounted && active != _selectionDragging) {
+          setState(() => _selectionDragging = active);
+        }
+      },
+      onSelectionChanged: (selection) {
+        if (selection == _textSelection) {
+          return;
+        }
+        setState(() => _textSelection = selection);
+      },
+      // 文字层内右键由行回调接管；没有选区时改弹页面自身的图片菜单。
+      onLineSecondaryTap: (line, position) => _showLineMenu(history, position),
+    );
   }
 
   @override
@@ -233,14 +366,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
               size: 18,
             ),
             const SizedBox(width: 5),
-            CIconButton(
-              hoverColor: Colors.white12,
-              onPressed: () => unawaited(requestHistoryOcr(context, ref, _currentImage)),
-              icon: const Icon(MdiIcons.ocr, color: Colors.white),
-            ),
-            const SizedBox(width: 5),
             // 小屏下仅保留返回按钮，避免顶栏拥挤
-            if (!isCompactScreen) const SizedBox(width: 5),
             if (!isCompactScreen)
               CIconButton(
                 hoverColor: Colors.white12,
@@ -289,16 +415,28 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
     // 无顶栏：黑色内容铺满全屏，SafeArea 保持图片在状态栏下方。
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Container(
-        color: Colors.black,
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (ctx, ct) {
-              return SizedBox(
-                width: ct.maxWidth,
-                height: ct.maxHeight,
-                child: _initFinished
-                    ? Stack(
+      body: CustomKeyboardListener(
+        shortcuts: [
+          KeyboardShortcut(
+            physicalKeys: {PhysicalKeyboardKey.escape},
+            onTrigger: context.pop,
+          ),
+          KeyboardShortcut(
+            modifierKeys: {isMacOS ? HotKeyModifier.meta : HotKeyModifier.control},
+            physicalKeys: {PhysicalKeyboardKey.keyC},
+            onTrigger: _copySelectionByShortcut,
+          ),
+        ],
+        child: Container(
+          color: Colors.black,
+          child: SafeArea(
+            child: LayoutBuilder(
+              builder: (ctx, ct) {
+                return SizedBox(
+                  width: ct.maxWidth,
+                  height: ct.maxHeight,
+                  child: _initFinished
+                      ? Stack(
                         children: [
                           GestureDetector(
                             // 右击空白区域关闭预览
@@ -309,41 +447,42 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                             ),
                             // Listener 解决 PageView 与 InteractiveViewer 之间的缩放与滚动冲突
                             child: Listener(
-                              onPointerUp: (_) => setState(() => _pointerCnt--),
-                              onPointerDown: (_) {
-                                _pointerCnt++;
-                                setState(() {});
-                              },
+                              onPointerUp: (_) => _updatePointerCount(-1),
+                              onPointerCancel: (_) => _updatePointerCount(-1),
+                              onPointerDown: (_) => _updatePointerCount(1),
                               child: PageView.builder(
                                 itemCount: _images.length,
                                 controller: _pageController,
-                                physics: _pointerCnt == 2 || isImageZoomed
+                                physics: _pointerCnt >= 2 || isImageZoomed || _selectionDragging
                                     ? const NeverScrollableScrollPhysics()
                                     : null,
                                 onPageChanged: (idx) {
-                                  _current = idx + 1;
-                                  setState(() {});
+                                  setState(() {
+                                    _current = idx + 1;
+                                    _resetSelectionState();
+                                  });
+                                  _applyOcrLayout(_currentImage);
                                 },
                                 itemBuilder: (ctx, idx) {
+                                  final selectable = idx == _current - 1 && _ocrLines.isNotEmpty;
                                   return GestureDetector(
                                     child: InteractiveViewer(
                                       maxScale: 15.0,
                                       transformationController: _controller,
+                                      // 只有实际拖选占用平移；悬停和空白拖动不影响图片手势。
+                                      panEnabled: !(selectable && _selectionDragging),
                                       child: renderImageItem(idx, ct),
                                     ),
-                                    onTap: () {
-                                      setState(() => _showInfo = !_showInfo);
-                                    },
+                                    // 开启选字后单击用于放置文字光标，改由选字层处理
+                                    onTap: selectable ? null : _toggleInfo,
                                     onSecondaryTapDown: (details) {
-                                      final imgPath = _images[idx].content;
-                                      showMenu(imgPath, details.globalPosition);
+                                      showMenu(_images[idx], details.globalPosition);
                                     },
                                     onLongPressStart: (details) {
-                                      if (isDesktop) {
+                                      if (isDesktop || selectable) {
                                         return;
                                       }
-                                      final imgPath = _images[idx].content;
-                                      showMenu(imgPath, details.globalPosition);
+                                      showMenu(_images[idx], details.globalPosition);
                                     },
                                   );
                                 },
@@ -385,7 +524,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                                         size: 30,
                                       ),
                                       onPressed: _canPre
-                                          ? _loadPreImage
+                                          ? () => _loadAdjacentImage(-1)
                                           : null,
                                     ),
                                   ),
@@ -421,7 +560,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                                         size: 30,
                                       ),
                                       onPressed: _canNext
-                                          ? _loadNextImage
+                                          ? () => _loadAdjacentImage(1)
                                           : null,
                                     ),
                                   ),
@@ -442,16 +581,79 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                         ],
                       )
                     : const Loading(),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),
     );
   }
 
+  /// Ctrl/Cmd+C：有选区时复制选中文字，否则不拦截，交回系统默认行为。
+  void _copySelectionByShortcut() {
+    final selection = _textSelection;
+    if (selection == null || selection.text.isEmpty) {
+      return;
+    }
+    unawaited(_copySelection(selection));
+  }
+
+  /// 文字层内右键：有选区时只提供复制选中部分，否则回落到页面自身的图片菜单。
+  ///
+  /// 条目在弹出时绑定当时的选区，菜单存活期间选区变化不会改变复制内容。
+  void _showLineMenu(History history, Offset position) {
+    final selection = _textSelection;
+    if (selection == null || selection.text.isEmpty) {
+      showMenu(history, position);
+      return;
+    }
+    CContextMenuPanel.show(
+      context,
+      globalPosition: position,
+      barrierHitTestBehavior: HitTestBehavior.opaque,
+      onSecondaryTapDown: (details) => _showLineMenu(history, details.globalPosition),
+      entries: [
+        CMenuEntry.item(
+          label: l10n.copyContent,
+          icon: const Icon(Icons.copy),
+          onTap: () => _copySelection(selection),
+        ),
+      ],
+    );
+  }
+
+  /// 复制发起时的文字；仅在文字层与选区身份均未改变时收起原选区。
+  Future<void> _copySelection(OcrTextSelection selection) async {
+    final overlayKey = _overlayKey;
+    final copied = await clipboardManager.copy(ClipboardContentType.text, selection.text);
+    if (!mounted) {
+      return;
+    }
+    if (!copied) {
+      toast.error(context, l10n.copyFailed);
+      return;
+    }
+    toast.success(context, l10n.copySuccess);
+    if (identical(overlayKey, _overlayKey) && identical(selection, _textSelection)) {
+      overlayKey.currentState?.clearSelection();
+    }
+  }
+
+  /// 已结束与已取消的触点都需归还计数，多指缩放序列不会遗留翻页锁。
+  void _updatePointerCount(int delta) {
+    final count = _pointerCnt + delta;
+    setState(() => _pointerCnt = count < 0 ? 0 : count);
+  }
+
+  /// 普通图片单击与选字层空白单击共用信息栏切换入口。
+  void _toggleInfo() {
+    setState(() => _showInfo = !_showInfo);
+  }
+
   /// 展示图片右键菜单。
-  void showMenu(String imgPath, Offset position) {
+  void showMenu(History history, Offset position) {
+    final imgPath = history.content;
     // 源图片在应用私有目录时，相册与文件管理器都看不到，才需要提供导出入口
     final isPrivateStoreImage = isAndroidPrivatePath(imgPath);
     final syncSettings = ref.read(syncSettingsProvider).requireValue;
@@ -464,7 +666,7 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
       // 整页持有双击放大识别器，遮罩需拦截下层，点击空白才能立即关闭。
       barrierHitTestBehavior: HitTestBehavior.opaque,
       // 遮罩拦截右键后，按新位置重开菜单。
-      onSecondaryTapDown: (details) => showMenu(imgPath, details.globalPosition),
+      onSecondaryTapDown: (details) => showMenu(history, details.globalPosition),
       entries: [
         if (isPrivateStoreImage || (isIOS && !save2Pictures))
           CMenuEntry.item(
@@ -556,6 +758,12 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
             }
           },
         ),
+        if (history.isImage)
+          CMenuEntry.item(
+            label: history.hasOcrText ? l10n.ocrRecognizeAgain : l10n.ocrRecognize,
+            icon: const Icon(MdiIcons.ocr),
+            onTap: () => unawaited(requestHistoryOcr(context, ref, history)),
+          ),
         CMenuEntry.item(
           label: l10n.copyPath,
           icon: const Icon(Icons.copy),
@@ -604,8 +812,11 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
     }
   }
 
+  /// 退出时停止增量与变换监听，异步查询通过 mounted 丢弃后续结果。
   @override
   void dispose() {
+    unawaited(_historySubscription?.cancel());
+    _controller.removeListener(_onImageTransformChanged);
     _controller.dispose();
     _pageController?.dispose();
     if (_didSetDarkOverlay) {

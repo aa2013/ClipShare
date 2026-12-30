@@ -130,9 +130,11 @@ MessageSyncEvent? parseHistoryTopSyncPayload(SyncPayloadContext context) {
   );
 }
 
-/// 解析历史记录文字识别同步载荷，只取记录标识与识别文本。
+/// 解析历史记录文字识别同步载荷，取记录标识、识别文本与文字布局。
 ///
 /// 识别结果只增只改不删除，非 update 载荷一律忽略。
+/// 布局只是展示派生数据，类型非法时按缺失处理而不判整体失败，
+/// 避免单个对端的坐标系差异让识别文本也同步不进来。
 MessageSyncEvent? parseHistoryOcrSyncPayload(SyncPayloadContext context) {
   if (context.method != .update) {
     return null;
@@ -146,6 +148,7 @@ MessageSyncEvent? parseHistoryOcrSyncPayload(SyncPayloadContext context) {
   if (ocrText is! String && ocrText != null) {
     return null;
   }
+  final ocrData = payload['ocrData'];
   return HistoryOcrSyncEvent(
     sender: context.sender,
     method: context.method,
@@ -154,5 +157,6 @@ MessageSyncEvent? parseHistoryOcrSyncPayload(SyncPayloadContext context) {
     source: context.source,
     historyId: id,
     ocrText: ocrText as String?,
+    ocrData: ocrData is String && ocrData.isNotEmpty ? ocrData : null,
   );
 }

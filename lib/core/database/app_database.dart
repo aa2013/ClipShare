@@ -146,8 +146,13 @@ class AppDatabase extends _$AppDatabase {
         if (from < 12) {
           await seedBuiltinRules();
         }
-        if (from < 13 && !await hasColumn('History', 'ocrText')) {
-          await customStatement('ALTER TABLE `History` ADD COLUMN `ocrText` TEXT');
+        if (from < 13) {
+          if (!await hasColumn('History', 'ocrText')) {
+            await customStatement('ALTER TABLE `History` ADD COLUMN `ocrText` TEXT');
+          }
+          if (!await hasColumn('History', 'ocrData')) {
+            await customStatement('ALTER TABLE `History` ADD COLUMN `ocrData` TEXT');
+          }
         }
       },
       beforeOpen: (details) async {

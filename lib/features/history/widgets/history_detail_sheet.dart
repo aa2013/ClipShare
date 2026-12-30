@@ -138,7 +138,13 @@ class _HistoryDetailSheetState extends ConsumerState<HistoryDetailSheet> {
         ],
         SizedBox(width: sp.sp2),
         // 图片记录识别期间在「更多」左侧给出进度提示
-        if (_history.isImage) HistoryOcrIndicator(historyId: _history.id),
+        if (_history.isImage) ...[
+          SizedBox(
+            height: context.cControls.iconButtonSm,
+            child: Center(child: HistoryOcrIndicator(historyId: _history.id)),
+          ),
+          SizedBox(width: sp.sp2),
+        ],
         CIconButton(
           key: _moreButtonKey,
           size: .sm,

@@ -179,12 +179,15 @@ class SyncPushNotifier extends _$SyncPushNotifier {
       }
     } else {
       // 这两个模块只关心主键对应的单个字段，其余大字段置空可显著减小传输量
-      payload['data'] = history.copyWith(content: '', extracted: const Value(null), ocrText: const Value(null)).toJson();
+      payload['data'] = history.copyWith(content: '', extracted: const Value(null), ocrText: const Value(null), ocrData: const Value(null)).toJson();
     }
     return shouldRemove;
   }
 
-  /// 文字识别结果只关心主键与 ocrText，历史删除时用空记录占位供对端清理。
+  /// 文字识别结果只关心主键、ocrText 与 ocrData，历史删除时用空记录占位供对端清理。
+  ///
+  /// ocrText 与 ocrData 必须原样带上：接收侧的解析器只从该载荷读取识别结果，
+  /// 置空会让对端永远收不到文本，只能等整行历史同步。
   Future<bool> _processHistoryOcrPayload(OperationRecord record, Map<String, dynamic> payload) async {
     var shouldRemove = false;
     final id = int.parse(record.data);
@@ -196,7 +199,7 @@ class SyncPushNotifier extends _$SyncPushNotifier {
         shouldRemove = true;
       }
     } else {
-      payload['data'] = history.copyWith(content: '', extracted: const Value(null), ocrText: const Value(null)).toJson();
+      payload['data'] = history.copyWith(content: '', extracted: const Value(null)).toJson();
     }
     return shouldRemove;
   }

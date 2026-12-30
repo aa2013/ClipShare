@@ -11,7 +11,9 @@ import 'package:clipshare/core/services/history/history_event.dart';
 import 'package:clipshare/core/services/history/history_recorder_provider.dart';
 import 'package:clipshare/core/services/model_resource/enums/model_resource_id.dart';
 import 'package:clipshare/core/services/model_resource/model_resource_provider.dart';
+import 'package:clipshare/core/services/ocr/models/ocr_layout.dart';
 import 'package:clipshare/core/services/ocr/ocr_provider.dart';
+import 'package:clipshare/core/services/ocr/utils/ocr_layout_codec.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/shared/utils/log.dart';
@@ -104,7 +106,10 @@ class HistoryOcrNotifier extends _$HistoryOcrNotifier {
       if (text.isEmpty) {
         return;
       }
-      final saved = await _writeBack(history, text);
+      // 布局与文本同批写回；布局编码失败时只失去选字能力，文本照常落库
+      final layout = OcrLayout.fromOcrResult(result);
+      final ocrData = layout == null ? null : OcrLayoutCodec.encode(layout);
+      final saved = await _writeBack(history, text, ocrData);
       if (saved == null) {
         return;
       }
@@ -118,11 +123,18 @@ class HistoryOcrNotifier extends _$HistoryOcrNotifier {
     }
   }
 
-  /// 写回识别结果并推送 `historyOcr` 变更；记录已被删除时返回 null。
-  Future<History?> _writeBack(History history, String text) async {
+  /// 写回识别结果与文字布局并推送 `historyOcr` 变更；记录已被删除时返回 null。
+  Future<History?> _writeBack(History history, String text, String? ocrData) async {
     final db = await _appDb;
     final dao = db.historyDao;
-    final success = await dao.updateHistoryOcrTextAndNotify(history.id, text, _idGenerator, _self, _syncPushNotifier);
+    final success = await dao.updateHistoryOcrTextAndNotify(
+      history.id,
+      text,
+      _idGenerator,
+      _self,
+      _syncPushNotifier,
+      ocrData: ocrData,
+    );
     if (!success) {
       return null;
     }

@@ -102,6 +102,12 @@ class Histories extends Table {
   /// 只由采集端产生，语义上只增只改不删除：同步对端收到空值时不覆盖本地已有文本。
   TextColumn get ocrText => text().named('ocrText').nullable()();
 
+  /// 识别结果的文字布局 JSON，供预览页在图片上按字符选字。
+  ///
+  /// 与 [ocrText] 同批写入，是纯展示派生数据：缺失或解析失败时只失去选字能力，
+  /// 文本搜索与复制不受影响；同步语义与 [ocrText] 一致，不参与删除。
+  TextColumn get ocrData => text().named('ocrData').nullable()();
+
   /// 历史记录使用业务侧分配的 id 作为主键，不启用自增。
   @override
   Set<Column<Object>> get primaryKey => {id};

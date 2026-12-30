@@ -174,6 +174,9 @@ class HistoryOcrSyncEvent extends MessageSyncEvent {
 
   final String? ocrText;
 
+  /// 识别结果的文字布局 JSON，与 [ocrText] 同批产生；为空表示无可选字几何。
+  final String? ocrData;
+
   @override
   Module get module => .historyOcr;
 
@@ -185,6 +188,7 @@ class HistoryOcrSyncEvent extends MessageSyncEvent {
     required super.source,
     required this.historyId,
     required this.ocrText,
+    this.ocrData,
   });
 }
 

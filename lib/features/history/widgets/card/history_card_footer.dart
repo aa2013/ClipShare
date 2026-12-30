@@ -25,6 +25,9 @@ class HistoryCardFooter extends StatefulWidget {
 }
 
 class _HistoryCardFooterState extends State<HistoryCardFooter> {
+  /// 信息行内各附加标记之间的间距。
+  static const _inlineGap = 5.0;
+
   bool _showSimpleTime = true;
 
   @override
@@ -55,9 +58,10 @@ class _HistoryCardFooterState extends State<HistoryCardFooter> {
             constraints: const BoxConstraints(minWidth: 10),
           ),
           Text(widget.history.sizeText),
+          const SizedBox(width: _inlineGap),
           HistoryOcrIndicator(historyId: widget.history.id),
           if (widget.temporary) ...[
-            const SizedBox(width: 5),
+            const SizedBox(width: _inlineGap),
             CTooltip(
               message: l10n.scriptTemporaryTooltip,
               child: Container(

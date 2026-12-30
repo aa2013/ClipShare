@@ -33,6 +33,27 @@ void main() {
     expect(ocrEvent.module, Module.historyOcr);
   });
 
+  test('文字识别载荷携带布局时一并解析，布局缺失不影响文本', () {
+    const layout = '[200,300,[["ab",[[0,0],[200,0],[200,50],[0,50]],[]]]]';
+    final withLayout = parseHistoryOcrSyncPayload(
+      _context({'id': 12, 'ocrText': 'ab', 'ocrData': layout}),
+    )! as HistoryOcrSyncEvent;
+    expect(withLayout.ocrText, 'ab');
+    expect(withLayout.ocrData, layout);
+
+    // 布局类型非法只丢布局，识别文本仍要能同步过去
+    final badLayout = parseHistoryOcrSyncPayload(
+      _context({'id': 12, 'ocrText': 'ab', 'ocrData': 3}),
+    )! as HistoryOcrSyncEvent;
+    expect(badLayout.ocrText, 'ab');
+    expect(badLayout.ocrData, isNull);
+
+    final emptyLayout = parseHistoryOcrSyncPayload(
+      _context({'id': 12, 'ocrText': 'ab', 'ocrData': ''}),
+    )! as HistoryOcrSyncEvent;
+    expect(emptyLayout.ocrData, isNull);
+  });
+
   test('缺少记录 id 或识别文本类型非法时解析失败', () {
     expect(parseHistoryOcrSyncPayload(_context({'ocrText': 'x'})), isNull);
     expect(parseHistoryOcrSyncPayload(_context({'id': '12', 'ocrText': 'x'})), isNull);

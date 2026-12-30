@@ -140,6 +140,17 @@ class $HistoriesTable extends Histories
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _ocrDataMeta = const VerificationMeta(
+    'ocrData',
+  );
+  @override
+  late final GeneratedColumn<String> ocrData = GeneratedColumn<String>(
+    'ocrData',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -155,6 +166,7 @@ class $HistoriesTable extends Histories
     updateTime,
     source,
     ocrText,
+    ocrData,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -259,6 +271,12 @@ class $HistoriesTable extends Histories
         ocrText.isAcceptableOrUnknown(data['ocrText']!, _ocrTextMeta),
       );
     }
+    if (data.containsKey('ocrData')) {
+      context.handle(
+        _ocrDataMeta,
+        ocrData.isAcceptableOrUnknown(data['ocrData']!, _ocrDataMeta),
+      );
+    }
     return context;
   }
 
@@ -320,6 +338,10 @@ class $HistoriesTable extends Histories
         DriftSqlType.string,
         data['${effectivePrefix}ocrText'],
       ),
+      ocrData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ocrData'],
+      ),
     );
   }
 
@@ -347,6 +369,12 @@ class History extends DataClass implements Insertable<History> {
   ///
   /// 只由采集端产生，语义上只增只改不删除：同步对端收到空值时不覆盖本地已有文本。
   final String? ocrText;
+
+  /// 识别结果的文字布局 JSON，供预览页在图片上按字符选字。
+  ///
+  /// 与 [ocrText] 同批写入，是纯展示派生数据：缺失或解析失败时只失去选字能力，
+  /// 文本搜索与复制不受影响；同步语义与 [ocrText] 一致，不参与删除。
+  final String? ocrData;
   const History({
     required this.id,
     required this.uid,
@@ -361,6 +389,7 @@ class History extends DataClass implements Insertable<History> {
     this.updateTime,
     this.source,
     this.ocrText,
+    this.ocrData,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -385,6 +414,9 @@ class History extends DataClass implements Insertable<History> {
     }
     if (!nullToAbsent || ocrText != null) {
       map['ocrText'] = Variable<String>(ocrText);
+    }
+    if (!nullToAbsent || ocrData != null) {
+      map['ocrData'] = Variable<String>(ocrData);
     }
     return map;
   }
@@ -412,6 +444,9 @@ class History extends DataClass implements Insertable<History> {
       ocrText: ocrText == null && nullToAbsent
           ? const Value.absent()
           : Value(ocrText),
+      ocrData: ocrData == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ocrData),
     );
   }
 
@@ -434,6 +469,7 @@ class History extends DataClass implements Insertable<History> {
       updateTime: serializer.fromJson<String?>(json['updateTime']),
       source: serializer.fromJson<String?>(json['source']),
       ocrText: serializer.fromJson<String?>(json['ocrText']),
+      ocrData: serializer.fromJson<String?>(json['ocrData']),
     );
   }
   @override
@@ -453,6 +489,7 @@ class History extends DataClass implements Insertable<History> {
       'updateTime': serializer.toJson<String?>(updateTime),
       'source': serializer.toJson<String?>(source),
       'ocrText': serializer.toJson<String?>(ocrText),
+      'ocrData': serializer.toJson<String?>(ocrData),
     };
   }
 
@@ -470,6 +507,7 @@ class History extends DataClass implements Insertable<History> {
     Value<String?> updateTime = const Value.absent(),
     Value<String?> source = const Value.absent(),
     Value<String?> ocrText = const Value.absent(),
+    Value<String?> ocrData = const Value.absent(),
   }) => History(
     id: id ?? this.id,
     uid: uid ?? this.uid,
@@ -484,6 +522,7 @@ class History extends DataClass implements Insertable<History> {
     updateTime: updateTime.present ? updateTime.value : this.updateTime,
     source: source.present ? source.value : this.source,
     ocrText: ocrText.present ? ocrText.value : this.ocrText,
+    ocrData: ocrData.present ? ocrData.value : this.ocrData,
   );
   History copyWithCompanion(HistoriesCompanion data) {
     return History(
@@ -502,6 +541,7 @@ class History extends DataClass implements Insertable<History> {
           : this.updateTime,
       source: data.source.present ? data.source.value : this.source,
       ocrText: data.ocrText.present ? data.ocrText.value : this.ocrText,
+      ocrData: data.ocrData.present ? data.ocrData.value : this.ocrData,
     );
   }
 
@@ -520,7 +560,8 @@ class History extends DataClass implements Insertable<History> {
           ..write('size: $size, ')
           ..write('updateTime: $updateTime, ')
           ..write('source: $source, ')
-          ..write('ocrText: $ocrText')
+          ..write('ocrText: $ocrText, ')
+          ..write('ocrData: $ocrData')
           ..write(')'))
         .toString();
   }
@@ -540,6 +581,7 @@ class History extends DataClass implements Insertable<History> {
     updateTime,
     source,
     ocrText,
+    ocrData,
   );
   @override
   bool operator ==(Object other) =>
@@ -557,7 +599,8 @@ class History extends DataClass implements Insertable<History> {
           other.size == this.size &&
           other.updateTime == this.updateTime &&
           other.source == this.source &&
-          other.ocrText == this.ocrText);
+          other.ocrText == this.ocrText &&
+          other.ocrData == this.ocrData);
 }
 
 class HistoriesCompanion extends UpdateCompanion<History> {
@@ -574,6 +617,7 @@ class HistoriesCompanion extends UpdateCompanion<History> {
   final Value<String?> updateTime;
   final Value<String?> source;
   final Value<String?> ocrText;
+  final Value<String?> ocrData;
   const HistoriesCompanion({
     this.id = const Value.absent(),
     this.uid = const Value.absent(),
@@ -588,6 +632,7 @@ class HistoriesCompanion extends UpdateCompanion<History> {
     this.updateTime = const Value.absent(),
     this.source = const Value.absent(),
     this.ocrText = const Value.absent(),
+    this.ocrData = const Value.absent(),
   });
   HistoriesCompanion.insert({
     this.id = const Value.absent(),
@@ -603,6 +648,7 @@ class HistoriesCompanion extends UpdateCompanion<History> {
     this.updateTime = const Value.absent(),
     this.source = const Value.absent(),
     this.ocrText = const Value.absent(),
+    this.ocrData = const Value.absent(),
   }) : uid = Value(uid),
        time = Value(time),
        content = Value(content),
@@ -625,6 +671,7 @@ class HistoriesCompanion extends UpdateCompanion<History> {
     Expression<String>? updateTime,
     Expression<String>? source,
     Expression<String>? ocrText,
+    Expression<String>? ocrData,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -640,6 +687,7 @@ class HistoriesCompanion extends UpdateCompanion<History> {
       if (updateTime != null) 'updateTime': updateTime,
       if (source != null) 'source': source,
       if (ocrText != null) 'ocrText': ocrText,
+      if (ocrData != null) 'ocrData': ocrData,
     });
   }
 
@@ -657,6 +705,7 @@ class HistoriesCompanion extends UpdateCompanion<History> {
     Value<String?>? updateTime,
     Value<String?>? source,
     Value<String?>? ocrText,
+    Value<String?>? ocrData,
   }) {
     return HistoriesCompanion(
       id: id ?? this.id,
@@ -672,6 +721,7 @@ class HistoriesCompanion extends UpdateCompanion<History> {
       updateTime: updateTime ?? this.updateTime,
       source: source ?? this.source,
       ocrText: ocrText ?? this.ocrText,
+      ocrData: ocrData ?? this.ocrData,
     );
   }
 
@@ -717,6 +767,9 @@ class HistoriesCompanion extends UpdateCompanion<History> {
     if (ocrText.present) {
       map['ocrText'] = Variable<String>(ocrText.value);
     }
+    if (ocrData.present) {
+      map['ocrData'] = Variable<String>(ocrData.value);
+    }
     return map;
   }
 
@@ -735,7 +788,8 @@ class HistoriesCompanion extends UpdateCompanion<History> {
           ..write('size: $size, ')
           ..write('updateTime: $updateTime, ')
           ..write('source: $source, ')
-          ..write('ocrText: $ocrText')
+          ..write('ocrText: $ocrText, ')
+          ..write('ocrData: $ocrData')
           ..write(')'))
         .toString();
   }
@@ -5679,6 +5733,7 @@ typedef $$HistoriesTableCreateCompanionBuilder = HistoriesCompanion Function({
   Value<String?> updateTime,
   Value<String?> source,
   Value<String?> ocrText,
+  Value<String?> ocrData,
 });
 typedef $$HistoriesTableUpdateCompanionBuilder = HistoriesCompanion Function({
   Value<int> id,
@@ -5694,6 +5749,7 @@ typedef $$HistoriesTableUpdateCompanionBuilder = HistoriesCompanion Function({
   Value<String?> updateTime,
   Value<String?> source,
   Value<String?> ocrText,
+  Value<String?> ocrData,
 });
 
 class $$HistoriesTableFilterComposer
@@ -5767,6 +5823,11 @@ class $$HistoriesTableFilterComposer
 
   ColumnFilters<String> get ocrText => $composableBuilder(
     column: $table.ocrText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ocrData => $composableBuilder(
+    column: $table.ocrData,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5844,6 +5905,11 @@ class $$HistoriesTableOrderingComposer
     column: $table.ocrText,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get ocrData => $composableBuilder(
+    column: $table.ocrData,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$HistoriesTableAnnotationComposer
@@ -5895,6 +5961,9 @@ class $$HistoriesTableAnnotationComposer
 
   GeneratedColumn<String> get ocrText =>
       $composableBuilder(column: $table.ocrText, builder: (column) => column);
+
+  GeneratedColumn<String> get ocrData =>
+      $composableBuilder(column: $table.ocrData, builder: (column) => column);
 }
 
 class $$HistoriesTableTableManager
@@ -5938,6 +6007,7 @@ class $$HistoriesTableTableManager
                 Value<String?> updateTime = const Value.absent(),
                 Value<String?> source = const Value.absent(),
                 Value<String?> ocrText = const Value.absent(),
+                Value<String?> ocrData = const Value.absent(),
               }) => HistoriesCompanion(
                 id: id,
                 uid: uid,
@@ -5952,6 +6022,7 @@ class $$HistoriesTableTableManager
                 updateTime: updateTime,
                 source: source,
                 ocrText: ocrText,
+                ocrData: ocrData,
               ),
           createCompanionCallback:
               ({
@@ -5968,6 +6039,7 @@ class $$HistoriesTableTableManager
                 Value<String?> updateTime = const Value.absent(),
                 Value<String?> source = const Value.absent(),
                 Value<String?> ocrText = const Value.absent(),
+                Value<String?> ocrData = const Value.absent(),
               }) => HistoriesCompanion.insert(
                 id: id,
                 uid: uid,
@@ -5982,6 +6054,7 @@ class $$HistoriesTableTableManager
                 updateTime: updateTime,
                 source: source,
                 ocrText: ocrText,
+                ocrData: ocrData,
               ),
           withReferenceMapper: (p0) => p0
               .map(

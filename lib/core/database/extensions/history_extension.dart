@@ -2,6 +2,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:clipshare/core/database/app_database.dart';
+import 'package:clipshare/core/services/ocr/models/ocr_layout.dart';
+import 'package:clipshare/core/services/ocr/models/ocr_layout_line.dart';
+import 'package:clipshare/core/services/ocr/utils/ocr_layout_codec.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -13,6 +16,9 @@ const _historyExtTag = 'HistoryExt';
 final _notificationCacheExpando = Expando<_HistoryNotificationCache>(
   'historyNotificationCache',
 );
+
+/// OCR 布局解析缓存：布局 JSON 只在记录首次访问时解析一次。
+final _ocrLayoutExpando = Expando<OcrLayout>('historyOcrLayout');
 
 /// 历史通知内容解析缓存。
 ///
@@ -65,6 +71,12 @@ extension HistoryExt on History {
   /// 是否已有文字识别结果。
   bool get hasOcrText => ocrText.isNotNullAndEmpty;
 
+  /// 识别结果的文字布局，用于预览页在图片上按字符选字。
+  ///
+  /// 布局是纯展示派生数据，缺失或解析失败时为空布局，调用方按
+  /// [hasOcrLayout] 判断是否具备选区能力。
+  OcrLayout get ocrLayout => _ocrLayoutCache;
+
   /// 是否支持文字识别：仅图片记录有识别意义。
   bool get canOcr => isImage;
 
@@ -72,6 +84,23 @@ extension HistoryExt on History {
   ///
   /// 手动识别不受该判断限制，允许覆盖已有结果。
   bool get canAutoOcr => isImage && !hasOcrText;
+
+  /// 布局解析结果缓存：同一记录在列表与预览页会被反复读取，避免重复 JSON 解析。
+  ///
+  /// Expando 不支持存 null，解析失败时缓存一个空布局，靠 [hasLines] 判定无几何。
+  OcrLayout get _ocrLayoutCache => _ocrLayoutExpando[this] ??= _parseOcrLayout();
+
+  /// 解析入库布局；缺失或非法时返回空布局占位。
+  OcrLayout _parseOcrLayout() {
+    final parsed = OcrLayoutCodec.tryParse(ocrData);
+    if (parsed != null) {
+      return parsed;
+    }
+    return const OcrLayout(width: 0, height: 0, lines: <OcrLayoutLine>[]);
+  }
+
+  /// 是否有可用于选字的文字布局。
+  bool get hasOcrLayout => _ocrLayoutCache.lines.isNotEmpty;
 
   /// 历史记录展示时间。
   String get timeStr => getTimeStr();

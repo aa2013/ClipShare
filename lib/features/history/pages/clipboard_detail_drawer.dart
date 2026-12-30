@@ -157,14 +157,7 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
         ),
         DrawerInfoRow(
           label: history.sizeByWords ? l10n.wordCount : l10n.contentSize,
-          value: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(history.sizeText, style: valueStyle),
-              // 图片记录识别期间在大小后给出进度提示
-              if (history.isImage) HistoryOcrIndicator(historyId: history.id),
-            ],
-          ),
+          value: Text(history.sizeText, style: valueStyle),
         ),
       ],
     );
@@ -230,6 +223,10 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
             onPressed: _beginEdit,
             icon: const Icon(Icons.edit),
           ),
+        if (_history.isImage) ...[
+          HistoryOcrIndicator(historyId: _history.id),
+          const SizedBox(width: 5),
+        ],
         // 「更多」收拢卡片右键菜单的全部动作
         CIconButton(
           key: _moreButtonKey,
