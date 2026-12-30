@@ -9,6 +9,7 @@
   openFileFolder,
   tagManager,
   clearSource,
+  ocrText,
   modify,
   delete,
 }

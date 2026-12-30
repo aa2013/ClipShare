@@ -8,6 +8,7 @@ import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/script/script_item.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
+import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 历史记录菜单的模式选项：搜索态可定位，定位态可返回搜索结果。
@@ -143,6 +144,13 @@ List<CMenuEntry> buildHistoryMenuEntries(
         label: l10n.openFileFolder,
         icon: const Icon(Icons.folder),
         onTap: () => onSelected(.openFileFolder),
+      ),
+    // 文字识别只对图片记录有意义，已有结果时文案变为重新识别
+    if (history.isImage)
+      CMenuEntry.item(
+        label: history.hasOcrText ? l10n.ocrRecognizeAgain : l10n.ocrRecognize,
+        icon: const Icon(MdiIcons.ocr),
+        onTap: () => onSelected(.ocrText),
       ),
     CMenuEntry.item(
       label: l10n.tagsManagement,

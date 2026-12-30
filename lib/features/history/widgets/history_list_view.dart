@@ -27,6 +27,7 @@ import 'package:clipshare/features/history/providers/history_script_override_pro
 import 'package:clipshare/features/history/utils/history_card_anchor_registry.dart';
 import 'package:clipshare/features/history/utils/history_card_double_tap.dart';
 import 'package:clipshare/features/history/utils/history_card_layout.dart';
+import 'package:clipshare/features/history/utils/history_ocr_request.dart';
 import 'package:clipshare/features/history/widgets/history_detail_sheet.dart';
 import 'package:clipshare/features/history/widgets/history_menu.dart';
 import 'package:clipshare/features/history/widgets/history_multi_selection_controller.dart';
@@ -620,6 +621,9 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
         break;
       case .clearSource:
         break;
+      case .ocrText:
+        onOcrMenuSelected(history);
+        break;
       case .modify:
         onModifyMenuSelected(history);
         break;
@@ -732,6 +736,11 @@ class _ClipListViewState extends ConsumerState<ClipListView> {
 
   void onTagManagerMenuSelected(History history){
     unawaited(showTagEdit(context, ref, history.id));
+  }
+
+  /// 手动文字识别：模型缺失时先弹窗引导，识别进度由卡片指示器展示。
+  void onOcrMenuSelected(History history) {
+    unawaited(requestHistoryOcr(context, ref, history));
   }
 
   /// 修改内容：小屏跳转独立编辑页，大屏在详情抽屉内进入编辑态。

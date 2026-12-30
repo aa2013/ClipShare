@@ -1,10 +1,10 @@
-import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/transport/file/file_transfer_provider.dart';
 import 'package:clipshare/core/services/transport/file/models/pending_transfer_file.dart';
 import 'package:clipshare/features/file_transfer/utils/pending_file_resolver.dart';
+import 'package:clipshare/shared/constants/version_constants.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'send_compose_provider.g.dart';

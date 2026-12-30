@@ -19,6 +19,9 @@ class ClipboardSettings {
   ///Android 剪贴板监听方式
   final ClipboardListeningWay listeningWay;
 
+  ///采集到图片后是否自动识别文字；默认关闭，避免未安装模型时反复产生失败
+  final bool autoOcrImage;
+
   const ClipboardSettings({
     this.sourceRecord = false,
     this.sendBroadcastOnAdd = false,
@@ -26,5 +29,6 @@ class ClipboardSettings {
     this.recordMaxLength = 200000,
     this.workingMode = EnvironmentType.none,
     this.listeningWay = ClipboardListeningWay.logs,
+    this.autoOcrImage = false,
   });
 }

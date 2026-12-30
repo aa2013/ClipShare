@@ -1,5 +1,6 @@
 import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/history.dart';
+import 'package:clipshare/features/history/widgets/history_ocr_indicator.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,6 +55,7 @@ class _HistoryCardFooterState extends State<HistoryCardFooter> {
             constraints: const BoxConstraints(minWidth: 10),
           ),
           Text(widget.history.sizeText),
+          HistoryOcrIndicator(historyId: widget.history.id),
           if (widget.temporary) ...[
             const SizedBox(width: 5),
             CTooltip(

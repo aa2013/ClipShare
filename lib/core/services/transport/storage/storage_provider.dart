@@ -43,6 +43,7 @@ import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/core/settings/sync/sync_settings.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/version_constants.dart';
 import 'package:clipshare/shared/enums/sync_source.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/exceptions/different_storage_client_type_exception.dart';
@@ -122,7 +123,6 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
   /// 探活直连交接的冷却时长：握手持续失败时避免每 30s 心跳重复建连打对端。
   static const _directHandoffCoolDown = Duration(minutes: 1);
   static const _baseDirs = [devicesInfoDir, historyDir, appInfoDir];
-  static const _minCompatibleWsVersion = SemanticVersion(1, 2, 0);
   static const _incompatibleWsVersionNotifyKey = 'storage-ws-incompatible-version';
 
   var _lastDate = '';
@@ -528,7 +528,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
       }
       _appStateNotifier.updateTransportServerVersion(versionText);
       final version = SemanticVersion.parse(versionText);
-      if (version >= _minCompatibleWsVersion) {
+      if (version >= minCompatibleStorageWsVersion) {
         return true;
       }
       await _showIncompatibleWsVersionTip(version);
@@ -544,7 +544,7 @@ class StorageNotifier extends _$StorageNotifier implements MessageSender {
   }
 
   Future<void> _showIncompatibleWsVersionTip(SemanticVersion version) async {
-    final text = l10n.storageWsVersionIncompatibleDialogContent(version.toString(), _minCompatibleWsVersion.toString());
+    final text = l10n.storageWsVersionIncompatibleDialogContent(version.toString(), minCompatibleStorageWsVersion.toString());
     final context = navigatorKey.currentContext;
     if (context != null) {
       await dialogManager.tips(

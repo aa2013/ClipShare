@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/platform/desktop/window/window_provider.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
@@ -27,6 +26,7 @@ import 'package:clipshare/features/home/providers/navigation_provider.dart';
 import 'package:clipshare/features/rules/pages/rules_page.dart';
 import 'package:clipshare/features/settings/pages/settings.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/version_constants.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/models/keyboard_shortcut.dart';
 import 'package:clipshare/shared/utils/dialog.dart';

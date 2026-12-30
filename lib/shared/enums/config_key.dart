@@ -86,6 +86,7 @@ enum ConfigKey {
   useTrayFlashingForConnection,
   trayMenuStyle,
   recordMaxLength,
+  autoOcrImage,
   takeOverWinV,
   restoreWinVOnExit,
   scheduler,

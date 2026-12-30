@@ -5966,6 +5966,42 @@ abstract class AppLocalizations {
   /// **'You can import pure Lua libraries, or encapsulate some frequently used methods for scripts to call. The return value must be a table.\nThe sandbox environment is the same as in the script.'**
   String get modulesTip;
 
+  /// Title of the auto text recognition on captured images switch in clipboard settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto OCR on images'**
+  String get autoOcrImageTitle;
+
+  /// Description of the auto text recognition on captured images switch in clipboard settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognize text in captured images automatically; results are searchable and require the OCR model.'**
+  String get autoOcrImageDesc;
+
+  /// Image history context menu and preview page action that starts text recognition.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognize text'**
+  String get ocrRecognize;
+
+  /// Image history context menu action shown when a recognition result already exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognize text again'**
+  String get ocrRecognizeAgain;
+
+  /// Tooltip of the in-progress indicator while an image is being recognized.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognizing text'**
+  String get ocrRecognizing;
+
+  /// Prompt shown when the OCR model is missing; {settings} is the settings entry label and {section} the model resources section name.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR model files not found. Install them in \"{settings} → {section}\". For a higher-accuracy model, import it manually in \"{settings} → {section}\".'**
+  String ocrModelMissing(String settings, String section);
+
   /// Title of the max content length setting in clipboard settings.
   ///
   /// In en, this message translates to:

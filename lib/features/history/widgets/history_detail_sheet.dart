@@ -11,6 +11,7 @@ import 'package:clipshare/features/history/widgets/card/history_tag_row.dart';
 import 'package:clipshare/features/history/widgets/clipboard_source_head.dart';
 import 'package:clipshare/features/history/widgets/history_drawer_content.dart';
 import 'package:clipshare/features/history/widgets/history_menu.dart';
+import 'package:clipshare/features/history/widgets/history_ocr_indicator.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
@@ -136,6 +137,8 @@ class _HistoryDetailSheetState extends ConsumerState<HistoryDetailSheet> {
           ),
         ],
         SizedBox(width: sp.sp2),
+        // 图片记录识别期间在「更多」左侧给出进度提示
+        if (_history.isImage) HistoryOcrIndicator(historyId: _history.id),
         CIconButton(
           key: _moreButtonKey,
           size: .sm,

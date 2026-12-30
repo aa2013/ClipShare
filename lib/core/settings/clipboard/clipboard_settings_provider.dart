@@ -35,6 +35,7 @@ Future<ClipboardSettings> clipboardSettings(Ref ref) async {
       ClipboardListeningWay.logs,
       convert: _parseClipboardListeningWay,
     ),
+    autoOcrImage: await configDao.getConfigByKey(.autoOcrImage, false),
   );
 }
 

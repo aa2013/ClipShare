@@ -22,12 +22,14 @@ import 'package:clipshare/core/extensions/file_extension.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/snowflake/id_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart';
+import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/services/transport/message_sender/message_sender_provider.dart';
 import 'package:clipshare/core/services/transport/message_sync/message_sync_provider.dart';
 import 'package:clipshare/core/services/transport/models/sync_payload.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -60,6 +62,8 @@ class SyncPushNotifier extends _$SyncPushNotifier {
 
   MessageSenderNotifier get _messageSender => ref.read(messageSenderProvider.notifier);
 
+  DeviceState get _deviceState => ref.read(deviceProvider).requireValue;
+
   Snowflake get _snowflake => ref.read(idProvider);
 
   BaseDeviceInfo get _baseDevInfo => ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
@@ -85,6 +89,9 @@ class SyncPushNotifier extends _$SyncPushNotifier {
       case .historyTop:
       case .historySource:
         processFunc = _processHistoryTopOrSourcePayload;
+        break;
+      case .historyOcr:
+        processFunc = _processHistoryOcrPayload;
         break;
       case .rule:
         processFunc = _processRulePayload;
@@ -171,8 +178,25 @@ class SyncPushNotifier extends _$SyncPushNotifier {
         shouldRemove = true;
       }
     } else {
-      // 这两个模块只关心主键对应的单个字段，正文置空可显著减小传输量
-      payload['data'] = history.copyWith(content: '', extracted: const Value(null)).toJson();
+      // 这两个模块只关心主键对应的单个字段，其余大字段置空可显著减小传输量
+      payload['data'] = history.copyWith(content: '', extracted: const Value(null), ocrText: const Value(null)).toJson();
+    }
+    return shouldRemove;
+  }
+
+  /// 文字识别结果只关心主键与 ocrText，历史删除时用空记录占位供对端清理。
+  Future<bool> _processHistoryOcrPayload(OperationRecord record, Map<String, dynamic> payload) async {
+    var shouldRemove = false;
+    final id = int.parse(record.data);
+    final history = await _historyDao.getById(id);
+    if (history == null) {
+      if (record.method == .delete) {
+        payload['data'] = emptyHistory(id: id).toJson();
+      } else {
+        shouldRemove = true;
+      }
+    } else {
+      payload['data'] = history.copyWith(content: '', extracted: const Value(null), ocrText: const Value(null)).toJson();
     }
     return shouldRemove;
   }
@@ -247,7 +271,7 @@ class SyncPushNotifier extends _$SyncPushNotifier {
       await _opRecordDao.deleteByIds([record.id]);
       return;
     }
-    await _messageSender.sendToAll(.sync, payload.data);
+    await _messageSender.sendToAll(.sync, payload.data, peerMinVersion: record.module.minPeerVersion);
   }
 
   /// 响应 reqMissingData，把本机尚未被目标设备同步过的记录补推过去。
@@ -271,6 +295,11 @@ class SyncPushNotifier extends _$SyncPushNotifier {
     ];
     for (var i = 0; i < pending.length; i++) {
       final record = pending[i];
+      // 对端版本不支持该模块时跳过，不补推也不清理本地记录
+      final minPeerVersion = record.module.minPeerVersion;
+      if (minPeerVersion != null && !_isPeerVersionSupported(targetDev.guid, minPeerVersion)) {
+        continue;
+      }
       final payload = await buildPayload(record);
       if (payload.shouldRemove) {
         await _opRecordDao.deleteByIds([record.id]);
@@ -282,6 +311,12 @@ class SyncPushNotifier extends _$SyncPushNotifier {
         'seq': i + 1,
       });
     }
+  }
+
+  /// 对端握手版本是否满足模块要求；版本未知按不支持处理。
+  bool _isPeerVersionSupported(String devId, AppVersion minVersion) {
+    final version = _deviceState.registry.getVersion(devId);
+    return version != null && version >= minVersion;
   }
 
   /// 图片记录的正文以文件字节内嵌，返回 null 表示本地文件已丢失。

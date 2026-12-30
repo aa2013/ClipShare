@@ -1,4 +1,3 @@
-import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
@@ -7,6 +6,7 @@ import 'package:clipshare/features/file_transfer/providers/send_compose_provider
 import 'package:clipshare/features/file_transfer/widgets/device_selector.dart';
 import 'package:clipshare/features/file_transfer/widgets/pending_file_list.dart';
 import 'package:clipshare/l10n/l10n.dart';
+import 'package:clipshare/shared/constants/version_constants.dart';
 import 'package:clipshare/shared/widgets/base/dialog_footer_row.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

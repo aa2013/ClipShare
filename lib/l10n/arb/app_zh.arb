@@ -3908,6 +3908,30 @@
   "@modulesTip": {
     "description": "规则页模块页签旁说明弹窗的正文，介绍模块用途与返回值要求"
   },
+  "autoOcrImageTitle": "图片自动识别文字",
+  "@autoOcrImageTitle": {
+    "description": "剪贴板设置中图片自动识别文字开关的标题"
+  },
+  "autoOcrImageDesc": "采集到图片后自动识别其中的文字，识别结果参与搜索；需要先安装 OCR 模型",
+  "@autoOcrImageDesc": {
+    "description": "剪贴板设置中图片自动识别文字开关的说明"
+  },
+  "ocrRecognize": "识别文字",
+  "@ocrRecognize": {
+    "description": "图片历史右键菜单与预览页中发起文字识别的动作"
+  },
+  "ocrRecognizeAgain": "重新识别文字",
+  "@ocrRecognizeAgain": {
+    "description": "图片历史已有识别结果时，右键菜单中重新识别的动作"
+  },
+  "ocrRecognizing": "正在识别文字",
+  "@ocrRecognizing": {
+    "description": "图片识别进行中指示器的提示文案"
+  },
+  "ocrModelMissing": "未检测到 OCR 模型文件，请先前往「{settings} → {section}」安装。若需要更高精度模型，可前往「{settings} → {section}」手动导入。",
+  "@ocrModelMissing": {
+    "description": "未安装 OCR 模型时的引导提示，{settings} 为设置入口名，{section} 为模型与资源分区名"
+  },
   "recordMaxLength": "最大内容长度",
   "@recordMaxLength": {
     "description": "剪贴板设置中最大内容长度设置项的标题"

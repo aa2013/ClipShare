@@ -146,6 +146,9 @@ class AppDatabase extends _$AppDatabase {
         if (from < 12) {
           await seedBuiltinRules();
         }
+        if (from < 13 && !await hasColumn('History', 'ocrText')) {
+          await customStatement('ALTER TABLE `History` ADD COLUMN `ocrText` TEXT');
+        }
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON');

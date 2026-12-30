@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/app_database_provider.dart';
 import 'package:clipshare/core/runtime/app_update/app_update_provider.dart';
@@ -14,6 +13,7 @@ import 'package:clipshare/core/services/device/local_device_info_provider.dart';
 import 'package:clipshare/core/settings/app_update/app_update_settings.dart';
 import 'package:clipshare/core/settings/app_update/app_update_settings_provider.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
+import 'package:clipshare/shared/constants/version_constants.dart';
 import 'package:clipshare/shared/enums/config_key.dart';
 import 'package:clipshare/shared/models/app/version.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;

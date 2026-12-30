@@ -12,6 +12,8 @@ import 'package:clipshare/core/services/permission/permission_helper.dart';
 import 'package:clipshare/core/settings/app_paths/app_paths_provider.dart';
 import 'package:clipshare/core/settings/app_paths/image_save_path.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
+import 'package:clipshare/features/history/utils/history_ocr_request.dart';
+import 'package:clipshare/features/history/widgets/history_ocr_indicator.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/number_extension.dart';
@@ -23,6 +25,7 @@ import 'package:clipshare_clipboard_listener/clipboard_manager.dart';
 import 'package:clipshare_clipboard_listener/enums.dart';
 import 'package:clipshare_ui/clipshare_ui.dart';
 import 'package:flutter_image_gallery_saver/flutter_image_gallery_saver.dart';
+import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -225,6 +228,17 @@ class _PreviewPageState extends ConsumerState<PreviewPage> {
                 ],
               ),
             ),
+            HistoryOcrIndicator(
+              historyId: _currentImage.id,
+              size: 18,
+            ),
+            const SizedBox(width: 5),
+            CIconButton(
+              hoverColor: Colors.white12,
+              onPressed: () => unawaited(requestHistoryOcr(context, ref, _currentImage)),
+              icon: const Icon(MdiIcons.ocr, color: Colors.white),
+            ),
+            const SizedBox(width: 5),
             // 小屏下仅保留返回按钮，避免顶栏拥挤
             if (!isCompactScreen) const SizedBox(width: 5),
             if (!isCompactScreen)

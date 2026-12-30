@@ -62,6 +62,17 @@ extension HistoryExt on History {
   /// 是否存在规则提取内容。
   bool get hasExtracted => extracted.isNotNullAndEmpty;
 
+  /// 是否已有文字识别结果。
+  bool get hasOcrText => ocrText.isNotNullAndEmpty;
+
+  /// 是否支持文字识别：仅图片记录有识别意义。
+  bool get canOcr => isImage;
+
+  /// 是否需要在采集后自动识别：图片记录且尚无识别结果。
+  ///
+  /// 手动识别不受该判断限制，允许覆盖已有结果。
+  bool get canAutoOcr => isImage && !hasOcrText;
+
   /// 历史记录展示时间。
   String get timeStr => getTimeStr();
 

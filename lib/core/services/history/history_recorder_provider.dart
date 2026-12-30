@@ -6,6 +6,7 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
 import 'package:clipshare/core/database/dao/history_dao.dart';
 import 'package:clipshare/core/database/dao/operation_record_dao.dart';
+import 'package:clipshare/core/database/extensions/history_extension.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/database/tables/operation_record.dart';
 import 'package:clipshare/core/extensions/file_extension.dart';
@@ -16,6 +17,7 @@ import 'package:clipshare/core/services/clipboard/clipboard_source_provider.dart
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
+import 'package:clipshare/core/services/ocr/history_ocr_provider.dart';
 import 'package:clipshare/core/services/rules/rules_provider.dart';
 import 'package:clipshare/core/services/tag/tag_provider.dart';
 import 'package:clipshare/core/services/transport/message_sender/message_sender_provider.dart';
@@ -64,25 +66,32 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
   ///内部 delta 入口：本地采集与外部广播统一汇入，按序维护 _latest 后经唯一出口转发
   final _deltaIn = StreamController<HistoryDeltaEvent>();
 
-  ClipboardSettings get _clipboardSettings => ref.read(clipboardSettingsProvider).requireValue;
+  ClipboardSettings get _clipboardSettings =>
+      ref.read(clipboardSettingsProvider).requireValue;
 
   Snowflake get _idGenerator => ref.read(idProvider);
 
-  BaseDeviceInfo get _self => ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
+  BaseDeviceInfo get _self =>
+      ref.read(localDeviceInfoProvider).requireValue.baseDeviceInfo;
 
   HistoryDao get _historyDao => ref.historyDao;
 
   OperationRecordDao get _opRecordDao => ref.operationRecordDao;
 
-  RulesExecutorNotifier get _rulesExecutor => ref.read(rulesExecutorProvider.notifier);
+  RulesExecutorNotifier get _rulesExecutor =>
+      ref.read(rulesExecutorProvider.notifier);
 
-  MessageSenderNotifier get _messageSender => ref.read(messageSenderProvider.notifier);
+  MessageSenderNotifier get _messageSender =>
+      ref.read(messageSenderProvider.notifier);
 
   SyncPushNotifier get _syncPushNotifier => ref.read(syncPushProvider.notifier);
 
-  AndroidChannelNotifier get _androidChannel => ref.read(androidChannelProvider.notifier);
+  AndroidChannelNotifier get _androidChannel =>
+      ref.read(androidChannelProvider.notifier);
 
   TagNotifier get _tagNotifier => ref.read(tagProvider.notifier);
+
+  HistoryOcrNotifier get _historyOcr => ref.read(historyOcrProvider.notifier);
 
   /// 下游订阅此 Stream 获取已处理的事件
   Stream<HistoryDeltaEvent> get events => _controller.stream;
@@ -157,8 +166,10 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
     if (history == null) {
       return;
     }
-
-    final (historyResult, ruleResult) = await _applyRules(history, event.source);
+    final (historyResult, ruleResult) = await _applyRules(
+      history,
+      event.source,
+    );
     history = historyResult;
     if (history == null) {
       return;
@@ -170,6 +181,10 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
       return;
     }
     _deltaIn.add(deltaEvent);
+    // 采集侧是 OCR 的唯一触发点，入库与广播后再异步识别，避免阻塞记录流程
+    if (history.canAutoOcr) {
+      _historyOcr.recognizeAfterCapture(deltaEvent.history);
+    }
   }
 
   ///预处理
@@ -197,7 +212,8 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
         //移动到设置的路径然后删除临时文件
         var tempFile = File(content);
         size = await tempFile.length();
-        var newPath = '${isAndroid ? appPaths.androidPrivatePicturesPath : appPaths.screenShotStorePath}/${tempFile.fileName}';
+        var newPath =
+            '${isAndroid ? appPaths.androidPrivatePicturesPath : appPaths.screenShotStorePath}/${tempFile.fileName}';
         var newFile = File(newPath);
         //todo 如果开启了自定义图片保存以及截图复制，是否会导致冲突？
         FileUtil.moveFile(content, newPath);
@@ -205,7 +221,9 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
         history = history.copyWith(content: content);
         break;
       case .notification:
-        final notificationSettings = ref.read(notificationSettingsProvider).requireValue;
+        final notificationSettings = ref
+            .read(notificationSettingsProvider)
+            .requireValue;
         if (!notificationSettings.enableRecordNotification) {
           logger.warn(tag, 'Not allow to record notification');
           return null;
@@ -217,7 +235,10 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
   }
 
   ///应用规则
-  Future<(History?, RuleApplyResult?)> _applyRules(History history, ClipboardSource? source) async {
+  Future<(History?, RuleApplyResult?)> _applyRules(
+    History history,
+    ClipboardSource? source,
+  ) async {
     final HistoryContentType type = .parse(history.type);
     var content = history.content;
     var applyResult = await _rulesExecutor.apply(type, content, source);
@@ -256,7 +277,10 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
   }
 
   ///处理剪贴板来源
-  Future<History> _processSource(History history, ClipboardSource? source) async {
+  Future<History> _processSource(
+    History history,
+    ClipboardSource? source,
+  ) async {
     final HistoryContentType type = .parse(history.type);
     if (_clipboardSettings.sourceRecord || type == .notification) {
       if (source != null) {
@@ -283,7 +307,12 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
   }
 
   ///添加数据库数据
-  Future<HistoryDeltaEvent?> _addData(History history, RuleApplyResult? applyResult, bool shouldSync, [bool notify = true]) async {
+  Future<HistoryDeltaEvent?> _addData(
+    History history,
+    RuleApplyResult? applyResult,
+    bool shouldSync, [
+    bool notify = true,
+  ]) async {
     final HistoryContentType contentType = .parse(history.type);
     await _broadcastHistoryAdded(history, contentType);
     var cnt = await _historyDao.add(history);
@@ -356,18 +385,31 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
       return .failed;
     }
     await _requestMissingSource(history);
-    await _addHistoryTags(history, contentType, ruleTags: const <String>{}, notifyPeers: false);
+    await _addHistoryTags(
+      history,
+      contentType,
+      ruleTags: const <String>{},
+      notifyPeers: false,
+    );
     return .added;
   }
 
   /// 按配置向 Android 广播新增历史。
-  Future<void> _broadcastHistoryAdded(History history, HistoryContentType contentType) async {
+  Future<void> _broadcastHistoryAdded(
+    History history,
+    HistoryContentType contentType,
+  ) async {
     if (!_clipboardSettings.sendBroadcastOnAdd) {
       return;
     }
     final deviceState = await ref.read(deviceProvider.future);
     final deviceName = deviceState.getStoredName(history.devId);
-    _androidChannel.sendHistoryChangedBroadcast(contentType, history.content, history.devId, deviceName ?? unknownDeviceName);
+    _androidChannel.sendHistoryChangedBroadcast(
+      contentType,
+      history.content,
+      history.devId,
+      deviceName ?? unknownDeviceName,
+    );
   }
 
   /// 记录携带来源但本地未缓存时，向来源设备请求该来源信息。
@@ -379,7 +421,9 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
     final sourceService = await ref.read(clipboardSourceProvider.future);
     final appInfo = sourceService.getAppInfoByAppId(source);
     if (appInfo == null) {
-      await _messageSender.sendToDevice(history.devId, .reqAppInfo, {'appId': source});
+      await _messageSender.sendToDevice(history.devId, .reqAppInfo, {
+        'appId': source,
+      });
     }
   }
 
@@ -416,7 +460,11 @@ class HistoryRecorderNotifier extends _$HistoryRecorderNotifier {
           notifyPeers: notifyPeers,
         );
       } catch (err, stack) {
-        logger.error(tag, 'add tag failed. hisId=${history.id}, tagName=$tagName', stack);
+        logger.error(
+          tag,
+          'add tag failed. hisId=${history.id}, tagName=$tagName',
+          stack,
+        );
       }
     }
   }

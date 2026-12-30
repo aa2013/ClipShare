@@ -3180,6 +3180,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can import pure Lua libraries, or encapsulate some frequently used methods for scripts to call. The return value must be a table.\nThe sandbox environment is the same as in the script.';
 
   @override
+  String get autoOcrImageTitle => 'Auto OCR on images';
+
+  @override
+  String get autoOcrImageDesc =>
+      'Recognize text in captured images automatically; results are searchable and require the OCR model.';
+
+  @override
+  String get ocrRecognize => 'Recognize text';
+
+  @override
+  String get ocrRecognizeAgain => 'Recognize text again';
+
+  @override
+  String get ocrRecognizing => 'Recognizing text';
+
+  @override
+  String ocrModelMissing(String settings, String section) {
+    return 'OCR model files not found. Install them in \"$settings → $section\". For a higher-accuracy model, import it manually in \"$settings → $section\".';
+  }
+
+  @override
   String get recordMaxLength => 'Max content length';
 
   @override

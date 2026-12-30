@@ -1,4 +1,3 @@
-import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/database/tables/device.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/device/local_device_info_provider.dart';
@@ -10,6 +9,7 @@ import 'package:clipshare/features/home/utils/sync_progress_devices.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_bar.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_device.dart';
 import 'package:clipshare/features/home/widgets/status_bar/wide_status_transfer.dart';
+import 'package:clipshare/shared/constants/version_constants.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

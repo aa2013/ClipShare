@@ -24,6 +24,7 @@ import 'package:clipshare/shared/enums/history_content_type.dart';
 import 'package:clipshare/shared/enums/sync_source.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/models/history/op_method.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,9 +78,10 @@ class _RecordingMessageSender extends MessageSenderNotifier {
   Future<void> sendToDevice(
     String devId,
     MsgType key,
-    Map<String, dynamic> data, [
+    Map<String, dynamic> data, {
     bool onlyPaired = true,
-  ]) async {
+    AppVersion? peerMinVersion,
+  }) async {
     requests.add((devId, key, data));
   }
 }

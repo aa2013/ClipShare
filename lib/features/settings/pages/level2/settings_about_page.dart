@@ -15,6 +15,7 @@ import 'package:clipshare/features/settings/widgets/check_update_button.dart';
 import 'package:clipshare/features/settings/widgets/section/settings_icon_tile.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/routing/app_routes.dart';
+import 'package:clipshare/shared/constants/version_constants.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/widgets/app_version_label.dart';

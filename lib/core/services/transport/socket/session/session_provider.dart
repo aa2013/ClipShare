@@ -30,6 +30,7 @@ import 'package:clipshare/core/settings/sync/sync_settings.dart';
 import 'package:clipshare/core/settings/sync/sync_settings_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/constants/ui_constants.dart';
+import 'package:clipshare/shared/constants/version_constants.dart';
 import 'package:clipshare/shared/enums/sync_source.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
 import 'package:clipshare/shared/exceptions/device_connect_exception.dart';
@@ -125,7 +126,7 @@ class SessionNotifier extends _$SessionNotifier implements MessageSender {
           if (trigger == .timer) {
             logger.debug(tag, 'send ping');
           }
-          _messageSender.sendToAll(.ping, {}, false);
+          _messageSender.sendToAll(.ping, {}, onlyPaired: false);
         },
         onStop: (reason) {
           if (reason != .screenOffAutoClose) return;

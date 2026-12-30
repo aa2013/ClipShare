@@ -4091,6 +4091,34 @@
   "@modulesTip": {
     "description": "Body of the info dialog beside the modules tab, explaining module purpose and table return requirement."
   },
+  "autoOcrImageTitle": "Auto OCR on images",
+  "@autoOcrImageTitle": {
+    "description": "Title of the auto text recognition on captured images switch in clipboard settings."
+  },
+  "autoOcrImageDesc": "Recognize text in captured images automatically; results are searchable and require the OCR model.",
+  "@autoOcrImageDesc": {
+    "description": "Description of the auto text recognition on captured images switch in clipboard settings."
+  },
+  "ocrRecognize": "Recognize text",
+  "@ocrRecognize": {
+    "description": "Image history context menu and preview page action that starts text recognition."
+  },
+  "ocrRecognizeAgain": "Recognize text again",
+  "@ocrRecognizeAgain": {
+    "description": "Image history context menu action shown when a recognition result already exists."
+  },
+  "ocrRecognizing": "Recognizing text",
+  "@ocrRecognizing": {
+    "description": "Tooltip of the in-progress indicator while an image is being recognized."
+  },
+  "ocrModelMissing": "OCR model files not found. Install them in \"{settings} → {section}\". For a higher-accuracy model, import it manually in \"{settings} → {section}\".",
+  "@ocrModelMissing": {
+    "description": "Prompt shown when the OCR model is missing; {settings} is the settings entry label and {section} the model resources section name.",
+    "placeholders": {
+      "settings": {"type": "String"},
+      "section": {"type": "String"}
+    }
+  },
   "recordMaxLength": "Max content length",
   "@recordMaxLength": {
     "description": "Title of the max content length setting in clipboard settings."

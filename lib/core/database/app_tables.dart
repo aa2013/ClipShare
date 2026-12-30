@@ -4,7 +4,7 @@ import 'package:clipshare/shared/models/history/op_method.dart';
 import 'package:drift/drift.dart';
 
 /// 数据库物理结构版本
-const int dbSchemaVersion = 12;
+const int dbSchemaVersion = 13;
 
 /// 内置「默认链接标签」规则的固定 id。
 ///
@@ -96,6 +96,11 @@ class Histories extends Table {
   TextColumn get updateTime => text().named('updateTime').nullable()();
 
   TextColumn get source => text().nullable()();
+
+  /// 图片文字识别结果；为空表示未识别或无文字。
+  ///
+  /// 只由采集端产生，语义上只增只改不删除：同步对端收到空值时不覆盖本地已有文本。
+  TextColumn get ocrText => text().named('ocrText').nullable()();
 
   /// 历史记录使用业务侧分配的 id 作为主键，不启用自增。
   @override

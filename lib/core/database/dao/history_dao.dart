@@ -4,6 +4,7 @@ import 'package:clipshare/core/database/tables/operation_record.dart';
 import 'package:clipshare/core/services/device/local_device_info.dart';
 import 'package:clipshare/core/services/transport/message_sync/sync_push_provider.dart';
 import 'package:clipshare/shared/models/history/module.dart';
+import 'package:clipshare/shared/models/history/op_method.dart';
 import 'package:clipshare/shared/models/history/search_filter.dart';
 import 'package:clipshare/shared/models/statistics/history_cnt_for_device.dart';
 import 'package:clipshare/shared/models/statistics/history_type_cnt.dart';
@@ -43,7 +44,7 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
       query.where((tbl) => tbl.id.isSmallerThanValue(fromId));
     }
     if (content.isNotEmpty) {
-      query.where((tbl) => tbl.content.contains(content));
+      query.where((tbl) => tbl.content.contains(content) | tbl.ocrText.contains(content));
     }
     if (type.isNotEmpty) {
       query.where((tbl) => tbl.type.equals(type));
@@ -190,25 +191,16 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
     Snowflake snowflake,
     BaseDeviceInfo baseDeviceInfo,
     SyncPushNotifier syncPushNotifier,
-  ) async {
-    var cnt = await updateHistorySource(id, source);
-    if ((cnt ?? 0) > 0) {
-      await attachedDatabase.operationRecordDao.deleteHistorySourceRecords(id, Module.historySource.moduleName);
-      final opRecord = newOperationRecord(
-        snowflake,
-        baseDeviceInfo,
-        .historySource,
-        .update,
-        id.toString(),
-      );
-      cnt = await attachedDatabase.operationRecordDao.add(opRecord);
-      final success = cnt > 0;
-      if (success) {
-        await syncPushNotifier.pushRecord(opRecord);
-      }
-      return success;
-    }
-    return false;
+  ) {
+    return _updateHistoryColumnAndNotify(
+      id,
+      HistoriesCompanion(source: Value(source)),
+      .historySource,
+      .update,
+      snowflake,
+      baseDeviceInfo,
+      syncPushNotifier,
+    );
   }
 
   /// 清除历史记录来源，调用方记得删除未使用的来源信息。
@@ -224,25 +216,71 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
     Snowflake snowflake,
     BaseDeviceInfo baseDeviceInfo,
     SyncPushNotifier syncPushNotifier,
+  ) {
+    return _updateHistoryColumnAndNotify(
+      id,
+      const HistoriesCompanion(source: Value(null)),
+      .historySource,
+      .delete,
+      snowflake,
+      baseDeviceInfo,
+      syncPushNotifier,
+    );
+  }
+
+  /// 更新历史记录的文字识别结果。
+  Future<int?> updateHistoryOcrText(int id, String ocrText) {
+    return (update(histories)..where((tbl) => tbl.id.equals(id))).write(
+      HistoriesCompanion(ocrText: Value(ocrText)),
+    );
+  }
+
+  /// 更新历史记录的文字识别结果并通知设备。
+  Future<bool> updateHistoryOcrTextAndNotify(
+    int id,
+    String ocrText,
+    Snowflake snowflake,
+    BaseDeviceInfo baseDeviceInfo,
+    SyncPushNotifier syncPushNotifier,
+  ) {
+    return _updateHistoryColumnAndNotify(
+      id,
+      HistoriesCompanion(ocrText: Value(ocrText)),
+      .historyOcr,
+      .update,
+      snowflake,
+      baseDeviceInfo,
+      syncPushNotifier,
+    );
+  }
+
+  /// 写入单个字段并通知对端：写库成功后清理该历史下同模块旧操作记录，
+  /// 再新建一条操作记录并推送。
+  ///
+  /// 旧记录只在 [module] 范围内清理，不影响其他模块的待同步记录；
+  /// 清理原因是补数按操作记录 id 倒序回放，同模块残留旧记录会让旧值后到覆盖新值。
+  Future<bool> _updateHistoryColumnAndNotify(
+    int id,
+    HistoriesCompanion companion,
+    Module module,
+    OpMethod method,
+    Snowflake snowflake,
+    BaseDeviceInfo baseDeviceInfo,
+    SyncPushNotifier syncPushNotifier,
   ) async {
-    var cnt = await clearHistorySource(id);
-    if ((cnt ?? 0) > 0) {
-      await attachedDatabase.operationRecordDao.deleteHistorySourceRecords(id, Module.historySource.moduleName);
-      final opRecord = newOperationRecord(
-        snowflake,
-        baseDeviceInfo,
-        .historySource,
-        .delete,
-        id.toString(),
-      );
-      cnt = await attachedDatabase.operationRecordDao.add(opRecord);
-      final success = cnt > 0;
-      if (success) {
-        await syncPushNotifier.pushRecord(opRecord);
-      }
-      return success;
+    final cnt = await (update(histories)..where((tbl) => tbl.id.equals(id))).write(companion);
+    if (cnt <= 0) {
+      return false;
     }
-    return false;
+    final opRecordDao = attachedDatabase.operationRecordDao;
+    await opRecordDao.deleteHistoryModuleRecords(id, module.moduleName);
+    final opRecord = newOperationRecord(snowflake, baseDeviceInfo, module, method, id.toString());
+    final added = await opRecordDao.add(opRecord);
+    if (added <= 0) {
+      return false;
+    }
+    await syncPushNotifier.pushRecord(opRecord);
+    return true;
   }
 
   /// 获取前 100 条历史记录。
@@ -447,6 +485,7 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
       size: history.size,
       updateTime: Value(history.updateTime),
       source: Value(history.source),
+      ocrText: Value(history.ocrText),
     );
   }
 }

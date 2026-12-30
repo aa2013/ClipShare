@@ -8,6 +8,7 @@ import 'package:clipshare/core/services/transport/message_sync/message_sync_even
 import 'package:clipshare/core/services/transport/message_sync/message_sync_provider.dart';
 import 'package:clipshare/shared/enums/sync_source.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare/shared/models/history/module.dart';
 import 'package:clipshare/shared/models/history/op_method.dart';
 import 'package:drift/native.dart';
@@ -25,9 +26,10 @@ class _RecordingMessageSender extends MessageSenderNotifier {
   Future<void> sendToDevice(
     String devId,
     MsgType key,
-    Map<String, dynamic> data, [
+    Map<String, dynamic> data, {
     bool onlyPaired = true,
-  ]) async {
+    AppVersion? peerMinVersion,
+  }) async {
     sent.add((devId, key, data));
   }
 }

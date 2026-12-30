@@ -14,6 +14,7 @@ import 'package:clipshare/features/history/widgets/clipboard_source_head.dart';
 import 'package:clipshare/features/history/widgets/history_content_editor.dart';
 import 'package:clipshare/features/history/widgets/history_drawer_content.dart';
 import 'package:clipshare/features/history/widgets/history_menu.dart';
+import 'package:clipshare/features/history/widgets/history_ocr_indicator.dart';
 import 'package:clipshare/features/home/providers/drawer_provider.dart';
 import 'package:clipshare/l10n/l10n.dart';
 import 'package:clipshare/shared/extensions/context_extension.dart';
@@ -156,7 +157,14 @@ class _ClipboardDetailDrawerState extends ConsumerState<ClipboardDetailDrawer> {
         ),
         DrawerInfoRow(
           label: history.sizeByWords ? l10n.wordCount : l10n.contentSize,
-          value: Text(history.sizeText, style: valueStyle),
+          value: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(history.sizeText, style: valueStyle),
+              // 图片记录识别期间在大小后给出进度提示
+              if (history.isImage) HistoryOcrIndicator(historyId: history.id),
+            ],
+          ),
         ),
       ],
     );

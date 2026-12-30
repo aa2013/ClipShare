@@ -14,6 +14,7 @@ import 'package:clipshare/core/settings/device/device_settings.dart';
 import 'package:clipshare/core/settings/device/device_settings_provider.dart';
 import 'package:clipshare/core/settings/discovery/discovery_settings.dart';
 import 'package:clipshare/core/settings/discovery/discovery_settings_provider.dart';
+import 'package:clipshare/shared/constants/version_constants.dart';
 import 'package:clipshare/shared/utils/crypto.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/network_util.dart';

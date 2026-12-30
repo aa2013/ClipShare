@@ -453,6 +453,17 @@ unawaited(storageService.restart());
 * `core/services/permission/permission_handler_facade.dart`：`PermissionFacadeActions`，权限状态查询与请求（非移动端一律按未授权）；同文件含打开应用系统设置页
 * `core/settings/forward/forward_server_status.dart`：`ForwardServerStatusExt`，中转状态的展示颜色与名称
 
+## 4.10 新增设置项的预热
+
+`core/startup/app_startup_provider.dart` 的 `preloadFutures` 是启动期配置的就绪屏障，设置页与各服务均按 `requireValue` 直接读取配置项 provider。
+
+新增或引入一个配置项 provider 时，必须同步把它加进 `preloadFutures`（归入 `//region settings` 段），否则：
+
+* 设置页 `ref.watch(xxxProvider).requireValue` 会在配置未就绪时抛 `AsyncValueIsLoadingException`，表现为进入分区即报错。
+* 服务或采集流程同样直接读 `requireValue`，首个使用方可能在配置加载完成前触发。
+
+预热列表按顺序串行 await，不改为 `Future.wait()`：初始化存在前后依赖，顺序不保证会导致后续初始化失败。
+
 # 5. 测试说明
 
 执行测试遵循**最小必要原则**：

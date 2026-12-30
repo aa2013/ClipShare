@@ -39,6 +39,7 @@ import 'package:clipshare/shared/models/history/op_method.dart';
 import 'package:clipshare/shared/utils/file_util.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:clipshare/shared/utils/snowflake.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_image_gallery_saver/flutter_image_gallery_saver.dart';
 import 'package:path/path.dart' as p;
@@ -145,7 +146,8 @@ class HistorySyncNotifier extends _$HistorySyncNotifier {
   /// 监听历史同步事件并上报处理结果；非存储来源应用成功后回传确认。
   Future<void> _listenSyncEvents() async {
     await for (final event in _syncNotifier.syncEvents) {
-      if (event is! HistorySyncEvent && event is! HistoryTopSyncEvent && event is! HistorySourceSyncEvent) {
+      final isHistoryEvent = event is HistorySyncEvent || event is HistoryTopSyncEvent || event is HistorySourceSyncEvent || event is HistoryOcrSyncEvent;
+      if (!isHistoryEvent) {
         continue;
       }
       var success = false;
@@ -156,6 +158,8 @@ class HistorySyncNotifier extends _$HistorySyncNotifier {
           success = await _applyHistoryTopEvent(event);
         } else if (event is HistorySourceSyncEvent) {
           success = await _applyHistorySourceEvent(event);
+        } else if (event is HistoryOcrSyncEvent) {
+          success = await _applyHistoryOcrEvent(event);
         }
       } catch (err, stack) {
         logger.error(tag, err, stack);
@@ -197,6 +201,11 @@ class HistorySyncNotifier extends _$HistorySyncNotifier {
       await _showMobileNotification(event);
     }
     history = history.copyWith(sync: true);
+    // 文字识别结果只由采集端产生，对端没有该值时不代表要求清空，保留本地结果
+    final localOcrText = local?.ocrText;
+    if (history.ocrText == null && localOcrText != null) {
+      history = history.copyWith(ocrText: Value(localOcrText));
+    }
     if (method == .add) {
       final result = await _recorder.recordSyncedAdd(history);
       if (result == .failed) {
@@ -338,6 +347,26 @@ class HistorySyncNotifier extends _$HistorySyncNotifier {
       return false;
     }
     await _sourceNotifier.removeNotUsed();
+    final updated = await _historyDao.getById(id);
+    if (updated != null) {
+      _emitDelta(updated, .update);
+    }
+    return true;
+  }
+
+  /// 处理历史记录文字识别结果事件：只写 ocrText 单列，不识别图片也不触发规则。
+  ///
+  /// 空值或记录不存在时按幂等确认，避免对端反复补推；该字段只增只改不删除。
+  Future<bool> _applyHistoryOcrEvent(HistoryOcrSyncEvent event) async {
+    final text = event.ocrText;
+    if (text == null || text.isEmpty) {
+      return true;
+    }
+    final id = event.historyId;
+    final affectedRows = await _historyDao.updateHistoryOcrText(id, text);
+    if ((affectedRows ?? 0) <= 0) {
+      return true;
+    }
     final updated = await _historyDao.getById(id);
     if (updated != null) {
       _emitDelta(updated, .update);

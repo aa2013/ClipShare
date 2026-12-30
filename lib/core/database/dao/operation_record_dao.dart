@@ -127,8 +127,8 @@ class OperationRecordDao extends DatabaseAccessor<AppDatabase> with _$OperationR
     return records;
   }
 
-  /// 删除指定历史来源变更操作记录。
-  Future<void> deleteHistorySourceRecords(int historyId, String moduleName) async {
+  /// 删除指定历史在单个模块下的变更操作记录。
+  Future<void> deleteHistoryModuleRecords(int historyId, String moduleName) async {
     await (delete(operationRecords)..where((tbl) => tbl.data.equals(historyId.toString()) & tbl.module.equalsValue(.getValue(moduleName)))).go();
   }
 

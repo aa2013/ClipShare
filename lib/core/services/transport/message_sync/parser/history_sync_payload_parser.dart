@@ -129,3 +129,30 @@ MessageSyncEvent? parseHistoryTopSyncPayload(SyncPayloadContext context) {
     top: isTop,
   );
 }
+
+/// 解析历史记录文字识别同步载荷，只取记录标识与识别文本。
+///
+/// 识别结果只增只改不删除，非 update 载荷一律忽略。
+MessageSyncEvent? parseHistoryOcrSyncPayload(SyncPayloadContext context) {
+  if (context.method != .update) {
+    return null;
+  }
+  final payload = context.data;
+  final id = payload['id'];
+  if (id is! int) {
+    return null;
+  }
+  final ocrText = payload['ocrText'];
+  if (ocrText is! String && ocrText != null) {
+    return null;
+  }
+  return HistoryOcrSyncEvent(
+    sender: context.sender,
+    method: context.method,
+    opId: context.opId,
+    time: context.time,
+    source: context.source,
+    historyId: id,
+    ocrText: ocrText as String?,
+  );
+}

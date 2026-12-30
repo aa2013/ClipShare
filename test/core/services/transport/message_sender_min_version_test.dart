@@ -10,6 +10,7 @@ import 'package:clipshare/core/services/transport/socket/session/device_socket_s
 import 'package:clipshare/core/services/transport/socket/session/session_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_settings.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
+import 'package:clipshare/shared/constants/version_constants.dart';
 import 'package:clipshare/shared/extensions/platform_extension.dart';
 import 'package:clipshare/shared/models/app/version.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -157,6 +158,93 @@ void main() {
     );
     await notifier.sendData(compatDev, MsgType.ping, {});
     expect(compatClient.sent, hasLength(1));
+  });
+
+  test('模块最低对端版本不满足时不发送，满足时正常发送', () async {
+    final registry = DeviceRegistry();
+    final oldDev = _device('peerOld');
+    final newDev = _device('peerNew');
+    registry.addDevice(
+      BaseDeviceInfo.fromDevice(oldDev),
+      .direct,
+      const AppVersion('2.0.0', '31'),
+      const AppVersion('1.0.0', '1'),
+    );
+    registry.addDevice(
+      BaseDeviceInfo.fromDevice(newDev),
+      .direct,
+      const AppVersion('2.0.0', '32'),
+      const AppVersion('1.0.0', '1'),
+    );
+    final session = _RecordingSession();
+    final container = ProviderContainer(
+      overrides: [
+        deviceProvider.overrideWith(
+          () => _FakeDeviceNotifier(
+            DeviceState(
+              storedDevices: {'peerOld': oldDev, 'peerNew': newDev},
+              discoveryDevices: const {},
+              registry: registry,
+              self: _device('self'),
+              selfId: 'self',
+            ),
+          ),
+        ),
+        forwardSettingsProvider.overrideWith((ref) async => const ForwardSettings()),
+        sessionProvider.overrideWith(() => session),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(deviceProvider.future);
+    await container.read(forwardSettingsProvider.future);
+    final sender = container.read(messageSenderProvider.notifier);
+
+    await sender.sendToAll(MsgType.sync, {}, peerMinVersion: ocrSyncMinPeerVersion);
+    expect(session.sent.map((item) => item.$1), ['peerNew']);
+
+    session.sent.clear();
+    await sender.sendToDevice('peerOld', MsgType.sync, {}, peerMinVersion: ocrSyncMinPeerVersion);
+    expect(session.sent, isEmpty);
+    await sender.sendToDevice('peerNew', MsgType.sync, {}, peerMinVersion: ocrSyncMinPeerVersion);
+    expect(session.sent.map((item) => item.$1), ['peerNew']);
+  });
+
+  test('版本未知的设备按不支持模块要求处理', () async {
+    final registry = DeviceRegistry();
+    final unknownDev = _device('unknown');
+    // 未登记版本的设备无法判断能力，模块要求版本时跳过
+    registry.addDevice(
+      BaseDeviceInfo.fromDevice(unknownDev),
+      .direct,
+      const AppVersion('0.0.0', '0'),
+      const AppVersion('0.0.0', '0'),
+    );
+    registry.removeDevice('unknown');
+    final session = _RecordingSession();
+    final container = ProviderContainer(
+      overrides: [
+        deviceProvider.overrideWith(
+          () => _FakeDeviceNotifier(
+            DeviceState(
+              storedDevices: {'unknown': unknownDev},
+              discoveryDevices: const {},
+              registry: registry,
+              self: _device('self'),
+              selfId: 'self',
+            ),
+          ),
+        ),
+        forwardSettingsProvider.overrideWith((ref) async => const ForwardSettings()),
+        sessionProvider.overrideWith(() => session),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(deviceProvider.future);
+    await container.read(forwardSettingsProvider.future);
+    final sender = container.read(messageSenderProvider.notifier);
+
+    await sender.sendToAll(MsgType.sync, {}, peerMinVersion: ocrSyncMinPeerVersion);
+    expect(session.sent, isEmpty);
   });
 }
 

@@ -66,6 +66,7 @@ class SyncReceiveDispatcher extends _$SyncReceiveDispatcher {
     _parsers[.history] = parseHistorySyncPayload;
     _parsers[.historyTop] = parseHistoryTopSyncPayload;
     _parsers[.historySource] = parseHistorySourceSyncPayload;
+    _parsers[.historyOcr] = parseHistoryOcrSyncPayload;
     _parsers[.tag] = parseTagSyncPayload;
     _parsers[.appInfo] = parseAppInfoSyncPayload;
     _parsers[.rule] = parseRuleSyncPayload;

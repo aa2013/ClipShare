@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/constants/url_constants.dart';
 import 'package:clipshare/core/database/app_database.dart';
@@ -16,6 +15,7 @@ import 'package:clipshare/core/settings/app_update/app_update_settings.dart';
 import 'package:clipshare/core/settings/app_update/app_update_settings_provider.dart';
 import 'package:clipshare/l10n/app_language.dart';
 import 'package:clipshare/l10n/l10n_provider.dart';
+import 'package:clipshare/shared/constants/version_constants.dart';
 import 'package:clipshare/shared/exceptions/fetch_update_logs_exception.dart';
 import 'package:clipshare/shared/extensions/string_extension.dart';
 import 'package:clipshare/shared/models/app/update_log.dart';

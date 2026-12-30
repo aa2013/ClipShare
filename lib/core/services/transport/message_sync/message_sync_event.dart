@@ -168,6 +168,26 @@ class HistorySourceSyncEvent extends MessageSyncEvent {
   });
 }
 
+/// 历史记录文字识别结果同步，ocrText 为空表示对端没有有效结果
+class HistoryOcrSyncEvent extends MessageSyncEvent {
+  final int historyId;
+
+  final String? ocrText;
+
+  @override
+  Module get module => .historyOcr;
+
+  const HistoryOcrSyncEvent({
+    required super.sender,
+    required super.method,
+    required super.opId,
+    required super.time,
+    required super.source,
+    required this.historyId,
+    required this.ocrText,
+  });
+}
+
 /// 标签增删同步
 class HistoryTagSyncEvent extends MessageSyncEvent {
   final HistoryTag tag;
@@ -285,6 +305,14 @@ class HistorySourceAckSyncEvent extends MessageAckSyncEvent {
   const HistorySourceAckSyncEvent({required super.sender, required super.opId});
 }
 
+/// 历史记录文字识别模块 ack
+class HistoryOcrAckSyncEvent extends MessageAckSyncEvent {
+  @override
+  Module get module => .historyOcr;
+
+  const HistoryOcrAckSyncEvent({required super.sender, required super.opId});
+}
+
 /// 标签模块 ack
 class HistoryTagAckSyncEvent extends MessageAckSyncEvent {
   @override
@@ -337,6 +365,7 @@ MessageAckSyncEvent? ackEventOfModule(
   .history => HistoryAckSyncEvent(sender: sender, opId: opId),
   .historyTop => HistoryTopAckSyncEvent(sender: sender, opId: opId),
   .historySource => HistorySourceAckSyncEvent(sender: sender, opId: opId),
+  .historyOcr => HistoryOcrAckSyncEvent(sender: sender, opId: opId),
   .tag => HistoryTagAckSyncEvent(sender: sender, opId: opId),
   .appInfo => AppInfoAckSyncEvent(sender: sender, opId: opId),
   .rule => RuleAckSyncEvent(sender: sender, opId: opId),

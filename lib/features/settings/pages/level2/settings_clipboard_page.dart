@@ -4,6 +4,9 @@ import 'package:clipshare/core/constants/platform_constants.dart';
 import 'package:clipshare/core/extensions/ref_extension.dart';
 import 'package:clipshare/core/runtime/app_state/app_state_provider.dart';
 import 'package:clipshare/core/services/clipboard/clipboard_service_provider.dart';
+import 'package:clipshare/core/services/model_resource/enums/model_resource_id.dart';
+import 'package:clipshare/core/services/model_resource/model_resource_provider.dart';
+import 'package:clipshare/core/services/ocr/ocr_install_dialog.dart';
 import 'package:clipshare/core/services/permission/permission_info_provider.dart';
 import 'package:clipshare/core/settings/clipboard/clipboard_settings_provider.dart';
 import 'package:clipshare/features/settings/pages/settings_section_view_base.dart';
@@ -243,6 +246,39 @@ class SettingsClipboardPage extends SettingsSectionView {
                 final _ = await ref.refresh(clipboardSettingsProvider.future);
               },
             ),
+          );
+        },
+      ),
+      SettingCard(
+        searchKeys: const [
+          .autoOcrImageTitle,
+          .autoOcrImageDesc,
+        ],
+        title: Text(
+          l10n.autoOcrImageTitle,
+          maxLines: 1,
+        ),
+        description: Text(l10n.autoOcrImageDesc),
+        value: clipboardSettings.autoOcrImage,
+        action: (v) {
+          return CSwitch(
+            value: v,
+            onChanged: (checked) async {
+              await HapticFeedback.mediumImpact();
+              // 模型缺失时不放行开启，弹窗只做安装引导，开关保持关闭
+              if (checked) {
+                final status = await ref.read(modelResourceStatusProvider(ModelResourceId.ppocr).future);
+                if (!status.installed) {
+                  if (context.mounted) {
+                    showOcrModelInstallDialog(context, ref);
+                  }
+                  return false;
+                }
+              }
+              await configDao.addOrUpdate(.autoOcrImage, checked.toString());
+              final _ = await ref.refresh(clipboardSettingsProvider.future);
+              return true;
+            },
           );
         },
       ),

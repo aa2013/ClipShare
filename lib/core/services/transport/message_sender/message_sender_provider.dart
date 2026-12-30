@@ -1,4 +1,3 @@
-import 'package:clipshare/core/constants/app_constants.dart';
 import 'package:clipshare/core/services/device/device_provider.dart';
 import 'package:clipshare/core/services/transport/enums/msg_type.dart';
 import 'package:clipshare/core/services/transport/message_sender/message_sender.dart';
@@ -7,7 +6,9 @@ import 'package:clipshare/core/services/transport/storage/storage_provider.dart'
 import 'package:clipshare/core/settings/forward/forward_settings.dart';
 import 'package:clipshare/core/settings/forward/forward_settings_provider.dart';
 import 'package:clipshare/core/settings/forward/forward_way.dart';
+import 'package:clipshare/shared/constants/version_constants.dart';
 import 'package:clipshare/shared/enums/transport_protocol.dart';
+import 'package:clipshare/shared/models/app/version.dart';
 import 'package:clipshare/shared/utils/log.dart';
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -37,7 +38,22 @@ class MessageSenderNotifier extends _$MessageSenderNotifier {
     return version == null || version >= minVersion;
   }
 
-  Future<void> sendToAll(MsgType key, Map<String, dynamic> data, [bool onlyPaired = true]) async {
+  /// 远端设备握手版本是否满足调用方要求的模块最低版本；版本未知按不满足处理。
+  bool _isPeerVersionSupported(String devId, AppVersion minPeerVersion) {
+    final version = _deviceState.registry.getVersion(devId);
+    return version != null && version >= minPeerVersion;
+  }
+
+  /// 向所有在线设备发送消息。
+  ///
+  /// [peerMinVersion] 非空时只向满足该版本要求的设备发送，
+  /// 存储中转路径不做版本判定，避免部分设备不支持时丢失中转数据。
+  Future<void> sendToAll(
+    MsgType key,
+    Map<String, dynamic> data, {
+    bool onlyPaired = true,
+    AppVersion? peerMinVersion,
+  }) async {
     final enableForward = _forwardSettings.enable;
     final useStorageForward = ForwardWay.storageWays.contains(_forwardSettings.way);
     final noOnlineDevices = _deviceState.onlineAndPairedList.isEmpty;
@@ -61,6 +77,10 @@ class MessageSenderNotifier extends _$MessageSenderNotifier {
           logger.warn(tag, 'skip send because device version is incompatible. devId=${device.guid}, msgType=${key.name}');
           continue;
         }
+        if (peerMinVersion != null && !_isPeerVersionSupported(device.guid, peerMinVersion)) {
+          logger.warn(tag, 'skip send because peer version is too low. devId=${device.guid}, msgType=${key.name}, minPeerVersion=$peerMinVersion');
+          continue;
+        }
         await _getSender(protocol).sendData(device, key, data, onlyPaired);
       } catch (err, stack) {
         logger.error(tag, err, stack);
@@ -68,8 +88,14 @@ class MessageSenderNotifier extends _$MessageSenderNotifier {
     }
   }
 
-  ///通过设备 id 发送数据
-  Future<void> sendToDevice(String devId, MsgType key, Map<String, dynamic> data, [bool onlyPaired = true]) async {
+  ///通过设备 id 发送数据，[peerMinVersion] 语义与 [sendToAll] 一致。
+  Future<void> sendToDevice(
+    String devId,
+    MsgType key,
+    Map<String, dynamic> data, {
+    bool onlyPaired = true,
+    AppVersion? peerMinVersion,
+  }) async {
     final registry = _deviceState.registry;
     final protocol = registry.getProtocol(devId);
     if (protocol == null) {
@@ -84,6 +110,10 @@ class MessageSenderNotifier extends _$MessageSenderNotifier {
     }
     if (!_isCompatibleDevice(devId)) {
       logger.warn(tag, 'skip send because device version is incompatible. devId=$devId, msgType=${key.name}');
+      return;
+    }
+    if (peerMinVersion != null && !_isPeerVersionSupported(devId, peerMinVersion)) {
+      logger.warn(tag, 'skip send because peer version is too low. devId=$devId, msgType=${key.name}, minPeerVersion=$peerMinVersion');
       return;
     }
     try {

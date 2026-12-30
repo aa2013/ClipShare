@@ -3058,6 +3058,26 @@ class AppLocalizationsZh extends AppLocalizations {
       '可导入纯 lua 库，或者 封装一些经常使用到的方法以供脚本调用，返回值必须是 table。\n沙箱环境与脚本中一致';
 
   @override
+  String get autoOcrImageTitle => '图片自动识别文字';
+
+  @override
+  String get autoOcrImageDesc => '采集到图片后自动识别其中的文字，识别结果参与搜索；需要先安装 OCR 模型';
+
+  @override
+  String get ocrRecognize => '识别文字';
+
+  @override
+  String get ocrRecognizeAgain => '重新识别文字';
+
+  @override
+  String get ocrRecognizing => '正在识别文字';
+
+  @override
+  String ocrModelMissing(String settings, String section) {
+    return '未检测到 OCR 模型文件，请先前往「$settings → $section」安装。若需要更高精度模型，可前往「$settings → $section」手动导入。';
+  }
+
+  @override
   String get recordMaxLength => '最大内容长度';
 
   @override

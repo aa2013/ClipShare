@@ -23,6 +23,7 @@ History emptyHistory({
   String? updateTime,
   String? source,
   String? extracted,
+  String? ocrText,
 }) {
   return History(
     id: id,
@@ -37,6 +38,7 @@ History emptyHistory({
     size: size,
     updateTime: updateTime,
     source: source,
+    ocrText: ocrText,
   );
 }
 
