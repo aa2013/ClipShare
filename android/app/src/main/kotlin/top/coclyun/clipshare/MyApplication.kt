@@ -13,6 +13,7 @@ import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.provider.MediaStore
 import android.provider.Settings
@@ -220,32 +221,7 @@ class MyApplication : Application() {
                     loadHistories -> {
                         val more = intent.getBooleanExtra("more", false)
                         val minHistoryId = intent.getLongExtra("minHistoryId", 0)
-                        clipChannel.invokeMethod(
-                            "getHistory",
-                            mapOf("fromId" to if (more) minHistoryId else 0L),
-                            object : Result {
-                                @Suppress("UNCHECKED_CAST")
-                                override fun success(result: Any?) {
-                                    val tmpList = result as List<Map<String, Any>>
-                                    val serializableList = ArrayList<HashMap<String, Any>>().apply {
-                                        tmpList.forEach { map ->
-                                            add(HashMap(map))
-                                        }
-                                    }
-                                    sendHistoriesResult(context, more, serializableList)
-                                }
-
-                                override fun error(
-                                    errorCode: String, errorMessage: String?, errorDetails: Any?
-                                ) {
-                                    Log.e(TAG, "Failed to get histories from Flutter: $errorCode, $errorMessage")
-                                }
-
-                                override fun notImplemented() {
-                                    Log.e(TAG, "Flutter method getHistory is not implemented")
-                                }
-
-                            })
+                        requestHistoriesFromFlutter(context, more, minHistoryId)
                     }
                 }
             }
@@ -258,6 +234,68 @@ class MyApplication : Application() {
         LocalBroadcastManager.getInstance(this).registerReceiver(
             localBroadcastReceiver, filter
         )
+    }
+
+    /**
+     * 向 Flutter 请求历史记录；冷启动或 Flutter 尚未完成初始化时自动重试。
+     */
+    private fun requestHistoriesFromFlutter(
+        context: Context,
+        more: Boolean,
+        minHistoryId: Long,
+        attempt: Int = 0
+    ) {
+        try {
+            clipChannel.invokeMethod(
+                "getHistory",
+                mapOf("fromId" to if (more) minHistoryId else 0L),
+                object : Result {
+                    override fun success(result: Any?) {
+                        @Suppress("UNCHECKED_CAST")
+                        val tmpList = result as? List<Map<String, Any>> ?: emptyList()
+                        val serializableList = ArrayList<HashMap<String, Any>>().apply {
+                            tmpList.forEach { map ->
+                                add(HashMap(map))
+                            }
+                        }
+                        sendHistoriesResult(context, more, serializableList)
+                    }
+
+                    override fun error(
+                        errorCode: String, errorMessage: String?, errorDetails: Any?
+                    ) {
+                        Log.w(TAG, "Failed to get histories from Flutter: $errorCode, $errorMessage (attempt=$attempt)")
+                        retryHistoriesFromFlutter(context, more, minHistoryId, attempt)
+                    }
+
+                    override fun notImplemented() {
+                        Log.d(TAG, "Flutter method getHistory is not ready yet (attempt=$attempt)")
+                        retryHistoriesFromFlutter(context, more, minHistoryId, attempt)
+                    }
+                }
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "requestHistoriesFromFlutter failed: ${e.message} (attempt=$attempt)")
+            retryHistoriesFromFlutter(context, more, minHistoryId, attempt)
+        }
+    }
+
+    /**
+     * 冷启动时 Flutter 引擎需要时间完成初始化，延迟重试避免首屏历史为空。
+     */
+    private fun retryHistoriesFromFlutter(
+        context: Context,
+        more: Boolean,
+        minHistoryId: Long,
+        attempt: Int
+    ) {
+        if (attempt >= 30) {
+            Log.e(TAG, "requestHistoriesFromFlutter give up after $attempt attempts")
+            return
+        }
+        Handler(Looper.getMainLooper()).postDelayed({
+            requestHistoriesFromFlutter(context, more, minHistoryId, attempt + 1)
+        }, 300)
     }
 
     /**
@@ -409,6 +447,8 @@ class MyApplication : Application() {
                     val i18n = args["i18n"] as? Map<*, *>
                     if (!isServiceRunning(this, HistoryFloatService::class.java)) {
                         startService(Intent(this, HistoryFloatService::class.java).apply {
+                            // 应用内开关打开的是常驻悬浮窗，避免沿用第三方临时模式。
+                            putExtra(HistoryFloatService.EXTRA_TEMPORARY, false)
                             putExtra("width", width)
                             putExtra("color", color)
                             putExtra(
@@ -440,6 +480,11 @@ class MyApplication : Application() {
                                 HistoryFloatService.EXTRA_FLOAT_FILE_TYPE,
                                 i18n?.get("fileType") as? String
                             )
+                        })
+                    } else {
+                        // 服务可能在第三方临时调用中，应用内开启开关后恢复为常驻模式。
+                        startService(Intent(this, HistoryFloatService::class.java).apply {
+                            putExtra(HistoryFloatService.EXTRA_TEMPORARY, false)
                         })
                     }
                     result.success(null)

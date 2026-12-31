@@ -20,6 +20,13 @@
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
     <uses-permission android:name="android.permission.READ_SMS" />
 
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="image/*" />
+        </intent>
+    </queries>
+
     <application
         android:name=".MyApplication"
         android:icon="@mipmap/launcher_icon"
@@ -70,6 +77,22 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
 
+            </intent-filter>
+        </activity>
+        <!-- 第三方可通过显式组件或自定义 action 调用，无界面，仅控制历史悬浮窗 -->
+        <activity
+            android:name=".HistoryFloatActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="top.coclyun.clipshare.action.SHOW_HISTORY_FLOAT" />
+                <action android:name="top.coclyun.clipshare.action.HIDE_HISTORY_FLOAT" />
+                <action android:name="top.coclyun.clipshare.action.TOGGLE_HISTORY_FLOAT" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
         <activity
