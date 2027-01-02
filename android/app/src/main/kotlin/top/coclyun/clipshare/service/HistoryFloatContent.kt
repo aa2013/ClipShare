@@ -5,14 +5,21 @@ package top.coclyun.clipshare.service
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
+import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Point
 import android.graphics.RectF
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
 import android.text.TextPaint
+import android.util.Log
 import android.view.DragEvent
 import android.view.View
 import android.view.View.DragShadowBuilder
@@ -572,8 +579,11 @@ private fun startHistoryDrag(
     onDragStart: () -> Unit,
     onDragEnd: () -> Unit,
 ) {
-    val clipData = if (item.type.lowercase() == "image") {
-        getImageClipData(item.content, context)
+    val isImage = item.type.lowercase() == "image"
+    val clipData = if (isImage) {
+        // 微信等应用只接受系统媒体库（MediaStore）中的图片 URI，
+        // 拖拽前把图片导出到 MediaStore 并返回可读的 content://media/... 地址。
+        getImageDragClipData(item.content, context)
     } else {
         ClipData("text", arrayOf(ClipDescription.MIMETYPE_TEXT_PLAIN), ClipData.Item(item.content))
     }
@@ -589,12 +599,19 @@ private fun startHistoryDrag(
         true
     }
 
-    val flags = if (item.type.lowercase() == "image") {
+    val flags = if (isImage) {
+        // 部分目标应用（如微信）不会主动调用 requestDragAndDropPermissions，
+        // 这里提前把图片 URI 的读权限授予可能的接收方，避免拖放后无法读取图片。
+        clipData.getItemAt(0).uri?.let { grantImageDragPermission(context, it) }
         View.DRAG_FLAG_GLOBAL or View.DRAG_FLAG_GLOBAL_URI_READ
     } else {
         View.DRAG_FLAG_GLOBAL
     }
-    view.startDragAndDrop(clipData, HistoryDragShadowBuilder(view, item), null, flags)
+    val started = view.startDragAndDrop(clipData, HistoryDragShadowBuilder(view, item), null, flags)
+    Log.d(
+        "HistoryFloatDrag",
+        "startDragAndDrop type=${item.type} started=$started uri=${clipData.getItemAt(0).uri}"
+    )
 }
 
 private class HistoryDragShadowBuilder(
@@ -656,10 +673,224 @@ private fun getImageClipData(path: String, context: Context): ClipData {
         context.packageName + ".FileProvider",
         file
     )
+    val mimeType = context.contentResolver.getType(uri)
+        ?: guessImageMimeType(file.name)
+    val mimeTypes = linkedSetOf(mimeType, "image/*").toTypedArray()
     return ClipData(
-        ClipDescription("image", arrayOf("image/*")),
+        ClipDescription("image", mimeTypes),
         ClipData.Item(uri)
     )
+}
+
+private const val DRAG_MEDIA_RELATIVE_PATH = "Pictures/ClipShare/clipboard-drag/"
+
+/// 为拖拽生成图片 ClipData：Android 10+ 优先导出到 MediaStore 并使用媒体库 URI，
+/// 兼容只识别 content://media/... 的目标应用（如微信）；失败时回退到 FileProvider。
+private fun getImageDragClipData(path: String, context: Context): ClipData {
+    val file = File(path)
+    val mimeType = detectImageMimeType(file)
+    val mediaUri = exportImageToMediaStore(context, file, mimeType)
+    Log.d(
+        "HistoryFloatDrag",
+        "getImageDragClipData path=$path exists=${file.isFile} size=${file.length()} mime=$mimeType mediaUri=$mediaUri"
+    )
+    val uri: Uri = mediaUri ?: FileProvider.getUriForFile(
+        context,
+        context.packageName + ".FileProvider",
+        file
+    )
+    val label = file.name.ifBlank { "image" }
+    return ClipData(
+        ClipDescription(label, arrayOf(mimeType)),
+        ClipData.Item(uri)
+    )
+}
+
+/// 将图片复制到 MediaStore 的 Pictures/ClipShare/clipboard-drag 目录，返回媒体库 URI。
+private fun exportImageToMediaStore(context: Context, file: File, mimeType: String): Uri? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+        return null
+    }
+    if (!file.isFile || file.length() <= 0) {
+        return null
+    }
+    val resolver = context.contentResolver
+    val collection = MediaStore.Images.Media.getContentUri(
+        MediaStore.VOLUME_EXTERNAL_PRIMARY
+    )
+    val displayName = buildDragDisplayName(file, mimeType)
+    var existing: Uri? = null
+    try {
+        resolver.query(
+            collection,
+            arrayOf(
+                MediaStore.MediaColumns._ID,
+                MediaStore.MediaColumns.SIZE
+            ),
+            "${MediaStore.MediaColumns.RELATIVE_PATH}=? AND ${MediaStore.MediaColumns.DISPLAY_NAME}=?",
+            arrayOf(DRAG_MEDIA_RELATIVE_PATH, displayName),
+            null
+        )?.use { cursor ->
+            while (cursor.moveToNext()) {
+                val id = cursor.getLong(0)
+                val size = if (cursor.isNull(1)) 0L else cursor.getLong(1)
+                val uri = ContentUris.withAppendedId(collection, id)
+                if (size == file.length() && existing == null) {
+                    existing = uri
+                } else {
+                    try {
+                        resolver.delete(uri, null, null)
+                    } catch (_: Exception) {
+                    }
+                }
+            }
+        }
+    } catch (e: Exception) {
+        Log.w("HistoryFloatDrag", "query media store failed: ${e.message}")
+    }
+    if (existing != null) {
+        return existing
+    }
+
+    val values = ContentValues().apply {
+        put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
+        put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
+        put(MediaStore.MediaColumns.RELATIVE_PATH, DRAG_MEDIA_RELATIVE_PATH)
+        put(MediaStore.MediaColumns.IS_PENDING, 1)
+    }
+    val inserted = try {
+        resolver.insert(collection, values)
+    } catch (e: Exception) {
+        Log.w("HistoryFloatDrag", "insert media store failed: ${e.message}")
+        null
+    } ?: return null
+    try {
+        val output = resolver.openOutputStream(inserted)
+            ?: throw IllegalStateException("openOutputStream returned null")
+        output.use { out ->
+            file.inputStream().use { input ->
+                input.copyTo(out, 64 * 1024)
+            }
+        }
+        val done = ContentValues().apply {
+            put(MediaStore.MediaColumns.IS_PENDING, 0)
+        }
+        resolver.update(inserted, done, null, null)
+        Log.d("HistoryFloatDrag", "exported image to media store: $inserted")
+        return inserted
+    } catch (e: Exception) {
+        Log.w("HistoryFloatDrag", "write media store failed: ${e.message}")
+        try {
+            resolver.delete(inserted, null, null)
+        } catch (_: Exception) {
+        }
+        return null
+    }
+}
+
+private fun buildDragDisplayName(file: File, mimeType: String): String {
+    val base = file.nameWithoutExtension
+        .replace(Regex("[\\\\/:*?\"<>|]"), "_")
+        .ifBlank { "image" }
+    val ext = when (mimeType) {
+        "image/png" -> "png"
+        "image/jpeg" -> "jpg"
+        "image/gif" -> "gif"
+        "image/webp" -> "webp"
+        "image/bmp" -> "bmp"
+        "image/heic", "image/heif" -> "heic"
+        else -> file.extension.ifBlank { "jpg" }
+    }
+    return "$base.$ext"
+}
+
+/// 读取文件头识别图片 MIME，避免依赖 FileProvider 或扩展名的不可靠推断。
+private fun detectImageMimeType(file: File): String {
+    val header = ByteArray(16)
+    val read = try {
+        file.inputStream().use { it.read(header) }
+    } catch (_: Exception) {
+        -1
+    }
+    if (read >= 8) {
+        if (header[0] == 0x89.toByte() && header[1] == 0x50.toByte() &&
+            header[2] == 0x4E.toByte() && header[3] == 0x47.toByte()
+        ) {
+            return "image/png"
+        }
+        if (header[0] == 0xFF.toByte() && header[1] == 0xD8.toByte() &&
+            header[2] == 0xFF.toByte()
+        ) {
+            return "image/jpeg"
+        }
+        if (header[0] == 0x47.toByte() && header[1] == 0x49.toByte() &&
+            header[2] == 0x46.toByte() && header[3] == 0x38.toByte()
+        ) {
+            return "image/gif"
+        }
+    }
+    if (read >= 12 &&
+        header[0] == 0x52.toByte() && header[1] == 0x49.toByte() &&
+        header[2] == 0x46.toByte() && header[3] == 0x46.toByte() &&
+        header[8] == 0x57.toByte() && header[9] == 0x45.toByte() &&
+        header[10] == 0x42.toByte() && header[11] == 0x50.toByte()
+    ) {
+        return "image/webp"
+    }
+    if (read >= 2 && header[0] == 0x42.toByte() && header[1] == 0x4D.toByte()) {
+        return "image/bmp"
+    }
+    val guessed = guessImageMimeType(file.name)
+    return if (guessed == "image/*") "image/jpeg" else guessed
+}
+
+/// 根据扩展名推断图片 MIME，供 FileProvider 未返回类型时兜底。
+private fun guessImageMimeType(fileName: String): String {
+    return when (fileName.substringAfterLast('.', "").lowercase()) {
+        "png" -> "image/png"
+        "jpg", "jpeg" -> "image/jpeg"
+        "gif" -> "image/gif"
+        "webp" -> "image/webp"
+        "bmp" -> "image/bmp"
+        "heic", "heif" -> "image/heic"
+        else -> "image/*"
+    }
+}
+
+// 常见聊天/图片接收方包名，提前授予 URI 读权限；即使对方未声明包可见性也生效。
+private val knownImageDragTargetPackages = listOf(
+    "com.tencent.mm",
+    "com.tencent.mm.lite",
+    "com.tencent.mobileqq",
+    "com.tencent.tim",
+)
+
+/// 为图片拖放目标提前授予 content URI 读权限，兼容不主动申请拖放权限的应用。
+private fun grantImageDragPermission(context: Context, uri: Uri) {
+    val targetPackages = linkedSetOf<String>()
+    targetPackages.addAll(knownImageDragTargetPackages)
+    try {
+        val sendIntent = Intent(Intent.ACTION_SEND).setType("image/*")
+        context.packageManager.queryIntentActivities(
+            sendIntent,
+            PackageManager.MATCH_DEFAULT_ONLY
+        ).forEach { resolveInfo ->
+            targetPackages.add(resolveInfo.activityInfo.packageName)
+        }
+    } catch (e: Exception) {
+        Log.w("HistoryFloatDrag", "query image send targets failed: ${e.message}")
+    }
+    for (packageName in targetPackages) {
+        try {
+            context.grantUriPermission(
+                packageName,
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        } catch (e: Exception) {
+            Log.w("HistoryFloatDrag", "grant uri permission to $packageName failed: ${e.message}")
+        }
+    }
 }
 
 private fun setHistoryPinned(item: History, pinned: Boolean, onFailed: () -> Unit) {

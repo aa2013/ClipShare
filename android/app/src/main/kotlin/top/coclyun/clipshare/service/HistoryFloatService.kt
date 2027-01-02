@@ -43,7 +43,6 @@ import top.coclyun.clipshare.sendHistories
 import top.coclyun.clipshare.setHistoryFloatHandleColor
 import top.coclyun.clipshare.setHistoryFloatThemeMode
 import top.coclyun.clipshare.setHistoryFloatHandleWidth
-import java.io.File
 
 data class HistoryFloatStrings(
     val title: String = "",
@@ -64,6 +63,32 @@ data class HistoryFloatStrings(
             "file" -> fileType
             else -> type
         }
+    }
+}
+
+/**
+ * 生成跟随系统语言的默认悬浮窗文案，供第三方直接拉起服务时使用。
+ */
+private fun defaultHistoryFloatStrings(context: Context): HistoryFloatStrings {
+    val language = context.resources.configuration.locales[0].language.lowercase()
+    return if (language == "zh") {
+        HistoryFloatStrings(
+            title = "剪贴历史",
+            countTemplate = "{count} 条记录",
+            imageUnavailable = "图片已不可用",
+            textType = "文本",
+            imageType = "图片",
+            fileType = "文件",
+        )
+    } else {
+        HistoryFloatStrings(
+            title = "Clipboard History",
+            countTemplate = "{count} records",
+            imageUnavailable = "Image unavailable",
+            textType = "Text",
+            imageType = "Image",
+            fileType = "File",
+        )
     }
 }
 
@@ -128,6 +153,10 @@ class HistoryFloatService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     private var lockLoc = false
     private var positionY = 0
     private var viewAdded = false
+
+    // 临时悬浮窗：由第三方通过 HistoryFloatActivity 调出时不常驻，
+    // 收起面板后直接停止服务并移除窗口，不保留侧边把手。
+    private var temporary = false
     private var hiddenForFullscreen = false
     private var hiddenForDrag = false
     private val visibleDisplayFrame = Rect()
@@ -153,6 +182,8 @@ class HistoryFloatService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     override fun onCreate() {
         super.onCreate()
         Log.d(tag, "onCreate")
+        floatStrings = defaultHistoryFloatStrings(this)
+        darkTheme = themeMode.isDark(this)
         savedStateRegistryController.performAttach()
         savedStateRegistryController.performRestore(null)
         lifecycleRegistry.currentState = Lifecycle.State.CREATED
@@ -213,21 +244,24 @@ class HistoryFloatService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                 "viewAdded=$viewAdded, attached=${if (::composeView.isInitialized) composeView.isAttachedToWindow else false}"
         )
         lifecycleRegistry.currentState = Lifecycle.State.STARTED
+        if (intent?.hasExtra(EXTRA_TEMPORARY) == true) {
+            temporary = intent.getBooleanExtra(EXTRA_TEMPORARY, false)
+        }
         updateFloatTexts(intent)
         if (intent?.action == lockHistoryFloatLocation) {
             lockLoc = intent.getBooleanExtra("lock", false)
             logState("lock location updated", true)
-            return START_STICKY
+            return startMode()
         }
         if (intent?.action == setHistoryFloatHandleWidth) {
             handleWidth = intent.getIntExtra("width", 32)
             logState("handle width updated", true)
-            return START_STICKY
+            return startMode()
         }
         if (intent?.action == setHistoryFloatHandleColor) {
             handleColor = intent.getIntExtra("color", handleColor)
             logState("handle color updated", true)
-            return START_STICKY
+            return startMode()
         }
         if (intent?.action == setHistoryFloatHandleApplyAlphaToWholeHandle) {
             applyAlphaToWholeHandle = intent.getBooleanExtra(
@@ -235,12 +269,12 @@ class HistoryFloatService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                 applyAlphaToWholeHandle
             )
             logState("handle alpha mode updated", true)
-            return START_STICKY
+            return startMode()
         }
         if (intent?.action == setHistoryFloatThemeMode) {
             updateThemeMode(intent)
             logState("theme mode updated", true)
-            return START_STICKY
+            return startMode()
         }
         updateThemeMode(intent)
         handleWidth = intent?.getIntExtra("width", handleWidth) ?: handleWidth
@@ -249,9 +283,19 @@ class HistoryFloatService : Service(), LifecycleOwner, SavedStateRegistryOwner {
             EXTRA_APPLY_ALPHA_TO_WHOLE_HANDLE,
             applyAlphaToWholeHandle
         ) ?: applyAlphaToWholeHandle
+        if (intent?.hasExtra("lock") == true) {
+            lockLoc = intent.getBooleanExtra("lock", lockLoc)
+        }
         showFloatWindow()
+        if (intent?.getBooleanExtra(EXTRA_START_EXPANDED, false) == true) {
+            composeView.post {
+                if (viewAdded && !expanded) {
+                    unfoldView()
+                }
+            }
+        }
         logState("onStartCommand completed", true)
-        return START_STICKY
+        return startMode()
     }
 
     override fun onDestroy() {
@@ -271,6 +315,7 @@ class HistoryFloatService : Service(), LifecycleOwner, SavedStateRegistryOwner {
             logState("onDestroy without view", true)
         }
         LocalBroadcastManager.getInstance(this).unregisterReceiver(localBroadcastReceiver)
+        active = false
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         super.onDestroy()
     }
@@ -432,6 +477,7 @@ class HistoryFloatService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         try {
             windowManager.addView(composeView, mainParams)
             viewAdded = true
+            active = true
             Log.d(tag, "addView completed ${windowParamsDescription()}")
         } catch (e: Exception) {
             Log.e(tag, "addView failed: ${e::class.java.name}: ${e.message}", e)
@@ -467,8 +513,11 @@ class HistoryFloatService : Service(), LifecycleOwner, SavedStateRegistryOwner {
      * 应用 Flutter 下发的历史悬浮窗主题模式，并触发 Compose 内容重组。
      */
     private fun updateThemeMode(intent: Intent?) {
-        themeMode = HistoryFloatThemeMode.from(intent?.getStringExtra(EXTRA_FLOAT_THEME_MODE))
-        darkTheme = themeMode.isDark(this)
+        val extra = intent?.getStringExtra(EXTRA_FLOAT_THEME_MODE)
+        if (extra != null) {
+            themeMode = HistoryFloatThemeMode.from(extra)
+            darkTheme = themeMode.isDark(this)
+        }
     }
 
     /**
@@ -539,6 +588,13 @@ class HistoryFloatService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         }
         closing = false
         expanded = false
+        if (temporary) {
+            // 临时模式不回到侧边把手，直接结束悬浮窗服务。
+            handleVisible = false
+            logState("temporary hideContainer stopSelf", true)
+            stopSelf()
+            return
+        }
         handleVisible = false
         mainParams.width = LayoutParams.WRAP_CONTENT
         mainParams.height = LayoutParams.WRAP_CONTENT
@@ -585,6 +641,10 @@ class HistoryFloatService : Service(), LifecycleOwner, SavedStateRegistryOwner {
             logState("restoreAfterDrag posted", true)
         }
         logState("restoreAfterDrag", true)
+    }
+
+    private fun startMode(): Int {
+        return if (temporary) START_NOT_STICKY else START_STICKY
     }
 
     private fun refreshData(more: Boolean = false) {
@@ -724,6 +784,14 @@ class HistoryFloatService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     }
 
     companion object {
+        @Volatile
+        private var active = false
+
+        /// 悬浮窗服务当前是否处于运行状态。
+        fun isActive(): Boolean = active
+
+        const val EXTRA_START_EXPANDED = "expand"
+        const val EXTRA_TEMPORARY = "temporary"
         const val EXTRA_FLOAT_TITLE = "historyFloatTitle"
         const val EXTRA_FLOAT_COUNT_TEMPLATE = "historyFloatCountTemplate"
         const val EXTRA_FLOAT_IMAGE_UNAVAILABLE = "historyFloatImageUnavailable"
